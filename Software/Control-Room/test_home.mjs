@@ -49,7 +49,7 @@ check("the stages grouped by phase: four, 18 stages", byPhase(stageList(shared))
 
 // each stage's actions open a page the app has (Software/robots.py ACTIONS)
 const PAGES = { connect: "control", probe: "control:probe", upload: "program", move: "library", run: "map", readings: "control:drive", check: "library", film: "film",
-  measure: "model", confirm: "", none: "" };   // measure and confirm: proposal 0061
+  measure: "model", confirm: "", none: "", stop: "control" };   // measure and confirm: proposal 0061; stop: proposal 0106
 const acts = stageList(shared).flatMap(st => [...(st.actions || []), ...(st.actions_without || [])].map(a => [st.name, a]));
 check(`every stage has actions, each opening a page the app has (${acts.length})`,
   stageList(shared).every(st => (st.actions || []).length) && acts.every(([, a]) => a.do in PAGES && (!PAGES[a.do] || sections.has((a.page || PAGES[a.do]).split(":")[0]))),

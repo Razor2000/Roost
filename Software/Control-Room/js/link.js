@@ -25,6 +25,18 @@ const showLinks = () => {
 };
 showLinks();
 state.on("variant", () => showLinks());
+// A mapping session on connecting asks for the sensor and makes a first scan, which can move the robot. On Real it's
+// ticked only once this variant's stage 8, Talks to the Control Room, is robot-tested: its first connection is made
+// lying down, ALL OFF tried before anything moves (Software/stages.json), so until then connecting only asks what it
+// runs. On Sim it's always ticked. Set again when the link or the variant's summary changes; ticking it by hand works.
+const talksDone = () => ((state.get().summary || {}).steps || []).some((/** @type {any} */ s) => s.key === "talks" && s.status === "robot-tested");
+function sessionDefault() {
+  const on = state.get().link !== "serial" || talksDone();
+  /** @type {HTMLInputElement} */ ($("startSession")).checked = on;
+  $("sessionWhy").textContent = on ? "" : "Off on Real until stage 8, Talks to the Control Room, is robot-tested: connecting only asks what it runs.";
+}
+sessionDefault();
+for (const c of /** @type {const} */ (["link", "summary"])) state.on(c, sessionDefault);
 
 // ---------------------------------------------------------------- the link: serial or demo
 /** The open link (SerialLink or DemoLink), or null. @type {any} */
@@ -231,12 +243,22 @@ export function setConnected(on) {
 /** ALL OFF: the top bar's button, Esc, and a gamepad's ALL OFF button (js/paddrive.js) all come here. */
 export async function allOff() {
   stopExploring();
+  stopLinkTest();
   // the probe has the link: its controller's own all-off, never the mapping program's stop letter (js/probelink.js)
-  if (probeOnLink.attached) { if (await probeOnLink.allOff()) log("> all off for the probe's " + probeOnLink.controller + "  (ALL OFF)", "out"); return; }
+  if (probeOnLink.attached) {
+    const ctl = probeOnLink.controller;
+    if (await probeOnLink.allOff()) { log("> all off for the probe's " + ctl + "  (ALL OFF)", "out"); sentAllOff(`the probe's all-off (${ctl})`); }
+    return;
+  }
   if (link && session) {
     const stop = JSON.parse(session.moves_json()).commands.stop || "X";
-    try { await link.send(stop); log("> " + stop + "  (ALL OFF)", "out"); } catch (e) {}
+    try { await link.send(stop); log("> " + stop + "  (ALL OFF)", "out"); sentAllOff(`the stop letter (${stop})`); } catch (e) {}
   }
+}
+/** ALL OFF went out on the link (what was sent): the stage's to-do hears it, for its Try ALL OFF row (proposal 0106).
+ *  @param {string} what */
+function sentAllOff(what) {
+  document.dispatchEvent(new CustomEvent("roost:alloff", { detail: { sent: what, demo: link instanceof DemoLink } }));
 }
 $("stopBtn").onclick = allOff;
 document.addEventListener("keydown", e => {
@@ -355,6 +377,37 @@ $("pingBtn").onclick = async () => {
   advise(`Ping: ${times.length} of 5 replies, ${Math.min(...times).toFixed(0)}-${Math.max(...times).toFixed(0)} ms.` +
     (times.length < 5 ? " Some went missing: a weak Bluetooth link, or the robot busy with a move." : ""));
 };
+// The link test (proposal 0106): Identify once a second for five minutes, each round trip timed; one with no answer
+// in Identify's time (3 s on a real link) is a dropout. If the probe holds the link it lets go first (its replies would
+// go to it) and is given it back after. ALL OFF, or Stop, ends it early.
+let linkTesting = false;
+export function stopLinkTest() { linkTesting = false; }
+/** @param {number} minutes @param {(t: {trips: (number | null)[], seconds: number}) => void} onTick
+ *  @returns {Promise<{trips: (number | null)[], seconds: number, stoppedEarly: boolean, link: string}>} */
+export async function linkTest(minutes, onTick) {
+  if (!link) throw new Error("Connect first.");
+  const hadProbe = probeOnLink.attached;
+  if (hadProbe) probeOnLink.drop();
+  linkTesting = true;
+  /** @type {(number | null)[]} */
+  const trips = [];
+  const t0 = performance.now(), end = t0 + minutes * 60000;
+  const what = link instanceof DemoLink ? "the demo robot" : `serial, ${$("baudSel").value} baud`;
+  try {
+    while (linkTesting && link && performance.now() < end) {
+      const s = performance.now();
+      while (busy && linkTesting) await new Promise(r => setTimeout(r, 50));
+      trips.push(await identify(true));
+      onTick({ trips, seconds: (performance.now() - t0) / 1000 });
+      const wait = 1000 - (performance.now() - s);
+      if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    }
+  } finally {
+    linkTesting = false;
+    if (hadProbe) document.dispatchEvent(new CustomEvent("roost:probe-back"));   // js/wiring.js tells the probe the link is open again
+  }
+  return { trips, seconds: (performance.now() - t0) / 1000, stoppedEarly: performance.now() < end, link: what };
+}
 onPress($("rawSend"), async () => {
   if (!link) return;                                 // disabled until connected
   const text = $("rawText").value + ($("rawEol").checked ? "\r\n" : "");

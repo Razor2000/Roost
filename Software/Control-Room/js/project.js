@@ -18,6 +18,7 @@ import { fetchJsonc } from "./jsonc.js";
 import { canSave } from "./store.js";
 import { READINESS_STAGES, stepsFrom, STATES, gate, gateOpen } from "./readiness.js";
 import { MEASURE_STEPS, openMeasure } from "./measure.js";
+import { recordText } from "./stagetodo.js";
 import { signoffItems, allTicked, left, tickKey, signoffSource, signoffChange, HOWS as SIGN_HOWS } from "./signoff.js";
 import { robotStages, mainNotes, byPhase, statusClass, STATUSES } from "./stages.js";
 import { state } from "./state.js";
@@ -378,13 +379,15 @@ function stepHTML() {
     : `<p class="msg bad">${esc(Greyed(st))}: none of this variant's add-ons gives it, so the stage isn't counted for it and holds nothing up (proposal 0093). A variant with one does it.</p>`;
   const how = st.title !== st.name ? `<p><b>How this robot does it:</b> ${esc(st.title)}</p>` : "";
   const note = st.note ? `<p class="muted">${esc(st.note)}</p>` : "";
+  // what Control measured on the robot at this stage (proposal 0106): the stop tried, the link test
+  const recs = [["stop", "The stop"], ["link", "The link"]].filter(([k]) => st[k]).map(([k, w]) => `<p><b>${w}:</b> ${esc(recordText(k, st[k]))}</p>`).join("");
   const before = st.redo ? `<p class="muted">To do again on this variant: it was <b>${esc(st.before)}</b> on the one it was made from.</p>` : "";
   return `<h2>Stage ${esc(st.n)}: ${esc(st.name)} <span class="muted">(${esc(st.phase_name)})</span></h2>
     <p>${esc(st.test || "")}</p>${how}${before}
     <div class="row"><span class="tag ${statusClass(st.status) === "tested" ? "ok" : ""}">${esc(st.status)}${st.date ? " " + esc(st.date) : ""}</span>
       ${st.from ? `<span class="muted">kept from ${esc(keptFrom(st))}</span>` : ""}
       ${saving && !S.hosted ? '<button id="statusEdit" title="Change its status, date or note (this variant\'s own note)">✎</button>' : ""}</div>
-    ${note}
+    ${note}${recs}
     <div id="statusBox"></div>
     ${greyed}
     <h2 style="margin-top:10px">What to do</h2>

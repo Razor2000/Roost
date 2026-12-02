@@ -23,6 +23,9 @@
   .muted { color:var(--muted); } .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
   #video-box { position:relative; background:#000; border-radius:6px; aspect-ratio:4/3; overflow:hidden; }
   #video, #ipcam, #demo-canvas { width:100%; height:100%; object-fit:contain; display:none; }
+  .seg { border-radius:0; margin:0; } .seg:first-child { border-radius:6px 0 0 6px; } .seg:last-of-type { border-radius:0 6px 6px 0; }
+  .seg[aria-pressed="true"] { background:#1d4f7a; border-color:#2b6ea5; }
+  .chip { display:inline-block; padding:0 6px; border-radius:8px; background:var(--chip); color:var(--muted); font-size:11px; font-weight:400; }
   #overlay { position:absolute; left:8px; top:8px; background:rgba(0,0,0,.6); color:#fff; padding:2px 8px;
              border-radius:4px; font:13px monospace; }
   .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; }
@@ -65,7 +68,11 @@
   <div>
     <section>
       <h2>Live view</h2>
-      <div class="row">
+      <div class="row" role="group" aria-label="What the live view shows">
+        <span><button id="view-robot" class="seg" aria-pressed="true" title="The robot drawn moving as it's told">Robot</button><button id="view-camera" class="seg" aria-pressed="false" title="A camera on this computer, or a phone's stream">Camera</button></span>
+        <span id="view-note" class="muted"></span>
+      </div>
+      <div class="row" id="cam-row">
         <select id="camera"><option value="">Camera…</option></select>
         <button id="cam-start">Start camera</button>
         <input id="ipcam-url" type="text" placeholder="or a phone's stream URL (http://…/video)" style="flex:1;min-width:160px">
@@ -78,6 +85,7 @@
         <div id="overlay">—</div>
       </div>
       <div id="demo-key"></div>
+      <p id="offdraw" class="muted"></p>
       <div class="row">
         <button id="snap" disabled>Snapshot (S)</button>
         <input id="snap-note" type="text" placeholder="note for the snapshot" style="flex:1">
@@ -359,7 +367,7 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   rewire(wiring) {
     let w = wiring && (Object.keys(wiring.servos || {}).length || Object.keys(wiring.sensors || {}).length) ? wiring : defaultWiring(this.kind, STAGE);
     if (this.kind !== "free") {    // only the parts it has (a stage's sensors stand in for the outline's own)
-      const p = RobotOutlines.parts(this.kind, STAGE), keep = (m, names) => Object.fromEntries(Object.entries(m || {}).filter(([n]) => names.includes(n)));
+      const p = partsNow(this.kind), keep = (m, names) => Object.fromEntries(Object.entries(m || {}).filter(([n]) => names.includes(n)));
       w = { servos: keep(w.servos, p.servos), sensors: keep(w.sensors, p.sensors) };
     }
     const old = this.pos || {}, oldOf = this.chOf || {};
@@ -373,6 +381,7 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   async who() { return `DEMO ${this.kind === "free" ? "robot" : this.kind} (no hardware)`; }
   async list() { await sleep(200); return [...Array(32).keys()].map(ch => ({ ch, pos: this.pos[ch] || 0 })); }
   async ad() { const t = Date.now() / 1000, used = new Set(Object.values(this.portOf));
+    if (appSensors) { used.clear(); for (const x of appSensors) if (x.simulated && x.port != null) used.add(x.port); }   // only what the simulator models
     return [...Array(8).keys()].map(p => ({ port:p, raw: used.has(p) ? Math.round(70 + 40 * Math.sin(t / 2 + p)) : 0 })); }
   /** the value on a named part's channel (centre if it has none) */
   val(name) { const c = this.chOf[name]; return c == null ? 100 : this.pos[c]; }
@@ -560,8 +569,9 @@ function wire(key, part, num) {
   log(`${part}: ${num == null ? "not wired" : (key === "servos" ? "ch " : "AD") + num}`, "ok");
 }
 function setWiring(w, tell) {
-  wiring = withStage({ servos: { ...(w.servos || {}) }, sensors: { ...(w.sensors || {}) } });
+  wiring = withStage({ servos: { ...(w.servos || {}) }, sensors: appSensors ? sensorWiring() : { ...(w.sensors || {}) } });
   if (drv instanceof DemoDriver) drv.rewire(wiring);
+  if (mirror) { mirror.rewire(wiring); mirror.portOf = {}; }
   if (tell && window.parent !== window) window.parent.postMessage({ probeWiring: wiring, robot: Q.get("robot") }, location.origin);
   save(); render();
 }
@@ -570,7 +580,7 @@ function setWiring(w, tell) {
  *  been found), then the channels and inputs no part is on. */
 function render() {
   const box = $("parts"); if (!box) return;
-  const { servos, sensors } = RobotOutlines.parts($("outline").value, STAGE);
+  const { servos, sensors } = partsNow();
   const nCh = drv ? drv.channels : 32, hasAd = !drv || drv.caps.ad, nAd = drv && drv.adPorts || 8;
   const pick = (key, part, v, n) => `<select data-wire="${esc(part)}" data-key="${key}"><option value="">—</option>${[...Array(n).keys()].map(i =>
     `<option value="${i}" ${i === v ? "selected" : ""}>${key === "servos" ? "ch " : "AD"}${i}</option>`).join("")}</select>`;
@@ -601,6 +611,21 @@ function render() {
        ${servos.length ? `<td><select data-other="${ch}" data-key="servos"><option value="">—</option>${servos.filter(n => wiring.servos[n] == null)
          .map(n => `<option>${esc(n)}</option>`).join("")}</select></td>` : ""}</tr>`).join("")}</tbody></table></div></details>`;
   if (!hasAd) html += '<p class="muted note">This board has no sensor inputs: wire the sensors to another board.</p>';
+  else if (appSensors) {                              // the variant's own, from its add-ons (proposal 0105)
+    const demo = drv instanceof DemoDriver;
+    html += `<table><thead><tr><th>Sensor or input</th><th>Port</th><th>Reading</th></tr></thead><tbody>${appSensors.map(x => {
+        const tag = x.input ? '<span class="chip">input</span>' : x.gives.map(g => `<span class="chip">${esc(g)}</span>`).join(" ");
+        const port = x.port != null ? `AD${x.port}` : x.pin ? esc(x.pin) : '<span class="muted">its own link</span>';
+        const val = x.port == null ? '<span class="muted">–</span>' : demo && (x.input || !x.simulated) ? '<span class="muted">not simulated</span>'
+          : reading(x.port) + meaning(x, (adInfo[x.port] || {}).raw);
+        return `<tr><td><b>${esc(x.name)}</b> ${tag}${x.at ? "" : ' <span class="muted">(not on the drawing)</span>'}</td>
+          <td title="Set in the variant's add-on settings">${port}</td><td>${val}</td></tr>`;
+      }).join("")}</tbody></table>`;
+    const mine = new Set(appSensors.map(x => x.port).filter(p => p != null)), free = [...Array(nAd).keys()].filter(p => !mine.has(p));
+    html += `<details id="othersAd" ${othersOpen.ad ? "open" : ""} style="margin:8px 0"><summary>Other sensor inputs
+        <span class="muted">(${free.length}: a reading on one is something no add-on says is there)</span></summary><table><thead><tr><th>Port</th><th>Reading</th><th>Name</th></tr></thead><tbody>${free.map(p =>
+        `<tr><td>AD${p}</td><td>${reading(p)}</td><td><input type="text" data-ad="${p}" value="${esc((adInfo[p] || {}).name)}" placeholder="what it is"></td></tr>`).join("")}</tbody></table></details>`;
+  }
   else {
     if (sensors.length) html += `<table><thead><tr><th>Sensor</th><th>Port</th><th>Reading</th></tr></thead><tbody>${sensors.map(n => {
         const p = wiring.sensors[n];
@@ -651,6 +676,11 @@ async function run(fn, what) {  // one command at a time; a spinner by the statu
 // The Control Room's Model tab draws what the robot is told and reads (proposal 0054): each servo
 // set, read or switched off is posted to it, in this driver's units. Nothing comes back.
 function tellApp(what, channel, value) {
+  if (drv && !(drv instanceof DemoDriver)) {           // the Robot view's drawing, in the demo's units (centre 100, 1 a degree)
+    const m = viewBot(), u = v => 100 + (v - drv.range.centre) * 180 / (drv.range.max - drv.range.min);
+    if ((what === "told" || what === "read") && channel in m.pos) { m.pos[channel] = u(value); if (what === "told") m.on[channel] = true; }
+    if (what === "off") { if (channel == null) m.on = {}; else m.on[channel] = false; }
+  }
   if (window.parent === window || !drv) return;
   window.parent.postMessage({ probe: what, channel, value, centre: drv.range.centre,
     perDeg: (drv.range.max - drv.range.min) / 180, robot: Q.get("robot") }, location.origin);
@@ -674,13 +704,13 @@ async function moveTo(v) {
 // ------------------------------------------------------------------ buttons
 $("connect").onclick = () => run(async () => {
   const kind = $("driver").value;
-  if (kind === "demo") { drv = new DemoDriver($("outline").value, wiring); startDemoView(); }
+  if (kind === "demo") drv = new DemoDriver($("outline").value, wiring);
   else {
     serial = IN_APP ? new AppSerial(kind) : new Serial(); await serial.open(+$("baud").value);
     drv = kind === "probe" ? new ProbeDriver(serial) : kind === "ssc32" ? new SSC32Driver(serial) : new MaestroDriver(serial);
   }
   const who = await drv.who();
-  setStatus("Connected: " + who, "ok"); log("connected: " + who, "ok");
+  setStatus("Connected: " + who, "ok"); log("connected: " + who, "ok"); refreshView();
   $("units").textContent = "Units: " + drv.range.unit;
   connected(true); overlay(); render();
 }, "Connecting");
@@ -688,8 +718,7 @@ $("disconnect").onclick = async () => {
   try { if (drv) { await drv.allOff(); tellApp("off"); } } catch (e) {}
   if (serial) await serial.close();
   $("poll-ad").checked = false;
-  if (demoTimer) { clearInterval(demoTimer); demoTimer = null; if ($("demo-canvas").style.display === "block") show(""); }
-  serial = null; drv = null; sel = null; connected(false); setStatus("Not connected"); overlay(); render();
+  serial = null; drv = null; sel = null; mirror = null; refreshView(); connected(false); setStatus(FOLLOWS_APP ? "Not connected: Connect in the side column" : "Not connected"); overlay(); render();
 };
 $("alloff").onclick = async () => {
   busy = false;
@@ -708,6 +737,7 @@ $("read-ad").onclick = () => run(readAD, "Reading the sensors");
 async function readAD() {
   const res = await drv.ad();
   for (const { port, raw } of res) adInfo[port] = Object.assign(adInfo[port] || { name: "" }, { raw });
+  if (window.parent !== window) window.parent.postMessage({ probeReadings: res, demo: drv instanceof DemoDriver, robot: Q.get("robot") }, location.origin);
   render();
 }
 setInterval(() => { if ($("poll-ad").checked && drv && drv.caps.ad && !busy) run(readAD); }, 1000);
@@ -750,11 +780,13 @@ async function listCameras() {
   } catch (e) { log("no camera access: " + e.message, "warn"); }
 }
 let camStream = null;
+function stopCamera() {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; $("video").srcObject = null; }
+  $("cam-start").textContent = "Start camera";
+  if ($("ipcam").getAttribute("src")) { $("ipcam").removeAttribute("src"); $("ipcam-start").textContent = "Show"; }
+}
 $("cam-start").onclick = async () => {
-  if (camStream) {                                   // Stop camera
-    camStream.getTracks().forEach(t => t.stop()); camStream = null; $("video").srcObject = null;
-    $("cam-start").textContent = "Start camera"; show(drv instanceof DemoDriver ? "demo-canvas" : ""); return;
-  }
+  if (camStream) { stopCamera(); show(""); return; }  // Stop camera
   try {
     const id = $("camera").value;
     camStream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id } } : true });
@@ -763,22 +795,51 @@ $("cam-start").onclick = async () => {
 };
 $("ipcam-start").onclick = () => {
   if ($("ipcam").style.display === "block") {        // Stop the stream
-    $("ipcam").removeAttribute("src"); $("ipcam-start").textContent = "Show"; show(drv instanceof DemoDriver ? "demo-canvas" : ""); return;
+    $("ipcam").removeAttribute("src"); $("ipcam-start").textContent = "Show"; show(""); return;
   }
   const u = $("ipcam-url").value.trim(); if (u) { $("ipcam").src = u; show("ipcam"); $("ipcam-start").textContent = "Stop"; }
 };
 function show(which) {
   ["video", "ipcam", "demo-canvas"].forEach(id => $(id).style.display = id === which ? "block" : "none");
   // the demo robot's drawing gets its key (key.js); video and photos don't need one
-  $("demo-key").innerHTML = which === "demo-canvas" && drv instanceof DemoDriver ? DiagramKey.html(drv.key(), "the demo robot") : "";
+  $("demo-key").innerHTML = which === "demo-canvas"
+    ? DiagramKey.html(viewBot().key(), drv instanceof DemoDriver ? "the demo robot" : "the robot as the probe last told it") : "";
 }
-let demoTimer = null;
-function startDemoView() {
-  if (demoTimer) return;
-  show("demo-canvas");
-  const cv = $("demo-canvas"), ctx = cv.getContext("2d");
-  demoTimer = setInterval(() => { if (drv instanceof DemoDriver) drv.draw(ctx, cv.width, cv.height); }, 100);
-  }
+// The live view shows the Robot (drawn moving) or the Camera (a camera here, or a phone's stream), one at a time,
+// the choice remembered in this browser. The Robot is the demo robot when that's connected; otherwise (on Real, or
+// before connecting) a drawing of the robot as the probe last told it: each servo set, read or switched off moves it
+// (tellApp, below), never a sensor's made-up beam. The 3D model is the Control Room's Model tab.
+let view = store.get("robot-probe:view") === "camera" ? "camera" : "robot";
+let mirror = null;
+function viewBot() {
+  if (drv instanceof DemoDriver) return drv;
+  const kind = $("outline").value in OUTLINES ? $("outline").value : "free";
+  if (!mirror || mirror.kind !== kind) { mirror = new DemoDriver(kind, wiring); mirror.portOf = {}; }
+  return mirror;
+}
+function refreshView() {
+  $("view-robot").setAttribute("aria-pressed", String(view === "robot"));
+  $("view-camera").setAttribute("aria-pressed", String(view === "camera"));
+  $("cam-row").style.display = view === "camera" ? "" : "none";
+  $("view-note").textContent = view === "camera" ? "" : drv instanceof DemoDriver ? "the demo robot"
+    : drv ? "as the probe tells it (the robot itself: Camera)" : "not connected";
+  const off = view === "robot" && appSensors ? appSensors.filter(x => !x.at) : [];
+  $("offdraw").textContent = off.length ? "Not on the drawing: " + off.map(x => x.name + (x.port != null ? ` (AD${x.port})` : "")).join(", ") + "." : "";
+  if (view === "robot") show("demo-canvas");
+  else if (!camStream && !$("ipcam").getAttribute("src")) show("");
+}
+function setView(v) {
+  view = v; store.set("robot-probe:view", v);
+  if (v === "robot") stopCamera();
+  refreshView();
+}
+$("view-robot").onclick = () => setView("robot");
+$("view-camera").onclick = () => setView("camera");
+setInterval(() => {
+  if (view !== "robot") return;
+  const cv = $("demo-canvas");
+  viewBot().draw(cv.getContext("2d"), cv.width, cv.height);
+}, 100);
 $("snap").onclick = () => {
   const v = $("video"), ip = $("ipcam"), demo = $("demo-canvas");
   const src = v.style.display === "block" ? v : ip.style.display === "block" ? ip : demo;
@@ -863,18 +924,61 @@ const STAGE = Q.get("stage") ? { key: Q.get("stage"), label: Q.get("stageLabel")
 /** The wiring, with the stage's parts put somewhere if they aren't yet. */
 function withStage(w) {
   if (!STAGE) return w;
-  return RobotOutlines.fillWiring(w, RobotOutlines.parts($("outline").value, STAGE), 32, drv ? drv.adPorts || 8 : 8);
+  return RobotOutlines.fillWiring(w, partsNow(), 32, drv ? drv.adPorts || 8 : 8);
 }
 const KEY = Q.get("robot") ? "robot-probe:" + Q.get("robot") : "robot-probe";
 function save() { store.set(KEY, { robot: $("robot-name").value, chans, adInfo, wiring, outline: $("outline").value }); }
-// inside the Control Room, the app sends this robot's wiring (its js/bridge.js: {roost: {robot, wiring}}) once told
-// it's ready, and again when it changes; opened on its own, the probe keeps what it saved
+// The variant's sensors and inputs from its add-ons (proposal 0105), sent by the Control Room with the wiring:
+// [{addon, name, pin, port, gives, input, simulated, read, at}], or null (opened on its own, or a robot whose sensors
+// aren't add-ons yet: then the outline's, or the stage's, as before). Each is on the port its add-on's pin setting
+// gives (changed in the variant's settings, not here); one with a spot on the drawing ("at") is drawn there, the
+// others are listed beside the drawing.
+let appSensors = null;
+/** The parts to wire: the outline's servos (and the stage's), and the sensors: the add-ons' drawn ones when sent. */
+function partsNow(kind) {
+  const p = RobotOutlines.parts(kind || $("outline").value, STAGE);
+  return appSensors ? { servos: p.servos, sensors: appSensors.filter(x => x.at).map(x => x.at) } : p;
+}
+/** The drawn sensors' ports, from their add-ons. */
+function sensorWiring() {
+  return Object.fromEntries(appSensors.filter(x => x.at && x.port != null).map(x => [x.at, x.port]));
+}
+/** What a reading means, where the add-on says (its program block): fallen which way, nothing plugged in. */
+function meaning(x, raw) {
+  const r = x.read || {};
+  if (raw == null) return "";
+  if (r.absent_above != null && raw > r.absent_above) return ' <span class="warn">nothing plugged in?</span>';
+  if (r.fallen) return raw < r.fallen.below ? ' <span class="warn">lying on its front</span>'
+    : raw > r.fallen.above ? ' <span class="warn">lying on its back</span>' : ' <span class="muted">upright</span>';
+  return "";
+}
+// inside the Control Room, the app sends this robot's wiring and whether its link is open (its js/bridge.js:
+// {roost: {robot, wiring, connected}}) once told it's ready, and again when either changes; opened on its own, the
+// probe keeps what it saved and its own Connect
 window.addEventListener("message", e => {
   const r = e.origin === location.origin && e.source === window.parent && e.data && e.data.roost;
-  if (!r || typeof r !== "object" || !r.wiring) return;
+  if (!r || typeof r !== "object") return;
   if (Q.get("robot") && r.robot !== Q.get("robot")) return;   // the app has moved to another robot: this page is about to go
-  setWiring(r.wiring, false);
+  if ("sensors" in r) { appSensors = Array.isArray(r.sensors) && r.sensors.length ? r.sensors : null; if (!r.wiring) setWiring(wiring, false); refreshView(); }
+  if (r.wiring) setWiring(r.wiring, false);
+  if (FOLLOWS_APP && typeof r.connected === "boolean") followLink(r.connected);
 });
+// Inside the Control Room the link is the app's (proposal 0055): Connect and Disconnect are in its side column, and
+// the probe connects and disconnects with it: on Sim to its own demo robot, on Real through the app's link. Its
+// ALL OFF stays. Opened on its own (or from an old address without a robot), it keeps its own Connect.
+const FOLLOWS_APP = window.parent !== window && !!Q.get("robot");
+let linkWanted = false, following = null;
+async function followLink(on) {
+  linkWanted = on;
+  while (following) await following;                   // one change at a time; the last one asked for wins
+  if (linkWanted === !!drv) return;
+  if (linkWanted && !IN_APP && $("driver").value !== "demo") return;     // on Real only through the app's link
+  const asked = linkWanted;
+  while (busy) await sleep(100);                       // a command still going finishes first
+  following = (asked ? $("connect").onclick() : $("disconnect").onclick()) || null;
+  try { await following; } finally { following = null; }
+  if (linkWanted !== asked) followLink(linkWanted);    // the link changed again meanwhile (a failed Connect isn't retried)
+}
 (function restore() {
   let s = store.get(KEY);
   if (!s && Q.get("robot")) {                          // saved before the app named its robots
@@ -901,19 +1005,26 @@ window.addEventListener("message", e => {
   $("robot-name").onchange = save;
   render();
   if (navigator.mediaDevices) listCameras();
+  refreshView();                                       // the live view as chosen last time
   if (!("serial" in navigator)) log("No Web Serial in this browser: the demo works; for a real robot use Chrome or Edge on a PC.", "warn");
   if (q.get("driver")) {                               // chosen in the Control Room: the demo, or the robot's own
     $("driver").value = q.get("driver");
     if (q.get("robot")) { $("driver").disabled = true; $("driver").dataset.locked = "1"; $("driver").title = "Chosen in the Control Room (the link and robot above)"; }
   }
   if (q.get("baud")) $("baud").value = q.get("baud");
+  if (FOLLOWS_APP) {                                   // the link is the Control Room's: no Connect here
+    for (const id of ["connect", "disconnect"]) $(id).style.display = "none";
+    $("baud").parentElement.style.display = "none";
+    $("connect").title = "Connect in the Control Room's side column";
+    setStatus("Not connected: Connect in the side column");
+  }
   served.then(ok => {                                  // no serve.py: no robot to reach, only the demo (proposal 0078)
     if (ok) return;
     for (const o of $("driver").options) if (o.value !== "demo") { o.disabled = true; o.title = "Run Roost on your PC (serve.py) to reach a robot"; }
     if ($("driver").value !== "demo") { $("driver").value = "demo"; log("No serve.py here (the hosted copy): only the demo robot. Run Roost on your PC to reach a robot.", "warn"); }
   });
   if (window.parent !== window) window.parent.postMessage({ roost: "ready" }, location.origin);   // the app's bridge sends its wiring
-  if (q.get("connect") && $("driver").value === "demo") $("connect").click();
+  if (q.get("connect") && !FOLLOWS_APP && $("driver").value === "demo") $("connect").click();   // inside the app: with the link
 })();
 </script>
 </body>

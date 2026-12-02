@@ -34,8 +34,33 @@ export async function loadWiring(file, entry, kind) {
 
 /** The Probe tab's frame, to send it the wiring. */
 const probeWin = () => /** @type {HTMLIFrameElement} */ ($("probeFrame")).contentWindow;
-/** Tell the probe the chosen robot's wiring (js/bridge.js): when it opens, when the robot changes, and when asked. */
-bridge(probeWin, ["robot"], s => ({ robot: s.robot.name, wiring: s.robot.wiring }));
+/** Tell the probe the chosen robot's wiring and whether the link is open (js/bridge.js): when it opens, when either
+ *  changes, and when asked. Inside the app the probe has no Connect of its own: it connects and disconnects with the
+ *  link (Sim: its own demo robot; Real: through the link, js/probelink.js). */
+const tellProbe = bridge(probeWin, ["robot", "connected", "summary"], s => ({ robot: s.robot.name, wiring: s.robot.wiring, connected: s.connected,
+  sensors: (s.summary && s.summary.sensors) || null }));   // the variant's sensors, from its add-ons (proposal 0105)
+document.addEventListener("roost:probe-back", () => tellProbe());   // the link test is done with the link: the probe takes it again
+
+// The side column's sensors (proposal 0105): the variant's, by name and port, with the last reading the probe read on
+// each (its Read the sensors, or every second). The mapping program's own readings stay in the stats above them.
+/** @type {Record<number, number>} */
+const lastRaw = {};
+let lastDemo = false;                                  // read from the demo robot: only what the simulator models
+function drawSensors() {
+  const list = /** @type {any[]} */ ((state.get().summary && state.get().summary.sensors) || []);
+  $("sensorList").innerHTML = !list.length ? "" : `<table><thead><tr><th>Sensor or input</th><th>Port</th><th>Last read</th></tr></thead><tbody>${
+    list.map(x => `<tr><td>${esc(x.name)}${x.input ? ' <span class="muted">(input)</span>' : ""}</td><td>${x.port != null ? "AD" + x.port : "–"}</td>
+      <td>${lastDemo && (x.input || !x.simulated) ? '<span class="muted">not simulated</span>' : x.port != null && lastRaw[x.port] != null ? lastRaw[x.port] : '<span class="muted">–</span>'}</td></tr>`).join("")}</tbody></table>
+    <p class="muted">Read on the Probe part (Read the sensors); what each means is shown there.</p>`;
+}
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || e.source !== probeWin() || !e.data || !Array.isArray(e.data.probeReadings)) return;
+  if (e.data.robot && e.data.robot !== state.get().robot.name) return;
+  lastDemo = !!e.data.demo;
+  for (const r of e.data.probeReadings) lastRaw[r.port] = r.raw;
+  drawSensors();
+});
+state.on("summary", () => { for (const k of Object.keys(lastRaw)) delete lastRaw[+k]; drawSensors(); });
 
 /** Change a robot's wiring: kept in this browser, and the probe told if it's the robot chosen above.
  * @param {string} file @param {any} wiring @param {boolean} [fromProbe] */

@@ -11,7 +11,10 @@
 <link rel="stylesheet" href="shared.css">
 <style>
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
-  header { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
+  /* the top bar stays in view, so ALL OFF is always one click away (proposal 0055); --hdr is its height (js/main.js),
+     for the other parts that stick below it */
+  header { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line);
+           position:sticky; top:0; z-index:10; background:var(--bg); }
   header h1 { font-size:18px; margin:0 8px 0 0; }
   /* The Roost logo: the bird hops on hover, and the link (to GitHub, js/util.js REPO_URL) shows by its underline */
   .logo { display:flex; align-items:center; gap:8px; color:var(--text); text-decoration:none; font-weight:600; font-size:18px; letter-spacing:.02em; }
@@ -76,7 +79,10 @@
   .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
   /* Control (proposal 0055): the side column and the work area; on a phone the column goes on top */
   .ctlgrid { display:grid; grid-template-columns:minmax(240px,300px) minmax(0,1fr); gap:16px; align-items:start; }
-  .ctlside { position:sticky; top:8px; }
+  .ctlside { position:sticky; top:calc(var(--hdr, 0px) + 8px); }
+  /* the stage's to-do above Control's work area (proposal 0106, js/stagetodo.js) */
+  #stageTodo { margin-bottom:10px; } .todo { margin:6px 0 0; padding-left:22px; } .todo li { margin:5px 0; }
+  .todo li.waits { opacity:.5; } .todo li .act { margin-left:6px; } .todo .mark { display:inline-block; width:1.2em; }
   .ctlside .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .ctlparts button.dim { opacity:.6; }
   .ctlparts button.on { border-color:var(--accent); }
@@ -127,7 +133,7 @@
   #measureDlg { --st-guess:var(--warn); --st-measured:var(--ok); --st-documented:var(--accent); --st-both:var(--pc); }
   .msgrid { display:grid; grid-template-columns:minmax(200px, 300px) minmax(0, 1fr); gap:16px; align-items:start; margin-top:8px; }
   @media (max-width:820px) { .msgrid { grid-template-columns:minmax(0, 1fr); } }
-  .msdraw { position:sticky; top:0; }
+  .msdraw { position:sticky; top:var(--hdr, 0px); }
   .msdraw .bodyviews svg { max-height:340px; }
   .mstable { width:100%; border-collapse:collapse; }
   .mstable td, .mstable th { padding:5px 8px; vertical-align:top; text-align:left; }
@@ -393,6 +399,7 @@
         The speed is set from the robot's port (its What it can do card); change it here only if its programs use another.</p>
       <div class="row">
         <label class="muted"><input type="checkbox" id="startSession" checked> Start a mapping session when connecting (asks for the sensor and a first scan)</label>
+        <span class="muted" id="sessionWhy"></span>
       </div>
       <div class="row">
         <button id="identifyBtn">Identify (send ?)</button>
@@ -420,10 +427,12 @@
         <div class="stat"><b id="sMoves">0</b><span>moves</span></div>
         <div class="stat"><b id="sPose">–</b><span>where it thinks it is</span></div>
       </div>
+      <div id="sensorList"></div>
       <h2 style="margin-top:14px">Last in</h2>
       <div id="lastIn" class="lastin" aria-live="off"><span class="muted">nothing yet</span></div>
     </aside>
     <div class="ctlwork">
+      <div class="card" id="stageTodo" hidden aria-live="polite"></div>
       <nav class="row ctlparts" id="ctlParts" aria-label="Control's parts">
         <button data-part="probe">Probe</button>
         <button data-part="drive">Drive</button>
@@ -453,7 +462,7 @@
     before jogging.</p>
   <div id="probeNone"></div>
   <p class="row"><a href="#" id="probeSee3d" title="The Model tab's Live view: the robot as it is told to move on this link">See it in 3D ›</a></p>
-  <iframe id="probeFrame" data-src="Robot-Probe/probe.html" allow="serial; camera; microphone"></iframe>
+  <iframe id="probeFrame" class="fitframe" data-src="Robot-Probe/probe.html" allow="serial; camera; microphone"></iframe>
       </div>
       <div class="ctlpart" id="partTerminal">
         <div class="card">

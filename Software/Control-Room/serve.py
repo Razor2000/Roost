@@ -314,6 +314,32 @@ def save_stages(robot, text, repo=REPO):
     return os.path.relpath(target, root).replace(os.sep, "/")
 
 
+def save_stage_record(robot, variant, text, repo=REPO):
+    """One stage record (proposal 0106: the stop tried, the link test) written into a variant's notes on that stage,
+    through save_stages (checked as check_all.py does; the rest of the notes kept). The body: {"stage", "key", "value"}.
+    Never a status: robot-tested stays the stage's done button."""
+    data = json.loads(text)
+    if not isinstance(data, dict) or data.get("key") not in robots_module.RECORDS:
+        raise ValueError(f"a record is {{stage, key, value}}, key one of {', '.join(robots_module.RECORDS)}")
+    bad = robots_module.record_problems(data["key"], data.get("value"))
+    if bad:
+        raise ValueError("; ".join(bad))
+    if robot not in robots_module.names(os.path.normpath(repo)):
+        raise ValueError(f"no robot folder called {robot!r}")
+    rb = robots_module.robot(robot)
+    variant = variant or rb.main()
+    notes = json.loads(json.dumps(rb.variants().get(variant, {}).get("notes", {})))
+    notes.setdefault(str(data.get("stage", "")), {})[data["key"]] = data["value"]
+    return save_stages(robot, json.dumps({"variant": variant, "notes": notes}), repo)
+
+
+def post_stage_record(h, q):
+    """Save a stage record for a robot's variant (?robot=...&variant=..., the body: {stage, key, value})."""
+    where = save_stage_record(q.get("robot", ""), q.get("variant") or None, read_body(h, 20_000).decode("utf-8"))
+    print("saved", where, flush=True)
+    return 200, {"written": where}
+
+
 def robot_summary(name, variant=None, repo=REPO):
     """Everything a robot's project page needs, for one variant (Software/robots.py summary):
     its variants with what each redoes, and its steps with their actions (proposal 0047). And the
@@ -337,10 +363,11 @@ def robot_summary(name, variant=None, repo=REPO):
         v["cant"] = roost.why_not_put_back(vs, gone, vid) if v["removed"] else roost.why_not_remove(vs, out["main"], gone, vid)
     out["removed"] = roost.removed_robots(repo).get(name, "")
     out["can_do"] = can_do(rb, out["variant"])
+    out["sensors"] = rb.sensors(out["variant"])          # the probe's and the side column's (proposal 0105)
     return out
 
 
-SENSES = ("distance", "scan", "heading", "position", "touch", "tilt", "light")   # what an add-on gives that it senses by
+SENSES = robots_module.SENSES   # what an add-on gives that it senses by (Software/robots.py)
 TOLD = {"uart": "its link", "ir": "the IR remote"}
 
 
@@ -921,7 +948,7 @@ def get_physics_run(h, q):
 _checks_lock = threading.Lock()                  # one run of a robot's checks at a time (the page asks for each)
 _saved = {}                                      # robot -> what the app last saved of it, for the record's "change"
 SAVE_WORDS = {"/api/save": "its {kind}", "/api/variant": "a variant", "/api/variant/main": "its main variant",
-              "/api/body": "its body drawing", "/api/gamepad": "its gamepad", "/api/programs/settings": "a program's settings",
+              "/api/body": "its body drawing", "/api/gamepad": "its gamepad", "/api/stage-record": "a stage's record", "/api/programs/settings": "a program's settings",
               "/api/programs/regenerate": "its programs, made again", "/api/roost": "the Roost"}
 
 
@@ -1219,6 +1246,7 @@ POST_ROUTES = {
     "/api/variant": post_variant,
     "/api/variant/main": post_variant_main,
     "/api/gamepad": post_gamepad,
+    "/api/stage-record": post_stage_record,
     "/api/body": post_body,
     "/api/command": post_command,
     "/api/addrobot": post_addrobot,

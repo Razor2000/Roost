@@ -578,7 +578,7 @@ def check_js_types():
                                if r.returncode == 0 else lines[:20])
 
 
-JS_TESTS = ["Software/Control-Room/Robot-Camera/test_breakdown.js", "Software/Control-Room/test_sitemap.mjs", "Software/Control-Room/test_addrobot_page.mjs", "Software/Control-Room/test_bodyedit.mjs",
+JS_TESTS = ["Software/Control-Room/Robot-Camera/test_breakdown.js", "Software/Control-Room/test_stagetodo.mjs", "Software/Control-Room/test_sitemap.mjs", "Software/Control-Room/test_addrobot_page.mjs", "Software/Control-Room/test_bodyedit.mjs",
             "Software/Control-Room/test_home.mjs", "Software/Control-Room/test_bodyview.mjs",
             "Software/Control-Room/test_told.mjs", "Software/Control-Room/test_readiness.mjs",
             "Software/Control-Room/test_measure.mjs", "Software/Control-Room/test_key.mjs",

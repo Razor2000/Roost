@@ -187,6 +187,45 @@ def port_checks():
                   "already in use" in why and f"serve.py {port + 1}" in why, why)]
 
 
+def record_checks():
+    """A stage record (proposal 0106), into a copy of the test RoboNova's variants file: one that's sound is written
+    into its notes on that stage, the rest of them kept; a key that isn't a record, or a wrong field, is refused and
+    nothing is written."""
+    r = []
+    with tempfile.TemporaryDirectory() as root:
+        rn = os.path.join(*testbots.FOLDER.split("/"))
+        os.makedirs(os.path.join(root, rn), exist_ok=True)
+        for f in ("robot.json", "variants.json"):
+            shutil.copy(os.path.join(REPO, rn, f), os.path.join(root, rn, f))
+        for f in robots_files():
+            to = os.path.join(root, f)
+            if not os.path.exists(to):
+                os.makedirs(os.path.dirname(to), exist_ok=True)
+                shutil.copy(os.path.join(REPO, f), to)
+        path = os.path.join(root, rn, "variants.json")
+        main = jsonc.load(path).get("main", "stock")
+        before_notes = jsonc.load(path)["variants"][main].get("notes", {})
+        stop = {"date": "2026-12-03 14:02", "how": "ALL OFF button", "sent": "the stop letter", "all_limp": True}
+
+        def refused(text):
+            was = open(path, encoding="utf-8").read()
+            try:
+                serve.save_stage_record(testbots.FOLDER, main, text, repo=root)
+            except ValueError:
+                return open(path, encoding="utf-8").read() == was
+            return False
+        r.append(check("a stage record with a key that isn't one, a wrong field or no such stage is refused, nothing written",
+                       refused('{"stage": "talks", "key": "status", "value": "robot-tested"}')
+                       and refused(json.dumps({"stage": "talks", "key": "stop", "value": {**stop, "all_limp": "yes"}}))
+                       and refused(json.dumps({"stage": "nostage", "key": "stop", "value": stop}))))
+        serve.save_stage_record(testbots.FOLDER, main, json.dumps({"stage": "talks", "key": "stop", "value": stop}), repo=root)
+        after = jsonc.load(path)["variants"][main]["notes"]
+        r.append(check("...a sound one is written into the stage's notes, the other notes as they were, no status given",
+                       after.get("talks", {}).get("stop") == stop and "status" not in after["talks"]
+                       and {k: v for k, v in after.items() if k != "talks"} == {k: v for k, v in before_notes.items() if k != "talks"}))
+    return r
+
+
 def main():
     r = port_checks()
     with tempfile.TemporaryDirectory() as root:
@@ -513,6 +552,7 @@ def main():
     r += command_checks()
     r += addrobot_checks()
     r += drawing_checks()
+    r += record_checks()
     print(f"\n{sum(r)} / {len(r)} passed")
     sys.exit(0 if all(r) else 1)
 

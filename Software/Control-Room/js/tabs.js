@@ -98,10 +98,11 @@ export function showProbe() {
   if (state.get().variant.id) q.set("variant", state.get().variant.id);
   const driver = demo ? "demo" : pr.driver || "";
   if (driver) q.set("driver", driver);
-  if (demo) q.set("connect", "1");
   // the demo robot's variant (its fit, from Python once it's loaded): the probe lists that variant's sensors
   const st = demo && variantCfg ? variantCfg.variants.find((/** @type {any} */ v) => v.id === state.get().stage) : null;
-  if (st) for (const [k, v] of [["stage", st.id], ["stageLabel", st.name], ["kit", probeKits(st.sensors).join(",")], ["heading", st.heading || "none"]]) q.set(k, v);
+  // the simulator's sensors stand in only when the variant's own aren't known (its add-ons: proposal 0105, sent by js/wiring.js)
+  const own = ((state.get().summary || {}).sensors || []).length > 0;
+  if (st) for (const [k, v] of [["stage", st.id], ["stageLabel", st.name], ...(own ? [] : [["kit", probeKits(st.sensors).join(",")], ["heading", st.heading || "none"]])]) q.set(k, v);
   if (!demo && $("baudSel").value) q.set("baud", $("baudSel").value);
   if (!demo) q.set("link", "app");                  // on Real it sends through the app's one link (js/probelink.js, proposal 0055)
   const want = probe.dataset.src + "?" + q;

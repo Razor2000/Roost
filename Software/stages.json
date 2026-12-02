@@ -91,7 +91,7 @@
       {"key": "talks", "name": "Talks to the Control Room", "applies": "all", "needs": "talks_back",
        "test": "The Control Room connects over its link with no program change but the link's; every joint moved from the Control Room, lying down, and read back where it can be (within its kind's joint_deg, Matches its simulation's script run again); every sensor's reading seen live; ALL OFF stops it; the link's round trip and any dropouts over five minutes recorded; Drive works for a minute on the mat",
        "actions": [{"do": "upload", "program": "{program}", "say": "The live probe, made for its link, onto it"},
-                   {"do": "none", "say": "Lay it down, a hand near its switch; try ALL OFF before anything else"},
+                   {"do": "stop", "say": "Lay it down, a hand near its switch; try ALL OFF before anything else"},
                    {"do": "probe", "say": "Connect, then every joint and sensor answers"},
                    {"do": "readings", "say": "Its readings live; the round trip and any dropouts over five minutes"},
                    {"do": "run", "script": "{script}", "on": "real", "say": "Matches its simulation's script again, its joints read back"},

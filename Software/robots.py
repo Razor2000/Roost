@@ -180,6 +180,34 @@ class Robot:
             out.append((a, addons.settings(a, f.get("settings"))))
         return out
 
+    def sensors(self, variant=None):
+        """A variant's sensors and inputs (proposal 0105), from its add-ons, never typed: every fitted add-on with a
+        pin, or that senses something (SENSES), one entry per pin: {addon, name, pin ("AD3", or None), port (the AD
+        port's number, or None), gives (what it senses), input (it gives commands, not a reading: the IR receiver),
+        simulated (the simulator models it: its "simulate"), read (what its program block says a reading means:
+        fallen, absent_above, note), at (the part on the variant's drawing that names it, or None)}."""
+        variant = variant or self.main()
+        b = body.load(self, variant) or (body.load(self) if not self.variants().get(variant, {}).get("body") else None)
+        drawn = {}
+        for n, p in body.parts(b or {}).items():
+            if p.get("addon") and p.get("type") == "sensor":
+                drawn.setdefault(p["addon"], n)
+        out = []
+        for a, s in self.fitted(variant):
+            im = addons.impact(a, s, self.data.get("kind"))
+            pins, gives = [p for p in (im.get("pins") or []) if p], list(im.get("gives") or [])
+            if not pins and not set(gives) & set(SENSES):
+                continue
+            prog = (a.get("program") or {}).get("robobasic") or {}
+            read = {k: prog[k] for k in ("fallen", "absent_above", "note") if k in prog}
+            for i, pin in enumerate(pins or [None]):
+                m = re.fullmatch(r"AD(\d+)", str(pin or ""), re.I)
+                out.append({"addon": a["id"], "name": a.get("name", a["id"]) + (f" ({i + 1})" if len(pins) > 1 else ""),
+                            "pin": pin, "port": int(m.group(1)) if m else None,
+                            "gives": [g for g in gives if g in SENSES], "input": not gives,
+                            "simulated": bool(a.get("simulate")), "read": read, "at": drawn.get(a["id"])})
+        return out
+
     def changed(self, variant):
         """The add-ons a variant adds, removes or sets up differently from the one it was made from:
         [(add-on, settings)] (a removed one as its parent had it)."""
@@ -584,7 +612,33 @@ def applies(stage, kind):
     return kind in a
 
 
-NOTE_KEYS = ("how", "was", "status", "date", "note", "program", "move", "script")
+# What an add-on gives that it senses by (the What it can do card, proposal 0080; the probe's sensors, proposal 0105)
+SENSES = ("distance", "scan", "heading", "position", "touch", "tilt", "light")
+NOTE_KEYS = ("how", "was", "status", "date", "note", "program", "move", "script", "stop", "link")
+# A stage's records (proposal 0106), the only note fields that aren't text: what the Control Room measured on the robot.
+# "stop": ALL OFF tried with the link open, and whether every servo went limp; "link": the five-minute link test.
+RECORDS = {
+    "stop": {"date": str, "how": str, "sent": str, "all_limp": bool},
+    "link": {"date": str, "minutes": (int, float), "sent": int, "answered": int, "round_trip_ms": dict, "dropouts": int,
+             "link": str, "stopped_early": bool},
+}
+
+
+def record_problems(key, rec):
+    """What's wrong with a stage's record (proposal 0106): its fields, their types, a date with a time."""
+    want = RECORDS[key]
+    if not isinstance(rec, dict):
+        return [f"its {key} should be {{{', '.join(want)}}}"]
+    bad = [f"its {key} has {f!r}, not one of {', '.join(want)}" for f in rec if f not in want]
+    bad += [f"its {key} needs {f!r}" for f in want if f not in rec and f != "stopped_early"]
+    for f, t in want.items():
+        if f in rec and (not isinstance(rec[f], t) or (t is int and isinstance(rec[f], bool))):
+            bad.append(f"its {key}'s {f} has the wrong type")
+    if isinstance(rec.get("date"), str) and not re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", rec["date"]):
+        bad.append(f"its {key}'s date should be YYYY-MM-DD HH:MM")
+    if key == "link" and isinstance(rec.get("round_trip_ms"), dict) and set(rec["round_trip_ms"]) != {"median", "p95", "max"}:
+        bad.append("its link's round_trip_ms should be {median, p95, max}")
+    return bad
 
 # A stage's actions (Software/stages.json "actions", proposal 0047): what each kind opens in the
 # Control Room ("page", a tab under the robot; "control:probe" is Control on its Probe part, proposal 0055), and the fields it may take. "{program}", "{move}" and
@@ -601,6 +655,7 @@ ACTIONS = {
     "film":     {"page": "film", "about": "Film it: the camera page, with this stage's session"},
     "measure":  {"page": "model", "takes": ["step"], "about": "Enter values: the Measure dialog, on one Sim readiness step's values (proposal 0059)"},
     "confirm":  {"page": "", "about": "The stage's done button: robot-tested, once every row it \"leaves\" is met (proposal 0061)"},
+    "stop":     {"page": "control", "about": "Try ALL OFF with the link open, and say whether every servo went limp: recorded in the stage's notes (proposal 0106)"},
     "none":     {"page": "", "about": "No page yet"},
 }
 ACTION_FIELDS = ("do", "say", "program", "move", "script", "mode", "on", "check", "page", "step")
@@ -745,7 +800,21 @@ def problems(rb):
             elif v["sign"] not in signs:
                 bad.append(f"{where}: its sign {v['sign']!r} isn't one it has (it has: {', '.join(signs) or 'none'})")
         bad += note_problems(where, kind, v.get("notes", {}))
+        if not any(b.startswith(where) for b in bad):
+            bad += sensor_port_problems(rb, vid)
     return bad
+
+
+def sensor_port_problems(rb, variant, b=None):
+    """A drawn sensor that names an add-on must be on that add-on's pin in the variant (proposal 0105: the add-on's
+    pin setting is the one place for a sensor's port). b: the drawing to check (the variant's, else its stock one)."""
+    if b is None:
+        b = body.load(rb, variant) if rb.variants().get(variant, {}).get("body") else body.load(rb)
+    pins = {x["addon"]: x["port"] for x in rb.sensors(variant) if x["port"] is not None}
+    return [f"{rb.name} variant {variant}: its drawing puts {n!r} on port {p.get('port')}, but its add-on {p['addon']!r} "
+            f"is on AD{pins[p['addon']]} (its pin setting is the one place for it, proposal 0105)"
+            for n, p in body.parts(b or {}).items()
+            if p.get("type") == "sensor" and p.get("addon") in pins and p.get("port") != pins[p["addon"]]]
 
 
 def weights_problems(rb):
@@ -882,6 +951,8 @@ def note_problems(name, kind, notes):
         for f in note:
             if f not in NOTE_KEYS:
                 bad.append(f"{where}: {f!r} isn't one of {', '.join(NOTE_KEYS)}")
+            elif f in RECORDS:
+                bad += [f"{where}: {p}" for p in record_problems(f, note[f])]
             elif not isinstance(note[f], str):
                 bad.append(f"{where}: its {f} should be text")
         if note.get("status", "not started") not in STATUSES:
