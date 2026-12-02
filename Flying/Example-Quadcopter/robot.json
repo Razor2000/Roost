@@ -1,0 +1,48 @@
+// An EXAMPLE robot: no real robot, only a profile the mapper and the simulator can use, and the
+// probe's demo robot. Every kind of robot has one (proposal 0001), so a real robot of this kind is
+// added by copying this folder (proposal 0002). Software/robots.py reads this file.
+{
+  "name": "Example quadcopter (indoor, prop guards)",
+  "kind": "quadcopter",
+  "summary": "a small indoor quadcopter",
+  "example": true,
+  "talks_back": true,
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  "controller": {
+    "name": "a flight controller",
+    "about": "typical: change it to your board's",
+    "channels": [0, 7],
+    "ports": {
+      "usb": {"way": "both", "carries": ["programs", "status"], "built_in": true, "pc": "native tool"},
+      "uart": {"count": 2, "way": "both", "carries": ["commands", "readings", "status"], "pc": "serial", "baud": 57600},
+      "analog_in": {"count": 1, "names": ["AD0"], "way": "in", "carries": ["readings"]},
+      "i2c": {"way": "both", "carries": ["readings"]}
+    }
+  },
+  "power": {"pack": "1-cell LiPo, 300 mAh, through the flight controller's 5 V regulator", "supply_ma": 1000},
+  "about": "An example quadcopter: a desktop micro quad, 75 mm across its motors, in ducts (proposal 0083). Its numbers are typical guesses, not measured. It stands in for a flying robot, until there is one (propellers off for every bench test: Development/Hazard-Log.md, Q1).",
+  // Its motors' thrust (Software/Simulation/physics/flight.py, proposal 0083): each motor's curve, [throttle 0-1,
+  // grams of thrust, amps], straight lines between; which way each channel's propeller turns seen from above (the
+  // frame twists the other way: its yaw); yaw_mm the twist for each newton of thrust (N.m per N, in mm); lag_s how
+  // long a motor takes to reach a new speed.
+  "thrust": {"curve": [[0, 0, 0], [0.25, 3, 0.3], [0.5, 9, 1.1], [0.75, 19, 2.5], [1, 32, 4.4]],
+             "spin": {"0": "cw", "1": "ccw", "2": "ccw", "3": "cw"}, "yaw_mm": 6, "lag_s": 0.03,
+             "note": "GUESSES for a 0802 brushless motor on a 40 mm propeller in a duct, on 1S (proposal 0083): about 32 g each flat out, 4.4 A, until Power measures them"},
+  "physics": {"friction": 0.5, "note": "A desk top (wood or laminate), what it takes off from and lands on (proposal 0083)."},
+  "electrics": {"electronics_a": 0.15, "batteries": {"lipo1s": {"name": "LiPo, 1 cell, 300 mAh", "volts": 3.8, "ohms": 0.06, "mah": 300, "warn_v": 3.5, "stop_v": 3.3}}, "default_battery": "lipo1s", "note": "A 1S pack and the flight controller's own draw: GUESSES until Power measures them (proposal 0083)."},
+  // Where each mount is on its model (Software/Simulation/physics/weights.py: an add-on's weight sits there), metres
+  // from the frame's centre: x right, y forward, z up.
+  "mounts_at": {"top": {"link": "frame", "point": [0, 0, 0.015]}, "underneath": {"link": "frame", "point": [0, 0, -0.015]},
+                "front": {"link": "frame", "point": [0, 0.025, 0]}, "rear": {"link": "frame", "point": [0, -0.025, 0]},
+                "side_l": {"link": "frame", "point": [-0.025, 0, 0]}, "side_r": {"link": "frame", "point": [0.025, 0, 0]},
+                "stack": {"link": "frame", "point": [0, 0, 0.005]}, "battery": {"link": "frame", "point": [0, 0, -0.01]}},
+  "paths": {
+    "urdf": "Simulation/example-quadcopter.urdf",
+    "flights": "Simulation/flights.json",
+    "physics_results": "Simulation",
+    "variants": "variants.json",
+    "profile": "quadcopter-example.json",
+    "wiring": "wiring.json",
+    "body": "body.json"
+  }
+}

@@ -1,0 +1,48 @@
+// One of Car/Tamiya-Baja-King's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "sonar",
+  "name": "Ultrasonic distance sensors, one or more, each pointing its own way",
+  "type": "distance",
+  "part": "JSN-SR04T waterproof ultrasonic sensor",
+  "fits": {
+    "kinds": [
+      "car"
+    ],
+    "needs": {
+      "digital_in": 2
+    }
+  },
+  "settings": {
+    "sensors": {
+      "list": true,
+      "min": 1,
+      "max": 4,
+      "default": [
+        {
+          "direction_deg": 0
+        }
+      ],
+      "each": {
+        "direction_deg": {
+          "default": 0,
+          "min": -180,
+          "max": 180,
+          "unit": "°"
+        }
+      }
+    }
+  },
+  "impact": {
+    "once": {"mounts": {"bumper_front": 1}},
+    "per": "sensors",
+    "mass_g": 25,
+    "power_ma": 8,
+    "ports": {
+      "digital_in": 2
+    },
+    "gives": [
+      "distance"
+    ]
+  }
+}

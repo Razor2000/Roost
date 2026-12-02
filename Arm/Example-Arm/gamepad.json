@@ -1,0 +1,4 @@
+{
+  "about": "What a gamepad's stick and buttons do for this robot on Control's Drive part (proposal 0100): one entry per pad, by the name the browser gives it, or \"any\"; up, down, left, right and each button a move's letter, allOff the button that is always ALL OFF. Empty: the defaults from its moves. Saved by the Gamepad\u2026 dialog.",
+  "pads": {}
+}

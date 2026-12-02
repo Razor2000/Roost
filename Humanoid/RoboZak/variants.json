@@ -1,0 +1,32 @@
+// RoboZak's variants: stock only, as a new robot starts (Decision 0040), made by Software/addrobot.py from
+// the humanoid demo robot's (Humanoid/Example-Humanoid-18). Every stage is not started: its notes keep only how it is done.
+{
+  "about": "RoboZak: its stock variant only (Decision 0040), built as the humanoid demo robot's stock variant, its notes on the shared stages made from it, every stage not started.",
+  "mass_g": 1630,
+  "main": "stock",
+  "variants": {
+    "stock": {
+      "name": "Stock",
+      "about": "RoboZak as it is (photos 113-125, 2026-12-01): its gyro, accelerometer, IR proximity sensor, the Remocon's IR sensor, the voice board and the radio receiver, on the ports the CDs' programs use; its light sensors (soles, chest), touch and sound sensors not yet placed",
+      "addons": [{"addon": "zak-gyro"}, {"addon": "zak-accelerometer"}, {"addon": "zak-ir-proximity"}, {"addon": "zak-ir-receiver"}, {"addon": "zak-voice"}, {"addon": "zak-rf-receiver"}],
+      "notes": {
+        "moves": {"how": "Its moves: walking, turning on the spot by hip yaw, getting up"},
+        "limits": {"how": "Finds its limits: fastest walk, furthest lean, heaviest load"},
+        "advmoves": {"how": "Advanced moves: running, kicks"},
+        "map": {"how": "Feels its way: servo positions"},
+        "bringup": {},
+        "language": {},
+        "power": {},
+        "zero": {},
+        "calibrate": {},
+        "simcheck": {},
+        "dance": {},
+        "route": {},
+        "find": {},
+        "handles": {},
+        "ros2model": {},
+        "ros2": {}
+      }
+    }
+  }
+}

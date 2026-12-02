@@ -1,0 +1,48 @@
+{
+  "about": "The shared sensor models (proposal 0091, step 1): each part's beam, range and noise for the simulator (Software/Mapping/rnmap/sim.py), keyed by the part, not by a stage, and the name the robot's program reports it by (\"reports\": the S line's word, Software/Mapping/rnmap/protocol.py). How a program reads each part (its routine, raw to distance, thresholds) joins each entry with proposal 0080's step E4. An add-on names its part in its \"simulate\" section (Software/addons.py). Plain JSON: the page's Python reads it too. Units: metres, degrees, seconds.",
+  "fields": {
+    "type": "cone (a beam that sees the nearest thing within half degrees either side), ray (one thin line), or none (touch: it senses by bumping)",
+    "half": "the cone's half-angle, degrees (0 for a ray)",
+    "min": "the nearest it reads, m",
+    "max": "the farthest it reads, m",
+    "sigma": "noise, m (one standard deviation)",
+    "rel": "noise as a share of the distance",
+    "zones": "a part with several beams of its own (a multi-zone ToF, a LiDAR): n beams from \"from\" degrees across \"span\" degrees, evenly",
+    "reports": "the model name the robot's program sends on its S line",
+    "above_mount_m": "how far above its mount it looks from (a LiDAR spins on top of what it's on)",
+    "read_s": "how long one reading takes, fixed in place (a multi-zone part: all its zones at once)",
+    "note": "where the numbers came from",
+    "robobasic": "how a roboBASIC program reads it (proposal 0080, step E4; Software/Programming/robobasic/maker.py): read (AD: an analog pin, the pin from the add-on's place), samples (1, or 2 averaged), blocked ({\"below\": n} or {\"above\": n}: raw counts; a Sharp's rise as things come closer), note. The threshold is the default: a measured one is kept with the sensor's part in the variant's body drawing (\"blocked\", with where it came from). Left out where no program reads it yet"
+  },
+  "pan_stop_s": 0.3,
+  "pan_stop_note": "on a pan servo, each stop takes this long, turning there and reading (the old kits' 2.1 s for 7 stops)",
+  "sensors": {
+    "bump-switch": {"name": "A bump or touch switch", "type": "none", "read_s": 0},
+    "maxsonar-ez1": {"name": "MaxSonar-EZ1 ultrasonic", "type": "cone", "half": 15, "min": 0.15, "max": 6.45, "sigma": 0.025, "rel": 0.0, "read_s": 0.15, "reports": "EZ1",
+                     "robobasic": {"read": "AD", "samples": 2, "blocked": {"below": 3}, "note": "about 5 cm a count: 3 is about 15 cm (Mapping-Robot.bas's STOP_RAW)"}},
+    "sharp-gp2d12": {"name": "Sharp GP2D12 IR", "type": "ray", "half": 0, "min": 0.10, "max": 0.80, "sigma": 0.0, "rel": 0.03, "read_s": 0.04, "reports": "GP2D12",
+                     "note": "range from its datasheet (protocol.py); the noise is the GP2Y0A02's, a guess",
+                     "robobasic": {"read": "AD", "samples": 2, "blocked": {"above": 44}, "note": "its readings rise as things come closer (Mapping-Robot.bas's STOP_IR)"}},
+    "sharp-gp2y0a02": {"name": "Sharp GP2Y0A02 IR", "type": "ray", "half": 0, "min": 0.20, "max": 1.50, "sigma": 0.0, "rel": 0.03, "read_s": 0.04, "reports": "GP2Y0A02",
+                       "robobasic": {"read": "AD", "samples": 2, "blocked": {"above": 44}, "note": "the GP2D12's threshold (Mapping-Robot.bas's STOP_IR), not measured on this part"}},
+    "sharp-gp2y0a41": {"name": "Sharp GP2Y0A41SK0F IR (4-30 cm)", "type": "ray", "half": 0, "min": 0.04, "max": 0.30, "sigma": 0.0, "rel": 0.04, "read_s": 0.025, "reports": "GP2Y0A41",
+                       "robobasic": {"read": "AD", "samples": 2, "note": "no threshold yet: read only, until one is measured"}},
+    "led-pair": {"name": "The LED pair: a homemade short-range IR distance sensor", "type": "ray", "half": 0, "min": 0.04, "max": 0.30, "sigma": 0.0, "rel": 0.08, "read_s": 0.025,
+                 "note": "AN ESTIMATE until measured: the numbers are guessed from the Sharp GP2Y0A41SK0F (4 to 30 cm), with a larger noise share for a homemade pair",
+                 "robobasic": {"read": "AD", "samples": 1, "note": "no threshold yet: read only, until one is measured"}},
+    "vl53l5cx": {"name": "VL53L5CX multi-zone ToF, one row of 8 zones", "type": "ray", "half": 0, "min": 0.05, "max": 4.0, "sigma": 0.015, "rel": 0.01, "read_s": 0.1,
+                 "zones": {"from": -22.5, "span": 45, "n": 8}},
+    "ld06": {"name": "LD06-class LiDAR, every 3 degrees", "type": "ray", "half": 0, "min": 0.05, "max": 12.0, "sigma": 0.01, "rel": 0.0, "read_s": 0.2, "above_mount_m": 0.05,
+             "zones": {"from": -180, "span": 357, "n": 120}},
+    "tfmini": {"name": "TFmini-class laser rangefinder", "type": "ray", "half": 0, "min": 0.10, "max": 12.0, "sigma": 0.01, "rel": 0.01, "read_s": 0.01}
+  },
+  "headings": {
+    "compass": {"name": "A magnetic compass (CMPS03 class)", "sigma": 3.0, "bias": 4.0, "drift": 0.0, "note": "indoors: a few degrees, plus a local bias"},
+    "imu": {"name": "An IMU's game rotation vector (BNO085)", "sigma": 0.3, "bias": 0.0, "drift": 0.1}
+  },
+  "fixes": {
+    "uwb": {"name": "UWB anchors round the room (3-4)", "sigma": 0.10, "every": 1, "heading": null},
+    "beacons": {"name": "IR LED beacons and an IR camera on the head", "sigma": 0.02, "every": 1, "heading": 1.0},
+    "overhead": {"name": "A camera over the room and a tag on the robot", "sigma": 0.01, "every": 1, "heading": 1.0}
+  }
+}

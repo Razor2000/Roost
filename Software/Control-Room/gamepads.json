@@ -1,0 +1,11 @@
+{
+  "about": "Known gamepads and their buttons' names (proposal 0100, step 2), so the gamepad test page and Control's Gamepad… dialog say a button's name, not its number. Each pad: its name; match: texts that are all in the name the browser gives it (case ignored), such as its USB vendor and product ids; buttons: the browser's button number -> its name, from the labels on the pad. Any other pad shows numbers.",
+  "pads": [
+    {
+      "name": "Picade Player X",
+      "match": ["16d0", "0ec4"],
+      "buttons": {},
+      "note": "Its buttons' names are the maintainer's to give, from the test page (press each, see its number) and the labels on its panel."
+    }
+  ]
+}

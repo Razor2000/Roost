@@ -1,0 +1,37 @@
+// The Roost's "where everything is" (home.html, proposals 0037 and 0047): a robot's life as a path
+// through the docs, in the order you use them, by the four phases of the shared stages
+// (../stages.json). A robot's own pages are on its project page, under its box in the Roost.
+// Every doc must be a file that's there (test_home.mjs checks). Typed by hand. May carry //
+// comments (Software/jsonc.py, Decision 0029).
+{
+  "about": "The Roost's path through the docs (proposals 0037, 0047). Paths are from the top of the repository.",
+  "steps": [
+    {"name": "Get it working", "phase": "working",
+     "about": "Learn the robot, describe it, zero and calibrate it, and check its moves",
+     "docs": [["Development/Proposals/0002-add-a-robot-step-by-step.md", "Adding a robot"],
+              ["Software/Control-Room/Robot-Probe/README.md", "The probe"],
+              ["Software/robots.py", "A robot's files (robot.json)"]]},
+    {"name": "Use it", "phase": "use",
+     "about": "Dance, route, map and find, with what each variant senses",
+     "docs": [["Mission/Courses.md", "The courses"],
+              ["Software/Mapping/README.md", "The mapper and its results"]]},
+    {"name": "Use it advanced", "phase": "advanced",
+     "about": "Its limits, harder moves, then gripping, carrying or launching something light",
+     "docs": [["Development/Hazard-Log.md", "The hazard log (the grip and the dart launcher)"]]},
+    {"name": "Hand over", "phase": "handover",
+     "about": "ROS 2",
+     "docs": [["Development/Proposals/0032-ros2-jazzy.md", "ROS 2 (not built yet)"]]},
+    {"name": "Variants and add-ons", "phase": "",
+     "about": "New hardware makes a variant, which goes through the stages again where it changes them",
+     "docs": [["Software/Addons/README.md", "The add-ons"],
+              ["Development/Proposals/0048-variants-from-add-ons.md", "Variants (proposal 0048)"]]},
+    {"name": "In every phase", "phase": "",
+     "about": "Simulated where there's a model, filmed where there's a camera (Film this step, on a robot's page)",
+     "docs": [["Software/Simulation/README.md", "The simulations"],
+              ["Mission/Filming.md", "Filming"]]},
+    {"name": "Look back", "phase": "",
+     "about": "What happened, and why",
+     "docs": [["CHANGELOG.md", "The changelog"],
+              ["Development/Decisions/README.md", "The decisions"]]}
+  ]
+}

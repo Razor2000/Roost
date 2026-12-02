@@ -1,0 +1,127 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: this file",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "cwd": "${fileDirname}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Python: this file, with arguments",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "args": "${command:pickArgs}",
+      "cwd": "${fileDirname}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Control Room: serve.py (debug the server)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Software/Control-Room/serve.py",
+      "args": [
+        "8770"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Control Room: open in Edge (debug the JavaScript)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://127.0.0.1:8770/",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Control Room: open in Chrome (debug the JavaScript; macOS, Linux)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:8770/",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Mapping: simulator run (run_sim.py)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Software/Mapping/run_sim.py",
+      "args": [
+        "--variant",
+        "${input:variant}",
+        "--seed",
+        "1"
+      ],
+      "cwd": "${workspaceFolder}/Software/Mapping",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Mapping: robot link with a simulated robot (run_robot.py --sim)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Software/Mapping/run_robot.py",
+      "args": [
+        "--sim",
+        "${input:variant}"
+      ],
+      "cwd": "${workspaceFolder}/Software/Mapping",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Mapping: the real robot (run_robot.py --port)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Software/Mapping/run_robot.py",
+      "args": [
+        "--port",
+        "${input:comPort}"
+      ],
+      "cwd": "${workspaceFolder}/Software/Mapping",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Checks: check_all.py --quick",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Development/check_all.py",
+      "args": [
+        "--quick"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Control Room: server and browser",
+      "configurations": [
+        "Control Room: serve.py (debug the server)",
+        "Control Room: open in Edge (debug the JavaScript)"
+      ],
+      "stopAll": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "variant",
+      "type": "promptString",
+      "description": "The RoboNova's variant (run_sim.py --list): stock, current or gyros-head",
+      "default": "gyros-head"
+    },
+    {
+      "id": "comPort",
+      "type": "promptString",
+      "description": "The robot's serial port: COM5 (Windows), /dev/rfcomm0 or /dev/ttyUSB0 (Linux), /dev/cu.<name> (macOS)",
+      "default": "COM5"
+    }
+  ]
+}

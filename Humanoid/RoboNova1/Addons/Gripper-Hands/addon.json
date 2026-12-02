@@ -1,0 +1,57 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "hitec-grip",
+  "name": "Hitec Robonova grip (one HSR-8498HB per hand)",
+  "type": "grip",
+  "part": "Hitec #138080 (L/R)",
+  "parts": [{"name": "{side} grip", "type": "servo", "axis": "-grips", "length_mm": 42}],
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "servo": 1
+    }
+  },
+  "settings": {
+    "hands": {
+      "list": true,
+      "min": 1,
+      "max": 2,
+      "default": [
+        {
+          "side": "left"
+        }
+      ],
+      "each": {
+        "side": {
+          "default": "left",
+          "choices": [
+            "left",
+            "right"
+          ]
+        }
+      }
+    }
+  },
+  "impact": {
+    "mounts_each": {"side": {"left": {"hand_l": 1}, "right": {"hand_r": 1}}},
+    "per": "hands",
+    "mass_g": 65,
+    "power_ma": 300,
+    "ports": {
+      "servo": 1
+    },
+    "channels_each": {
+      "side": {
+        "left": 9,
+        "right": 15
+      }
+    },
+    "gives": [
+      "grip"
+    ]
+  },
+  "note": "the left grip on channel 9, the right on 15 (not with the dart launcher)"
+}

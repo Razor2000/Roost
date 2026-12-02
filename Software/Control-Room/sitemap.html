@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<!-- The Site map page: the Control Room's Site map tab, also a page of its own. Draws
+     Product/Site-Map.md (every tab, page and dialog, and where the docs are), so the map is written
+     once, in that doc; the diagram of the tabs is drawn from the app's own tab bar (index.html).
+     The drawing is sitemap.js. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Map</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  #doc { max-width:1000px; }
+  #doc h1 { font-size:20px; }
+  #doc h2 { font-size:17px; color:var(--text); margin:24px 0 6px; }
+  #doc h3 { font-size:15px; margin:18px 0 6px; }
+  #doc p { margin:6px 0; }
+  #doc a { color:var(--link); }
+  #doc code { font:12px ui-monospace, monospace; background:var(--sunken); border-radius:4px; padding:0 4px; }
+  #doc pre { background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:8px; overflow:auto; }
+  .wrap { overflow-x:auto; margin:8px 0; }
+  #doc table { border-collapse:collapse; width:100%; font-size:13px; }
+  #doc th, #doc td { border-top:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  #doc th { color:var(--muted); font-weight:500; }
+  a.tablink { font-weight:600; }
+  /* the tab map, drawn from index.html's tab bar */
+  .tabmap { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin:10px 0; }
+  .tabmap .grp { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .tabmap .grp h4 { margin:0 0 2px; font-size:14px; }
+  .tabmap .grp .muted { margin-bottom:8px; }
+  .tabmap .tabs { display:flex; flex-wrap:wrap; gap:6px; }
+  .tabmap .tabs a { border:1px solid var(--primary-line); background:var(--sel); color:var(--text); border-radius:999px;
+                    padding:3px 10px; font-size:13px; text-decoration:none; }
+  .tabmap .tabs a:hover, .tabmap .tabs a:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .tabmap .tabs .shut { border:1px dashed var(--line); color:var(--muted); border-radius:999px; padding:3px 10px; font-size:13px; }
+  .toc { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .toc a { font-size:13px; color:var(--link); border:1px solid var(--line); border-radius:999px; padding:3px 10px; text-decoration:none; }
+</style>
+</head>
+<body class="page">
+<nav id="toc" class="toc" aria-label="Sections"></nav>
+<div id="doc"><div class="loading">Reading the site map…</div></div>
+<p class="muted">Drawn from <a id="src" href="../../Product/Site-Map.md" target="_blank" rel="noopener">Product/Site-Map.md</a>; edit it there.</p>
+<script type="module" src="sitemap.js"></script>
+<script type="module" src="js/howto.js?page=sitemap"></script>
+</body>
+</html>

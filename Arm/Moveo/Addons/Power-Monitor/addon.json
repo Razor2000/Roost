@@ -1,0 +1,26 @@
+// One of Arm/Moveo's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "power-monitor",
+  "name": "A voltage and current monitor on the stepper supply",
+  "type": "other",
+  "part": "INA226 breakout on the 12 V or 24 V supply",
+  "fits": {
+    "kinds": [
+      "arm"
+    ],
+    "needs": {
+      "i2c": 1
+    }
+  },
+  "settings": {},
+  "impact": {
+    "mounts": {"base": 1},
+    "ports": {
+      "i2c": 1
+    },
+    "gives": [
+      "power"
+    ]
+  }
+}

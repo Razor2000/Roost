@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="600" viewBox="0 0 640 600" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Which way the two gyros face (seen from above)</title>
+<desc>The top of the RoboNova's chest seen from above, front at the top. Gyro 1 lies flat on a foam pad on the left shoulder, label up and reading normally, its lead end toward the back: it senses tipping forward and back. Gyro 3 lies flat on the right shoulder, turned 90 degrees clockwise from gyro 1, its lead end toward the head: it senses tipping left and right. As theoddrobot's guide mounts them. A drawing, not to scale.</desc>
+<rect width="640" height="600" fill="#FFFFFF"/>
+
+<!-- front -->
+<path d="M320 62 L320 22" stroke="#2C2C2A" stroke-width="2.5"/>
+<path d="M312 32 L320 18 L328 32 Z" fill="#2C2C2A"/>
+<text x="334" y="40" font-size="13" font-weight="600" fill="#2C2C2A">FRONT of the robot</text>
+
+<!-- arms (shoulder servos) and chest -->
+<rect x="96" y="150" width="44" height="100" rx="5" fill="#5F5E5A"/>
+<rect x="500" y="150" width="44" height="100" rx="5" fill="#5F5E5A"/>
+<rect x="140" y="80" width="360" height="250" rx="12" fill="#EDECE6" stroke="#888780" stroke-width="1"/>
+<text x="136" y="142" text-anchor="end" font-size="12" fill="#5F5E5A">left arm</text>
+<text x="504" y="142" font-size="12" fill="#5F5E5A">right arm</text>
+<text x="320" y="318" text-anchor="middle" font-size="12" fill="#5F5E5A">top of the chest · controller on the back</text>
+
+<!-- head and its turning circle -->
+<circle cx="320" cy="200" r="52" fill="none" stroke="#888780" stroke-width="1" stroke-dasharray="5 4"/>
+<rect x="290" y="170" width="60" height="60" rx="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="320" y="205" text-anchor="middle" font-size="12" fill="#2C2C2A">head</text>
+
+<!-- gyro 1: left shoulder, facing forward, leads to the back -->
+<text x="205" y="112" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">Gyro 1</text>
+<path d="M190 232 L190 296 M220 240 L220 296" stroke="#5F5E5A" stroke-width="6" stroke-linecap="round" fill="none"/>
+<g id="gyro1">
+  <rect x="169" y="162" width="72" height="76" rx="4" fill="#F7F1C9" stroke="#C9BB6A"/>
+  <rect x="175" y="168" width="60" height="62" rx="5" fill="#2C2C2A"/>
+  <rect x="181" y="174" width="48" height="26" rx="2" fill="#D3D1C7"/>
+  <text x="200" y="192" text-anchor="middle" font-size="11" font-weight="700" fill="#2C2C2A">PG-03</text>
+  <circle cx="221" cy="187" r="4" fill="#B08A5A" stroke="#5F5E5A" stroke-width="0.5"/>
+  <circle cx="187" cy="215" r="4" fill="#B08A5A" stroke="#5F5E5A" stroke-width="0.5"/>
+  <circle cx="212" cy="215" r="2.5" fill="#E24B4A"/><circle cx="220" cy="215" r="2.5" fill="#3FA34D"/>
+  <rect x="209" y="230" width="22" height="9" rx="1.5" fill="#888780"/>
+</g>
+<path d="M157 168 L157 232" stroke="#0F8A84" stroke-width="3"/>
+<path d="M150 176 L157 163 L164 176 Z M150 224 L157 237 L164 224 Z" fill="#0F8A84"/>
+
+<!-- gyro 3: right shoulder, the same turned 90 degrees clockwise, leads toward the head -->
+<text x="435" y="112" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">Gyro 3</text>
+<path d="M398 190 L380 190 L380 296 M398 220 L390 220 L390 296" stroke="#5F5E5A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g transform="rotate(90 435 200)">
+  <rect x="399" y="162" width="72" height="76" rx="4" fill="#F7F1C9" stroke="#C9BB6A"/>
+  <rect x="405" y="168" width="60" height="62" rx="5" fill="#2C2C2A"/>
+  <rect x="411" y="174" width="48" height="26" rx="2" fill="#D3D1C7"/>
+  <text x="430" y="192" text-anchor="middle" font-size="11" font-weight="700" fill="#2C2C2A">PG-03</text>
+  <circle cx="451" cy="187" r="4" fill="#B08A5A" stroke="#5F5E5A" stroke-width="0.5"/>
+  <circle cx="417" cy="215" r="4" fill="#B08A5A" stroke="#5F5E5A" stroke-width="0.5"/>
+  <circle cx="442" cy="215" r="2.5" fill="#E24B4A"/><circle cx="450" cy="215" r="2.5" fill="#3FA34D"/>
+  <rect x="439" y="230" width="22" height="9" rx="1.5" fill="#888780"/>
+</g>
+<path d="M403 254 L467 254" stroke="#0F8A84" stroke-width="3"/>
+<path d="M411 247 L398 254 L411 261 Z M459 247 L472 254 L459 261 Z" fill="#0F8A84"/>
+
+<!-- what each does -->
+<text x="40" y="368" font-size="13" font-weight="600" fill="#2C2C2A">Gyro 1, left shoulder: faces forward</text>
+<text x="40" y="386" font-size="12" fill="#444">Lead end to the back. Senses the robot</text>
+<text x="40" y="402" font-size="12" fill="#444">tipping forward and back. AD0 + AD4.</text>
+<text x="340" y="368" font-size="13" font-weight="600" fill="#2C2C2A">Gyro 3, right shoulder: turned 90°</text>
+<text x="340" y="386" font-size="12" fill="#444">Clockwise from gyro 1, lead end to the head.</text>
+<text x="340" y="402" font-size="12" fill="#444">Senses tipping left and right. AD2 + AD6.</text>
+<text x="40" y="426" font-size="12" fill="#444">Both flat and level, label up. Keep the leads clear of the head's circle.</text>
+
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="446" x2="620" y2="446" stroke="#ccc"/>
+  <text x="20" y="466" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 490)"><rect x="2" y="-14" width="26" height="18" rx="3" fill="#2C2C2A"/><rect x="5" y="-11" width="17" height="8" fill="#D3D1C7"/><rect x="17" y="3" width="9" height="4" fill="#888780"/><text x="40" y="0" fill="#444">a PG-03 gyro; its label reads the way it faces</text></g>
+  <g transform="translate(330 490)"><rect x="2" y="-11" width="26" height="12" rx="1.5" fill="#888780"/><text x="40" y="0" fill="#444">its lead end (servo socket and own lead)</text></g>
+  <g transform="translate(20 514)"><line x1="2" y1="-4" x2="28" y2="-4" stroke="#5F5E5A" stroke-width="6" stroke-linecap="round"/><text x="40" y="0" fill="#444">the two leads, down to the controller</text></g>
+  <g transform="translate(330 514)"><rect x="0" y="-15" width="30" height="20" rx="3" fill="#F7F1C9" stroke="#C9BB6A"/><text x="40" y="0" fill="#444">the foam pad it sits on</text></g>
+  <g transform="translate(20 538)"><path d="M4 -4 L26 -4" stroke="#0F8A84" stroke-width="3"/><path d="M8 -9 L1 -4 L8 1 Z M22 -9 L29 -4 L22 1 Z" fill="#0F8A84"/><text x="40" y="0" fill="#444">which way of tipping it senses</text></g>
+  <g transform="translate(330 538)"><rect x="2" y="-14" width="26" height="18" rx="4" fill="#B4B2A9"/><circle cx="15" cy="-5" r="13" fill="none" stroke="#888780" stroke-dasharray="4 3"/><text x="40" y="0" fill="#444">the head, and the circle it turns in</text></g>
+  <g transform="translate(20 562)"><rect x="6" y="-15" width="16" height="20" rx="3" fill="#5F5E5A"/><text x="40" y="0" fill="#444">an arm's shoulder servo</text></g>
+  <g transform="translate(330 562)"><rect x="0" y="-15" width="30" height="20" rx="4" fill="#EDECE6" stroke="#888780"/><text x="40" y="0" fill="#444">the top of the chest</text></g>
+  <g transform="translate(20 586)"><path d="M14 4 L14 -12" stroke="#2C2C2A" stroke-width="2"/><path d="M9 -8 L14 -15 L19 -8 Z" fill="#2C2C2A"/><text x="40" y="0" fill="#444">the robot's front; seen from above, not to scale</text></g>
+</g>
+</svg>

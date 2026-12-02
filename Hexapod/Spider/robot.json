@@ -1,0 +1,19 @@
+{
+  "name": "Spider",
+  "kind": "hexapod",
+  "summary": "series 3's six-legged walker, not built yet",
+  "series": 3,
+  "talks_back": false,
+  "about": "Spider: a hexapod, made by Software/addrobot.py from the hexapod demo robot (Hexapod/Example-Spider), scaled to its size where given: every number in it a guess until measured (the stages measure them).",
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  "controller": {
+    "name": "unknown yet",
+    "about": "drawn and simulated, not yet connected"
+  },
+  "paths": {
+    "variants": "variants.json",
+    "profile": "spider.json",
+    "wiring": "wiring.json",
+    "body": "body.json"
+  }
+}

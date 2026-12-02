@@ -1,0 +1,35 @@
+name: Idea
+description: A small improvement (about an afternoon's work). Bigger ones become a proposal.
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a feature or a big change (days of work, a new page, a new engine, a new kind of robot),
+        write a proposal in `Development/Proposals/` instead, so it's agreed before the work starts.
+        This issue can be its starting point: it'll be linked from the proposal.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What's hard, slow or missing today, and for whom
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd see or do differently
+    validations:
+      required: true
+  - type: input
+    id: robots
+    attributes:
+      label: Robots
+      description: Which robots it's for, or "any"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I looked for it in Product/Features.md, NEXT-STEPS.md and the open proposals (the software's and the robot's)

@@ -1,0 +1,6 @@
+# The forms on GitHub's "New issue" page (Development/Proposals/README.md says what goes where).
+blank_issues_enabled: false
+contact_links:
+  - name: A feature or a big change
+    url: https://github.com/OWNER/REPO/blob/main/Development/Proposals/README.md
+    about: Bigger than an afternoon? Write a proposal in Development/Proposals/ before the work starts.

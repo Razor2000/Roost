@@ -1,0 +1,63 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "esp32-head",
+  "name": "ESP32 sensor head: an IMU and a ToF array or a LiDAR",
+  "type": "controller",
+  "part": "ESP32-S3 + BNO085 + VL53L5CX (or an LD06 LiDAR)",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "uart": 1
+    }
+  },
+  "settings": {
+    "sensor": {
+      "default": "tof",
+      "choices": [
+        "tof",
+        "lidar"
+      ]
+    }
+  },
+  "impact": {
+    "mounts": {"head": 1},
+    "mass_g": 40,
+    "power_ma": 300,
+    "ports": {
+      "uart": 1
+    },
+    "at": {
+      "link": "torso",
+      "point": [
+        0.0,
+        0.0,
+        0.15
+      ]
+    },
+    "blocks": [
+      "roll"
+    ],
+    "gives": [
+      "onboard",
+      "wireless",
+      "heading",
+      "scan",
+      "distance",
+      "tilt"
+    ],
+    "new_program": true,
+    "talks_back": true,
+    "provides": {
+      "ports": {
+        "usb": {"way": "both", "carries": ["programs", "commands", "readings"], "pc": "serial"},
+        "wifi": {"way": "both", "carries": ["commands", "readings", "status"], "pc": "websocket"},
+        "i2c": {"count": 2, "way": "both"}
+      }
+    }
+  },
+  "simulate": {"sensor": {"setting": "sensor", "choose": {"tof": "vl53l5cx", "lidar": "ld06"}}, "heading": "imu"},
+  "note": "the ToF or the LiDAR; a second ToF low down is its own add-on (../Low-ToF/), read on its I2C"
+}

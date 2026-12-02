@@ -1,0 +1,123 @@
+{
+  "about": "Course routines (Mission/Courses.md): lists of library moves. make_routines.py turns them into Routines.bas (each variant's, in Programs/): IR key 1 runs 'easy', key 2 runs 'medium'. With ask = true the robot waits before each move (key 1 = go, key 3 = skip). getup = true: after this move, get up if it's lying down (with a tilt sensor), else just stand.",
+  "routines": {
+    "easy": {
+      "key": 1,
+      "ask": false,
+      "gap_ms": 800,
+      "title": "Wake up and show off",
+      "steps": [
+        {
+          "move": "sit_down_pose",
+          "say": "Sitting"
+        },
+        {
+          "move": "standard_pose",
+          "say": "Stand up"
+        },
+        {
+          "move": "bow_pose",
+          "say": "Bow"
+        },
+        {
+          "move": "standard_pose"
+        },
+        {
+          "move": "hans_up",
+          "say": "Hands up"
+        },
+        {
+          "move": "standard_pose"
+        },
+        {
+          "move": "wave",
+          "say": "Wave"
+        },
+        {
+          "move": "forward_punch",
+          "say": "Punch"
+        },
+        {
+          "move": "standard_pose"
+        },
+        {
+          "move": "shoulder_shrug_fwd",
+          "say": "Shrug"
+        },
+        {
+          "move": "hip_gyrationsl",
+          "say": "Hip circles"
+        },
+        {
+          "move": "sit_down_pose",
+          "say": "Sit down"
+        },
+        {
+          "move": "standard_pose",
+          "say": "Stand up"
+        },
+        {
+          "move": "dance_victory",
+          "say": "Victory dance"
+        }
+      ]
+    },
+    "medium": {
+      "key": 2,
+      "ask": true,
+      "gap_ms": 500,
+      "title": "Gymnastics mat",
+      "steps": [
+        {
+          "move": "walk_confident",
+          "say": "Confident walk"
+        },
+        {
+          "move": "walk_goose",
+          "say": "Goose step"
+        },
+        {
+          "move": "walk_hesitant",
+          "say": "Nervous walk"
+        },
+        {
+          "move": "dance_robot",
+          "say": "Robot dance"
+        },
+        {
+          "move": "standard_pose"
+        },
+        {
+          "move": "right_attack",
+          "say": "Kick right",
+          "getup": true
+        },
+        {
+          "move": "left_attack",
+          "say": "Kick left",
+          "getup": true
+        },
+        {
+          "move": "forward_tumbling",
+          "say": "Forward roll",
+          "getup": true
+        },
+        {
+          "move": "left_tumbling",
+          "say": "Side roll",
+          "getup": true
+        },
+        {
+          "move": "handstanding",
+          "say": "Handstand",
+          "getup": true
+        },
+        {
+          "move": "pushup",
+          "say": "Push-ups",
+          "getup": true
+        }
+      ]
+    }
+  }
+}

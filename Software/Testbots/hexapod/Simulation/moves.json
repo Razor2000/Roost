@@ -1,0 +1,1184 @@
+{
+ "about": "A hexapod's basic moves, designed by Software/Simulation/moves/hexapod_moves.py (proposal 0082) from its block model and joint map: GENERATED, never edited by hand (change the drawing or the maker, and make it again). Each frame's centre of mass is checked inside its feet that are down (support.py); the physics check across its variants is scheduled on the Experiments tab.",
+ "robot": "Software/Testbots/hexapod",
+ "step_mm": 30.0,
+ "moves": [
+  {
+   "name": "standard_pose",
+   "aliases": [],
+   "origin": "project",
+   "source": "hexapod_moves.py (proposal 0082), on the block model",
+   "used_by": [],
+   "start": "any",
+   "end": "standard",
+   "floor": false,
+   "sets_trigger": false,
+   "check": {
+    "result": "ok",
+    "worst_margin_mm": 63.2
+   },
+   "status": "simulated",
+   "robot_tested": null,
+   "notes": "",
+   "auto_notes": "Stands, its belly about 4 cm up.",
+   "needs": [],
+   "contacts": [],
+   "variants": {
+    "stock": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "ok": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "good": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    }
+   },
+   "frames": [
+    {
+     "speed": 6,
+     "servos": [
+      90.6,
+      139.5,
+      58.9,
+      109.4,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      55.0,
+      142.4,
+      76.0,
+      145.0,
+      142.4,
+      76.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sit",
+   "aliases": [],
+   "origin": "project",
+   "source": "hexapod_moves.py (proposal 0082), on the block model",
+   "used_by": [],
+   "start": "any",
+   "end": "sitting",
+   "floor": false,
+   "sets_trigger": false,
+   "check": {
+    "result": "ok",
+    "worst_margin_mm": 61.9
+   },
+   "status": "simulated",
+   "robot_tested": null,
+   "notes": "",
+   "auto_notes": "Lowers its body 30 mm onto the desk, its feet where they stand.",
+   "needs": [],
+   "contacts": [],
+   "variants": {
+    "stock": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "ok": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "good": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    }
+   },
+   "frames": [
+    {
+     "speed": 4,
+     "servos": [
+      79.8,
+      179.8,
+      41.8,
+      120.2,
+      179.8,
+      41.8,
+      56.3,
+      178.7,
+      46.1,
+      143.7,
+      178.7,
+      46.1,
+      45.9,
+      174.0,
+      62.2,
+      154.1,
+      174.0,
+      62.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "forward_walk",
+   "aliases": [],
+   "origin": "project",
+   "source": "hexapod_moves.py (proposal 0082), on the block model",
+   "used_by": [],
+   "start": "standard",
+   "end": "standard",
+   "floor": false,
+   "sets_trigger": false,
+   "check": {
+    "result": "ok",
+    "worst_margin_mm": 19.5
+   },
+   "status": "simulated",
+   "robot_tested": null,
+   "notes": "",
+   "auto_notes": "A tripod gait: two steps forward of 30 mm, three feet always down.",
+   "needs": [],
+   "contacts": [],
+   "variants": {
+    "stock": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "ok": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "good": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    }
+   },
+   "frames": [
+    {
+     "speed": 6,
+     "servos": [
+      96.7,
+      164.9,
+      48.5,
+      122.6,
+      139.7,
+      59.3,
+      59.2,
+      142.1,
+      67.8,
+      131.3,
+      164.7,
+      46.2,
+      51.5,
+      164.7,
+      56.2,
+      146.3,
+      141.0,
+      87.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      105.1,
+      140.4,
+      61.1,
+      122.6,
+      139.7,
+      59.3,
+      59.2,
+      142.1,
+      67.8,
+      122.6,
+      139.6,
+      59.2,
+      59.2,
+      142.1,
+      67.8,
+      146.3,
+      141.0,
+      87.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      77.4,
+      139.7,
+      59.3,
+      103.3,
+      164.9,
+      48.5,
+      68.7,
+      164.7,
+      46.2,
+      140.8,
+      142.1,
+      67.8,
+      53.7,
+      141.0,
+      87.0,
+      148.5,
+      164.7,
+      56.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      77.4,
+      139.7,
+      59.3,
+      94.9,
+      140.4,
+      61.1,
+      77.4,
+      139.6,
+      59.2,
+      140.8,
+      142.1,
+      67.8,
+      53.7,
+      141.0,
+      87.0,
+      140.8,
+      142.1,
+      67.8
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      82.0,
+      164.7,
+      45.8,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      141.6,
+      164.9,
+      49.8,
+      47.7,
+      163.4,
+      65.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      55.0,
+      142.4,
+      76.0,
+      145.0,
+      142.4,
+      76.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "backward_walk",
+   "aliases": [],
+   "origin": "project",
+   "source": "hexapod_moves.py (proposal 0082), on the block model",
+   "used_by": [],
+   "start": "standard",
+   "end": "standard",
+   "floor": false,
+   "sets_trigger": false,
+   "check": {
+    "result": "ok",
+    "worst_margin_mm": 19.2
+   },
+   "status": "simulated",
+   "robot_tested": null,
+   "notes": "",
+   "auto_notes": "A tripod gait: two steps back of 30 mm.",
+   "needs": [],
+   "contacts": [],
+   "variants": {
+    "stock": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "ok": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "good": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    }
+   },
+   "frames": [
+    {
+     "speed": 6,
+     "servos": [
+      105.1,
+      140.4,
+      61.1,
+      131.2,
+      164.7,
+      46.3,
+      51.4,
+      164.7,
+      56.2,
+      122.6,
+      139.6,
+      59.2,
+      59.2,
+      142.1,
+      67.8,
+      153.2,
+      160.8,
+      76.5
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      105.1,
+      140.4,
+      61.1,
+      122.6,
+      139.7,
+      59.3,
+      59.2,
+      142.1,
+      67.8,
+      122.6,
+      139.6,
+      59.2,
+      59.2,
+      142.1,
+      67.8,
+      146.3,
+      141.0,
+      87.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      68.8,
+      164.7,
+      46.3,
+      94.9,
+      140.4,
+      61.1,
+      77.4,
+      139.6,
+      59.2,
+      148.6,
+      164.7,
+      56.2,
+      46.8,
+      160.8,
+      76.5,
+      140.8,
+      142.1,
+      67.8
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      77.4,
+      139.7,
+      59.3,
+      94.9,
+      140.4,
+      61.1,
+      77.4,
+      139.6,
+      59.2,
+      140.8,
+      142.1,
+      67.8,
+      53.7,
+      141.0,
+      87.0,
+      140.8,
+      142.1,
+      67.8
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      118.0,
+      164.7,
+      45.8,
+      58.4,
+      164.9,
+      49.8,
+      133.3,
+      140.8,
+      62.2,
+      55.0,
+      142.4,
+      76.0,
+      152.3,
+      163.4,
+      65.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      55.0,
+      142.4,
+      76.0,
+      145.0,
+      142.4,
+      76.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "left_turn",
+   "aliases": [],
+   "origin": "project",
+   "source": "hexapod_moves.py (proposal 0082), on the block model",
+   "used_by": [],
+   "start": "standard",
+   "end": "standard",
+   "floor": false,
+   "sets_trigger": false,
+   "check": {
+    "result": "ok",
+    "worst_margin_mm": 31.8
+   },
+   "status": "simulated",
+   "robot_tested": null,
+   "notes": "",
+   "auto_notes": "The tripod gait turning to its left on the spot, 24 degrees.",
+   "needs": [],
+   "contacts": [],
+   "variants": {
+    "stock": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "ok": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "good": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    }
+   },
+   "frames": [
+    {
+     "speed": 6,
+     "servos": [
+      88.8,
+      164.2,
+      43.2,
+      102.1,
+      138.3,
+      56.7,
+      58.4,
+      141.2,
+      63.7,
+      149.7,
+      164.9,
+      51.5,
+      57.2,
+      163.2,
+      66.6,
+      135.6,
+      142.3,
+      77.4
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      97.9,
+      138.3,
+      56.7,
+      102.1,
+      138.3,
+      56.7,
+      58.4,
+      141.2,
+      63.7,
+      141.6,
+      141.2,
+      63.7,
+      64.4,
+      142.3,
+      77.4,
+      135.6,
+      142.3,
+      77.4
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      84.3,
+      140.6,
+      61.5,
+      124.1,
+      164.9,
+      48.9,
+      67.1,
+      164.9,
+      48.7,
+      124.5,
+      140.5,
+      61.3,
+      45.7,
+      142.4,
+      75.2,
+      161.5,
+      163.6,
+      64.3
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      84.3,
+      140.6,
+      61.5,
+      115.7,
+      140.6,
+      61.5,
+      75.5,
+      140.5,
+      61.3,
+      124.5,
+      140.5,
+      61.3,
+      45.7,
+      142.4,
+      75.2,
+      154.3,
+      142.4,
+      75.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      82.0,
+      164.7,
+      45.8,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      141.6,
+      164.9,
+      49.8,
+      47.7,
+      163.4,
+      65.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      55.0,
+      142.4,
+      76.0,
+      145.0,
+      142.4,
+      76.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "right_turn",
+   "aliases": [],
+   "origin": "project",
+   "source": "hexapod_moves.py (proposal 0082), on the block model",
+   "used_by": [],
+   "start": "standard",
+   "end": "standard",
+   "floor": false,
+   "sets_trigger": false,
+   "check": {
+    "result": "ok",
+    "worst_margin_mm": 31.8
+   },
+   "status": "simulated",
+   "robot_tested": null,
+   "notes": "",
+   "auto_notes": "The tripod gait turning to its right on the spot, 24 degrees.",
+   "needs": [],
+   "contacts": [],
+   "variants": {
+    "stock": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "ok": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "good": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    }
+   },
+   "frames": [
+    {
+     "speed": 6,
+     "servos": [
+      75.9,
+      164.9,
+      48.9,
+      115.7,
+      140.6,
+      61.5,
+      75.5,
+      140.5,
+      61.3,
+      132.9,
+      164.9,
+      48.7,
+      38.5,
+      163.6,
+      64.3,
+      154.3,
+      142.4,
+      75.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      84.3,
+      140.6,
+      61.5,
+      115.7,
+      140.6,
+      61.5,
+      75.5,
+      140.5,
+      61.3,
+      124.5,
+      140.5,
+      61.3,
+      45.7,
+      142.4,
+      75.2,
+      154.3,
+      142.4,
+      75.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      97.9,
+      138.3,
+      56.7,
+      111.2,
+      164.2,
+      43.2,
+      50.3,
+      164.9,
+      51.5,
+      141.6,
+      141.2,
+      63.7,
+      64.4,
+      142.3,
+      77.4,
+      142.8,
+      163.2,
+      66.6
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      97.9,
+      138.3,
+      56.7,
+      102.1,
+      138.3,
+      56.7,
+      58.4,
+      141.2,
+      63.7,
+      141.6,
+      141.2,
+      63.7,
+      64.4,
+      142.3,
+      77.4,
+      135.6,
+      142.3,
+      77.4
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      82.0,
+      164.7,
+      45.8,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      141.6,
+      164.9,
+      49.8,
+      47.7,
+      163.4,
+      65.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      55.0,
+      142.4,
+      76.0,
+      145.0,
+      142.4,
+      76.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wave_walk",
+   "aliases": [],
+   "origin": "project",
+   "source": "hexapod_moves.py (proposal 0082), on the block model",
+   "used_by": [],
+   "start": "standard",
+   "end": "standard",
+   "floor": false,
+   "sets_trigger": false,
+   "check": {
+    "result": "ok",
+    "worst_margin_mm": 25.2
+   },
+   "status": "simulated",
+   "robot_tested": null,
+   "notes": "",
+   "auto_notes": "One leg at a time, back to front on each side, a step of 30 mm; then the body pushed forward. Five feet always down: the slowest, steadiest gait.",
+   "needs": [],
+   "contacts": [],
+   "variants": {
+    "stock": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "ok": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    },
+    "good": {
+     "valid": true,
+     "why": [],
+     "warn": []
+    }
+   },
+   "frames": [
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      51.5,
+      164.7,
+      56.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      66.7,
+      140.8,
+      62.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      68.7,
+      164.7,
+      46.2,
+      133.3,
+      140.8,
+      62.2,
+      66.7,
+      140.8,
+      62.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      90.7,
+      139.5,
+      58.9,
+      133.3,
+      140.8,
+      62.2,
+      66.7,
+      140.8,
+      62.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      96.7,
+      164.9,
+      48.5,
+      109.3,
+      139.5,
+      58.9,
+      90.7,
+      139.5,
+      58.9,
+      133.3,
+      140.8,
+      62.2,
+      66.7,
+      140.8,
+      62.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      119.4,
+      141.8,
+      65.9,
+      109.3,
+      139.5,
+      58.9,
+      90.7,
+      139.5,
+      58.9,
+      133.3,
+      140.8,
+      62.2,
+      66.7,
+      140.8,
+      62.2,
+      145.0,
+      142.4,
+      76.0
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      119.4,
+      141.8,
+      65.9,
+      109.3,
+      139.5,
+      58.9,
+      90.7,
+      139.5,
+      58.9,
+      133.3,
+      140.8,
+      62.2,
+      66.7,
+      140.8,
+      62.2,
+      148.5,
+      164.7,
+      56.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      119.4,
+      141.8,
+      65.9,
+      109.3,
+      139.5,
+      58.9,
+      90.7,
+      139.5,
+      58.9,
+      133.3,
+      140.8,
+      62.2,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      119.4,
+      141.8,
+      65.9,
+      109.3,
+      139.5,
+      58.9,
+      90.7,
+      139.5,
+      58.9,
+      131.3,
+      164.7,
+      46.2,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      119.4,
+      141.8,
+      65.9,
+      109.3,
+      139.5,
+      58.9,
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      119.4,
+      141.8,
+      65.9,
+      103.3,
+      164.9,
+      48.5,
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2
+     ]
+    },
+    {
+     "speed": 6,
+     "servos": [
+      119.4,
+      141.8,
+      65.9,
+      80.6,
+      141.8,
+      65.9,
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2
+     ]
+    },
+    {
+     "speed": 4,
+     "servos": [
+      90.7,
+      139.5,
+      58.9,
+      109.3,
+      139.5,
+      58.9,
+      66.7,
+      140.8,
+      62.2,
+      133.3,
+      140.8,
+      62.2,
+      55.0,
+      142.4,
+      76.0,
+      145.0,
+      142.4,
+      76.0
+     ]
+    }
+   ]
+  }
+ ]
+}

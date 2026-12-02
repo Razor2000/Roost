@@ -1,0 +1,102 @@
+{
+  "about": "Walk styles: each is the library's forward_walk with its keyframes reshaped. Every value scales how far that joint group moves away from the walk's ready pose (1 = the normal walk): stride = hip and ankle pitch (step length), lift = knee bend (0 = stiff straight leg), sway = hip and ankle roll (side-to-side), swing = shoulder pitch (arm swing). speed scales SPEED; pause_ms is a stop after each step; arms adds a fixed offset to arm servos (channel: change) for the whole walk. build_library.py makes each a library move walk_<name> and balance-checks it. Edit here, then run build_library.py and gen_bas.py. Note from the balance check: the side-to-side sway is what carries the weight over the standing foot, so styles with less sway than the normal walk tip over.",
+  "styles": {
+    "slow": {
+      "mood": "careful",
+      "stride": 0.9,
+      "lift": 1.0,
+      "sway": 1.0,
+      "swing": 0.6,
+      "speed": 0.5,
+      "pause_ms": 0,
+      "arms": {}
+    },
+    "fast": {
+      "mood": "in a hurry",
+      "stride": 1.0,
+      "lift": 1.0,
+      "sway": 0.9,
+      "swing": 1.4,
+      "speed": 1.5,
+      "pause_ms": 0,
+      "arms": {}
+    },
+    "confident": {
+      "mood": "confident",
+      "stride": 1.15,
+      "lift": 1.0,
+      "sway": 1.0,
+      "swing": 1.6,
+      "speed": 1.1,
+      "pause_ms": 0,
+      "arms": {
+        "7": -5,
+        "13": -5
+      }
+    },
+    "cool": {
+      "mood": "cool mover",
+      "stride": 1.0,
+      "lift": 0.9,
+      "sway": 1.15,
+      "swing": 2.0,
+      "speed": 0.8,
+      "pause_ms": 120,
+      "arms": {
+        "8": 15,
+        "14": 15
+      }
+    },
+    "goose": {
+      "mood": "proud",
+      "stride": 1.0,
+      "lift": 0.6,
+      "sway": 1.0,
+      "swing": 2.0,
+      "speed": 0.8,
+      "pause_ms": 0,
+      "arms": {}
+    },
+    "hesitant": {
+      "mood": "nervous",
+      "stride": 0.6,
+      "lift": 0.8,
+      "sway": 0.8,
+      "swing": 0.3,
+      "speed": 0.7,
+      "pause_ms": 450,
+      "arms": {
+        "8": 20,
+        "14": 20
+      }
+    },
+    "tired": {
+      "mood": "tired",
+      "stride": 0.85,
+      "lift": 0.8,
+      "sway": 1.0,
+      "swing": 0.4,
+      "speed": 0.6,
+      "pause_ms": 200,
+      "arms": {
+        "7": 5,
+        "13": 5
+      }
+    },
+    "sneaky": {
+      "mood": "sneaky",
+      "stride": 0.8,
+      "lift": 1.1,
+      "sway": 1.0,
+      "swing": 0.2,
+      "speed": 0.6,
+      "pause_ms": 250,
+      "arms": {
+        "6": 20,
+        "8": 30,
+        "12": 20,
+        "14": 30
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+// One of the RoboZak's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Found in photos 114 and 117: Hitec HFS-RU01, FM 27 MHz, single conversion. Its 3-wire lead (yellow, red, black)
+// is in the third column from the left of the MR-C3024's top-left header (photo 114, the maintainer, 2026-12-01):
+// PWM2 by Hitec's connector map. Weight, current and how it works from Robot Store (HK)'s listing
+// (http://www.robotstorehk.com/drrobot/humanoid.html, read 2026-12-01): 10 g, 4.8-6.0 V, under 25 mA at 5 V.
+{
+  "id": "zak-rf-receiver",
+  "name": "Hitec HFS-RU01 radio receiver (27 MHz), beside the head",
+  "type": "other",
+  "part": "Hitec HFS-RU01 UART receiver, FM 27 MHz, with the Zebra 4FM transmitter",
+  "about": "The radio remote: the Zebra 4FM transmitter's sticks, in combinations, send RoboNova remote codes, which it passes to the controller as serial at 9600 baud on one signal wire. Hitec made it to plug into the ETX port or the radio port; here it's in the third column of the top-left header (PWM2 by the connector map), counted as one of the controller's digital inputs (the shared port list has no PWM kind)",
+  "fits": {"kinds": ["humanoid"], "needs": {"digital_in": 1}},
+  "impact": {
+    "mounts": {"shoulder_l": 1},
+    "mass_g": 10,
+    "power_ma": 25,
+    "ports": {"digital_in": 1}
+  },
+  "simulate": null,
+  "note": "turn the transmitter on with both sticks centred before powering the robot (the listing). Its 3.5 mm jack lead probably fits the controller's 3.5 mm serial jack (photos 116, 121), Hitec's other way in. It sends the remote's codes, so a program likely reads it as it reads the IR remote (REMOCON), not yet tried. Its crystal (the 27 MHz channel) must match the transmitter's"
+}

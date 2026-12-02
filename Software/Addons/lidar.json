@@ -1,0 +1,31 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "lidar",
+  "name": "A LiDAR: a distance all round, many times a second",
+  "type": "scan",
+  "part": "generic",
+  "settings": {
+    "height_m": {
+          "about": "set only where it isn't at its mount's height (the mount gives it otherwise: proposal 0091)",
+      "min": 0,
+      "max": 3,
+      "unit": "m"
+    }
+  },
+  "impact": {
+    "at": {"above_mount": [0, 0, 0.02]},
+    "mounts": {"humanoid": {"head": 1}, "car": {"roof": 1}, "arm": {"base": 1}, "hexapod": {"top": 1}, "quadcopter": {"top": 1}},
+    "mass_g": 190,
+    "power_ma": 500,
+    "ports": {
+      "uart": 1
+    },
+    "gives": [
+      "scan",
+      "distance"
+    ],
+    "new_program": true
+  },
+  "simulate": {"sensor": "ld06"}
+}

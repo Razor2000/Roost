@@ -1,0 +1,32 @@
+// One of Arm/Thor's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "wrist-imu",
+  "name": "An IMU on the wrist",
+  "type": "heading",
+  "part": "Bosch BNO055 breakout",
+  "fits": {
+    "kinds": [
+      "arm"
+    ],
+    "needs": {
+      "i2c": 1
+    }
+  },
+  "settings": {},
+  "simulate": {"heading": "imu"},
+  "impact": {
+    "mounts": {"wrist": 1},
+    "mass_g": 5,
+    "power_ma": 12,
+    "ports": {
+      "i2c": 1
+    },
+    "gives": [
+      "heading",
+      "tilt"
+    ],
+    "new_program": true
+  },
+  "note": "which way the tool really points"
+}

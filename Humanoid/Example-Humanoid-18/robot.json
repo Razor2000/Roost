@@ -1,0 +1,50 @@
+// An EXAMPLE robot: no real robot, only a profile the mapper and the simulator can use, and the
+// probe's demo robot. Every kind of robot has one (proposal 0001), so a real robot of this kind is
+// added by copying this folder (proposal 0002). Software/robots.py reads this file.
+{
+  "name": "Example humanoid, 18 servos (a biped with hip yaw)",
+  "kind": "humanoid",
+  "summary": "about 31 cm tall, 18 servos: hip yaw, so it turns on the spot",
+  "example": true,
+  "talks_back": true,
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  "controller": {
+    "name": "a 24-channel servo controller",
+    "about": "typical: change it to your board's",
+    "channels": [0, 23],
+    "ports": {
+      "uart": {"label": "TX/RX", "way": "both", "carries": ["commands", "readings", "status"], "pc": "serial", "baud": 9600, "bauds": [9600, 115200]},
+      "analog_in": {"count": 8, "names": ["AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7"], "way": "in", "carries": ["readings"]},
+      "i2c": {"way": "both", "carries": ["readings"]},
+      "buzzer": {"way": "out", "carries": ["status"], "built_in": true, "pc": "microphone"},
+      "program": {"way": "in", "carries": ["programs"], "built_in": true, "pc": "native tool"}
+    }
+  },
+  "power": {"pack": "6 V NiMH, 5 cells", "supply_ma": 3000},
+  "about": "An example humanoid: a small biped about 31 cm tall with 18 servos, 6 in each leg (a hip yaw servo at the top of each, so it turns on the spot) and 3 in each arm: the 16-servo example (../Example-Humanoid/) with hip yaw, as a RoboNova-1 with SwivelHips. Its numbers are guesses for a robot of your own, not measured. It stands in for a new 18-servo humanoid, until one has a folder of its own.",
+  // Where each mount is, for the weights (proposal 0091 step 4, Software/Simulation/physics/weights.py): a link of the block URDF and a
+  // point in its frame (metres: x right, y forward, z up). The block model weighs only the stock robot: nothing is in it.
+  "mounts_at": {
+    "head": {"link": "torso", "point": [0, 0, 0.06]},
+    "inside": {"link": "torso", "point": [0, 0, 0.02]},
+    "back": {"link": "torso", "point": [0, -0.04, 0]},
+    "battery": {"link": "torso"},
+    "hand_r": {"link": "right_hand"}
+  },
+  "paths": {
+    "gamepad": "gamepad.json",
+    "variants": "variants.json",
+    "profile": "humanoid-example-18.json",
+    "wiring": "wiring.json",
+    "body": "body.json",
+    "urdf": "Simulation/example-humanoid.urdf",
+    "joint_map": "Simulation/joint_map.csv",
+    "library": "Simulation/moves.json",
+    "balance_check": "../../Software/Simulation/moves/balance.py",
+    "physics_results": "Simulation"
+  },
+  "standard_pose": [100.0, 75.9, 145.0, 94.1, 100.0, 100.0, 100.0, 100.0, 100.0, 100, 100, 100, 100.0, 100.0, 100.0, 100, 100, 100, 100.0, 75.9, 145.0, 94.1, 100.0, 100.0],
+  "servo": {"values": [10, 190], "centre": 100, "top_deg_s": 300.0, "torque_nm": 0.980665, "velocity_rad_s": 5.235987755982989, "note": "The RoboNova's HSR-8498HB (10 kg.cm at 6 V, 0.20 s / 60 deg), as a typical standard hobby servo: a GUESS for a new humanoid until its servos are named (Bring-up). Values 10-190, 100 = centre; a move's SPEED moves at top_deg_s x speed / 15."},
+  "physics": {"torque_nm": 0.98, "kp": 6.0, "armature": 0.005, "damping": 0.1, "loaded": 1.5, "feet": ["left_foot", "right_foot"], "note": "The RoboNova's physics numbers (Humanoid/RoboNova1/robot.json), GUESSES for a new humanoid: torque_nm the servos' strength; kp N.m per radian; armature the motor's inertia through the gearbox (kg.m2); damping gear friction (N.m.s/rad); loaded how many times slower than the SPEED rule a servo carrying the robot moves; feet the block URDF's links it stands on."},
+  "electrics": {"servo": {"stall_a_at_6v": 1.2, "stall_a_at_7v4": 1.48, "idle_a": 0.1, "running_a": 0.25}, "electronics_a": 0.06, "batteries": {"nimh": {"name": "stock NiMH, 5 cells", "volts": 6.0, "ohms": 0.25, "mah": 1000, "warn_v": 5.8, "stop_v": 5.5}, "lifepo4": {"name": "LiFePO4, 2 cells", "volts": 6.6, "ohms": 0.05, "mah": 2200, "warn_v": 6.2, "stop_v": 6.0}}, "battery_addon": {"battery": "lifepo4"}, "default_battery": "nimh", "note": "The RoboNova's estimates (its robot.json electrics) as a typical small humanoid's, for the physics HUD: GUESSES until Power measures them. The generic better battery (the battery add-on) is the LiFePO4."}
+}

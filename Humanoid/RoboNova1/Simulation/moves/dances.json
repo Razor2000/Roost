@@ -1,0 +1,59 @@
+{
+  "about": "Dances: each becomes one library move, dance_<name>, balance-checked as a whole by build_library.py. A dance is a list of beats. A beat is either {\"move\": library move} or a pose: \"legs\" = \"centre\" (standard stance), \"lean_left\" or \"lean_right\" (weight over that foot: the walk's ready pose and its mirror), and \"L\" / \"R\" = [shoulder pitch, shoulder roll, elbow] for that arm (100 = centre; roll 30 = arm down by the side, 100 = straight out sideways, 165 = up; pitch above 100 = forward; null = leave it). Plus speed (1-15) and hold_ms. \"repeat\" repeats a list of beats. Every dance ends back in the standard pose.",
+  "dances": {
+    "robot": {
+      "mood": "the robot: stiff, snappy, with pops and freezes",
+      "beats": [
+        {"legs": "centre", "L": [100, 100, 80], "R": [100, 100, 80], "speed": 15, "hold_ms": 300},
+        {"repeat": 2, "beats": [
+          {"L": [160, 100, 80], "R": [40, 100, 80], "speed": 15, "hold_ms": 250},
+          {"L": [40, 100, 80], "R": [160, 100, 80], "speed": 15, "hold_ms": 250},
+          {"L": [170, 30, 80], "R": [170, 30, 80], "speed": 15, "hold_ms": 300},
+          {"L": [100, 30, 80], "R": [100, 30, 80], "speed": 15, "hold_ms": 200}
+        ]},
+        {"L": [100, 165, 80], "R": [100, 30, 80], "speed": 15, "hold_ms": 300},
+        {"L": [100, 30, 80], "R": [100, 165, 80], "speed": 15, "hold_ms": 300}
+      ]
+    },
+    "disco": {
+      "mood": "disco: point up, point down, hips side to side",
+      "beats": [
+        {"repeat": 3, "beats": [
+          {"legs": "lean_right", "R": [150, 150, 80], "L": [100, 30, 40], "speed": 10, "hold_ms": 300},
+          {"legs": "centre", "R": [60, 60, 80], "L": [100, 30, 40], "speed": 10, "hold_ms": 200},
+          {"legs": "lean_left", "L": [150, 150, 80], "R": [100, 30, 40], "speed": 10, "hold_ms": 300},
+          {"legs": "centre", "L": [60, 60, 80], "R": [100, 30, 40], "speed": 10, "hold_ms": 200}
+        ]}
+      ]
+    },
+    "sway": {
+      "mood": "slow sway with arms in the air",
+      "beats": [
+        {"legs": "centre", "L": [100, 160, 80], "R": [100, 160, 80], "speed": 6, "hold_ms": 200},
+        {"repeat": 3, "beats": [
+          {"legs": "lean_left", "speed": 5, "hold_ms": 200},
+          {"legs": "lean_right", "speed": 5, "hold_ms": 200}
+        ]},
+        {"legs": "centre", "speed": 6}
+      ]
+    },
+    "party": {
+      "mood": "party: a medley of the library's own moves",
+      "beats": [
+        {"move": "wave"}, {"move": "hip_gyrationsl"}, {"move": "shoulder_shrug_fwd"},
+        {"move": "hip_gyrationsr"}, {"move": "rapid_cong"}
+      ]
+    },
+    "victory": {
+      "mood": "victory: hands up, fist pumps, a bow",
+      "beats": [
+        {"move": "hans_up"},
+        {"repeat": 3, "beats": [
+          {"legs": "centre", "L": [100, 170, 80], "R": [100, 170, 80], "speed": 13, "hold_ms": 100},
+          {"L": [100, 120, 80], "R": [100, 120, 80], "speed": 13, "hold_ms": 100}
+        ]},
+        {"move": "bow_pose"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+GA0, 		GA1, 		GA2, 		GA3, 		GA4, 		GA5, 	GA6 = all
+left foot,	left ankle,	left knee	left thigh	left waist
+GB0, 		GB1, 		GB2, 		GB3, 		GB4, 		GB5, 	GB6 = all
+left sholder	left elbow	left wrist
+GC0, 		GC1, 		GC2, 		GC3, 		GC4, 		GC5, 	GC6 = all
+right sholder	right elbow	right wrist
+GD0, 		GD1, 		GD2, 		GD3, 		GD4, 		GD5, 	GD6 = all
+right foot,	right ankle,	right knee	right thigh	right waist

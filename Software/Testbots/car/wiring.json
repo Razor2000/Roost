@@ -1,0 +1,13 @@
+{
+  "about": "Which channel and AD port each part of this car is on (the outline parts in Software/Control-Room/Robot-Probe/outlines.js). An EXAMPLE: the probe's demo robot is wired this way; for a real one, set it in the Control Room (the robot's ✎, or Probe).",
+  "servos": {
+    "steering": 0,
+    "drive motor": 1
+  },
+  "sensors": {
+    "front distance sensor": 0,
+    "back distance sensor": 1,
+    "left distance sensor": 2,
+    "right distance sensor": 3
+  }
+}

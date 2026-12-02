@@ -1,0 +1,5 @@
+{
+  "about": "The test robot's move library (names only: it is never simulated).",
+  "moves": [{"name": "forward_walk", "frames": []}, {"name": "left_turn", "frames": []}, {"name": "right_turn", "frames": []},
+            {"name": "forward_standup", "frames": []}, {"name": "backward_standup", "frames": []}, {"name": "jump_forward", "frames": []}]
+}

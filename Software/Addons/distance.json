@@ -1,0 +1,57 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "distance",
+  "name": "A distance sensor (sonar, IR or ToF), one or more, each pointing its own way",
+  "type": "distance",
+  "part": "generic",
+  "parts": [{"name": "distance sensor", "type": "sensor"}],
+  "settings": {
+    "sensors": {
+      "list": true,
+      "min": 1,
+      "max": 8,
+      "default": [
+        {
+          "direction_deg": 0
+        }
+      ],
+      "each": {
+        "direction_deg": {
+          "default": 0,
+          "min": -180,
+          "max": 180,
+          "unit": "°"
+        },
+        "height_m": {
+          "about": "set only where it isn't at its mount's height (the mount gives it otherwise: proposal 0091)",
+          "min": 0,
+          "max": 3,
+          "unit": "m"
+        },
+        "kind": {
+          "default": "sonar",
+          "choices": [
+            "sonar",
+            "ir",
+            "tof",
+            "laser"
+          ]
+        }
+      }
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"chest": 1}, "car": {"bumper_front": 1}, "arm": {"wrist": 1}, "hexapod": {"front": 1}, "quadcopter": {"front": 1}},
+    "per": "sensors",
+    "mass_g": 5,
+    "power_ma": 3,
+    "ports": {
+      "analog_in": 1
+    },
+    "gives": [
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": {"setting": "kind", "choose": {"sonar": "maxsonar-ez1", "ir": "sharp-gp2y0a02", "tof": "vl53l5cx", "laser": "tfmini"}}, "per": "sensors"}
+}

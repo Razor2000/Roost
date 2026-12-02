@@ -1,0 +1,7 @@
+{
+  "name": "BCN3D Moveo",
+  "kind": "arm",
+  "maps": false,
+  "about": "The Moveo's profile for the Control Room: it's listed with its folder (Probe draws an arm, the Program tab shows its firmware record), but an arm doesn't drive round an arena, so it's never mapped or put in an experiment (\"maps\": false). Its basic moves are a joint-angle library (moves.json, checked by ../../Software/Arm/), not mapping moves, so none are listed here; the G-code driver that sends them (and jogs each axis from Direct control) is still to come (../../NEXT-STEPS.md).",
+  "moves": {}
+}

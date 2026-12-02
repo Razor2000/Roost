@@ -1,0 +1,27 @@
+// The RoboNova's commands (proposal 0080, step E2): one list, shared by its programs. Each command takes a
+// letter on a live link (the letters dialect: Software/Links/dialects/letters.md) and/or a key on the IR remote
+// (REMOCON's number), and either plays a library move ("move") or does what the program's own cmd_<name>
+// routine does ("does": its words). Software/Programming/robobasic/maker.py makes hear_command and do_command
+// from it for a variant: a move only where the move library says the variant can do it, a "does" only where
+// the program has its routine. Named in robot.json "paths": "commands". May carry // comments.
+{
+  "about": "The RoboNova's commands, from Mapping-Robot.bas's letters and the keys its programs take on the IR remote (16 is the Power key).",
+  "commands": {
+    "forward":        {"letter": "W", "move": "forward_walk"},
+    "back":           {"letter": "S", "move": "backward_walk"},
+    "left":           {"letter": "A", "move": "left_turn"},
+    "right":          {"letter": "D", "move": "right_turn"},
+    "shift_left":     {"letter": "Q", "move": "left_shift"},
+    "shift_right":    {"letter": "E", "move": "right_shift"},
+    "jump":           {"letter": "J", "move": "jump_forward"},
+    "yaw_left":       {"letter": "Z", "move": "yaw_left"},
+    "yaw_right":      {"letter": "C", "move": "yaw_right"},
+    "stand":          {"letter": "P", "move": "standard_pose"},
+    "get_up":         {"letter": "U", "does": "get up: from its front or its back, by the tilt sensor"},
+    "scan":           {"letter": "R", "does": "scan only, no move"},
+    "header":         {"letter": "?", "does": "send the header again (the S line)"},
+    "off":            {"letter": "X", "ir": 16, "does": "servos off"},
+    "routine_easy":   {"ir": 1, "does": "the easy routine"},
+    "routine_medium": {"ir": 2, "does": "the medium routine"}
+  }
+}

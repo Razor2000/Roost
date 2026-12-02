@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 386" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <rect width="900" height="386" fill="#ffffff"/>
+  <text x="450" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">Watt meter: re-terminate its leads with XT30</text>
+  <text x="450" y="52" text-anchor="middle" fill="#555">The GT Power meter comes with Deans (T-plug) leads. Swap them so it slots into the harness.</text>
+
+  <!-- source side -->
+  <rect x="40" y="110" width="110" height="90" rx="10" fill="#9fc5e8" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="95" y="100" text-anchor="middle" font-weight="bold">XT30 MALE</text>
+  <text x="95" y="150" text-anchor="middle" font-size="12">SOURCE side</text>
+  <text x="95" y="168" text-anchor="middle" font-size="12">(from PSU or pack)</text>
+  <line x1="150" y1="135" x2="300" y2="135" stroke="#d32f2f" stroke-width="5"/>
+  <line x1="150" y1="175" x2="300" y2="175" stroke="#222" stroke-width="5"/>
+
+  <!-- meter -->
+  <rect x="300" y="85" width="300" height="140" rx="12" fill="#f3e8fd" stroke="#7b3fbf" stroke-width="2"/>
+  <text x="450" y="115" text-anchor="middle" font-weight="bold">GT Power 180A watt meter</text>
+  <rect x="345" y="128" width="210" height="58" rx="6" fill="#d9f2d9" stroke="#2e8b57"/>
+  <text x="450" y="150" text-anchor="middle" font-family="Courier New, monospace" font-size="13">6.95V  1.42A  9.9W</text>
+  <text x="450" y="172" text-anchor="middle" font-family="Courier New, monospace" font-size="13">mAh 37 · Ap 8.6 · Vm 6.41</text>
+  <text x="330" y="212" font-size="12" fill="#7b3fbf">SOURCE</text>
+  <text x="570" y="212" text-anchor="end" font-size="12" fill="#7b3fbf">LOAD</text>
+  <text x="450" y="244" text-anchor="middle" font-size="12" fill="#444">The case is usually marked SOURCE and LOAD. The meter is powered from the SOURCE side.</text>
+
+  <!-- load side -->
+  <line x1="600" y1="135" x2="750" y2="135" stroke="#d32f2f" stroke-width="5"/>
+  <line x1="600" y1="175" x2="750" y2="175" stroke="#222" stroke-width="5"/>
+  <rect x="750" y="110" width="110" height="90" rx="10" fill="#f2c94c" stroke="#8a6d00" stroke-width="2"/>
+  <text x="805" y="100" text-anchor="middle" font-weight="bold">XT30 FEMALE</text>
+  <text x="805" y="150" text-anchor="middle" font-size="12">LOAD side</text>
+  <text x="805" y="168" text-anchor="middle" font-size="12">(to robot lead)</text>
+
+  <text x="450" y="280" text-anchor="middle" fill="#333">Red to +, black to − on both plugs. "Ap" = peak amps, "Vm" = lowest volts (screen layout varies by model).</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="306" x2="880" y2="306" stroke="#ccc"/>
+  <text x="20" y="326" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 346)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#d32f2f" stroke-width="5" stroke-linecap="round"/><text x="36" y="0" fill="#444">red wire: +</text></g>
+  <g transform="translate(450 346)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#222" stroke-width="5" stroke-linecap="round"/><text x="36" y="0" fill="#444">black wire: −</text></g>
+  <g transform="translate(20 368)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#9fc5e8" stroke="#3b6fd6"/><text x="36" y="0" fill="#444">blue: an XT30 MALE (takes power)</text></g>
+  <g transform="translate(450 368)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#f2c94c" stroke="#8a6d00"/><text x="36" y="0" fill="#444">yellow: an XT30 FEMALE (gives power)</text></g>
+</g>
+</svg>

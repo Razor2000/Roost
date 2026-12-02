@@ -1,0 +1,202 @@
+[
+ {
+  "facing": 0.74,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 10,
+  "push_sr": 90,
+  "speed": 15
+ },
+ {
+  "facing": 0.74,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 10,
+  "push_sr": 140,
+  "speed": 12
+ },
+ {
+  "facing": 0.74,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 10,
+  "push_sr": 140,
+  "speed": 15
+ },
+ {
+  "facing": 0.74,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 40,
+  "push_sr": 90,
+  "speed": 15
+ },
+ {
+  "facing": 0.74,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 40,
+  "push_sr": 140,
+  "speed": 12
+ },
+ {
+  "facing": 0.74,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 40,
+  "push_sr": 140,
+  "speed": 15
+ },
+ {
+  "facing": 0.75,
+  "side": -0.56,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 40,
+  "push_sr": 90,
+  "speed": 12
+ },
+ {
+  "facing": 0.75,
+  "side": -0.56,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 40,
+  "push_sr": 140,
+  "speed": 12
+ },
+ {
+  "facing": 0.75,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 10,
+  "push_sr": 90,
+  "speed": 12
+ },
+ {
+  "facing": 0.75,
+  "side": -0.62,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 80,
+  "push_sp": 40,
+  "push_sr": 90,
+  "speed": 12
+ },
+ {
+  "facing": 0.76,
+  "side": -0.58,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 90,
+  "speed": 15
+ },
+ {
+  "facing": 0.76,
+  "side": -0.58,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 140,
+  "speed": 15
+ },
+ {
+  "facing": 0.76,
+  "side": -0.57,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 40,
+  "push_sr": 90,
+  "speed": 15
+ },
+ {
+  "facing": 0.76,
+  "side": -0.57,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 40,
+  "push_sr": 140,
+  "speed": 15
+ },
+ {
+  "facing": 0.77,
+  "side": -0.48,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 90,
+  "speed": 12
+ },
+ {
+  "facing": 0.77,
+  "side": -0.48,
+  "tuck_hp": 180,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 140,
+  "speed": 12
+ },
+ {
+  "facing": 0.85,
+  "side": -0.53,
+  "tuck_hp": 150,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 90,
+  "speed": 12
+ },
+ {
+  "facing": 0.85,
+  "side": -0.52,
+  "tuck_hp": 150,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 90,
+  "speed": 15
+ },
+ {
+  "facing": 0.85,
+  "side": -0.53,
+  "tuck_hp": 150,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 140,
+  "speed": 12
+ },
+ {
+  "facing": 0.85,
+  "side": -0.52,
+  "tuck_hp": 150,
+  "tuck_kn": 80,
+  "swing": 50,
+  "push_sp": 10,
+  "push_sr": 140,
+  "speed": 15
+ }
+]

@@ -1,0 +1,40 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "swivelhips",
+  "name": "SwivelHips: two hip-yaw servos",
+  "type": "joints",
+  "part": "the community printed kit + 2 HSR-8498HB",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "servo": 2
+    }
+  },
+  "settings": {},
+  "impact": {
+    "mass_g": 130,
+    "power_ma": 600,
+    "ports": {
+      "servo": 2
+    },
+    "channels": [
+      5,
+      23
+    ],
+    "at": {
+      "link": "torso",
+      "point": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "gives": [
+      "hip_yaw"
+    ]
+  },
+  "note": "turns on the spot; every move is checked again"
+}

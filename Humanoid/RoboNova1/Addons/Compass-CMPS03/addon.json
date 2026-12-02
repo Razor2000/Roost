@@ -1,0 +1,31 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "cmps-compass",
+  "name": "Devantech compass (CMPS03, or the CMPS14 in its place)",
+  "type": "heading",
+  "part": "Devantech CMPS14",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "i2c": 1
+    }
+  },
+  "settings": {},
+  "simulate": {"heading": "compass"},
+  "impact": {
+    "mounts": {"back": 1},
+    "mass_g": 5,
+    "power_ma": 20,
+    "ports": {
+      "i2c": 1
+    },
+    "gives": [
+      "heading"
+    ],
+    "new_program": true
+  },
+  "note": "I2C bit-banged on two I/O pins; on the scanning head (its weight is in the scanning head's)"
+}

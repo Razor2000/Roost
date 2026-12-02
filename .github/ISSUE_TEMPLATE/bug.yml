@@ -1,0 +1,61 @@
+name: Bug
+description: Something is broken or wrong (the software, a check, a doc).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. Use the project's words (Development/Glossary.md): an arena, a stage (1-21 on every robot), a build.
+        A safety problem on a real robot? Use the **Safety** form instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      description: Which part of the product (Product/Features.md)
+      options:
+        - Control Room (a tab or page)
+        - Mapping, explorer or simulator
+        - Experiments and results
+        - Physics simulation, model viewer or player
+        - A robot's programs (roboBASIC, G-code)
+        - A robot's folder, profile or moves
+        - The checks, setup or docs
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: robot
+    attributes:
+      label: Robot
+      description: Its name (Humanoid/RoboNova1, Arm/Thor), the demo robot, or "any"
+  - type: dropdown
+    id: where-seen
+    attributes:
+      label: Seen on
+      options:
+        - The PC (no robot)
+        - The simulator
+        - The real robot
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      description: The tab or command, the robot, arena, stage and mode, the seed for a simulated run
+      placeholder: |
+        1. Control Room, demo robot, stage 14, arena E
+        2. Map, Start exploring
+        3. ...
+  - type: textarea
+    id: system
+    attributes:
+      label: System
+      description: Windows, macOS or Linux; the browser and its version; the output of check_all.py if it fails
+      render: text

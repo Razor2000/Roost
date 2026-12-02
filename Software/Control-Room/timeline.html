@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Timeline</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .seg button { border-radius:0; padding:5px 12px; }
+  .seg button:first-child { border-radius:8px 0 0 8px; } .seg button:last-child { border-radius:0 8px 8px 0; }
+  .seg button.on { background:var(--sel); border-color:var(--primary-line); }
+  /* variants ladder */
+  .ladder { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:8px; }
+  .build { border:1px solid var(--line); border-left:4px solid var(--robot); border-radius:8px; padding:8px; background:var(--raised); }
+  .build .st { font-size:12px; margin-top:4px; }
+  /* complexity small multiples */
+  .multiples { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:14px; }
+  .chart h3 { font-size:13px; margin:0 0 2px; font-weight:600; }
+  .chart .now { font-size:20px; font-weight:600; }
+  .chart svg { width:100%; height:90px; display:block; overflow:visible; }
+  .tip { position:fixed; pointer-events:none; background:var(--sunken); border:1px solid var(--line); border-radius:6px;
+         padding:4px 8px; font-size:12px; display:none; z-index:5; }
+  /* the timeline */
+  .lanes { display:grid; grid-template-columns:110px minmax(0,1fr) minmax(0,1fr); gap:0 12px; }
+  .lanes .head { font-weight:600; padding:4px 0 8px; border-bottom:1px solid var(--line); }
+  .lanes .day { padding:10px 0; color:var(--muted); font-variant-numeric:tabular-nums; border-top:1px solid var(--grid); }
+  .lanes .cell { padding:8px 0; border-top:1px solid var(--grid); display:flex; flex-direction:column; gap:8px; }
+  .ev { border-left:4px solid; border-radius:6px; padding:6px 10px; background:var(--raised); }
+  .ev.robot { border-color:var(--robot); } .ev.software { border-color:var(--software); }
+  .ev.decision { background:transparent; } .ev.pressure { background:var(--warn-bg); }
+  .ev .t { font-weight:600; } .ev .why { color:var(--note-text); } .ev .why b { color:var(--muted); font-weight:600; }
+  .ev .meta { font-size:11px; color:var(--muted); margin-top:3px; }
+  .lanetag { display:none; }
+  @media (max-width:760px) {
+    .lanes { grid-template-columns:1fr; }
+    .lanes .head.lane { display:none; }
+    .lanes .cell { border-top:none; padding-top:0; }
+    .lanes .cell:empty { display:none; }
+    .lanetag { display:inline-block; }
+  }
+</style>
+</head>
+<body class="page">
+<h1>Timeline</h1>
+<p class="muted">The robot's variants and the software's growth, side by side: what got harder, and what was
+  built because of it. <b>You can override anything:</b> edit <code>Development/Timeline/timeline.json</code>
+  (your own entries, each variant's status, and <code>"overrides"</code> by an entry's id: change any field, or
+  <code>{"hide": true}</code>), then run <code>.venv/Scripts/python.exe Development/Timeline/make_timeline.py</code>.
+  Each entry shows its id.</p>
+<p class="muted" id="written"></p>
+
+<div class="card">
+  <h2>The robot's variants, stage by stage</h2>
+  <div class="ladder" id="ladder"></div>
+</div>
+
+<div class="card">
+  <h2>How big the software is</h2>
+  <div class="multiples" id="metrics"></div>
+  <div id="mkey"></div>
+  <p class="muted" id="mnote"></p>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between; margin-bottom:8px">
+    <h2 style="margin:0">What happened, and why</h2>
+    <div class="row">
+      <span class="seg" id="seg"><button data-v="both" class="on">Both</button><button data-v="robot">🤖 Robot</button><button data-v="software">💻 Software</button></span>
+      <label class="muted"><input type="checkbox" id="showDec" checked> Decisions</label>
+    </div>
+  </div>
+  <div id="laneKey" style="margin-bottom:8px"></div>
+  <div class="lanes" id="lanes"><div class="loading">Loading the timeline…</div></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script type="module" src="timeline.js"></script>
+<script type="module" src="js/howto.js?page=timeline"></script>
+</body>
+</html>

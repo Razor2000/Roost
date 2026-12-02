@@ -1,0 +1,19 @@
+{
+  "about": "The Ok variant's drawing: the stock car with the scanner's pan servo (ch 2), the front distance sensor on it. The body diagram of this car (Software/body.py, proposal 0049): each part on the car outline (Software/Control-Room/Robot-Probe/outlines.js), what it hangs from, how it turns and how far. An EXAMPLE, the template a new car starts from: every value is a guess (none measured), ranges narrow (half a servo's travel; the steering's lock, 30 either way) until its limits are found. Its channels and ports are its wiring.json's. Typed; the Control Room will save it.",
+  "views": {"main": {"outline": "car", "from": "above"}},
+  "parts": {
+    "chassis": {"type": "body", "at": {"main": [200, 220]}},
+    "controller": {"mount": "inside", "type": "controller", "parent": "chassis", "at": {"main": [200, 220]}},
+    "steering": {"type": "servo", "channel": 0, "parent": "chassis", "axis": "yaw", "range_deg": [-30, 30], "length_mm": 70, "at": {"main": [200, 150]}},
+    "front left wheel": {"type": "wheel", "parent": "steering", "axis": "drives", "length_mm": 65, "at": {"main": [85, 150]}},
+    "front right wheel": {"type": "wheel", "parent": "steering", "axis": "drives", "length_mm": 65, "at": {"main": [315, 150]}},
+    "drive motor": {"type": "motor", "channel": 1, "parent": "chassis", "axis": "drives", "length_mm": 70, "at": {"main": [200, 290]}},
+    "back left wheel": {"type": "wheel", "parent": "drive motor", "axis": "drives", "length_mm": 65, "at": {"main": [85, 290]}},
+    "back right wheel": {"type": "wheel", "parent": "drive motor", "axis": "drives", "length_mm": 65, "at": {"main": [315, 290]}},
+    "sensor pan servo": {"type": "servo", "addon": "scanner", "channel": 2, "parent": "chassis", "axis": "yaw", "range_deg": [-45, 45], "length_mm": 95, "at": {"main": [200, 125]}},
+    "front distance sensor": {"mount": "bumper_front", "type": "sensor", "port": 0, "parent": "sensor pan servo", "length_mm": 20, "points": "forward", "at": {"main": [200, 100]}},
+    "back distance sensor": {"mount": "bumper_rear", "type": "sensor", "port": 1, "parent": "chassis", "length_mm": 110, "points": "back", "at": {"main": [200, 340]}},
+    "left distance sensor": {"mount": "side_l", "type": "sensor", "port": 2, "parent": "chassis", "length_mm": 50, "points": "left", "at": {"main": [150, 200]}},
+    "right distance sensor": {"mount": "side_r", "type": "sensor", "port": 3, "parent": "chassis", "length_mm": 50, "points": "right", "at": {"main": [250, 200]}}
+  }
+}

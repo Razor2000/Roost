@@ -1,0 +1,36 @@
+// One of Car/Tamiya-Baja-King's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "uwb",
+  "name": "UWB position fixes (a tag on the car, anchors round the room)",
+  "type": "position",
+  "part": "Qorvo DWM1001C tag + 3-4 anchors",
+  "fits": {
+    "kinds": [
+      "car"
+    ],
+    "needs": {
+      "uart": 1
+    }
+  },
+  "settings": {
+    "anchors": {
+      "default": 4,
+      "min": 3,
+      "max": 8
+    }
+  },
+  "simulate": {"fix": "uwb"},
+  "impact": {
+    "mounts": {"roof": 1},
+    "mass_g": 10,
+    "power_ma": 40,
+    "ports": {
+      "uart": 1
+    },
+    "gives": [
+      "position"
+    ],
+    "new_program": true
+  }
+}

@@ -1,0 +1,28 @@
+// One of Car/Tamiya-Baja-King's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "better-pack",
+  "name": "A better drive pack",
+  "type": "power",
+  "part": "2S 5000 mAh LiPo hard case",
+  "fits": {
+    "kinds": [
+      "car"
+    ]
+  },
+  "settings": {
+    "capacity_mah": {
+      "default": 5000,
+      "min": 2000,
+      "max": 8000,
+      "unit": "mAh"
+    }
+  },
+  "impact": {
+    "mounts": {"battery": 1},
+    "mass_g": 0,
+    "gives": [
+      "power"
+    ]
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Check all",
+      "detail": "Development/check_all.py: every automatic check (must pass before a change is done)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "Development/check_all.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      }
+    },
+    {
+      "label": "Check all (quick)",
+      "detail": "check_all.py --quick: skips the slower checks while you work",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "Development/check_all.py",
+        "--quick"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "problemMatcher": [],
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      }
+    },
+    {
+      "label": "Control Room (serve.py, restarts on change)",
+      "detail": "watch.py: the Robot Control Room at http://127.0.0.1:8770/, restarted when Python changes",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "Software/Control-Room/watch.py",
+        "8770",
+        "--no-browser"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      }
+    },
+    {
+      "label": "Regenerate a robot's programs",
+      "detail": "programs.py --regenerate: the default robot's (roost.json), after changing a template or a move",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "Software/Programming/programs.py",
+        "--regenerate"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      }
+    },
+    {
+      "label": "Ruff (lint)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/ruff",
+      "args": [
+        "check",
+        "--output-format=concise",
+        "."
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": {
+        "owner": "ruff",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (\\S+) (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "code": 4,
+          "message": 5
+        }
+      },
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/ruff.exe"
+      }
+    },
+    {
+      "label": "JavaScript type check",
+      "type": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$tsc",
+      "windows": {
+        "options": {
+          "cwd": "${workspaceFolder}",
+          "shell": {
+            "executable": "cmd.exe",
+            "args": [
+              "/d",
+              "/c"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "label": "Schedule an experiment",
+      "detail": "batch.py schedule: adds it to the queue; it runs only when Start is pressed (Decision 0019)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": [
+        "Software/Mapping/batch.py",
+        "schedule",
+        "${input:experiment}",
+        "--note",
+        "${input:note}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "windows": {
+        "command": "${workspaceFolder}/.venv/Scripts/python.exe"
+      }
+    },
+    {
+      "label": "Arduino: set up (ESP32 boards and libraries)",
+      "detail": "Once per PC: the esp32 board package (large) and the sketches' libraries, with arduino-cli",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Arduino: board index",
+        "Arduino: install esp32 boards",
+        "Arduino: install libraries"
+      ]
+    },
+    {
+      "label": "Arduino: board index",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "core",
+        "update-index",
+        "--additional-urls",
+        "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Arduino: install esp32 boards",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "core",
+        "install",
+        "esp32:esp32",
+        "--additional-urls",
+        "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Arduino: install libraries",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "lib",
+        "install",
+        "ESP32Servo",
+        "Adafruit BNO08x",
+        "SparkFun VL53L5CX Arduino Library",
+        "Adafruit PWM Servo Driver Library",
+        "Adafruit ADS1X15"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "hide": true
+    },
+    {
+      "label": "Arduino: compile this sketch",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "compile",
+        "${fileDirname}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": [
+          "autoDetect",
+          "${fileDirname}"
+        ]
+      },
+      "detail": "The open .ino's folder, for the board in its sketch.yaml. Errors go to the Problems view"
+    },
+    {
+      "label": "Arduino: upload this sketch",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "compile",
+        "--upload",
+        "--port",
+        "${input:arduinoPort}",
+        "${fileDirname}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": {
+        "base": "$gcc",
+        "fileLocation": [
+          "autoDetect",
+          "${fileDirname}"
+        ]
+      },
+      "detail": "Compiles and uploads; it starts at once, so set up as the sketch's opening comment says first"
+    },
+    {
+      "label": "Arduino: serial monitor",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "monitor",
+        "--port",
+        "${input:arduinoPort}",
+        "--config",
+        "baudrate=115200"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "detail": "115200 baud, like every sketch here. Type commands and press Enter; Ctrl+C stops it",
+      "isBackground": true
+    },
+    {
+      "label": "Arduino: list boards and ports",
+      "type": "process",
+      "command": "arduino-cli",
+      "args": [
+        "board",
+        "list"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "experiment",
+      "type": "promptString",
+      "description": "Experiment name (Software/Mapping/experiments/<name>.json)"
+    },
+    {
+      "id": "note",
+      "type": "promptString",
+      "description": "Why it's being run"
+    },
+    {
+      "id": "arduinoPort",
+      "type": "promptString",
+      "description": "The board's port (Arduino: list boards and ports): COM7 on Windows, /dev/ttyACM0 on Linux, /dev/cu.usbmodem... on macOS"
+    }
+  ]
+}

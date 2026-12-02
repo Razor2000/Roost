@@ -1,0 +1,14 @@
+{
+  "name": "Test robot (physics_ready)",
+  "kind": "humanoid",
+  "about": "The test robot's mapper profile (Software/Mapping/test_physics_ready.py): each move's physics field names its check; side_step has none.",
+  "radius_m": 0.08,
+  "moves": {
+    "forward_walk": {"physics": "forward_walk", "role": "forward", "code": "W", "dx": 0.07, "sx": 0.01, "sth": 2, "time_s": 3.0},
+    "left_turn": {"physics": "left_turn", "role": "turn", "code": "L", "dth": 15, "sx": 0.01, "sth": 3, "time_s": 2.5},
+    "right_turn": {"physics": "right_turn", "role": "turn", "code": "R", "dth": -15, "sx": 0.01, "sth": 3, "time_s": 2.5},
+    "get_up": {"physics": ["forward_standup", "backward_standup"], "role": "recover", "code": "U", "time_s": 8.0},
+    "jump_forward": {"physics": "jump_forward", "role": "jump", "code": "J", "dx": 0.1, "time_s": 3.0},
+    "side_step": {"role": "strafe", "code": "S", "dy": 0.02, "time_s": 2.5}
+  }
+}

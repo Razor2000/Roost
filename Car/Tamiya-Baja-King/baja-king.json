@@ -1,0 +1,24 @@
+{
+  "name": "Tamiya Baja King",
+  "kind": "car",
+  "maps": false,
+  "about": "The Baja King's profile, for its on-car ESP32 driver (Programs/stock/car_driver/, Computer-Control.md). Not mapped yet (\"maps\": false): the driver hasn't been built or run. The letters match the sketch (test_car_driver.py checks); the distances and turns are ESTIMATES for a 1/10 car at the sketch's capped crawl (about 430 mm long; it turns on an arc of about a metre), until they're measured on the floor (Computer-Control.md, Calibration). Then \"maps\" goes and it maps like ../Example-Car/car-example.json.",
+  "radius_m": 0.24,
+  "height_m": 0.2,
+  "step_m": 0.02,
+  "sensor_height_m": 0.1,
+  "commands": {"scan": "G", "stop": "X", "header": "?"},
+  "moves": {
+    "forward":       {"role": "forward",  "code": "F", "dx": 0.20,  "sx": 0.02, "sth": 2.0, "time_s": 1.2},
+    "reverse":       {"role": "backward", "code": "B", "dx": -0.15, "sx": 0.02, "sth": 2.0, "time_s": 1.5},
+    "forward_left":  {"role": "turn",     "code": "L", "dx": 0.18,  "dy": 0.02,  "dth": 10,  "sx": 0.02, "sth": 3.0, "time_s": 1.4},
+    "forward_right": {"role": "turn",     "code": "R", "dx": 0.18,  "dy": -0.02, "dth": -10, "sx": 0.02, "sth": 3.0, "time_s": 1.4},
+    "reverse_left":  {"role": "turn",     "code": "Z", "dx": -0.13, "dy": -0.02, "dth": -8,  "sx": 0.02, "sth": 3.0, "time_s": 1.7},
+    "reverse_right": {"role": "turn",     "code": "C", "dx": -0.13, "dy": 0.02,  "dth": 8,   "sx": 0.02, "sth": 3.0, "time_s": 1.7},
+    "stop":          {"role": "rest",     "code": "P", "time_s": 0.3}
+  },
+  "variants": {
+    "default": {"description": "On-car ESP32, VL53L5CX ahead, BNO085 heading: ESTIMATES until measured", "walk_spread": 0.05, "turn_spread": 0.15, "sag": 0.03, "curve_deg": 0.5}
+  },
+  "default_variant": "default"
+}

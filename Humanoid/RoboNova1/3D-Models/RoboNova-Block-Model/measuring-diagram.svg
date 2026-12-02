@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 890" font-family="Arial, Helvetica, sans-serif" font-size="13">
+  <rect width="900" height="890" fill="#ffffff"/>
+  <text x="450" y="28" text-anchor="middle" font-size="19" font-weight="bold" fill="#222">Where to measure (robot standing straight, arms hanging)</text>
+  <text x="450" y="48" text-anchor="middle" fill="#555">Measure between servo SHAFT CENTRES (the screw in the middle of each horn), not bracket edges.</text>
+
+  <!-- ===== FRONT VIEW ===== -->
+  <text x="230" y="66" text-anchor="middle" font-weight="bold" fill="#333">FRONT</text>
+  <!-- chest -->
+  <rect x="160" y="95" width="140" height="95" rx="6" fill="#d9d9d9" stroke="#666"/>
+  <rect x="205" y="70" width="50" height="30" rx="4" fill="#c9a227" stroke="#7a5c00"/>
+  <!-- waist -->
+  <rect x="180" y="190" width="100" height="45" fill="#e6e6e6" stroke="#666"/>
+  <!-- hip roll horns -->
+  <circle cx="200" cy="215" r="7" fill="#9aa" stroke="#333"/><circle cx="260" cy="215" r="7" fill="#9aa" stroke="#333"/>
+  <!-- legs -->
+  <g fill="#222" stroke="#000">
+    <rect x="183" y="245" width="34" height="60"/><rect x="183" y="305" width="34" height="60"/><rect x="183" y="375" width="34" height="58"/>
+    <rect x="243" y="245" width="34" height="60"/><rect x="243" y="305" width="34" height="60"/><rect x="243" y="375" width="34" height="58"/>
+  </g>
+  <g fill="#bbb" stroke="#333">
+    <circle cx="180" cy="258" r="7"/><circle cx="220" cy="258" r="7"/><circle cx="240" cy="258" r="7"/><circle cx="280" cy="258" r="7"/>
+    <circle cx="180" cy="350" r="7"/><circle cx="220" cy="350" r="7"/><circle cx="240" cy="350" r="7"/><circle cx="280" cy="350" r="7"/>
+    <circle cx="180" cy="420" r="7"/><circle cx="220" cy="420" r="7"/><circle cx="240" cy="420" r="7"/><circle cx="280" cy="420" r="7"/>
+  </g>
+  <rect x="183" y="290" width="34" height="22" fill="#c9a227"/><rect x="243" y="290" width="34" height="22" fill="#c9a227"/>
+  <!-- feet -->
+  <rect x="160" y="450" width="58" height="22" rx="3" fill="#111"/><rect x="242" y="450" width="58" height="22" rx="3" fill="#111"/>
+  <line x1="120" y1="472" x2="340" y2="472" stroke="#888" stroke-dasharray="4 3"/>
+  <!-- arms -->
+  <g fill="#222" stroke="#000"><rect x="120" y="120" width="24" height="60"/><rect x="120" y="180" width="24" height="70"/><rect x="316" y="120" width="24" height="60"/><rect x="316" y="180" width="24" height="70"/></g>
+  <g fill="#bbb" stroke="#333"><circle cx="132" cy="122" r="7"/><circle cx="132" cy="178" r="7"/><circle cx="328" cy="122" r="7"/><circle cx="328" cy="178" r="7"/></g>
+
+  <!-- labels front -->
+  <g stroke="#d32f2f" stroke-width="2" fill="none">
+    <line x1="200" y1="500" x2="260" y2="500"/><line x1="200" y1="494" x2="200" y2="506"/><line x1="260" y1="494" x2="260" y2="506"/>
+    <line x1="132" y1="540" x2="328" y2="540"/><line x1="132" y1="534" x2="132" y2="546"/><line x1="328" y1="534" x2="328" y2="546"/>
+    <line x1="189" y1="575" x2="271" y2="575"/><line x1="189" y1="569" x2="189" y2="581"/><line x1="271" y1="569" x2="271" y2="581"/>
+    <line x1="160" y1="610" x2="218" y2="610"/><line x1="160" y1="604" x2="160" y2="616"/><line x1="218" y1="604" x2="218" y2="616"/>
+    <line x1="217" y1="645" x2="243" y2="645"/><line x1="217" y1="639" x2="217" y2="651"/><line x1="243" y1="639" x2="243" y2="651"/>
+    <line x1="160" y1="680" x2="300" y2="680"/><line x1="160" y1="674" x2="160" y2="686"/><line x1="300" y1="674" x2="300" y2="686"/>
+  </g>
+  <g fill="#b71c1c" font-weight="bold">
+    <text x="345" y="505">A  leg centres (left hip-pitch shaft to right)</text>
+    <text x="345" y="545">B  shoulder-roll shafts, left to right</text>
+    <text x="345" y="580">C  across both hips, over the horns</text>
+    <text x="345" y="615">D  foot width</text>
+    <text x="345" y="650">E  gap between the knees</text>
+    <text x="345" y="685">F  outer edge to outer edge of both feet</text>
+  </g>
+
+  <!-- ===== SIDE VIEW ===== -->
+  <text x="700" y="66" text-anchor="middle" font-weight="bold" fill="#333">SIDE (robot facing right)</text>
+  <rect x="655" y="95" width="80" height="95" rx="6" fill="#d9d9d9" stroke="#666"/>
+  <rect x="680" y="70" width="40" height="30" rx="4" fill="#c9a227" stroke="#7a5c00"/>
+  <rect x="665" y="190" width="55" height="45" fill="#e6e6e6" stroke="#666"/>
+  <g fill="#222" stroke="#000"><rect x="681" y="245" width="22" height="60"/><rect x="681" y="305" width="22" height="60"/><rect x="681" y="375" width="22" height="58"/></g>
+  <g fill="#bbb" stroke="#333"><circle cx="692" cy="258" r="9"/><circle cx="692" cy="350" r="9"/><circle cx="692" cy="420" r="9"/><circle cx="692" cy="215" r="5"/></g>
+  <rect x="640" y="450" width="105" height="22" rx="3" fill="#111"/>
+  <line x1="600" y1="472" x2="800" y2="472" stroke="#888" stroke-dasharray="4 3"/>
+  <g stroke="#1565c0" stroke-width="2" fill="none">
+    <line x1="760" y1="215" x2="760" y2="258"/><line x1="754" y1="215" x2="766" y2="215"/><line x1="754" y1="258" x2="766" y2="258"/>
+    <line x1="775" y1="258" x2="775" y2="350"/><line x1="769" y1="258" x2="781" y2="258"/><line x1="769" y1="350" x2="781" y2="350"/>
+    <line x1="790" y1="350" x2="790" y2="420"/><line x1="784" y1="350" x2="796" y2="350"/><line x1="784" y1="420" x2="796" y2="420"/>
+    <line x1="805" y1="420" x2="805" y2="472"/><line x1="799" y1="420" x2="811" y2="420"/><line x1="799" y1="472" x2="811" y2="472"/>
+    <line x1="640" y1="490" x2="745" y2="490"/><line x1="640" y1="484" x2="640" y2="496"/><line x1="745" y1="484" x2="745" y2="496"/>
+    <line x1="692" y1="505" x2="745" y2="505"/><line x1="692" y1="499" x2="692" y2="511"/>
+    <line x1="640" y1="130" x2="640" y2="258"/><line x1="634" y1="258" x2="646" y2="258"/>
+    <line x1="681" y1="525" x2="703" y2="525"/><line x1="681" y1="519" x2="681" y2="531"/><line x1="703" y1="519" x2="703" y2="531"/>
+  </g>
+  <g fill="#0d47a1" font-weight="bold">
+    <text x="768" y="240">G</text><text x="783" y="308">H</text><text x="798" y="390">J</text><text x="813" y="450">K</text>
+    <text x="620" y="200">L</text>
+  </g>
+  <g fill="#0d47a1" font-size="12">
+    <text x="600" y="555">G  hip-roll shaft above hip-pitch shaft</text>
+    <text x="600" y="573">H  hip-pitch to knee shaft (thigh)</text>
+    <text x="600" y="591">J  knee to ankle-pitch shaft (shin)</text>
+    <text x="600" y="609">K  ankle-pitch shaft to the table (sole)</text>
+    <text x="600" y="627">L  shoulder-pitch shaft above hip-pitch shaft</text>
+    <text x="600" y="645">M  foot length (bracket at 490)</text>
+    <text x="600" y="663">N  ankle shaft to the toe (bracket at 505)</text>
+    <text x="600" y="681">P  leg depth, front to back (bracket at 525)</text>
+  </g>
+
+  <rect x="20" y="705" width="860" height="44" rx="8" fill="#f4f8ff" stroke="#3b6fd6" stroke-width="1.5"/>
+  <text x="35" y="724" fill="#333">Arms: Q = shoulder-roll shaft to elbow shaft; R = elbow shaft to the fingertip (each hand). Weigh: robot, battery, dart.</text>
+  <text x="35" y="741" fill="#333">Drawing not to scale. MEASURING.md says which model value each letter replaces.</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="766" x2="880" y2="766" stroke="#ccc"/>
+  <text x="20" y="786" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 806)"><circle cx="14" cy="-4" r="7" fill="#bbb" stroke="#333"/><text x="36" y="0" fill="#444">a servo shaft (horn centre): measure from these</text></g>
+  <g transform="translate(450 806)"><rect x="2" y="-12" width="24" height="16" rx="0" fill="#222" stroke="#000"/><text x="36" y="0" fill="#444">a servo, in its brackets</text></g>
+  <g transform="translate(20 828)"><rect x="2" y="-12" width="24" height="16" rx="2" fill="#c9a227" stroke="#7a5c00"/><text x="36" y="0" fill="#444">gold: the head; a bracket between servos</text></g>
+  <g transform="translate(450 828)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#d9d9d9" stroke="#666"/><text x="36" y="0" fill="#444">the chest (grey: the waist under it)</text></g>
+  <g transform="translate(20 850)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#111" stroke="#111"/><text x="36" y="0" fill="#444">a foot</text></g>
+  <g transform="translate(450 850)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#888" stroke-width="1" stroke-linecap="round" stroke-dasharray="4 3"/><text x="36" y="0" fill="#444">the table top</text></g>
+  <g transform="translate(20 872)"><g stroke="#d32f2f" stroke-width="2"><line x1="2" y1="-4" x2="26" y2="-4"/><line x1="2" y1="-10" x2="2" y2="2"/><line x1="26" y1="-10" x2="26" y2="2"/></g><text x="36" y="0" fill="#444">red: a width to measure, from the front (A-F)</text></g>
+  <g transform="translate(450 872)"><g stroke="#1565c0" stroke-width="2"><line x1="2" y1="-4" x2="26" y2="-4"/><line x1="2" y1="-10" x2="2" y2="2"/><line x1="26" y1="-10" x2="26" y2="2"/></g><text x="36" y="0" fill="#444">blue: a height or length, from the side (G-P)</text></g>
+</g>
+</svg>

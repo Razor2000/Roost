@@ -1,0 +1,19 @@
+channel,joint,model_deg_at_100,direction,confidence,source
+0,L_ankle_roll,0,1,medium,"zero pose: feet flat (manual p.66); direction: left_shift1 / foot_up tilt the feet against the hip roll, the lifted leg's hip roll goes up"
+1,L_ankle_pitch,47.5,1,medium,"direction: every standing pose keeps the feet flat with +1 (standard, sit, bow, kicks); offset: the standard pose (76) stands upright with flat feet"
+2,L_knee,85,-1,medium,"offset: the manual p.66 side photo is the STANDARD pose (145): knee bent about 40 deg with the hip and ankle shafts in line (+/-8). Checked: kicks' standing leg (180) comes out straight, walks' lifted leg (105) bent 80, sit (23) folds fully. Direction: higher = straighter"
+3,L_hip_pitch,23.5,1,medium,"offset: in that standard-pose photo the thigh leans 16.5 deg forward (hip and ankle shafts in line, thigh 56 / shin 46 mm); direction: bow_pose (160) swings the thigh forward"
+4,L_hip_roll,0,1,medium,"zero pose: manual p.66 back photo, legs parallel; direction: foot_up lifts the left foot after left hip roll 112, so + = leg out"
+6,L_shoulder_pitch,0,1,high,"zero pose: manual p.67, arms straight out; direction: pushup (180) and dart_aim (184-188) swing the arms forward"
+7,L_shoulder_roll,90,1,high,"zero pose: manual p.67 and Getting-Started, arms straight out sideways (model 90); standard pose 30 = arms down by the sides; hans_up 168 = arms up"
+8,L_elbow,0,-1,medium,"direction: standard pose 80 brings the hands in to the hips; pushup bent arms 11 fold the forearms back in"
+9,L_grip,0,1,low,"guess: 100 = closed, + opens; not checked against the robot"
+12,R_shoulder_pitch,0,1,high,"same as ch 6 (DIR lines mirror the right side, so the same number is the mirror move)"
+13,R_shoulder_roll,90,1,high,same as ch 7
+14,R_elbow,0,-1,medium,same as ch 8
+15,R_dart_aim,0,1,low,"guess: 100 = barrel along the forearm (standard pose), + swings it outward; dart_aim uses 44-171"
+18,R_ankle_roll,0,1,medium,same as ch 0
+19,R_ankle_pitch,47.5,1,medium,same as ch 1
+20,R_knee,85,-1,medium,same as ch 2
+21,R_hip_pitch,23.5,1,medium,same as ch 3
+22,R_hip_roll,0,1,medium,same as ch 4

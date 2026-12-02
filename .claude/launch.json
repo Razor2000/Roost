@@ -1,0 +1,38 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "control-room",
+      "runtimeExecutable": "D:\\Robots\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "D:\\Robots\\Software\\Control-Room\\serve.py",
+        "8771"
+      ],
+      "port": 8771,
+      "autoPort": false
+    },
+    {
+      "name": "control-room-2",
+      "runtimeExecutable": "D:\\Robots\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "D:\\Robots\\Software\\Control-Room\\serve.py",
+        "8772"
+      ],
+      "port": 8772
+    },
+    {
+      "name": "static-site",
+      "runtimeExecutable": "D:\\Robots\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8780",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "D:\\Robots"
+      ],
+      "port": 8780
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "about": "The RoboNova's controllers and their firmware: what's on the robot (as recorded), the builds that exist, and which add-ons need which. Information only: nothing here flashes anything. Read by the Control Room's Program tab (Firmware) and Identify, checked by Software/Programming/firmware.py. Paths are relative to this folder.",
+  "policy": "The MR-C3024 is never reflashed: it's the only controller, and its recovery path (i-Bot's rescue firmware) is unofficial and not downloaded. Revisit only if a needed add-on can't work without a different build, and then with a spare controller or a tested recovery path.",
+  "decision": "../../Development/Decisions/0004-no-firmware-reflash.md",
+  "controllers": [
+    {
+      "id": "mr-c3024",
+      "name": "Hitec MR-C3024",
+      "role": "The robot's controller (every variant, until a later variant's ESP32 controller takes over): runs the roboBASIC programs",
+      "flashing": "never",
+      "on_robot": {
+        "version": "2.7",
+        "build": "ibot-c3024fi2c",
+        "certainty": "likely",
+        "recorded": "2026-11-09",
+        "how": "roboBASIC v2.72's Controller Information: firmware 2.7, controller ID 2, 64 KB. The chip's label reads V2.5 08.04, so it has been reflashed since the factory. The SparkFun LCD worked in 2009, which needs the LCD port at 9600 baud: only i-Bot's build does that. Hitec's 2.72 upgrade would also report 2.7.",
+        "read_with": "roboBASIC's Controller Information, over the programming cable. The app can't read it: no command on the Bluetooth link reports the firmware version."
+      },
+      "tool": "RoboFlash (i-Bot's Windows tool; its loading protocol isn't published), or roboBASIC v2.72's offer to upgrade on its first upload (say no)",
+      "readme": "Addons/LCD-Display/README.md",
+      "builds": [
+        {
+          "id": "hitec-2.5",
+          "name": "Hitec stock v2.5",
+          "by": "Hitec",
+          "official": true,
+          "adds": "The factory original. LCD port at 4800 baud (the fitted SparkFun LCD shows rubbish)",
+          "file": "Third-Party/Addons/LCD-Display/firmware/payload2.5.bin"
+        },
+        {
+          "id": "hitec-2.72",
+          "name": "Hitec v2.72 upgrade",
+          "by": "Hitec",
+          "official": true,
+          "adds": "Program storage in flash, the MR-C3024F controller type, newer commands. LCD port at 4800 baud",
+          "where": "Inside roboBASIC v2.72: it offers the upgrade on its first upload"
+        },
+        {
+          "id": "ibot-c3024fi2c",
+          "name": "i-Bot's 2.72-based build (c3024fi2c)",
+          "by": "i-Bot (community)",
+          "official": false,
+          "adds": "Based on 2.72. LCD port at 9600 baud (the SparkFun LCD works), POKE fixed, faster I2C",
+          "file": "Third-Party/Addons/LCD-Display/firmware/c3024fi2c.hex"
+        },
+        {
+          "id": "ibot-c3024i2c",
+          "name": "i-Bot's second-I2C-port build (c3024i2c)",
+          "by": "i-Bot (community)",
+          "official": false,
+          "adds": "A second hardware I2C port, made for the SP03 speech board",
+          "where": "sc-robonova-archive, 05_c3024i2c: not downloaded"
+        },
+        {
+          "id": "ibot-rescue",
+          "name": "i-Bot's rescue firmware",
+          "by": "i-Bot (community)",
+          "official": false,
+          "adds": "Recovers a controller locked up by a bad program in flash",
+          "where": "sc-robonova-archive: not downloaded"
+        }
+      ]
+    },
+    {
+      "id": "esp32",
+      "name": "Seeed XIAO ESP32-S3",
+      "role": "The esp32 variant's sensor head (and, later, the controller upgrade), and the add-ons' bench-test boards. Our own code: one sketch per bench test so far, one main firmware later",
+      "flashing": "routine",
+      "on_robot": {
+        "version": null,
+        "certainty": "not fitted",
+        "how": "Not on the robot yet: the sketches are for bench tests."
+      },
+      "tool": "Arduino IDE, board XIAO_ESP32S3 (USB). Its bootloader is in ROM, so a bad upload can always be replaced",
+      "readme": "Addons/Controller-Upgrade-ESP32/README.md",
+      "builds": [
+        {
+          "id": "bench_test",
+          "name": "Controller upgrade: bench test",
+          "by": "this project",
+          "official": true,
+          "ours": true,
+          "adds": "Lists the I2C devices, centres and sweeps one servo, prints tilt, battery and sensors, shows them on the LCD",
+          "file": "Addons/Controller-Upgrade-ESP32/firmware/bench_test/bench_test.ino"
+        },
+        {
+          "id": "hmi_read_bench",
+          "name": "Reading a servo's position (HMI)",
+          "by": "this project",
+          "official": true,
+          "ours": true,
+          "adds": "Reads an HSR-8498HB's position over its HMI line, on one pin with a pull-up",
+          "file": "Addons/Controller-Upgrade-ESP32/Servo-Position-Decoding/firmware/hmi_read_bench/hmi_read_bench.ino"
+        },
+        {
+          "id": "bus_servo_test",
+          "name": "MkII: bus servo test",
+          "by": "this project",
+          "official": true,
+          "ours": true,
+          "adds": "Drives Feetech STS3215 bus servos",
+          "file": "Addons/RoboNova-MkII-Bus-Servos/firmware/bus_servo_test/bus_servo_test.ino"
+        },
+        {
+          "id": "foot_pressure_test",
+          "name": "MkII: foot pressure test",
+          "by": "this project",
+          "official": true,
+          "ours": true,
+          "adds": "Reads the foot pressure sensors",
+          "file": "Addons/RoboNova-MkII-Bus-Servos/firmware/foot_pressure_test/foot_pressure_test.ino"
+        },
+        {
+          "id": "limb_current_test",
+          "name": "Per-limb current test",
+          "by": "this project",
+          "official": true,
+          "ours": true,
+          "adds": "Measures each limb's current",
+          "file": "Addons/Per-Limb-Current-Sensing/firmware/limb_current_test/limb_current_test.ino"
+        }
+      ]
+    }
+  ],
+  "addons": [
+    {
+      "name": "Serial LCD (SparkFun, fitted)",
+      "controller": "mr-c3024",
+      "needs": ["ibot-c3024fi2c"],
+      "why": "The LCD needs 9600 baud; Hitec's builds run the LCD port at 4800. (On stock firmware, a SerLCD v2.5 can be set to 4800 itself.)",
+      "readme": "Addons/LCD-Display/README.md"
+    },
+    {
+      "name": "Compass (CMPS03 / CMPS14)",
+      "controller": "mr-c3024",
+      "needs": [],
+      "why": "compass.bas drives I2C by hand on two ordinary I/O pins, so any build works. If that proves unreliable on the bench, the second-I2C-port build is the fallback to consider.",
+      "readme": "Addons/Compass-CMPS03/README.md"
+    },
+    {
+      "name": "SP03 speech board",
+      "controller": "mr-c3024",
+      "needs": [],
+      "why": "The archive's SP03.bas also drives I2C by hand (ports 46 and 47). The second-I2C-port build was made for it, as an alternative.",
+      "readme": "Addons/Speech-Module/README.md"
+    },
+    {
+      "name": "Low sensors (Sharp IR)",
+      "controller": "mr-c3024",
+      "needs": [],
+      "why": "Analog: read on an AD port.",
+      "readme": "Addons/Low-Sensors/README.md"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "name": "Example humanoid (a small biped)",
+  "kind": "humanoid",
+  "about": "An EXAMPLE humanoid, about 31 cm tall: the RoboNova-1's numbers (Humanoid/RoboNova1/), as a starting point for a new walking robot. Walk distances and turn angles are the RoboNova's guesses: measure yours. Copy this folder for a real one.",
+  "radius_m": 0.09,
+  "height_m": 0.31,
+  "step_m": 0.02,
+  "sensor_height_m": {
+    "sonar": 0.17,
+    "twin_sonar": 0.17,
+    "pan_sonar": 0.27,
+    "pan_ir": 0.27,
+    "pan_laser": 0.27,
+    "tof8": 0.28,
+    "lidar": 0.32,
+    "default": 0.27,
+    "low_ir": 0.06,
+    "low_tof8": 0.06
+  },
+  "commands": {
+    "scan": "R",
+    "stop": "X",
+    "header": "?"
+  },
+  "moves": {
+    "forward_walk": {
+      "physics": "forward_walk",
+      "role": "forward",
+      "code": "W",
+      "dx": 0.07,
+      "dy": 0.0,
+      "dth": 0,
+      "sx": 0.01,
+      "sth": 2.0,
+      "time_s": 3.3,
+      "source": "design figure: 70 mm per call (design_moves.py STEP_MM, Decision 0027); measure it"
+    },
+    "backward_walk": {
+      "physics": "backward_walk",
+      "role": "backward",
+      "code": "S",
+      "dx": -0.056,
+      "dy": 0.0,
+      "dth": 0,
+      "sx": 0.01,
+      "sth": 2.0,
+      "time_s": 3.1,
+      "source": "design figure: 56 mm per call (design_moves.py); measure it"
+    },
+    "left_shift": {
+      "physics": "left_shift",
+      "role": "strafe",
+      "code": "Q",
+      "dx": 0.0,
+      "dy": 0.018,
+      "dth": 0,
+      "sx": 0.01,
+      "sth": 2.0,
+      "time_s": 2.5,
+      "explore": false,
+      "source": "design figure: 18 mm per call (design_moves.py SIDE_MM); kept out of exploring until measured"
+    },
+    "right_shift": {
+      "physics": "right_shift",
+      "role": "strafe",
+      "code": "E",
+      "dx": 0.0,
+      "dy": -0.018,
+      "dth": 0,
+      "sx": 0.01,
+      "sth": 2.0,
+      "time_s": 2.4,
+      "explore": false,
+      "source": "design figure: 18 mm per call (design_moves.py SIDE_MM); kept out of exploring until measured"
+    },
+    "left_turn": {
+      "physics": "left_turn",
+      "role": "turn",
+      "code": "A",
+      "dx": 0.0,
+      "dy": 0.0,
+      "dth": 15,
+      "sx": 0.005,
+      "sth": 4.0,
+      "time_s": 2.5,
+      "source": "GUESS: a scuff turn (design_moves.py); how far it turns depends on the floor: measure it"
+    },
+    "right_turn": {
+      "physics": "right_turn",
+      "role": "turn",
+      "code": "D",
+      "dx": 0.0,
+      "dy": 0.0,
+      "dth": -15,
+      "sx": 0.005,
+      "sth": 4.0,
+      "time_s": 2.5,
+      "source": "GUESS: a scuff turn (design_moves.py); how far it turns depends on the floor: measure it"
+    },
+    "standard_pose": {
+      "physics": "standard_pose",
+      "role": "rest",
+      "code": "P",
+      "sx": 0.002,
+      "sth": 0.5,
+      "time_s": 0.6,
+      "source": "stands in place"
+    },
+    "get_up": {
+      "physics": ["forward_standup", "backward_standup"],
+      "role": "recover",
+      "code": "U",
+      "sx": 0.05,
+      "sth": 15.0,
+      "time_s": 8.0,
+      "source": "GUESS: after a fall the position is only roughly known"
+    },
+    "jump_forward": {
+      "role": "jump",
+      "code": "J",
+      "dx": 0.1,
+      "clears_m": 0.03,
+      "sx": 0.04,
+      "sth": 8.0,
+      "time_s": 3.0,
+      "explore": false,
+      "source": "library jump_forward. GUESSES: a 10 cm hop clearing 3 cm, if it landed; in the physics simulation it falls (Software/Simulation/physics/search_jump.py). Manual only (J)."
+    }
+  },
+  "variants": {
+    "stock": {
+      "description": "Stock NiMH pack (steps shorten as it runs down); turns by slipping, so they vary with the floor",
+      "moves": [
+        "forward_walk",
+        "backward_walk",
+        "left_shift",
+        "right_shift",
+        "left_turn",
+        "right_turn",
+        "standard_pose",
+        "get_up",
+        "jump_forward"
+      ],
+      "walk_spread": 0.1,
+      "turn_spread": 0.25,
+      "sag": 0.1,
+      "curve_deg": 1.0
+    }
+  },
+  "default_variant": "stock"
+}

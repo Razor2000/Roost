@@ -1,0 +1,56 @@
+{
+  "about": "The Thor's controller and its firmware (information only; Software/Programming/firmware.py checks it). Paths are relative to this folder; the project archive is out of git.",
+  "policy": "Flashing an Arduino Mega is routine and recoverable. The locally edited GRBL copy is published in Firmware/grbl-thor/ (GPL-3.0, its COPYING file). GRBL keeps its settings in EEPROM: after flashing, $RST=$ loads the new defaults.",
+  "controllers": [
+    {
+      "id": "mega-controlpcb",
+      "name": "Arduino Mega + Thor ControlPCB",
+      "role": "Drives the arm's stepper motors from G-code",
+      "flashing": "routine",
+      "on_robot": {"version": null, "certainty": "not built", "how": "The arm isn't built yet."},
+      "tool": "Arduino IDE (board: Arduino Mega 2560), over USB",
+      "readme": "README.md",
+      "builds": [
+        {
+          "id": "grbl-thor-local",
+          "speaks": "gcode",
+          "name": "AngelLM's Thor GRBL fork, with local edits",
+          "by": "AngelLM, edited here",
+          "official": false,
+          "adds": "GRBL 0.9j for 7 axes; the local copy changes the start-up banner and builds with the generic defaults, not Thor's (DEFAULTS_GENERIC in config.h)",
+          "file": "Firmware/grbl-thor"
+        },
+        {
+          "id": "grbl-thor",
+          "speaks": "gcode",
+          "name": "AngelLM's Thor GRBL fork (upstream)",
+          "by": "AngelLM (github.com/AngelLM/grbl)",
+          "official": true,
+          "adds": "GRBL 0.9j for 7 axes with Thor's defaults (defaults_thor.h). The one to start from",
+          "file": "Third-Party/Thor-developer/_Latest-Downloads/grbl-master"
+        }
+      ]
+    },
+    {
+      "id": "fly-super8pro",
+      "name": "Fly Super8 Pro H723 (alternative board)",
+      "role": "An officially supported alternative to the Mega and ControlPCB",
+      "flashing": "routine",
+      "on_robot": {"version": null, "certainty": "not fitted", "how": "Only relevant if the arm switches boards."},
+      "tool": "RepRapFirmware's own update (SD card)",
+      "readme": "README.md",
+      "builds": [
+        {
+          "id": "rrf-3.5.4",
+          "speaks": "gcode",
+          "name": "RepRapFirmware 3.5.4 with Thor's configuration",
+          "by": "Duet3D and AngelLM",
+          "official": true,
+          "adds": "Thor's configuration for RepRapFirmware",
+          "file": "Third-Party/Thor-developer/_Latest-Downloads/Thor-Fly-Super8Pro-config-main"
+        }
+      ]
+    }
+  ],
+  "addons": []
+}

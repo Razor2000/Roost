@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<!-- The API page: the Control Room's API tab, also a page of its own. Draws openapi.json (what
+     serve.py answers, and how) as a readable reference, and lets you try the routes that only read.
+     The drawing is api.js; the description is openapi.json, beside this file. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control Room API</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .intro p { margin:6px 0; max-width:900px; }
+  .toc { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .toc a { font-size:13px; color:var(--link); border:1px solid var(--line); border-radius:999px; padding:3px 10px; text-decoration:none; }
+  h2.group { margin:22px 0 4px; font-size:18px; }
+  .route { border:1px solid var(--line); border-radius:10px; margin:8px 0; background:var(--panel); }
+  .route > summary { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; padding:9px 12px; cursor:pointer; list-style:none; }
+  .route > summary::-webkit-details-marker { display:none; }
+  .route > summary:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; border-radius:10px; }
+  .method { font:600 12px ui-monospace, monospace; padding:2px 7px; border-radius:6px; min-width:44px; text-align:center; }
+  .method.get { background:var(--ok-bg); border:1px solid var(--ok-line); }
+  .method.post { background:var(--warn-bg); border:1px solid var(--warn-line); }
+  .path { font:13px ui-monospace, monospace; overflow-wrap:anywhere; }
+  .body { padding:0 12px 12px; border-top:1px solid var(--line); }
+  .body h3 { font-size:14px; margin:12px 0 4px; }
+  table.params { border-collapse:collapse; width:100%; font-size:13px; }
+  table.params td, table.params th { border-top:1px solid var(--line); padding:5px 6px; text-align:left; vertical-align:top; }
+  table.params th { color:var(--muted); font-weight:500; }
+  .wrap { overflow-x:auto; }
+  code, pre { font:12px/1.4 ui-monospace, monospace; }
+  pre { background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:8px; overflow:auto; max-height:360px; margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .try { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; margin:6px 0; }
+  .try label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
+  .try input, .try select { font:13px system-ui, sans-serif; color:var(--text); background:var(--input); border:1px solid var(--line); border-radius:8px; padding:5px 8px; min-width:0; width:170px; max-width:100%; }
+  .status { font-size:13px; min-height:1.4em; }
+  .status.bad { color:var(--bad); }
+  .note { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:8px; padding:8px 10px; font-size:13px; }
+</style>
+</head>
+<body class="page">
+<h1>Control Room API</h1>
+<div id="intro" class="intro"><div class="loading">Reading the API's description…</div></div>
+<nav id="toc" class="toc" aria-label="Groups"></nav>
+<div id="routes"></div>
+<script type="module" src="api.js"></script>
+<script type="module" src="js/howto.js?page=api"></script>
+</body>
+</html>

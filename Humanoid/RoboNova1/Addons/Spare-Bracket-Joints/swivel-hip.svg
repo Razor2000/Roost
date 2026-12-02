@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Hip yaw from spare brackets (estimate)</title>
+<desc>Front view of one hip, now and with a yaw joint. Now: the hip-roll servo stands in the pelvis with its horn forward, and a cross bracket (HR1B-0002 over 0001) carries the hip-pitch servo. With yaw: the hip-roll servo, moved, hangs shaft down from a floor plate, its body reaching in toward the centre line (the lower part of a spare HR1B-0006, laid flat); an HR1B-0002 is screwed by its base to that horn, its ears holding a new roll servo, lying flat in a spare HR1B-0009/0010 mount; the old cross's HR1B-0001 is bolted under the mount through an adapter plate cut from the spare front frame's offcut and holds the hip-pitch servo as before. The body sits about 3.5 cm higher. Sizes from the block model; an estimate.</desc>
+<rect width="900" height="700" fill="#FFFFFF"/>
+<text x="450" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#2C2C2A">Hip yaw: front view of the left hip, now and with yaw</text>
+<text x="450" y="50" text-anchor="middle" font-size="12" fill="#5F5E5A">Sizes from the block model (3 px per mm): an estimate until test-fitted</text>
+<text x="170" y="90" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2A">Now</text>
+<text x="560" y="90" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2A">With hip yaw</text>
+<line x1="395" y1="75" x2="395" y2="600" stroke="#D3D1C7" stroke-width="1"/>
+
+<!-- ============ NOW (x = 170 + 3*mm, y = 470 - 3*mm) ============ -->
+<rect x="80" y="245" width="180" height="162" rx="6" fill="#F1EFE8" stroke="#888780" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="86" y="238" font-size="12" fill="#5F5E5A">Pelvis (front frame cut away)</text>
+<!-- hip-roll servo, upright -->
+<rect x="140" y="260" width="60" height="120" fill="#2C2C2A"/>
+<text x="170" y="282" text-anchor="middle" font-size="12" fill="#FFFFFF">roll</text>
+<text x="170" y="298" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 4</text>
+<!-- cross bracket: upper U (0002) front ear on the roll horn -->
+<path d="M134 350 A36 36 0 0 1 206 350 L206 405.5 L134 405.5 Z" fill="#C9A227" stroke="#8A6D12" stroke-width="0.8"/>
+<circle cx="170" cy="350" r="13" fill="#444441"/>
+<circle cx="170" cy="326" r="2.2" fill="#5F5E5A"/><circle cx="170" cy="374" r="2.2" fill="#5F5E5A"/><circle cx="146" cy="350" r="2.2" fill="#5F5E5A"/><circle cx="194" cy="350" r="2.2" fill="#5F5E5A"/>
+<!-- bases -->
+<rect x="134" y="405.5" width="72" height="4.5" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="97.25" y="410" width="145.5" height="4.5" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<!-- lower U (0001) ears -->
+<rect x="95" y="414.5" width="4.5" height="91.5" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="240.5" y="414.5" width="4.5" height="91.5" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<!-- hip-pitch servo -->
+<rect x="116" y="440" width="108" height="120" fill="#2C2C2A"/>
+<rect x="224" y="434" width="16.5" height="72" rx="3" fill="#444441"/>
+<rect x="99.5" y="434" width="16.5" height="72" rx="3" fill="#444441"/>
+<text x="170" y="510" text-anchor="middle" font-size="12" fill="#FFFFFF">pitch</text>
+<text x="170" y="526" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 3</text>
+<!-- heights -->
+<line x1="40" y1="470" x2="390" y2="470" stroke="#888780" stroke-width="0.7" stroke-dasharray="4 4"/>
+<text x="268" y="464" font-size="11" fill="#5F5E5A">hip-pitch axis</text>
+<line x1="50" y1="407" x2="80" y2="407" stroke="#2C2C2A" stroke-width="1"/>
+<line x1="60" y1="407" x2="60" y2="470" stroke="#2C2C2A" stroke-width="1"/>
+<text x="56" y="444" text-anchor="end" font-size="12" fill="#2C2C2A">21 mm</text>
+<!-- labels, now -->
+<g font-size="12" fill="#2C2C2A">
+  <line x1="206" y1="395" x2="270" y2="372" stroke="#888780" stroke-width="0.8"/>
+  <text x="274" y="362">Cross bracket:</text>
+  <text x="274" y="377">0002 over 0001</text>
+  <text x="274" y="392">(manual p.15)</text>
+</g>
+
+<!-- ============ WITH YAW (x = 560 + 3*mm, y = 470 - 3*mm) ============ -->
+<rect x="455" y="155" width="240" height="144" rx="6" fill="#F1EFE8" stroke="#888780" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="461" y="148" font-size="12" fill="#5F5E5A">Pelvis (front frame cut away)</text>
+<!-- yaw servo, shaft down, body reaching inward (to the robot's centre line, left here) -->
+<rect x="470" y="191" width="120" height="108" fill="#2C2C2A"/>
+<text x="530" y="236" text-anchor="middle" font-size="12" fill="#FFFFFF">yaw: the old</text>
+<text x="530" y="252" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">hip roll, ch 5</text>
+<!-- floor plate: spare 0007 turned over -->
+<rect x="455" y="299" width="240" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<!-- yaw horn through the floor -->
+<rect x="524" y="299" width="72" height="16.5" rx="3" fill="#444441"/>
+<!-- roll servo lying flat, in its spare mount -->
+<rect x="530" y="345.5" width="120" height="60" fill="#2C2C2A"/>
+<rect x="527" y="341" width="126" height="69" fill="#E0C873" fill-opacity="0.55" stroke="#8A6D12" stroke-width="0.8"/>
+<rect x="527" y="341" width="126" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="527" y="405.5" width="126" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<text x="624" y="372" text-anchor="middle" font-size="11" fill="#FFFFFF">new roll</text><text x="624" y="387" text-anchor="middle" font-size="11" fill="#FFFFFF">ch 4</text>
+<!-- 0002 base on the yaw horn, front ear down to the roll horn -->
+<rect x="524" y="315.5" width="72" height="4.5" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<path d="M524 320 L596 320 L596 375.5 A36 36 0 0 1 524 375.5 Z" fill="#C9A227" stroke="#8A6D12" stroke-width="0.8"/>
+<circle cx="560" cy="375.5" r="13" fill="#444441"/>
+<circle cx="560" cy="351.5" r="2.2" fill="#5F5E5A"/><circle cx="560" cy="399.5" r="2.2" fill="#5F5E5A"/><circle cx="536" cy="375.5" r="2.2" fill="#5F5E5A"/><circle cx="584" cy="375.5" r="2.2" fill="#5F5E5A"/>
+<!-- adapter plate (from the spare 0006's offcut) across the mount's lower flanges, then the 0001 -->
+<rect x="521" y="410" width="78" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="487.25" y="414.5" width="145.5" height="4.5" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="485" y="419" width="4.5" height="87" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="630.5" y="419" width="4.5" height="87" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<!-- hip-pitch servo, unchanged -->
+<rect x="506" y="440" width="108" height="120" fill="#2C2C2A"/>
+<rect x="614" y="434" width="16.5" height="72" rx="3" fill="#444441"/>
+<rect x="489.5" y="434" width="16.5" height="72" rx="3" fill="#444441"/>
+<text x="560" y="510" text-anchor="middle" font-size="12" fill="#FFFFFF">pitch</text>
+<text x="560" y="526" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 3</text>
+<!-- motion arrows -->
+<path d="M512 178 A80 14 0 0 0 668 178" fill="none" stroke="#D85A30" stroke-width="2"/>
+<path d="M668 178 l-11 -5 l2 12 z" fill="#D85A30"/>
+<text x="672" y="174" font-size="13" font-weight="600" fill="#D85A30">yaw</text>
+<!-- heights -->
+<line x1="420" y1="470" x2="700" y2="470" stroke="#888780" stroke-width="0.7" stroke-dasharray="4 4"/>
+<line x1="430" y1="303.5" x2="455" y2="303.5" stroke="#2C2C2A" stroke-width="1"/>
+<line x1="440" y1="303.5" x2="440" y2="470" stroke="#2C2C2A" stroke-width="1"/>
+<text x="436" y="390" text-anchor="end" font-size="12" fill="#2C2C2A">55</text>
+<text x="436" y="405" text-anchor="end" font-size="12" fill="#2C2C2A">mm</text>
+<!-- labels, with yaw -->
+<g font-size="12" fill="#2C2C2A">
+  <line x1="695" y1="301" x2="712" y2="270" stroke="#888780" stroke-width="0.8"/>
+  <text x="716" y="220">Floor plate: the lower</text>
+  <text x="716" y="235">part of the spare 0006</text>
+  <text x="716" y="250">(horn holes 3 mm further out),</text>
+  <text x="716" y="265">laid flat on 2 spare 0001</text>
+  <text x="716" y="280">corners; no room for the battery</text>
+  <line x1="596" y1="318" x2="712" y2="318" stroke="#888780" stroke-width="0.8"/>
+  <text x="716" y="313">0002's base on the</text>
+  <text x="716" y="328">yaw horn (like a</text>
+  <text x="716" y="343">shoulder, p.34)</text>
+  <line x1="653" y1="380" x2="712" y2="388" stroke="#888780" stroke-width="0.8"/>
+  <text x="716" y="378">Roll servo lying flat</text>
+  <text x="716" y="393">in a spare 0010 (front)</text>
+  <text x="716" y="408">+ 0009 (back) mount</text>
+  <line x1="633" y1="412" x2="712" y2="445" stroke="#888780" stroke-width="0.8"/>
+  <text x="716" y="440">0001 from the old cross,</text>
+  <text x="716" y="455">on an adapter plate across</text>
+  <text x="716" y="470">the mount's lower flanges</text>
+</g>
+
+<!-- summary -->
+<g font-size="13" fill="#2C2C2A">
+  <text x="450" y="600" text-anchor="middle">The body sits about 3.5 cm higher (55 mm above the hip-pitch axis, against 21 mm): an estimate.</text>
+  <text x="450" y="620" text-anchor="middle">Everything from the hip-pitch servo down is unchanged. Yaw range about ±25° before the thighs touch.</text>
+</g>
+<g class="diagram-key" font-size="12" fill="#2C2C2A">
+  <rect x="150" y="642" width="16" height="12" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/><text x="172" y="653">Gold bracket</text>
+  <rect x="285" y="642" width="16" height="12" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/><text x="307" y="653">Spare part (drilled or new place)</text>
+  <rect x="525" y="642" width="16" height="12" fill="#2C2C2A"/><text x="547" y="653">Servo</text>
+  <rect x="615" y="642" width="16" height="12" fill="#444441"/><text x="637" y="653">Horn / idler</text>
+<path d="M150 672 h24" stroke="#D85A30" stroke-width="2"/><path d="M178 672 l-7 -4 l0 8 z" fill="#D85A30"/><text x="184" y="677">The new joint's movement</text>
+  <rect x="380" y="666" width="16" height="12" fill="#F1EFE8" stroke="#888780" stroke-dasharray="4 3"/><text x="402" y="677">Cut away to show inside</text>
+  <line x1="565" y1="672" x2="589" y2="672" stroke="#888780" stroke-dasharray="4 4"/><text x="595" y="677">A height it's measured from</text>
+</g>
+</svg>

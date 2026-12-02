@@ -1,0 +1,31 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "voltmeter-pod",
+  "name": "LED voltmeter in its printed pod",
+  "type": "other",
+  "part": "0.28 inch 3-wire LED voltmeter, 3D-Models/Voltmeter-Pod/",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ]
+  },
+  "settings": {},
+  "impact": {
+    "mounts": {"back": 1},
+    "mass_g": 8,
+    "power_ma": 15,
+    "at": {
+      "link": "torso",
+      "point": [
+        -0.045,
+        -0.045,
+        0.09
+      ]
+    },
+    "gives": [
+      "power"
+    ]
+  },
+  "note": "on the side of the LCD backpack; it watches the pack, it doesn't power anything"
+}

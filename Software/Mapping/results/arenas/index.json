@@ -1,0 +1,83 @@
+[
+ {
+  "arena": "arena_a",
+  "name": "A: 4 x 2 m, Course 1 (draft from Media/Private/005.mp4)",
+  "written": "2026-12-02 14:07",
+  "rows": 54,
+  "runs": 1620,
+  "robots": [
+   "car-example",
+   "hexapod-example",
+   "humanoid-example",
+   "humanoid-example-18",
+   "quadcopter-example",
+   "robonova1"
+  ],
+  "variants": [
+   "Stock",
+   "OK",
+   "Good",
+   "Current",
+   "Gyros, compass, turning head"
+  ],
+  "modes": [
+   "map",
+   "route",
+   "find"
+  ]
+ },
+ {
+  "arena": "arena_e",
+  "name": "E: 1.5 x 1.5 m, three boxes",
+  "written": "2026-12-02 14:07",
+  "rows": 54,
+  "runs": 1620,
+  "robots": [
+   "car-example",
+   "hexapod-example",
+   "humanoid-example",
+   "humanoid-example-18",
+   "quadcopter-example",
+   "robonova1"
+  ],
+  "variants": [
+   "Stock",
+   "OK",
+   "Good",
+   "Current",
+   "Gyros, compass, turning head"
+  ],
+  "modes": [
+   "map",
+   "route",
+   "find"
+  ]
+ },
+ {
+  "arena": "arena_e_plus",
+  "name": "E+: 2 x 2 m, a dividing wall (dead end) and five boxes",
+  "written": "2026-12-02 14:07",
+  "rows": 54,
+  "runs": 1620,
+  "robots": [
+   "car-example",
+   "hexapod-example",
+   "humanoid-example",
+   "humanoid-example-18",
+   "quadcopter-example",
+   "robonova1"
+  ],
+  "variants": [
+   "Stock",
+   "OK",
+   "Good",
+   "Current",
+   "Gyros, compass, turning head"
+  ],
+  "modes": [
+   "map",
+   "route",
+   "find"
+  ]
+ }
+]

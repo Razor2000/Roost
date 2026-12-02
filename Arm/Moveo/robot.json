@@ -1,0 +1,40 @@
+{
+  "name": "BCN3D Moveo",
+  "kind": "arm",
+  "summary": "a 5-axis printed arm (steppers, Marlin)",
+  "series": 2,
+  "talks_back": true,
+  "about": "A 3D-printed 5-axis robot arm by BCN3D (MIT). Arduino Mega + RAMPS 1.4, stepper motors, Marlin firmware. Plan: ../../Mission/Arms.md.",
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  "controller": {
+    "name": "Arduino Mega + RAMPS 1.4",
+    "about": "running Marlin (G-code)",
+    "channels": [0, 4],
+    "documented": {"channels": "README.md: a 5-axis arm, one stepper driver per axis"},
+    "ports": {
+      "digital_in": {"count": 6, "way": "in"},
+      "analog_in": {"count": 8, "way": "in"},
+      "i2c": {"count": 2, "way": "both"},
+      "uart": {"way": "both"}
+    }
+  },
+  "upstream": "https://github.com/BCN3D/BCN3D-Moveo",
+  "paths": {"variants": "variants.json", "profile": "moveo.json", "firmware": "firmware.json", "arm_moves": "moves.json"},
+
+  "arm": {
+    "note": "For the shared arm engine (../../Software/Arm/arm_moves.py). Joints and limits from the moveo_ros URDF (Third-Party/BCN3D-Moveo-master/05_Community_Projects, Joint_1-5: +-90 deg; gripper 0-90 deg), NOT measured on this arm; which way + turns each joint is unchecked until it's built. Axis letters from moveo_ros's RAMPS pin map (joint 1 = E1, 2 = Z, 3 = Y, 4 = X, 5 = E0), unconfirmed: BCN3D's Marlin has one E axis (EXTRUDERS 1), so how the base is addressed isn't known, and its units are steps-per-'mm' settings, not degrees. margin_deg: every move stays this far inside the limits.",
+    "margin_deg": 5,
+    "joints": [
+      {"name": "joint1", "about": "base turn",   "axes": ["E1"], "units_per_deg": null, "min_deg": -90, "max_deg": 90},
+      {"name": "joint2", "about": "shoulder",    "axes": ["Z"],  "units_per_deg": null, "min_deg": -90, "max_deg": 90},
+      {"name": "joint3", "about": "elbow",       "axes": ["Y"],  "units_per_deg": null, "min_deg": -90, "max_deg": 90},
+      {"name": "joint4", "about": "wrist roll",  "axes": ["X"],  "units_per_deg": null, "min_deg": -90, "max_deg": 90},
+      {"name": "joint5", "about": "wrist pitch", "axes": ["E"],  "units_per_deg": null, "min_deg": -90, "max_deg": 90}
+    ],
+    "gripper": {"command": "M280 P0 S{}", "closed": 0, "open": 90,
+                "note": "a hobby servo (Marlin NUM_SERVOS 3; M280 sets servo P0's angle); the 0-90 deg range is the URDF's, the servo index an assumption"},
+    "gcode": {"ready": false, "feed_deg_min": 600, "start": ["G90", "M302"], "home": null,
+              "not_ready": "the Moveo's axis letters and units per degree aren't known (robot.json arm.note); set them when it's wired and measured, then \"ready\": true",
+              "note": "M302: BCN3D's Marlin blocks E moves while 'cold' (PREVENT_DANGEROUS_EXTRUDE). No homing: the stock Moveo has no limit switches, so it starts from wherever it's set by hand. feed_deg_min is an ESTIMATE"}
+  }
+}

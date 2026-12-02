@@ -1,0 +1,72 @@
+{
+  "about": "The project's timeline, by hand. make_timeline.py adds the decisions (Development/Decisions/) and the RoboNova's variants not yet robot-tested (variants.json) and measures the code; everything here wins over what it finds. Dates: YYYY, YYYY-MM or YYYY-MM-DD.",
+
+  "entries": [
+    {"id": "robot-2009", "date": "2009", "track": "robot",
+     "title": "The 2009 add-ons",
+     "what": "A left grip, a dart launcher on the right hand, an LCD, sensors and their programs: the maintainer's own work, found again in 2026."},
+    {"id": "robot-restore", "date": "2026-11-08", "track": "robot",
+     "title": "Restoration begins",
+     "what": "The robot as found, its add-ons and programs listed; a safe start-up program; roboBASIC working on Windows 11; the battery upgrade planned."},
+    {"id": "robot-calibration-ran", "date": "2026-11-12", "track": "robot",
+     "title": "First program run on the robot since 2009",
+     "what": "Calibration.bas ran on the robot (robot-tested 2026-11-12); Mapping-Robot.bas and Probe.bas compiled."},
+    {"id": "robot-capacitor", "date": "2026-11-13", "track": "robot",
+     "title": "Capacitor soldered into the robot lead",
+     "what": "Battery harness: XT30 plugs and the capacitor in the lead (Decision 0009)."},
+    {"id": "robot-getting-started", "date": "2026-11-18", "track": "robot",
+     "title": "Getting started done",
+     "what": "Every step of Humanoid/RoboNova1/Getting-Started.md done on the robot (the maintainer's report, 2026-11-18): it runs from its stock NiMH battery and from the bench supply through the watt meter, drawing about 0.8 A standing. Filmed: Media/Private/18-11-2026/."},
+    {"id": "robot-power-test-1", "date": "2026-11-19", "track": "robot",
+     "title": "First power test: the walk falls",
+     "what": "Power-Test.bas compiled and ran on the robot; it fell during the walk, so the power test now stays on the spot (a bow and shoulder rolls). Filmed: Humanoid/RoboNova1/Private/Media/2026-11-19/."},
+
+    {"id": "sw-by-hand", "date": "2026-11-08", "track": "software",
+     "title": "roboBASIC by hand",
+     "why": "The robot came with programs typed as servo numbers.",
+     "what": "Owner-Safe-Start.bas: the old programs made safe to start up. One language, one file per program."},
+    {"id": "sw-pc-tests", "date": "2026-11-12", "track": "software",
+     "title": "Test robot programs on the PC",
+     "why": "Every try on the robot is slow, and a bad move can drop it.",
+     "what": "The robot programs' logic run on the PC (test_robot_program.py), and programs generated from templates and the move library, never hand-edited."},
+    {"id": "sw-simulator", "date": "2026-11-12", "track": "software",
+     "title": "A mapping simulator",
+     "why": "Mapping needs hundreds of tries; the robot can do a few a day.",
+     "what": "Simulator, mapper and explorer (Software/Mapping/), robot profiles, stage comparisons; the robot probe."},
+    {"id": "sw-physics-slow", "date": "2026-11-14", "track": "software", "kind": "pressure",
+     "title": "Simulations start to take the time",
+     "why": "Physics for every move and build, heights, low sensors, route and find modes: each comparison was 50-100 runs, run one by one and waited for in the chat, each counting \"reached the end\" its own way.",
+     "what": "Led to the experiments runner and its queue (Decision 0019)."}
+  ],
+
+  "variants": {
+    "stock":      {"status": "next", "note": "Strip back to stock (Mission/Strip-And-Rebuild.md, part A)."},
+    "current":    {"hide": true},
+    "gyros-head": {"status": "simulated"}
+  },
+
+  "overrides": {
+    "decision-0004": {"track": "robot"},
+    "decision-0005": {"track": "robot"},
+    "decision-0009": {"hide": true},
+    "decision-0012": {"track": "robot"},
+    "decision-0014": {"track": "robot"},
+    "decision-0018": {"track": "robot"},
+    "decision-0002": {"why": "Moves typed as numbers can't be checked or reused."},
+    "decision-0007": {"why": "Many separate tools and scripts; nothing to drive the robot and see the map in one place."},
+    "decision-0011": {"why": "More code than one person can keep checking by hand."},
+    "decision-0015": {"why": "A static balance check can't show a fall, or what an add-on's weight does to a move."},
+    "decision-0016": {"why": "A growing codebase in two languages: keep it current without a rewrite."},
+    "decision-0017": {"why": "A flat world: the robot's head went through the bridge, and the sensors saw blocks they'd really look over."},
+    "decision-0019": {"why": "Comparisons took a large part of a session, mostly waiting, and the docs disagreed on the numbers."},
+    "decision-0020": {"why": "The project is a story of what got harder and what was built because of it; it needed telling in one place."},
+    "decision-0021": {"why": "The software was written for any robot, but it lived inside the RoboNova's folder, and the mission has three series."}
+  },
+
+  "metrics_note": "Days before 2026-11-15 are estimates: today's size of each file, counted from the day it was created. From 2026-11-15 make_timeline.py measures them.",
+  "metrics": {
+    "2026-11-11": {"python_lines": 464,  "web_lines": 0,    "test_files": 0, "estimated": true},
+    "2026-11-12": {"python_lines": 3204, "web_lines": 742,  "test_files": 1, "estimated": true},
+    "2026-11-14": {"python_lines": 6938, "web_lines": 3320, "test_files": 7, "estimated": true}
+  }
+}

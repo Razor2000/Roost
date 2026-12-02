@@ -1,0 +1,14 @@
+{
+  "about": "The example car's drives (proposal 0084, Software/Simulation/physics/drive.py; named in robot.json paths.drives): what a small desktop car does for its move check. Each drive is a list of steps; a step asks for a speed (speed_cm_s, + forward; \"top\": its top speed) and a steering angle (steer_deg, + to its left; kept from the step before if not named), held for s seconds or until it has gone cm along its path (one or the other). The motor and the servo get there as fast as they can. A speed of 0 brakes: the motor holds its wheels still. A drive starts standing still, facing forward.",
+  "drives": [
+    {"name": "forward_back", "about": "30 cm forward, stop, 30 cm back, stop",
+     "steps": [{"speed_cm_s": 30, "cm": 30}, {"speed_cm_s": 0, "s": 0.5},
+               {"speed_cm_s": -30, "cm": 30}, {"speed_cm_s": 0, "s": 0.5}]},
+    {"name": "full_lock_left", "about": "Full lock to its left at 15 cm/s, more than once round",
+     "steps": [{"speed_cm_s": 15, "steer_deg": 30, "s": 12}]},
+    {"name": "full_lock_right", "about": "Full lock to its right at 15 cm/s, more than once round",
+     "steps": [{"speed_cm_s": 15, "steer_deg": -30, "s": 12}]},
+    {"name": "stop_from_top", "about": "Up to its top speed, then brake: its stopping distance",
+     "steps": [{"speed_cm_s": "top", "s": 1.5}, {"speed_cm_s": 0, "s": 1}]}
+  ]
+}

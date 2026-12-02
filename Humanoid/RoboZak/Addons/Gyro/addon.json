@@ -1,0 +1,23 @@
+// One of the RoboZak's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Found in photo 120 (2026-12-01); its ports and channels from the CDs' programs (../../Third-Party/README.md).
+// 10 g and 10 mA: the RoboNova's gyro's estimates, until weighed.
+{
+  "id": "zak-gyro",
+  "name": "Hitec HG-R01 gyro, on a shoulder",
+  "type": "other",
+  "part": "Hitec HG-R01 (RoboNova-1 gyro, one axis)",
+  "about": "Gyro 1 on the MR-C3024: AD0 and AD4. The CDs' programs set it on both ankle rolls (GYROSET ch 0 and 18), so it steadies the robot side to side",
+  "fits": {"kinds": ["humanoid"], "needs": {"analog_in": 2}},
+  "impact": {
+    "mounts": {"shoulder_r": 1},
+    "mass_g": 10,
+    "power_ma": 10,
+    "ports": {"analog_in": 2},
+    "pins": ["AD0", "AD4"],
+    "at": {"link": "torso"},
+    "gives": ["tilt"],
+    "new_program": true
+  },
+  "simulate": null,
+  "note": "on a shoulder inside the back cover, plugged into two AD ports (the maintainer, 2026-12-01); the right shoulder from photo 120, to confirm. GYRODIR, GYROSET and GYROSENSE in the program (gain 100 on ch 0 and 18 in the CDs'); the robot's balance, not a sensor the map reads"
+}

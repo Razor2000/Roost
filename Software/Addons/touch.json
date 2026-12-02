@@ -1,0 +1,46 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "touch",
+  "name": "A touch sensor (bump switches, or feeling it through the motors)",
+  "type": "touch",
+  "part": "generic",
+  "parts": [{"name": "touch switch", "type": "sensor", "points": "forward"}],
+  "settings": {
+    "switches": {
+      "list": true,
+      "min": 0,
+      "max": 8,
+      "default": [
+        {
+          "where": "front"
+        }
+      ],
+      "each": {
+        "where": {
+          "default": "front",
+          "choices": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "feet",
+            "gripper"
+          ]
+        }
+      }
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"chest": 1}, "car": {"bumper_front": 1}, "arm": {"wrist": 1}, "hexapod": {"feet": 1}, "quadcopter": {"underneath": 1}},
+    "per": "switches",
+    "mass_g": 3,
+    "ports": {
+      "digital_in": 1
+    },
+    "gives": [
+      "touch"
+    ]
+  },
+  "simulate": {"sensor": "bump-switch"}
+}

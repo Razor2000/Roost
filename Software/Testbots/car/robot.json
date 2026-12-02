@@ -1,0 +1,53 @@
+// An EXAMPLE robot: no real robot, only a profile the mapper and the simulator can use, and the
+// probe's demo robot. Every kind of robot has one (proposal 0001), so a real robot of this kind is
+// added by copying this folder (proposal 0002). Software/robots.py reads this file.
+{
+  "name": "Test car (frozen from Example car (front-wheel steering), 2026-12-01)",
+  "kind": "car",
+  "test_profile": "test-car",
+  "summary": "a small car that can't turn on the spot",
+  "example": true,
+  "talks_back": true,
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  // Its own mount counts over the car's list (Software/Addons/mounts.json): the front bumper holds a gripper
+  // beside the drawn front distance sensor (the maintainer, 2026-11-28).
+  "mounts": {"bumper_front": 2},
+  "controller": {
+    "name": "a microcontroller board with a motor driver",
+    "about": "typical: change it to your board's",
+    "channels": [0, 3],
+    "ports": {
+      "usb": {"way": "both", "carries": ["programs", "commands", "readings", "status"], "built_in": true, "pc": "serial", "baud": 115200},
+      "uart": {"way": "both", "carries": ["commands", "readings"]},
+      "analog_in": {"count": 4, "names": ["AD0", "AD1", "AD2", "AD3"], "way": "in", "carries": ["readings"]},
+      "digital_in": {"count": 4, "way": "in", "carries": ["readings"]},
+      "i2c": {"way": "both", "carries": ["readings"]}
+    }
+  },
+  "power": {"pack": "7.4 V LiPo, 2 cells", "supply_ma": 3000},
+  "about": "An example car: a small front-wheel-steering car about 22 cm long and 400 g, which can't turn on the spot, on a desk top (proposal 0084). Its numbers are typical guesses, not measured. It stands in for series 2's cars, until a real one maps (the Baja King: ../Tamiya-Baja-King/).",
+  // How it drives (Software/Simulation/physics/drive.py, proposal 0084): its wheels' size (its block model's
+  // cylinders), its drive motor at the back axle through an open differential (top speed at the wheels, the most
+  // torque at the axle), its steering servo's stiffness and speed. Where its wheels are (wheelbase, track) is its
+  // drawing's; the steering's lock its range_deg.
+  "drive": {"wheel_radius_mm": 32, "wheel_width_mm": 22, "top_speed_m_s": 0.8, "torque_nm": 0.1,
+            "steer_kp": 2.0, "steer_deg_s": 300,
+            "note": "GUESSES for a small desktop car (a geared DC motor on 2S, a micro steering servo; proposal 0084), until Calibrate measures them"},
+  "physics": {"friction": 0.5, "note": "A desk top (wood or laminate), what it drives on (proposal 0084)."},
+  // Where each mount is on its model (Software/Simulation/physics/weights.py: an add-on's weight sits there), metres
+  // from the chassis's centre: x right, y forward, z up (the chassis's centre is at its wheels' hubs).
+  "mounts_at": {"roof": {"link": "chassis", "point": [0, 0, 0.06]}, "deck": {"link": "chassis", "point": [0, -0.02, 0.025]},
+                "bumper_front": {"link": "chassis", "point": [0, 0.11, 0]}, "bumper_rear": {"link": "chassis", "point": [0, -0.11, 0]},
+                "side_l": {"link": "chassis", "point": [-0.05, 0, 0.01]}, "side_r": {"link": "chassis", "point": [0.05, 0, 0.01]},
+                "underneath": {"link": "chassis", "point": [0, 0, -0.012]}, "inside": {"link": "chassis", "point": [0, 0, 0.005]},
+                "battery": {"link": "chassis", "point": [0, -0.03, 0]}},
+  "paths": {
+    "urdf": "Simulation/example-car.urdf",
+    "drives": "Simulation/drives.json",
+    "physics_results": "Simulation",
+    "variants": "variants.json",
+    "profile": "car-example.json",
+    "wiring": "wiring.json",
+    "body": "body.json"
+  }
+}

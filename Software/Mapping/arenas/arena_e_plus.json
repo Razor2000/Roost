@@ -1,0 +1,12 @@
+{
+  "name": "E+: 2 x 2 m, a dividing wall (dead end) and five boxes",
+  "about": "Mission/Obstacle-Course.md element E+. Metres; origin at the inside bottom-left corner. 400 mm door at the bottom left. A wall from the right side makes a dead-end bay.",
+  "walls": [[0.40, 0.0, 2.0, 0.0], [2.0, 0.0, 2.0, 2.0], [2.0, 2.0, 0.0, 2.0], [0.0, 2.0, 0.0, 0.0],
+            [2.0, 1.10, 0.90, 1.10]],
+  "boxes": [[0.55, 0.45, 0.20, 0.20], [1.40, 0.35, 0.15, 0.30], [0.30, 1.30, 0.20, 0.15],
+            [1.10, 1.55, 0.25, 0.15], [1.65, 1.60, 0.15, 0.15]],
+  "start": [0.20, -0.25, 90],
+  "interior": [0.0, 0.0, 2.0, 2.0],
+  "map_bounds": [-0.40, -0.55, 2.40, 2.40],
+  "explore_bounds": [0.0, 0.0, 2.0, 2.0]
+}

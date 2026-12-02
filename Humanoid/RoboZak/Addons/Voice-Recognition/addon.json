@@ -1,0 +1,20 @@
+// One of the RoboZak's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Found in photos 118, 124 and 125: a board with a microphone inside the chest front, four wires to the controller.
+// The CDs' voice program talks to it on the serial port at 9600 (ETX/ERX). 10 g and 30 mA: estimates.
+{
+  "id": "zak-voice",
+  "name": "Voice recognition board, in the chest",
+  "type": "other",
+  "part": "the RoboZak partwork's voice recognition board (with its microphone)",
+  "about": "Hears spoken commands and sends their number on the serial port: the CDs' program waits for 127, then reads the command (128 + n) and does that move",
+  "fits": {"kinds": ["humanoid"], "needs": {"uart": 1}},
+  "impact": {
+    "mounts": {"inside": 1},
+    "mass_g": 10,
+    "power_ma": 30,
+    "ports": {"uart": 1},
+    "new_program": true
+  },
+  "simulate": null,
+  "note": "it fills the serial port, so the robot can't also have a link to the PC there (a Bluetooth module) or the radio receiver"
+}

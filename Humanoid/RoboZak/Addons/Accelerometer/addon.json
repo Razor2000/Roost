@@ -1,0 +1,21 @@
+// One of the RoboZak's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Found in photos 116, 121 and 122: a small green board with a square sensor chip and two rows of pads marked
+// -, + and S (two outputs), its pins bent into two neighbouring AD ports at the end of the header: AD5 and AD6 (the
+// maintainer, 2026-12-01). The CDs' get-up code reads AD6. 3 g and 1 mA: estimates.
+{
+  "id": "zak-accelerometer",
+  "name": "Two-axis accelerometer board (fall sensing)",
+  "type": "other",
+  "part": "the RoboZak partwork's accelerometer board, two axes (chip not yet identified)",
+  "about": "Two AD readings of which way it's tilted: AD6 front to back (the CDs' get-up code reads it to pick the get-up from its back or its front), AD5 side to side",
+  "fits": {"kinds": ["humanoid"], "needs": {"analog_in": 2}},
+  "impact": {
+    "mounts": {"inside": 1},
+    "mass_g": 3,
+    "power_ma": 1,
+    "ports": {"analog_in": 2},
+    "pins": ["AD5", "AD6"],
+    "gives": ["tilt"]
+  },
+  "note": "which axis is on which port: AD6 front-back from the CDs' code, AD5 side-to-side by elimination; to confirm with the probe (tilt it each way)"
+}

@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 840" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <title>Tamiya Baja King: on-car ESP32 wiring (designed, not built)</title>
+  <style>
+    .box { fill: #f6f6f6; stroke: #555; stroke-width: 1.5; }
+    .hand { fill: #eef5ff; }
+    .comp { fill: #f1fbef; }
+    .h { font-weight: 600; font-size: 14px; }
+    .s { font-size: 11px; fill: #555; }
+    .pin { font-size: 11px; }
+    .w { fill: none; stroke-width: 2.2; }
+    .sig { stroke: #e07b00; }
+    .pwr { stroke: #d62728; }
+    .gnd { stroke: #222; }
+    .v3 { stroke: #8e44ad; }
+    .sda { stroke: #1f6fc0; }
+    .scl { stroke: #2a9d3a; }
+    .dot { fill: #222; }
+  </style>
+  <rect width="1080" height="840" fill="#ffffff"/>
+  <text x="20" y="30" class="h" font-size="17">Tamiya Baja King: the on-car ESP32 (Computer-Control.md) — designed, not built</text>
+
+  <!-- ===== R6F receiver ===== -->
+  <rect x="40" y="60" width="200" height="170" class="box hand"/>
+  <text x="56" y="84" class="h">RadioLink R6F</text>
+  <text x="56" y="102" class="s">receiver</text>
+  <text x="56" y="200" class="s">bound to the RC4GS V3; powered</text>
+  <text x="56" y="214" class="s">through its leads (6 V from the</text>
+  <text x="56" y="228" class="s" dy="-2">ESC's BEC, the servo rail)</text>
+  <text x="196" y="104" class="pin" text-anchor="end">CH1 steering</text>
+  <text x="196" y="144" class="pin" text-anchor="end">CH2 throttle</text>
+  <text x="196" y="184" class="pin" text-anchor="end">CH3 switch</text>
+  <circle cx="240" cy="100" r="4" class="dot"/><circle cx="240" cy="140" r="4" class="dot"/><circle cx="240" cy="180" r="4" class="dot"/>
+
+  <!-- ===== Multiplexer ===== -->
+  <rect x="420" y="60" width="220" height="250" class="box"/>
+  <text x="440" y="84" class="h">RC multiplexer</text>
+  <text x="632" y="160" class="s" text-anchor="end">CH3 on hand, or no</text>
+  <text x="632" y="174" class="s" text-anchor="end">signal: the receiver;</text>
+  <text x="632" y="188" class="s" text-anchor="end">on computer: the ESP32</text>
+  <text x="428" y="104" class="pin" dy="22">HAND 1</text>
+  <text x="428" y="144" class="pin" dy="18">HAND 2</text>
+  <text x="428" y="184" class="pin" dy="-6">SELECT</text>
+  <text x="428" y="234" class="pin" dy="-6">COMPUTER 1</text>
+  <text x="428" y="274" class="pin" dy="-6">COMPUTER 2</text>
+  <text x="632" y="100" class="pin" text-anchor="end" dy="22">OUT 1</text>
+  <text x="632" y="230" class="pin" text-anchor="end" dy="-8">OUT 2</text>
+  <text x="530" y="302" class="pin" text-anchor="middle">GND</text>
+  <circle cx="420" cy="100" r="4" class="dot"/><circle cx="420" cy="140" r="4" class="dot"/><circle cx="420" cy="180" r="4" class="dot"/>
+  <circle cx="420" cy="230" r="4" class="dot"/><circle cx="420" cy="270" r="4" class="dot"/>
+  <circle cx="640" cy="100" r="4" class="dot"/><circle cx="640" cy="230" r="4" class="dot"/><circle cx="530" cy="310" r="4" class="dot"/>
+
+  <!-- receiver to multiplexer -->
+  <path d="M240 100 H420" class="w sig"/>
+  <path d="M240 140 H420" class="w sig"/>
+  <path d="M240 180 H420" class="w sig"/>
+  <text x="330" y="94" class="s" text-anchor="middle">servo leads (3-wire)</text>
+
+  <!-- ===== Steering servo, ESC, motor ===== -->
+  <rect x="820" y="60" width="180" height="80" class="box"/>
+  <text x="836" y="86" class="h">Steering servo</text>
+  <text x="836" y="104" class="s">powered by the servo rail</text>
+  <circle cx="820" cy="100" r="4" class="dot"/>
+  <path d="M640 100 H820" class="w sig"/>
+
+  <rect x="820" y="180" width="180" height="120" class="box"/>
+  <text x="836" y="204" class="h">Tamiya TBLE-02S</text>
+  <text x="836" y="220" class="s">ESC (6.6-7.2 V)</text>
+  <text x="836" y="246" class="s">its lead: signal in, and</text>
+  <text x="836" y="260" class="s">6 V 1.5 A BEC out, which</text>
+  <text x="836" y="274" class="s">powers the mux, R6F, servo</text>
+  <circle cx="820" cy="230" r="4" class="dot"/>
+  <path d="M640 230 H820" class="w sig"/>
+  <text x="730" y="224" class="s" text-anchor="middle">signal + BEC</text>
+
+  <rect x="820" y="330" width="180" height="50" class="box"/>
+  <text x="836" y="360" class="h">RS-540 motor</text>
+  <path d="M900 300 V330" class="w gnd"/><path d="M920 300 V330" class="w gnd"/>
+
+  <!-- ===== ESP32 ===== -->
+  <rect x="420" y="400" width="220" height="300" class="box comp"/>
+  <text x="530" y="428" class="h" text-anchor="middle">ESP32 (WROOM-32)</text>
+  <text x="530" y="444" class="s" text-anchor="middle">e.g. DevKitC · Classic Bluetooth</text>
+  <text x="530" y="460" class="s" text-anchor="middle">"BajaKing" · car_driver.ino</text>
+  <text x="428" y="484" class="pin" dy="4">GPIO25</text>
+  <text x="428" y="524" class="pin" dy="4">GPIO26</text>
+  <text x="428" y="574" class="pin" dy="4">GPIO34 (in)</text>
+  <text x="428" y="614" class="pin" dy="4">GPIO35 (ADC)</text>
+  <text x="428" y="664" class="pin" dy="4">5V / VIN</text>
+  <text x="632" y="484" class="pin" text-anchor="end" dy="4">3V3</text>
+  <text x="632" y="524" class="pin" text-anchor="end" dy="4">GND</text>
+  <text x="632" y="564" class="pin" text-anchor="end" dy="4">SDA 21</text>
+  <text x="632" y="604" class="pin" text-anchor="end" dy="4">SCL 22</text>
+  <text x="530" y="692" class="pin" text-anchor="middle">GND</text>
+  <circle cx="420" cy="484" r="4" class="dot"/><circle cx="420" cy="524" r="4" class="dot"/>
+  <circle cx="420" cy="574" r="4" class="dot"/><circle cx="420" cy="614" r="4" class="dot"/><circle cx="420" cy="664" r="4" class="dot"/>
+  <circle cx="640" cy="484" r="4" class="dot"/><circle cx="640" cy="524" r="4" class="dot"/>
+  <circle cx="640" cy="564" r="4" class="dot"/><circle cx="640" cy="604" r="4" class="dot"/>
+  <circle cx="530" cy="400" r="4" class="dot"/><circle cx="530" cy="700" r="4" class="dot"/>
+
+  <!-- ESP32 to multiplexer: computer inputs (signal wire only) and a common ground -->
+  <path d="M420 484 H385 V230 H420" class="w sig"/>
+  <path d="M420 524 H365 V270 H420" class="w sig"/>
+  <text x="406" y="390" class="s" text-anchor="end" transform="rotate(-90 406 390)">signal wire only (not +)</text>
+  <path d="M530 400 V310" class="w gnd"/>
+  <text x="538" y="360" class="s">common ground</text>
+
+  <!-- CH3 Y-lead through a resistor / level shifter to GPIO34 -->
+  <circle cx="300" cy="180" r="4" class="dot"/>
+  <path d="M300 180 V330" class="w sig"/>
+  <rect x="290" y="330" width="20" height="44" fill="#fff" stroke="#e07b00" stroke-width="2"/>
+  <path d="M300 374 V574 H420" class="w sig"/>
+  <text x="250" y="320" class="s" text-anchor="end">CH3 Y-lead</text>
+  <text x="282" y="350" class="s" text-anchor="end">1 kΩ if the R6F's</text>
+  <text x="282" y="364" class="s" text-anchor="end">signal is 3.3 V; a level</text>
+  <text x="282" y="378" class="s" text-anchor="end">shifter if higher</text>
+
+  <!-- ===== Sensors on I2C ===== -->
+  <rect x="820" y="430" width="180" height="100" class="box"/>
+  <text x="836" y="452" class="h">VL53L5CX</text>
+  <text x="836" y="468" class="s">8×8 ToF, at the front,</text>
+  <text x="836" y="482" class="s">~10 cm up, looking level</text>
+  <rect x="820" y="570" width="180" height="100" class="box"/>
+  <text x="836" y="592" class="h">BNO085</text>
+  <text x="836" y="608" class="s">IMU (heading), flat,</text>
+  <text x="836" y="622" class="s">away from the motor</text>
+  <text x="812" y="447" class="pin" text-anchor="end">3V3</text><text x="812" y="471" class="pin" text-anchor="end">GND</text>
+  <text x="812" y="495" class="pin" text-anchor="end">SDA</text><text x="812" y="519" class="pin" text-anchor="end">SCL</text>
+  <text x="812" y="587" class="pin" text-anchor="end">3V3</text><text x="812" y="611" class="pin" text-anchor="end">GND</text>
+  <text x="812" y="635" class="pin" text-anchor="end">SDA</text><text x="812" y="659" class="pin" text-anchor="end">SCL</text>
+
+  <!-- bus: 3V3 x=680, GND x=700, SDA x=720, SCL x=740 -->
+  <path d="M640 484 H680 V583" class="w v3"/>
+  <path d="M680 443 V484" class="w v3"/>
+  <path d="M680 443 H820" class="w v3"/><path d="M680 583 H820" class="w v3"/>
+  <path d="M640 524 H700 V607" class="w gnd"/>
+  <path d="M700 467 V524" class="w gnd"/>
+  <path d="M700 467 H820" class="w gnd"/><path d="M700 607 H820" class="w gnd"/>
+  <path d="M640 564 H720 V631" class="w sda"/>
+  <path d="M720 491 V564" class="w sda"/>
+  <path d="M720 491 H820" class="w sda"/><path d="M720 631 H820" class="w sda"/>
+  <path d="M640 604 H740 V655" class="w scl"/>
+  <path d="M740 515 V604" class="w scl"/>
+  <path d="M740 515 H820" class="w scl"/><path d="M740 655 H820" class="w scl"/>
+  <circle cx="680" cy="484" r="3.5" class="dot"/><circle cx="700" cy="524" r="3.5" class="dot"/>
+  <circle cx="720" cy="564" r="3.5" class="dot"/><circle cx="740" cy="604" r="3.5" class="dot"/>
+  <text x="710" y="420" class="s" text-anchor="middle">I2C (Qwiic leads)</text>
+
+  <!-- ===== Battery and power ===== -->
+  <rect x="20" y="700" width="160" height="80" class="box"/>
+  <text x="36" y="724" class="h">Battery</text>
+  <text x="36" y="742" class="s">7.2 V NiMH (6 cells) or</text>
+  <text x="36" y="756" class="s">6.6 V LiFePO4 (2 cells)</text>
+  <text x="36" y="770" class="s">not LiPo (TBLE-02S)</text>
+  <text x="172" y="724" class="pin" text-anchor="end" fill="#d62728">+</text>
+  <text x="172" y="768" class="pin" text-anchor="end">−</text>
+
+  <!-- battery to ESC: its own heavy leads -->
+  <path d="M180 720 H200 V800 H1040 V250 H1000" class="w pwr"/>
+  <path d="M180 764 H190 V812 H1052 V266 H1000" class="w gnd"/>
+  <text x="620" y="796" class="s" text-anchor="middle">the ESC's own battery leads (heavy, via its plug)</text>
+
+  <!-- battery + to fuse, switch, buck to 5V -->
+  <path d="M200 720 V664 H222" class="w pwr"/>
+  <rect x="222" y="656" width="34" height="16" fill="#fff" stroke="#d62728" stroke-width="2"/>
+  <text x="239" y="690" class="s" text-anchor="middle">fuse</text>
+  <path d="M256 664 H270" class="w pwr"/>
+  <circle cx="272" cy="664" r="3" class="dot"/><path d="M272 664 L292 652" stroke="#222" stroke-width="2"/><circle cx="294" cy="664" r="3" class="dot"/>
+  <text x="283" y="690" class="s" text-anchor="middle">switch</text>
+  <path d="M294 664 H310" class="w pwr"/>
+  <rect x="310" y="644" width="76" height="40" class="box"/>
+  <text x="348" y="661" class="pin" text-anchor="middle">5 V buck</text>
+  <text x="348" y="676" class="s" text-anchor="middle">1 A</text>
+  <path d="M386 664 H420" class="w pwr"/>
+  <path d="M348 684 V720" class="w gnd"/><path d="M336 720 H360 M340 726 H356 M344 732 H352" stroke="#222" stroke-width="2"/>
+  <text x="366" y="726" class="s">GND</text>
+
+  <!-- battery sense: after the switch, divider to GPIO35 -->
+  <circle cx="302" cy="664" r="3.5" class="dot"/>
+  <path d="M302 664 V614" class="w pwr"/>
+  <rect x="314" y="600" width="70" height="28" fill="#fff" stroke="#555" stroke-width="1.5"/>
+  <text x="349" y="618" class="s" text-anchor="middle">100k / 47k</text>
+  <path d="M302 614 H314" class="w pwr"/>
+  <path d="M384 614 H420" class="w sig"/>
+  <path d="M349 600 V590" class="w gnd"/><path d="M339 590 H359 M342 584 H356 M345 578 H353" stroke="#222" stroke-width="2"/>
+
+  <!-- ESP32 GND to ground symbol -->
+  <path d="M530 700 V730" class="w gnd"/><path d="M518 730 H542 M522 736 H538 M526 742 H534" stroke="#222" stroke-width="2"/>
+  <text x="548" y="736" class="s">all grounds joined</text>
+
+  <!-- ===== Legend (every diagram has a key: Development/Coding-Standards.md) ===== -->
+  <g class="diagram-key" transform="translate(20 100)">
+    <text x="0" y="300" class="h" font-size="13">Wires</text>
+    <path d="M0 318 H28" class="w sig"/><text x="36" y="322" class="s">signal (servo pulse)</text>
+    <path d="M0 338 H28" class="w pwr"/><text x="36" y="342" class="s">battery +</text>
+    <path d="M0 358 H28" class="w gnd"/><text x="36" y="362" class="s">ground / motor</text>
+    <path d="M0 378 H28" class="w v3"/><text x="36" y="382" class="s">3.3 V</text>
+    <path d="M0 398 H28" class="w sda"/><text x="36" y="402" class="s">I2C SDA</text>
+    <path d="M0 418 H28" class="w scl"/><text x="36" y="422" class="s">I2C SCL</text>
+    <circle cx="14" cy="436" r="3.5" class="dot"/><text x="36" y="440" class="s">joined</text>
+    <text x="0" y="466" class="h" font-size="13">Boxes</text>
+    <rect x="0" y="474" width="28" height="14" class="box hand"/><text x="36" y="485" class="s">driven by hand (the radio)</text>
+    <rect x="0" y="494" width="28" height="14" class="box comp"/><text x="36" y="505" class="s">the computer (ESP32)</text>
+    <rect x="0" y="514" width="28" height="14" class="box"/><text x="36" y="525" class="s">the rest of the car</text>
+  </g>
+</svg>

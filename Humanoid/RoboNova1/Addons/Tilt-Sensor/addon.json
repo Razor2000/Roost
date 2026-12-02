@@ -1,0 +1,38 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Mass and current from Hitec's sheet (SA-1, #925917: about 5 g, under 1 mA), not yet weighed.
+{
+  "id": "tilt-sensor",
+  "name": "Hitec tilt sensor",
+  "type": "other",
+  "part": "Hitec tilt sensor SA-1 (one axis)",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "analog_in": 1
+    }
+  },
+  "settings": {
+    "pin": {
+      "default": "AD0",
+      "choices": ["AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7"],
+      "about": "the AD port it's plugged into"
+    }
+  },
+  "impact": {
+    "pins_from": "pin",
+    "mounts": {"inside": 1},
+    "mass_g": 5,
+    "power_ma": 1,
+    "ports": {
+      "analog_in": 1
+    },
+    "gives": [
+      "tilt"
+    ]
+  },
+  "note": "one AD port (AD0 as found; the pin setting moves it): it knows when it's fallen, and whether forwards or backwards",
+  // how a program reads it (proposal 0080, step E4: Software/Programming/robobasic/maker.py)
+  "program": {"robobasic": {"read": "AD", "samples": 1, "fallen": {"below": 30, "above": 180}, "absent_above": 250, "note": "lying on its front below 30, on its back above 180 (Owner-Safe-Start's values); 255 with nothing plugged in"}}
+}

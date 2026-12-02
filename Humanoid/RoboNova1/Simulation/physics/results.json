@@ -1,0 +1,1417 @@
+{
+ "about": "physics.py on every move and robot build (matrix.py)",
+ "moves": {
+  "standard_pose": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "bow_pose": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "hans_up": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "sit_down_pose": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "sit_hans_up": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "foot_up": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "body_move": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "wing_move": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "right_shoot": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "left_shoot": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "left_forward": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "right_forward": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "left_attack": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "right_attack": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "forward_punch": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "forward_walk": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "backward_walk": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "fast_walk": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "left_shift": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "right_shift": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "left_turn": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "right_turn": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "forward_standup": {
+   "stock": "stands",
+   "current": "stands",
+   "gyros-head": "stands"
+  },
+  "backward_standup": {
+   "stock": "stands",
+   "current": "stands",
+   "gyros-head": "stands"
+  },
+  "back_tumbling": {
+   "stock": "floor: ends standing",
+   "current": "floor: ends standing",
+   "gyros-head": "-"
+  },
+  "forward_tumbling": {
+   "stock": "floor: ends standing",
+   "current": "floor: ends standing",
+   "gyros-head": "-"
+  },
+  "left_tumbling": {
+   "stock": "floor: ends standing",
+   "current": "floor: ends standing",
+   "gyros-head": "-"
+  },
+  "righ_tumbling": {
+   "stock": "floor: ends standing",
+   "current": "floor: ends standing",
+   "gyros-head": "-"
+  },
+  "handstanding": {
+   "stock": "floor: ends standing",
+   "current": "floor: ends standing",
+   "gyros-head": "floor: ends standing"
+  },
+  "arm_breathe": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "shoulder_shrug_fwd": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "shoulder_shrug_bck": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "peek_a_boo": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "fast_arms": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "fast_arms1": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "fast_arms2": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "arm_circles": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "rapid_cong": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "rapid_armout": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "rapid_armfwd": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "combine_legsl": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "spread_legsr": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "hip_gyrationsl": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "hip_gyrationsr": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "arch_stretch": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "bendover": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "leg_touch": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "leg_glide": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "crunches": {
+   "stock": "floor: ends on its back",
+   "current": "floor: ends on its back",
+   "gyros-head": "floor: ends on its back"
+  },
+  "lay_leglift": {
+   "stock": "floor: ends on its back",
+   "current": "floor: ends on its back",
+   "gyros-head": "floor: ends on its back"
+  },
+  "bridge_leglift": {
+   "stock": "floor: ends on its back",
+   "current": "floor: ends on its back",
+   "gyros-head": "floor: ends on its back"
+  },
+  "kneelingleglift": {
+   "stock": "floor: ends on its side",
+   "current": "floor: ends on its side",
+   "gyros-head": "floor: ends on its side"
+  },
+  "pushup": {
+   "stock": "floor: ends standing",
+   "current": "floor: ends standing",
+   "gyros-head": "floor: ends standing"
+  },
+  "begin_pushup": {
+   "stock": "floor: ends on its front",
+   "current": "floor: ends on its front",
+   "gyros-head": "floor: ends on its front"
+  },
+  "jump": {
+   "stock": "FALLS",
+   "current": "FALLS",
+   "gyros-head": "FALLS"
+  },
+  "grab": {
+   "stock": "-",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "dart_aim": {
+   "stock": "-",
+   "current": "-",
+   "gyros-head": "-"
+  },
+  "wave": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "smash": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "kungfu_routine": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "dart_load": {
+   "stock": "-",
+   "current": "-",
+   "gyros-head": "-"
+  },
+  "dart_fire": {
+   "stock": "-",
+   "current": "-",
+   "gyros-head": "-"
+  },
+  "cal_zero": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "cal_arms_forward": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "cal_wiggle_arms": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "cal_wiggle_legs": {
+   "stock": "FALLS",
+   "current": "FALLS",
+   "gyros-head": "FALLS"
+  },
+  "yaw_left": {
+   "stock": "-",
+   "current": "-",
+   "gyros-head": "-"
+  },
+  "yaw_right": {
+   "stock": "-",
+   "current": "-",
+   "gyros-head": "-"
+  },
+  "jump_forward": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_slow": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_fast": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_confident": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_cool": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_goose": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_hesitant": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_tired": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "walk_sneaky": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "dance_robot": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "dance_disco": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "dance_sway": {
+   "stock": "FALLS",
+   "current": "FALLS",
+   "gyros-head": "FALLS"
+  },
+  "dance_party": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  },
+  "dance_victory": {
+   "stock": "up",
+   "current": "up",
+   "gyros-head": "up"
+  }
+ },
+ "cells": {
+  "standard_pose": {
+   "stock": "b9753b22d4dda325",
+   "current": "4923539b7dd28f7e",
+   "gyros-head": "c7aca207b14e36f5"
+  },
+  "bow_pose": {
+   "stock": "b6ff7743f24245e4",
+   "current": "442ef5744a54c85e",
+   "gyros-head": "c52fcbd174c3e94f"
+  },
+  "hans_up": {
+   "stock": "be3572667bc84fb2",
+   "current": "166b8a64d5867c32",
+   "gyros-head": "950a433171602c38"
+  },
+  "sit_down_pose": {
+   "stock": "ec58af76a59154da",
+   "current": "775a1441e37e3b6d",
+   "gyros-head": "5604abe3a529b196"
+  },
+  "sit_hans_up": {
+   "stock": "b2e31485fc9f9fe7",
+   "current": "b062104a473105a1",
+   "gyros-head": "109d362b44e01646"
+  },
+  "foot_up": {
+   "stock": "88d422d99901045d",
+   "current": "05e1763f94047301",
+   "gyros-head": "c125ed6ee55c18bc"
+  },
+  "body_move": {
+   "stock": "dfc1ba9027d6b922",
+   "current": "4383011dca80907e",
+   "gyros-head": "e5b39e188ae9fd5f"
+  },
+  "wing_move": {
+   "stock": "75699c47b0804243",
+   "current": "e9be0b6dc016c1ea",
+   "gyros-head": "b26b42f3e96dba97"
+  },
+  "right_shoot": {
+   "stock": "0e040d1d2ea1ead3",
+   "current": "395b7eb2467ef0b0",
+   "gyros-head": "fbe6eaa4ccbd0d02"
+  },
+  "left_shoot": {
+   "stock": "7e5fe46bdd7432e8",
+   "current": "10a41d65e2962591",
+   "gyros-head": "d73f3fbcdccc4d45"
+  },
+  "left_forward": {
+   "stock": "0f02b7b5251ab63d",
+   "current": "df4148a9ef226c91",
+   "gyros-head": "74f2d58e5edde035"
+  },
+  "right_forward": {
+   "stock": "881fcee65aa26d59",
+   "current": "0b764148087764ad",
+   "gyros-head": "20d5d6cd8967507d"
+  },
+  "left_attack": {
+   "stock": "19dfdf350c26bf03",
+   "current": "07add58cac9bf2c1",
+   "gyros-head": "e550611a586c4819"
+  },
+  "right_attack": {
+   "stock": "75c46f87150a61cd",
+   "current": "e9774ced26d9474a",
+   "gyros-head": "e7f14ff62a6f02a2"
+  },
+  "forward_punch": {
+   "stock": "5ec1adb132cde60f",
+   "current": "3c82daec2a09f00e",
+   "gyros-head": "7ff1305e8e2f106b"
+  },
+  "forward_walk": {
+   "stock": "8ce8671a000e9251",
+   "current": "4b4b47c217745bbb",
+   "gyros-head": "8395701978329c43"
+  },
+  "backward_walk": {
+   "stock": "e7431f107b151950",
+   "current": "2fe2d33cb7bb81d4",
+   "gyros-head": "d281b6854a7b8fd0"
+  },
+  "fast_walk": {
+   "stock": "c952fcb8f526fa8b",
+   "current": "1ab750bdf4bce575",
+   "gyros-head": "d06817979eaed3a1"
+  },
+  "left_shift": {
+   "stock": "99947686f4e67b85",
+   "current": "80c69e85bbae14d3",
+   "gyros-head": "648bdd5872fbd98e"
+  },
+  "right_shift": {
+   "stock": "aca7a199d1364b4e",
+   "current": "b367d391fd4c952f",
+   "gyros-head": "5de6df3a544201bf"
+  },
+  "left_turn": {
+   "stock": "5db9c0848bd808a7",
+   "current": "b701dac02493cc96",
+   "gyros-head": "36e5b3e51471a183"
+  },
+  "right_turn": {
+   "stock": "9fdec3e1666aeb44",
+   "current": "a65c5b744b90290d",
+   "gyros-head": "e927295762f7efe6"
+  },
+  "forward_standup": {
+   "stock": "f19f59aec8622317",
+   "current": "a7614b1d1b2fb4d9",
+   "gyros-head": "5e4deef0d702b11e"
+  },
+  "backward_standup": {
+   "stock": "dfdea34d91df41c6",
+   "current": "c7c23c58ab45dd7f",
+   "gyros-head": "cd96761d68c37654"
+  },
+  "back_tumbling": {
+   "stock": "e42deae7eafc2ba7",
+   "current": "7036513eddbdc6f4",
+   "gyros-head": "78eccd602075dced"
+  },
+  "forward_tumbling": {
+   "stock": "504d35f35a69cf77",
+   "current": "6821a5267fa21a62",
+   "gyros-head": "722618b3abf35dc3"
+  },
+  "left_tumbling": {
+   "stock": "20eca697b15fd78a",
+   "current": "55e293a2fc884529",
+   "gyros-head": "0dbab1972aa8283a"
+  },
+  "righ_tumbling": {
+   "stock": "36ad526372d6a11c",
+   "current": "09a0b4b89587f9ad",
+   "gyros-head": "79697909a1290a3a"
+  },
+  "handstanding": {
+   "stock": "3ff737b24d785d5b",
+   "current": "08891bc2818d20bb",
+   "gyros-head": "cd28a955941e31c2"
+  },
+  "arm_breathe": {
+   "stock": "503c68a8b808b8b3",
+   "current": "2b6a2d7f6e449e2d",
+   "gyros-head": "19bcdcffe1f807e1"
+  },
+  "shoulder_shrug_fwd": {
+   "stock": "a215f6d959ebe694",
+   "current": "dad8b57ba4863884",
+   "gyros-head": "e9caf17397ca84df"
+  },
+  "shoulder_shrug_bck": {
+   "stock": "b35bc2622bf5fe7c",
+   "current": "9f6e0e79c9a2df74",
+   "gyros-head": "f9fcd2705f243119"
+  },
+  "peek_a_boo": {
+   "stock": "7344a8c69d7ff16a",
+   "current": "a34b0d6bae7088ec",
+   "gyros-head": "9c69570b4e23fcf8"
+  },
+  "fast_arms": {
+   "stock": "738cf1eaaf1840d7",
+   "current": "7f6125da24313b63",
+   "gyros-head": "57e24dbe67b9c033"
+  },
+  "fast_arms1": {
+   "stock": "f88bbf22469cfd93",
+   "current": "fafd46c2b90a8ecf",
+   "gyros-head": "0900b1e3e290e72e"
+  },
+  "fast_arms2": {
+   "stock": "783e4f5d4586074c",
+   "current": "d9ed5d927e3c6297",
+   "gyros-head": "face95cb8c915c41"
+  },
+  "arm_circles": {
+   "stock": "5941d59f13bf28b2",
+   "current": "cef88aa13ba787f3",
+   "gyros-head": "52cd5f19ce1868cd"
+  },
+  "rapid_cong": {
+   "stock": "bc28c77ddbad7920",
+   "current": "1382c5d2bbb63122",
+   "gyros-head": "44b1b885a3c3e855"
+  },
+  "rapid_armout": {
+   "stock": "3871451a66e4915e",
+   "current": "ae1e2a84c4cd7e9e",
+   "gyros-head": "f8c89d7c4d4bf1c5"
+  },
+  "rapid_armfwd": {
+   "stock": "ee119e99d535358a",
+   "current": "9bd580cb01615cfe",
+   "gyros-head": "0f045e17a65181bb"
+  },
+  "combine_legsl": {
+   "stock": "efd35c4cc848fb3f",
+   "current": "1146a16536163397",
+   "gyros-head": "fbfe5b36b4c473e1"
+  },
+  "spread_legsr": {
+   "stock": "cf42ff6872ac9375",
+   "current": "0e11859834e422a2",
+   "gyros-head": "bbfcca1bc2830b34"
+  },
+  "hip_gyrationsl": {
+   "stock": "f97447ec339a1b36",
+   "current": "e3cadf68991051a0",
+   "gyros-head": "09c8b4ff7c453da5"
+  },
+  "hip_gyrationsr": {
+   "stock": "a38ceda1f51b446d",
+   "current": "6a67c08f5cfbe674",
+   "gyros-head": "a7911022f813e016"
+  },
+  "arch_stretch": {
+   "stock": "c0c2f592ebe24c01",
+   "current": "5e92a7eb74962151",
+   "gyros-head": "ffe0797ad452c3bd"
+  },
+  "bendover": {
+   "stock": "87213ce5aa3e0330",
+   "current": "ace20105a25138f8",
+   "gyros-head": "b81df8815435e5f9"
+  },
+  "leg_touch": {
+   "stock": "77be73b8631fb15e",
+   "current": "4dd225b8c5de2435",
+   "gyros-head": "cd3117a919376896"
+  },
+  "leg_glide": {
+   "stock": "2becbd2fac468092",
+   "current": "edeffb9898d5560d",
+   "gyros-head": "528d9e08192cb347"
+  },
+  "crunches": {
+   "stock": "309b22dbd6620d9a",
+   "current": "f6c1a340bf38155c",
+   "gyros-head": "2756a00c9cf010e1"
+  },
+  "lay_leglift": {
+   "stock": "f59f1a72be674d87",
+   "current": "f66dfd1118a08150",
+   "gyros-head": "84159fd1ed200238"
+  },
+  "bridge_leglift": {
+   "stock": "f638f4c804652b6a",
+   "current": "3c6005f7880e3022",
+   "gyros-head": "8c05b691c75c6add"
+  },
+  "kneelingleglift": {
+   "stock": "1a97fb5d23be1551",
+   "current": "a8c0b70bf7564a04",
+   "gyros-head": "7200031215ad20ef"
+  },
+  "pushup": {
+   "stock": "bbf253459a94cd89",
+   "current": "1936f951da031af9",
+   "gyros-head": "b8aac39ea8e22d2f"
+  },
+  "begin_pushup": {
+   "stock": "636d43f97d21397d",
+   "current": "09c5c6d4532995d6",
+   "gyros-head": "41c786c8df3d42ac"
+  },
+  "jump": {
+   "stock": "a40739f1742d06ce",
+   "current": "9ee15d5607f8209e",
+   "gyros-head": "cfd5adb5a087802b"
+  },
+  "grab": {
+   "stock": "249984ae04fc7243",
+   "current": "c84a388d67d03185",
+   "gyros-head": "5a8985edec7e968f"
+  },
+  "dart_aim": {
+   "stock": "46e672cf8ab91031",
+   "current": "0f08c8aa2a056c73",
+   "gyros-head": "a395fa30bd5b47cf"
+  },
+  "wave": {
+   "stock": "ffef0e66c64737ee",
+   "current": "a6a12e7cab09b0f4",
+   "gyros-head": "081608236a052804"
+  },
+  "smash": {
+   "stock": "04c81f139fb2c405",
+   "current": "9e061d3fe8e1ac82",
+   "gyros-head": "741cd5dffe1c3fb7"
+  },
+  "kungfu_routine": {
+   "stock": "e7b039ede9ee5a68",
+   "current": "dd367b8001611d48",
+   "gyros-head": "b679929a9a0ffba8"
+  },
+  "dart_load": {
+   "stock": "52a2515e5d8eb750",
+   "current": "00e79c0bfdbf8a4a",
+   "gyros-head": "aa9ed1ab96a5bea0"
+  },
+  "dart_fire": {
+   "stock": "38aa7519725f59dc",
+   "current": "06ce9bc925fef5fc",
+   "gyros-head": "a933ef980febd0aa"
+  },
+  "cal_zero": {
+   "stock": "d301df1e896fe877",
+   "current": "3b3a37b593faef2c",
+   "gyros-head": "cdc00f6f2800d52f"
+  },
+  "cal_arms_forward": {
+   "stock": "21dcd48c9bd5c235",
+   "current": "9364e9f5d879fc53",
+   "gyros-head": "7bc4336b72002025"
+  },
+  "cal_wiggle_arms": {
+   "stock": "ebc1830f8029b7a4",
+   "current": "cf1a2c321c40b07f",
+   "gyros-head": "5c2571df1dd2e37f"
+  },
+  "cal_wiggle_legs": {
+   "stock": "4601cf70814a7bc2",
+   "current": "c736a4983032200a",
+   "gyros-head": "c49810383dd1f1fe"
+  },
+  "yaw_left": {
+   "stock": "c2bb22a1416c4deb",
+   "current": "0d8d92a65f098dee",
+   "gyros-head": "6b2b328bf1c5dbeb"
+  },
+  "yaw_right": {
+   "stock": "6a1443dd8a889397",
+   "current": "50e327813210819a",
+   "gyros-head": "457c68af43692de9"
+  },
+  "jump_forward": {
+   "stock": "1bf054c079acc760",
+   "current": "effbe6d1b17740cd",
+   "gyros-head": "b277187765c24450"
+  },
+  "walk_slow": {
+   "stock": "3d5acfe481965e23",
+   "current": "49f00b53d31bb68f",
+   "gyros-head": "731e5eb3df2f971f"
+  },
+  "walk_fast": {
+   "stock": "ee10321a5c23def1",
+   "current": "7a69163c6c9d0245",
+   "gyros-head": "173ce1797b2eba73"
+  },
+  "walk_confident": {
+   "stock": "4cecc9a7c8168071",
+   "current": "f25da2f070cf06e3",
+   "gyros-head": "b868893581b2a844"
+  },
+  "walk_cool": {
+   "stock": "88abb47482d0b974",
+   "current": "2a0305bd06d79320",
+   "gyros-head": "c6284286ee0eccd5"
+  },
+  "walk_goose": {
+   "stock": "72a58fa24f58d211",
+   "current": "8ffb8ff48a73888d",
+   "gyros-head": "641a8183f0e7cb84"
+  },
+  "walk_hesitant": {
+   "stock": "31a34d0daee50384",
+   "current": "73f7d37da770b7b1",
+   "gyros-head": "121bd5a6802cccc6"
+  },
+  "walk_tired": {
+   "stock": "9c98108252a8e532",
+   "current": "805adb4d5ab18034",
+   "gyros-head": "d09ebab881050ee8"
+  },
+  "walk_sneaky": {
+   "stock": "dae105544b12b35d",
+   "current": "4d9f21319eabc72e",
+   "gyros-head": "c5f859ee7ca6440e"
+  },
+  "dance_robot": {
+   "stock": "8f865a1907e590b9",
+   "current": "c14ab9603625c364",
+   "gyros-head": "e530a54b3631be0b"
+  },
+  "dance_disco": {
+   "stock": "11cda2610a33ffc4",
+   "current": "b699175db81bc237",
+   "gyros-head": "26e2d6cc452895b7"
+  },
+  "dance_sway": {
+   "stock": "771d40a55fdeb44a",
+   "current": "cec67fb7e741e310",
+   "gyros-head": "002dada0f183ea9a"
+  },
+  "dance_party": {
+   "stock": "da4539f8fe45bd1d",
+   "current": "a05fce4d01a7af11",
+   "gyros-head": "2951c0095cd05184"
+  },
+  "dance_victory": {
+   "stock": "d9dbd6caafcf9a96",
+   "current": "9a615780a776b45b",
+   "gyros-head": "76909546dbfc99e1"
+  }
+ },
+ "made_from": {
+  "Software/Simulation/physics/physics.py": "05dd30b9424fff9d",
+  "Humanoid/RoboNova1/Simulation/urdf/robonova.urdf": "953233a533ca213b",
+  "Humanoid/RoboNova1/Simulation/moves/joint_map.csv": "8dfa0284be5ceb7a",
+  "Software/Simulation/moves/balance.py": "ad339beb192524d1",
+  "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
+  "Humanoid/RoboNova1/robonova1.json": "78bc5b7c74f8c620",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_ankle.stl": "8aeda0b23b7a6b87",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot.stl": "6fc5729ac8d32b84",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot_body.stl": "618bb2fb739bd2ff",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot_brackets.stl": "ae21ec67d5db48c0",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm.stl": "c35ff097e8823b07",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm_body.stl": "20e55333513d18f7",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm_brackets.stl": "401bb5013dbfb479",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_hip.stl": "a1984dbc6e93601e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin.stl": "a55798270429673e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin_body.stl": "58abf5cf596a8f75",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin_brackets.stl": "a2f269f61c5753d9",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shoulder.stl": "1b97d0cf1eae704e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh.stl": "119f0fa55c2c3d6e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh_body.stl": "47aef848a73ebf7e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh_brackets.stl": "d5c732c293dbf059",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thumb.stl": "d397cfa589f30a71",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm.stl": "c05762752178103d",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm_body.stl": "efc53259a5c1162c",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm_brackets.stl": "54b4057d3c439521",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_ankle.stl": "fcde4ccb29562aaf",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_dart.stl": "20a5e9bf84763730",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot.stl": "d06715f0dd7e0e0f",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot_body.stl": "199cd4941398ccab",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot_brackets.stl": "a6b17aaf9bbb7be0",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm.stl": "92becaf503a6c77e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm_body.stl": "26df64d8c35f65df",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm_brackets.stl": "401bb5013dbfb479",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_hip.stl": "78f9e66c47bf1994",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin.stl": "8ede57ceeb2ceb3a",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin_body.stl": "335fbef59ffb2b60",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin_brackets.stl": "f604b0d01c810f0a",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shoulder.stl": "1dc0326b93d0918d",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh.stl": "a5cd1dd48828fe10",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh_body.stl": "7405a0ab3f63a92e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh_brackets.stl": "c7cf6ad5bf6c397e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm.stl": "4312b2de8837e645",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm_body.stl": "531a075b207dd5c9",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm_brackets.stl": "6ccae156f5f596d2",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/torso.stl": "f6251736c1a4a9f8",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/torso_body.stl": "8d74aa680c142ea0",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/torso_brackets.stl": "b746df261a2eeb59",
+  "Humanoid/RoboNova1/robot.json#standard_pose": "0be947613c418cfa",
+  "Humanoid/RoboNova1/robot.json#servo": "513525b08bb1c754",
+  "Humanoid/RoboNova1/robot.json#physics": "ea0888b13b9df982",
+  "Humanoid/RoboNova1/robot.json#electrics": "6e426aee52d46d3a",
+  "Humanoid/RoboNova1/variants.json#variants.stock.addons": "79928382d8356d47",
+  "Humanoid/RoboNova1/variants.json#variants.current.addons": "191532d87e5ec5d7",
+  "Humanoid/RoboNova1/variants.json#variants.gyros-head.addons": "2bf1d5982b2acb07"
+ },
+ "written": "2026-12-02 14:01",
+ "settings": {
+  "servo_torque_Nm": 0.98,
+  "servo_kp": 6.0,
+  "loaded_speed": 0.6666666666666666,
+  "friction": 0.8
+ },
+ "measured": {
+  "forward_walk": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.069,
+    "dy": 0.0075,
+    "dth": 0.8,
+    "time_s": 5.93,
+    "sx": 0.0015,
+    "sth": 0.0,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "256f84f2f4fbcb76"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.069,
+    "dy": 0.008,
+    "dth": 0.9,
+    "time_s": 5.95,
+    "sx": 0.0,
+    "sth": 0.15,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "256f84f2f4fbcb76"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0685,
+    "dy": 0.008,
+    "dth": 0.9,
+    "time_s": 5.95,
+    "sx": 0.0007,
+    "sth": 0.15,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "256f84f2f4fbcb76"
+   }
+  },
+  "backward_walk": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.053,
+    "dy": 0.007,
+    "dth": 0.4,
+    "time_s": 5.42,
+    "sx": 0.0007,
+    "sth": 0.15,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "4fc39c50809d2dd3"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0525,
+    "dy": 0.0065,
+    "dth": 0.3,
+    "time_s": 5.61,
+    "sx": 0.0022,
+    "sth": 0.15,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "4fc39c50809d2dd3"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.053,
+    "dy": 0.007,
+    "dth": 0.4,
+    "time_s": 5.45,
+    "sx": 0.0007,
+    "sth": 0.07,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "4fc39c50809d2dd3"
+   }
+  },
+  "left_shift": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.001,
+    "dy": 0.0155,
+    "dth": -0.0,
+    "time_s": 3.4,
+    "sx": 0.0007,
+    "sth": 0.15,
+    "checks": [
+     "left_shift"
+    ],
+    "checks_hash": "cd894b4799194e8a"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.001,
+    "dy": 0.015,
+    "dth": -0.1,
+    "time_s": 3.44,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "left_shift"
+    ],
+    "checks_hash": "cd894b4799194e8a"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0015,
+    "dy": 0.0155,
+    "dth": -0.0,
+    "time_s": 3.42,
+    "sx": 0.0007,
+    "sth": 0.0,
+    "checks": [
+     "left_shift"
+    ],
+    "checks_hash": "cd894b4799194e8a"
+   }
+  },
+  "right_shift": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.002,
+    "dy": -0.013,
+    "dth": -0.2,
+    "time_s": 3.3,
+    "sx": 0.0015,
+    "sth": 0.15,
+    "checks": [
+     "right_shift"
+    ],
+    "checks_hash": "e5255e50e86e8e5e"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.003,
+    "dy": -0.0125,
+    "dth": -0.35,
+    "time_s": 3.34,
+    "sx": 0.0022,
+    "sth": 0.37,
+    "checks": [
+     "right_shift"
+    ],
+    "checks_hash": "e5255e50e86e8e5e"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.003,
+    "dy": -0.013,
+    "dth": -0.25,
+    "time_s": 3.49,
+    "sx": 0.0015,
+    "sth": 0.22,
+    "checks": [
+     "right_shift"
+    ],
+    "checks_hash": "e5255e50e86e8e5e"
+   }
+  },
+  "left_turn": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.005,
+    "dy": 0.0135,
+    "dth": 13.55,
+    "time_s": 3.97,
+    "sx": 0.0022,
+    "sth": 0.74,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "b31e69b8f308e200"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.003,
+    "dy": 0.012,
+    "dth": 14.6,
+    "time_s": 4.04,
+    "sx": 0.0015,
+    "sth": 1.78,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "b31e69b8f308e200"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0065,
+    "dy": 0.0135,
+    "dth": 12.75,
+    "time_s": 4.08,
+    "sx": 0.0052,
+    "sth": 2.3,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "b31e69b8f308e200"
+   }
+  },
+  "right_turn": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.008,
+    "dy": -0.006,
+    "dth": -14.35,
+    "time_s": 3.94,
+    "sx": 0.0007,
+    "sth": 0.37,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "ac4f4fa27ba89ad1"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0065,
+    "dy": -0.008,
+    "dth": -13.45,
+    "time_s": 3.78,
+    "sx": 0.0022,
+    "sth": 0.67,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "ac4f4fa27ba89ad1"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 9,
+    "runs": 10,
+    "dx": 0.0095,
+    "dy": -0.0065,
+    "dth": -12.65,
+    "time_s": 3.89,
+    "sx": 0.0059,
+    "sth": 4.52,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "ac4f4fa27ba89ad1"
+   }
+  },
+  "yaw_left": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": -0.01,
+    "dth": 0.1,
+    "time_s": 3.56,
+    "sx": 0.0,
+    "sth": 0.07,
+    "checks": [
+     "yaw_left"
+    ],
+    "checks_hash": "eadfb3688df3f02c"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": -0.01,
+    "dth": 0.1,
+    "time_s": 3.7,
+    "sx": 0.0,
+    "sth": 0.07,
+    "checks": [
+     "yaw_left"
+    ],
+    "checks_hash": "eadfb3688df3f02c"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": -0.0095,
+    "dth": 0.1,
+    "time_s": 3.62,
+    "sx": 0.0007,
+    "sth": 0.0,
+    "checks": [
+     "yaw_left"
+    ],
+    "checks_hash": "eadfb3688df3f02c"
+   }
+  },
+  "yaw_right": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": 0.002,
+    "dth": 0.0,
+    "time_s": 3.4,
+    "sx": 0.0007,
+    "sth": 0.07,
+    "checks": [
+     "yaw_right"
+    ],
+    "checks_hash": "0328becdb4f8ab1a"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.001,
+    "dth": 0.0,
+    "time_s": 3.53,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "yaw_right"
+    ],
+    "checks_hash": "0328becdb4f8ab1a"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.002,
+    "dth": 0.0,
+    "time_s": 3.69,
+    "sx": 0.0007,
+    "sth": 0.0,
+    "checks": [
+     "yaw_right"
+    ],
+    "checks_hash": "0328becdb4f8ab1a"
+   }
+  },
+  "standard_pose": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": -0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "103cce9389b4fb2f"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "103cce9389b4fb2f"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "103cce9389b4fb2f"
+   }
+  },
+  "get_up": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0075,
+    "dy": 0.0665,
+    "dth": -48.3,
+    "time_s": 10.7,
+    "sx": 0.003,
+    "sth": 1.56,
+    "checks": [
+     "forward_standup",
+     "backward_standup"
+    ],
+    "checks_hash": "58fe6e1bf30775cb"
+   },
+   "current": {
+    "passes": true,
+    "passed": 9,
+    "runs": 10,
+    "dx": 0.008,
+    "dy": 0.048,
+    "dth": -48.25,
+    "time_s": 10.88,
+    "sx": 0.003,
+    "sth": 2.22,
+    "checks": [
+     "forward_standup",
+     "backward_standup"
+    ],
+    "checks_hash": "58fe6e1bf30775cb"
+   },
+   "gyros-head": {
+    "passes": false,
+    "passed": 6,
+    "runs": 10,
+    "dx": 0.009,
+    "dy": 0.042,
+    "dth": -49.0,
+    "time_s": 10.78,
+    "sx": 0.0059,
+    "sth": 1.41,
+    "checks": [
+     "forward_standup",
+     "backward_standup"
+    ],
+    "checks_hash": "58fe6e1bf30775cb"
+   }
+  },
+  "jump_forward": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 3.21,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "jump_forward"
+    ],
+    "checks_hash": "691d0e0a62896d60"
+   },
+   "current": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 3.25,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "jump_forward"
+    ],
+    "checks_hash": "691d0e0a62896d60"
+   },
+   "gyros-head": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 3.16,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "jump_forward"
+    ],
+    "checks_hash": "691d0e0a62896d60"
+   }
+  }
+ },
+ "variants": {
+  "stock": "Stock",
+  "current": "Current",
+  "gyros-head": "Gyros, compass, turning head"
+ }
+}

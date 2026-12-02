@@ -1,0 +1,8 @@
+{
+  "about": "A tiny experiment for the tests (test_batch.py): two short runs in arena E, on the test RoboNova (test_nova/, testbots.py: proposal 0089).",
+  "arenas": ["arena_e"],
+  "variants": ["testnova/gyros-head"],
+  "modes": ["map"],
+  "seeds": 2,
+  "max_moves": 150
+}

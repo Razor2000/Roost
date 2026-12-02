@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation Player</title>
+<link rel="stylesheet" href="../../Control-Room/shared.css">
+<style>
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; }
+  button, select { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  button.rec { background:#5a1d1d; border-color:var(--rec); }
+  canvas { display:block; width:100%; height:auto; max-width:1280px; margin:0 auto; background:#000; }
+  #status { color:var(--muted); font-size:13px; }
+  body.viewer #which, body.viewer #recAll { display:none; }   /* opened from a link: just that one */
+</style>
+</head>
+<body>
+<div class="bar">
+  <select id="which">
+    <option value="balance">1. Is it stable? (balance check)</option>
+    <option value="walks">1b. Walk styles (moods)</option>
+    <option value="dances">1c. Dances</option>
+    <option value="routine_easy">1d. Course: easy (wake up and show off)</option>
+    <option value="routine_medium">1e. Course: medium (gymnastics mat)</option>
+    <option value="course_current">2a. The course, Current (front sonar)</option>
+    <option value="course_gyros-head">2b. The course, Gyros, compass, turning head (IR on a pan servo + compass)</option>
+    <option value="tour_gyros-head@1:20">3a. Tour, Gyros head: the first 20 moves, real speed</option>
+    <option value="tour_gyros-head@4">3b. Tour, Gyros head: the whole run, 4x speed</option>
+    <option value="tour_current@4:80">3c. Tour, Current: the first 80 moves, 4x speed</option>
+    <option value="library">4. Every library move</option>
+  </select>
+  <span id="runPick" hidden title="An experiment's runs: watch one seed, or all of the row's runs at once">
+    <select id="runMode"><option value="one">One run</option><option value="all">All runs</option></select>
+    <select id="seed" title="Which run (seed)"></select>
+  </span>
+  <button id="play">Play</button>
+  <button id="rec" class="rec">● Record to file</button>
+  <button id="recAll" class="rec">● Record all</button>
+  <button id="stop" disabled title="Stop playing; a recording in progress is thrown away">■ Stop</button>
+  <select id="speed" title="Playback speed (recordings are always made at 1×)">
+    <option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+  </select>
+  <span id="status">Run Software/Control-Room/serve.py, then open this page from it.</span>
+</div>
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module" src="../../Control-Room/js/howto.js?page=player"></script>
+<script>
+"use strict";
+const c = document.getElementById("c"), g = c.getContext("2d");
+const W = 1280, H = 720;
+const $ = id => document.getElementById(id);
+let data = null, playing = false, t0 = 0, rec = null, speed = 1, tAt = 0;   // tAt: where the clock was at t0
+const COL = { bg:"#14181d", panel:"#1c2229", text:"#e6e9ec", muted:"#9aa4ae", ok:"#5fd38d",
+              bad:"#ff6b6b", warn:"#ffd54f", line:"#2c343d", bone:"#d6dbe1", accent:"#4fb3ff" };
+
+function text(s, x, y, size = 18, col = COL.text, weight = 400, align = "left") {
+  g.font = `${weight} ${size}px system-ui, sans-serif`; g.fillStyle = col; g.textAlign = align; g.fillText(s, x, y);
+}
+// A scene's key, painted into the picture so a recording keeps it (every diagram has a key:
+// Coding-Standards.md, principle 7): each mark small, then what it means, along a row, wrapping
+// at maxW. Items: {dot | ring | square | line: colour, dash?, cross?, says}. Returns the y below it.
+function drawKey(items, x, y, maxW = W - 48, col = COL.muted) {
+  let cx = x;
+  g.font = "13px system-ui, sans-serif";
+  for (const k of items) {
+    const w = 22 + g.measureText(k.says).width + 18;
+    if (cx + w > x + maxW && cx > x) { cx = x; y += 18; }
+    const my = y - 4;
+    g.setLineDash(k.dash ? [5, 4] : []); g.lineWidth = 3;
+    if (k.dot) { g.fillStyle = k.dot; g.beginPath(); g.arc(cx + 8, my, 5, 0, 7); g.fill(); }
+    else if (k.ring) { g.strokeStyle = k.ring; g.lineWidth = 2.5; g.beginPath(); g.arc(cx + 8, my, 6, 0, 7); g.stroke(); }
+    else if (k.square) { g.fillStyle = k.square; g.fillRect(cx + 1, my - 6, 14, 12); }
+    else if (k.cross) { g.strokeStyle = k.cross; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + 3, my - 5); g.lineTo(cx + 13, my + 5); g.moveTo(cx + 13, my - 5); g.lineTo(cx + 3, my + 5); g.stroke(); }
+    else if (k.line) { g.strokeStyle = k.line; g.beginPath(); g.moveTo(cx, my); g.lineTo(cx + 16, my); g.stroke(); }
+    g.setLineDash([]);
+    text(k.says, cx + 22, y, 13, col);
+    cx += w;
+  }
+  return y + 18;
+}
+function panel(x, y, w, h, title) {
+  g.fillStyle = COL.panel; g.fillRect(x, y, w, h);
+  if (title) text(title, x + 12, y + 24, 15, COL.muted, 600);
+}
+function titleCard(main, sub, a) {
+  g.globalAlpha = a; g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  text(main, W / 2, H / 2 - 10, 40, COL.text, 700, "center");
+  text(sub, W / 2, H / 2 + 34, 20, COL.muted, 400, "center");
+  g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------------------- 1. balance
+function drawBalance(t) {
+  const S = data.samples, fps = data.fps, intro = 3, outro = 4;
+  const total = S.length / fps;
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+  if (t < intro) { titleCard(data.title || "Is it stable?", data.intro || "", Math.min(1, (intro - t) * 2 + 0.3)); return t; }
+  const k = Math.min(S.length - 1, Math.floor((t - intro) * fps)), s = S[k];
+  const mv = data.moves.find(m => k >= m.start && k < m.end) || data.moves[data.moves.length - 1];
+  // header
+  text(`${data.title || "Is it stable?"}  ·  ${data.subtitle || "The balance check"}`, 24, 40, 26, COL.text, 700);
+  text(`move: ${mv.name}${mv.mood ? "  (" + mv.mood + ")" : ""}`, 24, 70, 20, COL.accent, 600);
+  const verdict = { OK: ["passes", COL.ok], marginal: ["passes, only just", COL.warn], check: ["dips outside the feet between poses", COL.bad], TIPS: ["tips over", COL.bad], floor: ["a floor move: drawn upright (the model only stands on its feet), so the check doesn't apply", COL.muted] }[mv.check] || [mv.check, COL.muted];
+  g.font = "600 20px system-ui"; const mvw = g.measureText(`move: ${mv.name}${mv.mood ? "  (" + mv.mood + ")" : ""}`).width;
+  text(`library check: ${verdict[0]}`, Math.max(260, 24 + mvw + 30), 70, 18, verdict[1]);
+  if (mv.name.startsWith("yaw")) text("(the model has no hip-yaw joint: it checks the leaning and lifting only)", 680, 70, 15, COL.muted);
+  // views
+  const views = [["Front view", 0, 2, 24], ["Side view", 1, 2, 434]];
+  for (const [title, ax, az, x0] of views) {
+    panel(x0, 90, 395, 440, title);
+    const cx = x0 + 197, base = 500, sc = 1.25;
+    const P = p => [cx + p[ax] * sc * (ax === 0 ? -1 : 1), base - p[az] * sc];
+    g.strokeStyle = COL.line; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 20, base); g.lineTo(x0 + 375, base); g.stroke();
+    if (ax === 1) text("front →", x0 + 380, 112, 14, COL.muted, 600, "right");
+    g.strokeStyle = COL.bone; g.lineWidth = 5; g.lineCap = "round";
+    for (const [a, b] of s.bones) { const A = P(a), B = P(b); g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.stroke(); }
+    for (const f in s.soles) {            // feet
+      const xs = s.soles[f].map(q => P(q)[0]), zs = s.soles[f].map(q => P(q)[1]);
+      g.fillStyle = f === "L_foot" ? "#7fb2ff" : "#ffb37f";
+      g.fillRect(Math.min(...xs), Math.min(...zs) - 3, Math.max(...xs) - Math.min(...xs), 6);
+    }
+    const C = P(s.com), ok = s.margin >= 0 || mv.floor;
+    g.strokeStyle = ok ? (mv.floor ? COL.muted : COL.ok) : COL.bad; g.setLineDash([6, 6]); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(C[0], C[1]); g.lineTo(C[0], base); g.stroke(); g.setLineDash([]);
+    g.fillStyle = ok ? (mv.floor ? COL.muted : COL.ok) : COL.bad; g.beginPath(); g.arc(C[0], C[1], 9, 0, 7); g.fill();
+  }
+  // top view: feet, support area, centre of mass
+  panel(844, 90, 412, 440, "From above: the feet and where the weight is");
+  const cx = 1050, cy = 315, sc = 1.6;                  // robot's left on the left, front at the top
+  const T = p => [cx + p[0] * sc, cy - p[1] * sc];
+  g.save(); g.beginPath(); g.rect(844, 120, 412, 380); g.clip();
+  text("front ↑", 1240, 140, 14, COL.muted, 600, "right");
+  for (const f in s.soles) {
+    g.fillStyle = f === "L_foot" ? "rgba(127,178,255,0.35)" : "rgba(255,179,127,0.35)";
+    g.beginPath(); s.soles[f].forEach((q, i) => i ? g.lineTo(...T(q)) : g.moveTo(...T(q))); g.closePath(); g.fill();
+  }
+  const ok = s.margin >= 0;
+  if (s.support.length > 2) {
+    g.fillStyle = ok ? "rgba(95,211,141,0.25)" : "rgba(255,107,107,0.25)"; g.strokeStyle = ok ? COL.ok : COL.bad; g.lineWidth = 3;
+    g.beginPath(); s.support.forEach((q, i) => i ? g.lineTo(...T(q)) : g.moveTo(...T(q))); g.closePath(); g.fill(); g.stroke();
+  }
+  const C = T(s.com);
+  g.fillStyle = ok ? COL.ok : COL.bad; g.beginPath(); g.arc(C[0], C[1], 10, 0, 7); g.fill();
+  g.strokeStyle = "#000"; g.lineWidth = 2; g.stroke();
+  g.restore();
+  if (mv.floor) { text("floor move", 1250, 500, 30, COL.muted, 700, "right"); text("the check doesn't apply", 1250, 522, 15, COL.muted, 600, "right"); }
+  else {
+  text(`${s.margin >= 0 ? "+" : ""}${s.margin.toFixed(0)} mm`, 1250, 500, 34, ok ? COL.ok : COL.bad, 700, "right");
+  text(ok ? "inside the feet" : "OUTSIDE: would tip", 1250, 522, 15, ok ? COL.muted : COL.bad, 600, "right"); }
+  // the stance foot: "L", "L_foot" or "left_foot" (each robot's balance check names its own feet)
+  text(`standing on: ${s.stance === "both" ? "both feet" : /^l/i.test(s.stance) ? "left foot" : "right foot"}`, 860, 522, 15, COL.muted);
+  // margin timeline
+  panel(24, 545, 1232, 150, "Margin over the whole sequence (+ = centre of mass inside the feet)");
+  const gx = 70, gw = 1170, gy = 590, gh = 90, mmMax = 60;
+  const Y = m => gy + gh / 2 - Math.max(-mmMax, Math.min(mmMax, m)) / mmMax * gh / 2;
+  g.strokeStyle = COL.bad; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, Y(0)); g.lineTo(gx + gw, Y(0)); g.stroke();
+  text("0", gx - 8, Y(0) + 5, 12, COL.bad, 400, "right");
+  text("+60", gx - 8, Y(60) + 5, 12, COL.muted, 400, "right"); text("-60", gx - 8, Y(-60) + 5, 12, COL.muted, 400, "right");
+  for (const m of data.moves) {
+    if (m.name === "standard_pose") continue;
+    const x1 = gx + m.start / S.length * gw, x2 = gx + m.end / S.length * gw;
+    g.fillStyle = "rgba(79,179,255,0.08)"; g.fillRect(x1, gy - 2, x2 - x1, gh + 4);
+    if (x2 - x1 > 40) text(m.name.replace(/^(walk|dance)_/, ""), (x1 + x2) / 2, gy + gh + 4, 11, COL.muted, 400, "center");
+  }
+  g.lineWidth = 2; g.beginPath();
+  S.forEach((q, i) => { const x = gx + i / S.length * gw; i ? g.lineTo(x, Y(q.margin)) : g.moveTo(x, Y(q.margin)); });
+  g.strokeStyle = COL.ok; g.stroke();
+  const floorAt = i => { const m = data.moves.find(m => i >= m.start && i < m.end); return m && m.floor; };
+  S.forEach((q, i) => { if (q.margin < 0) { g.fillStyle = floorAt(i) ? COL.muted : COL.bad; g.fillRect(gx + i / S.length * gw - 1, Y(q.margin) - 1, 3, 3); } });
+  const xc = gx + k / S.length * gw; g.strokeStyle = COL.warn; g.lineWidth = 2; g.beginPath(); g.moveTo(xc, gy - 4); g.lineTo(xc, gy + gh + 4); g.stroke();
+  text(`Simulation: model of ${D.robot || ROBOT_NAME.split("/").pop()} (URDF), static balance, momentum ignored`, W - 24, 40, 13, COL.muted, 400, "right");
+  drawKey([{ line: COL.bone, says: "the body" }, { square: "#7fb2ff", says: "left foot" }, { square: "#ffb37f", says: "right foot" },
+    { dot: COL.ok, says: "centre of mass, dashed to the floor (red: outside the feet)" }, { square: "rgba(95,211,141,0.45)", says: "the area it stands on" },
+    { line: COL.ok, says: "the margin" }, { line: COL.warn, says: "now" }, { square: "rgba(79,179,255,0.25)", says: "one move" }], 24, 712);
+  if (t > intro + total) {
+    const a = Math.min(1, (t - intro - total) / 0.6);
+    g.globalAlpha = a * 0.92; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.globalAlpha = a;
+    text("What it shows", W / 2, 260, 34, COL.text, 700, "center");
+    const bad = [...new Set(data.moves.filter(m => m.worst < 0 && !m.floor && m.name !== "standard_pose").map(m => m.name))];
+    text("Most moves keep the centre of mass inside the feet all the way through.", W / 2, 320, 20, COL.text, 400, "center");
+    text(bad.length ? `Dips outside the feet: ${bad.join(", ")}: test those with the robot held.` : "None dip outside the feet.", W / 2, 356, 20, COL.warn, 400, "center");
+    text("Next: the same moves on the real robot, filmed (Mission/Filming.md).", W / 2, 392, 20, COL.muted, 400, "center");
+    g.globalAlpha = 1;
+  }
+  return intro + total + outro;
+}
+
+// ---------------------------------------------------------------- 2. the course
+function drawCourse(t) {
+  const D = data, steps = D.steps, per = steps.length > 200 ? 0.15 : 0.28, intro = D.job ? 0 : 3, outro = 5;   // an experiment's run: straight in, no title card
+  const total = (steps.length - 1) * per;
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+  const legacy = !D.robot;                            // a robot's export_sim.py series videos (no "robot" in the data): arena E
+  const stageName = legacy ? (D.name ? `${D.name}: ${D.label}` : D.stage === "4" ? "Stage 13x: one front sonar, slipping turns" : "Stage 14: IR on a pan servo + compass")   // data made before runs were by variant has a stage key
+    : D.name;
+  const heading = legacy ? `The virtual ${ROBOT_NAME.split("/").pop()} maps arena E` : `${D.robot}: ${MODE_TEXT[D.mode] || D.mode}, ${D.arena.name}`;
+  if (t < intro) { titleCard(heading, stageName + (legacy ? "" : ` · seed ${D.seed}`), Math.min(1, (intro - t) * 2 + 0.3)); return t; }
+  const f = Math.min(steps.length - 1, (t - intro) / per), i = Math.floor(f), a = f - i;
+  const s0 = steps[i], s1 = steps[Math.min(i + 1, steps.length - 1)];
+  const lerp = (p, q) => [p[0] + (q[0] - p[0]) * a, p[1] + (q[1] - p[1]) * a, p[2] + angleLerp(p[2], q[2], a)];
+  const truth = lerp(s0.true, s1.true), belief = lerp(s0.belief, s1.belief);
+  const [bx0, by0, bx1, by1] = D.arena.bounds;
+  const views = [[24, "What really happens", true], [652, "What the robot thinks: its map", false]];
+  const sc = Math.min(600 / (bx1 - bx0), 560 / (by1 - by0));
+  text(legacy ? stageName : `${D.robot} · ${D.arena.name} · ${stageName} · ${D.mode} · seed ${D.seed}`, 24, 40, legacy ? 24 : 18, COL.text, 700);
+  text(`move ${i} of ${steps.length - 1}: ${s1.move.replace("_", " ")}`, 24, 68, 18, COL.accent, 600);
+  text(`robot time ${(s0.t / 60).toFixed(1)} min`, 400, 68, 18, COL.muted);
+  for (const [x0, title, real] of views) {
+    panel(x0, 84, 604, 600, title);
+    const P = (x, y) => [x0 + 2 + (x - bx0) * sc, 84 + 30 + (by1 - y) * sc];
+    if (!real) {                                         // the map grid
+      const G = D.grid, cs = G.cell * sc, grid = steps[i].grid;
+      for (let j = 0; j < G.ny; j++) for (let ii = 0; ii < G.nx; ii++) {
+        const ch = grid[j * G.nx + ii];
+        g.fillStyle = ch === "o" ? "#0b0d10" : ch === "f" ? "#e9e4d8" : "#59606a";
+        const [px, py] = P(G.x0 + ii * G.cell, G.y0 + (j + 1) * G.cell);
+        g.fillRect(px, py, cs + 0.5, cs + 0.5);
+      }
+    } else {
+      g.fillStyle = "#e9e4d8"; const [ax, ay] = P(bx0, by1); g.fillRect(ax, ay, (bx1 - bx0) * sc, (by1 - by0) * sc);
+      g.fillStyle = "#8a6a43";
+      for (const [x, y, w, h] of D.arena.boxes) { const [px, py] = P(x, y + h); g.fillRect(px, py, w * sc, h * sc); }
+      if (!legacy && D.mode === "route") for (const q of D.arena.route || []) {     // the route's waypoints
+        g.fillStyle = "rgba(79,179,255,0.8)"; g.beginPath(); g.arc(...P(q[0], q[1]), 5, 0, 7); g.fill(); }
+      if (!legacy && D.arena.finish) {                    // the finish, and how near counts as reaching it
+        g.strokeStyle = COL.ok; g.lineWidth = 3; g.beginPath(); g.arc(...P(D.arena.finish[0], D.arena.finish[1]), 0.3 * sc, 0, 7); g.stroke(); }
+    }
+    g.strokeStyle = real ? "#1c2229" : "rgba(79,179,255,0.7)"; g.lineWidth = real ? 5 : 2;
+    for (const [x1, y1, x2, y2] of D.arena.segs) { g.beginPath(); g.moveTo(...P(x1, y1)); g.lineTo(...P(x2, y2)); g.stroke(); }
+    // paths
+    const path = (key, col) => { g.strokeStyle = col; g.lineWidth = 3; g.beginPath();
+      for (let k = 0; k <= i; k++) { const q = steps[k][key]; k ? g.lineTo(...P(q[0], q[1])) : g.moveTo(...P(q[0], q[1])); }
+      const q = key === "true" ? truth : belief; g.lineTo(...P(q[0], q[1])); g.stroke(); };
+    if (real) { path("belief", "rgba(220,60,60,0.75)"); path("true", "#2e9e5b"); }
+    else path("belief", "rgba(220,60,60,0.9)");
+    // sensor rays (from where it really is, on the left; from where it thinks, on the right)
+    const pose = real ? truth : belief;
+    if (a > 0.5) for (const [ang, cm] of s1.rays) {
+      const r = cm < 0 ? 1.0 : cm / 100, th = pose[2] + ang * Math.PI / 180;
+      g.strokeStyle = cm < 0 ? "rgba(255,213,79,0.25)" : "rgba(255,213,79,0.9)"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(...P(pose[0], pose[1])); g.lineTo(...P(pose[0] + Math.cos(th) * r, pose[1] + Math.sin(th) * r)); g.stroke();
+    }
+    robotIcon(P, pose, real ? "#2e9e5b" : "#dc3c3c", sc);
+    if (real) robotIcon(P, belief, "rgba(220,60,60,0.8)", sc, true);
+    if (s1.bump && a > 0.3 && real) text("BUMP", P(truth[0], truth[1])[0] + 14, P(truth[0], truth[1])[1] - 14, 20, COL.bad, 800);
+  }
+  const ck = [{ line: "#2e9e5b", says: "where it really is, and went" }, { line: "rgba(220,60,60,0.9)", says: "where it thinks" },
+    { line: "rgba(255,213,79,0.9)", says: "a sensor reading (faint: nothing in range)" }, { line: "#1c2229", says: "a wall" }, { square: "#8a6a43", says: "a box" },
+    { square: "#e9e4d8", says: "map: free" }, { square: "#0b0d10", says: "map: something there" }, { square: "#59606a", says: "map: not seen" },
+    { line: "rgba(79,179,255,0.7)", says: "map: the true walls, for comparison" }];
+  if (!legacy && D.mode === "route") ck.push({ dot: "rgba(79,179,255,0.8)", says: "a route waypoint" });
+  if (!legacy && D.arena.finish) ck.push({ ring: COL.ok, says: "the finish (near enough)" });
+  drawKey(ck, 24, 698);
+  if (t > intro + total) {
+    const al = Math.min(1, (t - intro - total) / 0.6), sc2 = D.score;
+    g.globalAlpha = al * 0.9; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.globalAlpha = al;
+    text(stageName, W / 2, 230, 30, COL.text, 700, "center");
+    const rows = [["Map coverage", `${Math.round(sc2.coverage * 100)} %`], ["Wall error", `${sc2.wall_error_cm.toFixed(0)} cm`],
+                  ["Boxes found", `${sc2.boxes_found} of ${sc2.boxes}`], ["Back at the door", `${sc2.return_cm.toFixed(0)} cm away`],
+                  ["Moves", `${sc2.moves} (${sc2.minutes} min of robot time)`]];
+    if (!legacy) {
+      if (sc2.has_end) rows.unshift(["Reached the end", sc2.reached_end ? "yes" : "no"]);
+      if (sc2.done != null) rows.unshift(["Done (" + (MODE_TASK[D.mode] || D.mode) + ")", sc2.done ? "yes" : "no: " + sc2.why]);
+      rows.push(["It thought it was done", sc2.finished ? "yes" : "no"], ["Bumps", String(sc2.bumps)]);
+    }
+    const gap = legacy ? 40 : 34, foot = legacy ? 530 : 300 + rows.length * gap + 20;
+    rows.forEach(([k, v], n) => { text(k, W / 2 - 20, 300 + n * gap, 22, COL.muted, 400, "right"); text(v, W / 2 + 20, 300 + n * gap, 22, COL.text, 600); });
+    text(legacy ? "One simulated run (seed " + D.seed + "). Every variant, 30 runs each: Software/Mapping/results/arenas/"
+      : `One simulated run (seed ${D.seed}): the same run as in its saved table. The table has every seed, with ranges.`,
+      W / 2, foot, 16, COL.muted, 400, "center");
+    g.globalAlpha = 1;
+  }
+  return intro + total + outro;
+}
+// ---------------------------------------------------------------- 2c. every run of a row at once
+// All the seeds of one row of an experiment, moving together on one plan: each its own colour
+// and trail, a cross where it bumped, a ring where it ended (green: it did what the mode asks).
+// what each mode is for, as simrun.TASKS says (Decision 0023)
+const MODE_TASK = { map: "mapped 95 % and got home", route: "every route point in order, then home", find: "reached the finish and got home" };
+function manyGood(r) { return r.score.done; }
+function drawMany(t) {
+  const D = data, R = D.runs, n = R.length, per = 0.1, intro = 0, outro = 6;   // experiment runs: straight in, no title card
+  const longest = Math.max(...R.map(r => r.steps.length)), total = (longest - 1) * per;
+  const heading = `${D.robot}: ${MODE_TEXT[D.mode] || D.mode}, ${D.arena.name}`;
+  const sub = `${D.name} · all ${n} runs at once`;
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+  if (t < intro) { titleCard(heading, sub, Math.min(1, (intro - t) * 2 + 0.3)); return t; }
+  const f = Math.max(0, (t - intro) / per);
+  text(`${D.robot} · ${D.arena.name} · ${D.name} · ${D.mode} · ${n} runs`, 24, 40, 18, COL.text, 700);
+  text(`move ${Math.min(longest - 1, Math.floor(f))} of ${longest - 1} (the longest run)`, 24, 68, 18, COL.accent, 600);
+  const [bx0, by0, bx1, by1] = D.arena.bounds;
+  const sc = Math.min(820 / (bx1 - bx0), 560 / (by1 - by0)), x0 = 24;
+  panel(x0, 84, 824, 600, "Where each run really went");
+  const P = (x, y) => [x0 + 2 + (x - bx0) * sc, 84 + 30 + (by1 - y) * sc];
+  g.fillStyle = "#e9e4d8"; const [ax, ay] = P(bx0, by1); g.fillRect(ax, ay, (bx1 - bx0) * sc, (by1 - by0) * sc);
+  g.fillStyle = "#8a6a43";
+  for (const [x, y, w, h] of D.arena.boxes) { const [px, py] = P(x, y + h); g.fillRect(px, py, w * sc, h * sc); }
+  g.strokeStyle = "#1c2229"; g.lineWidth = 5;
+  for (const [x1, y1, x2, y2] of D.arena.segs) { g.beginPath(); g.moveTo(...P(x1, y1)); g.lineTo(...P(x2, y2)); g.stroke(); }
+  if (D.mode === "route") for (const q of D.arena.route || []) { g.fillStyle = "rgba(79,179,255,0.8)"; g.beginPath(); g.arc(...P(q[0], q[1]), 5, 0, 7); g.fill(); }
+  if (D.arena.finish) { g.strokeStyle = COL.ok; g.lineWidth = 3; g.beginPath(); g.arc(...P(D.arena.finish[0], D.arena.finish[1]), 0.3 * sc, 0, 7); g.stroke(); }
+  const colour = (k, a) => `hsla(${Math.round(k * 360 / n)}, 75%, 45%, ${a})`;
+  const now = R.map((r, k) => {
+    const last = r.steps.length - 1, fk = Math.min(last, f), i = Math.floor(fk), a = fk - i;
+    const s0 = r.steps[i], s1 = r.steps[Math.min(i + 1, last)];
+    const pose = [s0.true[0] + (s1.true[0] - s0.true[0]) * a, s0.true[1] + (s1.true[1] - s0.true[1]) * a,
+                  s0.true[2] + angleLerp(s0.true[2], s1.true[2], a)];
+    g.strokeStyle = colour(k, 0.55); g.lineWidth = 2; g.beginPath();
+    for (let j = 0; j <= i; j++) { const q = r.steps[j].true; j ? g.lineTo(...P(q[0], q[1])) : g.moveTo(...P(q[0], q[1])); }
+    g.lineTo(...P(pose[0], pose[1])); g.stroke();
+    let bumps = 0;
+    for (let j = 1; j <= i; j++) if (r.steps[j].bump) {
+      bumps++; const [bx, by] = P(r.steps[j].true[0], r.steps[j].true[1]);
+      g.strokeStyle = colour(k, 0.9); g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 4, by - 4); g.lineTo(bx + 4, by + 4); g.moveTo(bx + 4, by - 4); g.lineTo(bx - 4, by + 4); g.stroke();
+    }
+    return { pose, done: i >= last, bumps, i, last };
+  });
+  now.forEach((st, k) => {                              // robots on top of every trail
+    const [px, py] = P(st.pose[0], st.pose[1]);
+    if (st.done) { g.strokeStyle = manyGood(R[k]) ? COL.ok : COL.bad; g.lineWidth = 3; g.beginPath(); g.arc(px, py, 7, 0, 7); g.stroke(); }
+    g.fillStyle = colour(k, 1); g.beginPath(); g.arc(px, py, 4.5, 0, 7); g.fill();
+    g.strokeStyle = colour(k, 1); g.lineWidth = 2; g.beginPath(); g.moveTo(px, py);
+    g.lineTo(px + Math.cos(st.pose[2]) * 10, py - Math.sin(st.pose[2]) * 10); g.stroke();
+  });
+  // the scoreboard: every run, as it goes
+  panel(864, 84, 392, 600, "Each run");
+  const cols = Math.ceil(n / 30), per_col = Math.ceil(n / cols), rowH = Math.min(19, 560 / per_col), cw = 392 / cols;
+  R.forEach((r, k) => {
+    const st = now[k], cx = 872 + Math.floor(k / per_col) * cw, cy = 130 + (k % per_col) * rowH;
+    g.fillStyle = colour(k, 1); g.fillRect(cx, cy - 10, 10, 10);
+    const res = !st.done ? `move ${st.i}` : manyGood(r) ? "done" : r.score.why.split("; ")[0];
+    text(`seed ${r.seed}`, cx + 16, cy, cols > 1 ? 12 : 13, COL.text, 600);
+    text(cols > 1 ? (st.done ? (manyGood(r) ? "✓" : "✗") : st.i) + ` ${st.bumps}b` : `${res} · ${st.bumps} bump${st.bumps === 1 ? "" : "s"}`,
+      cx + (cols > 1 ? 70 : 80), cy, cols > 1 ? 12 : 13, st.done ? (manyGood(r) ? COL.ok : COL.bad) : COL.muted);
+  });
+  const mk = [{ line: colour(0, 1), says: "each colour: one run (seed), its trail" }, { cross: colour(0, 0.9), says: "a bump" },
+    { ring: COL.ok, says: "ended, did what the mode asks" }, { ring: COL.bad, says: "ended, didn't" }, { line: "#1c2229", says: "a wall" }, { square: "#8a6a43", says: "a box" }];
+  if (D.mode === "route") mk.push({ dot: "rgba(79,179,255,0.8)", says: "a route waypoint" });
+  if (D.arena.finish) mk.push({ ring: "rgba(95,211,141,0.6)", says: "the finish (near enough)" });
+  drawKey(mk, 24, 700);
+  if (t > intro + total) {
+    const al = Math.min(1, (t - intro - total) / 0.6);
+    g.globalAlpha = al * 0.85; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.globalAlpha = al;
+    text(sub, W / 2, 230, 28, COL.text, 700, "center");
+    const avg = k => R.reduce((s, r) => s + r.score[k], 0) / n;
+    const rows = [["Done (" + (MODE_TASK[D.mode] || D.mode) + ")", `${R.filter(manyGood).length} of ${n}`],
+                  ["It thought it was done", `${R.filter(r => r.score.finished).length} of ${n}`],
+                  ["Map coverage, average", `${Math.round(avg("coverage") * 100)} %`],
+                  ["Bumps, average", avg("bumps").toFixed(1)], ["Moves, average", avg("moves").toFixed(0)]];
+    if (R[0].score.has_end) rows.splice(1, 0, ["Reached the end", `${R.filter(r => r.score.reached_end).length} of ${n}`]);
+    rows.forEach(([k, v], i) => { text(k, W / 2 - 20, 300 + i * 38, 22, COL.muted, 400, "right"); text(v, W / 2 + 20, 300 + i * 38, 22, COL.text, 600); });
+    text("The same runs as the experiment's table, which also gives the range each count really supports.", W / 2, 320 + rows.length * 38, 16, COL.muted, 400, "center");
+    g.globalAlpha = 1;
+  }
+  return intro + total + outro;
+}
+const MODE_TEXT = { map: "exploring and mapping", route: "following the route", find: "finding the finish" };
+// ---------------------------------------------------------------- 3. the tour
+// The course run, move by move at the moves' own pace: the robot's real footprint stepping
+// round the arena (left), its body doing the move (right), and the map it's building.
+function tourTimes() {
+  const D = data, T = [0];
+  for (let i = 1; i <= D.limit; i++) {
+    const a = D.anims[D.steps[i].move] || [];
+    T.push(T[i - 1] + Math.max(0.3, a.length / D.fps) / D.speed);
+  }
+  D.times = T;
+}
+function drawTour(t) {
+  const D = data, intro = 3, outro = 5, T = D.times, N = D.limit, total = T[N];
+  g.fillStyle = COL.bg; g.fillRect(0, 0, W, H);
+  const stageName = D.name ? `${D.name}: ${D.label}` : D.stage === "4" ? "Stage 13x: one front sonar, slipping turns" : "Stage 14: IR on a pan servo + compass";
+  const pace = D.speed === 1 ? "real speed" : D.speed + "x speed";
+  if (t < intro) { titleCard(`The virtual ${D.robot || ROBOT_NAME.split("/").pop()} walks arena E`, stageName + "  ·  " + pace, Math.min(1, (intro - t) * 2 + 0.3)); return t; }
+  const tt = Math.min(total - 1e-6, t - intro);
+  let i = 1; while (i < N && T[i] <= tt) i++;
+  const f = Math.max(0, Math.min(1, (tt - T[i - 1]) / (T[i] - T[i - 1]))), st = D.steps[i], st0 = D.steps[i - 1];
+  const anim = D.anims[st.move] || [], smp = anim[Math.min(anim.length - 1, Math.floor(f * anim.length))];
+  const lerp = (p, q) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + angleLerp(p[2], q[2], f)];
+  const truth = lerp(st0.true, st.true), belief = lerp(st0.belief, st.belief);
+  text(stageName, 24, 40, 24, COL.text, 700);
+  text("move " + i + " of " + N + ": " + st.move.replace(/_/g, " "), 24, 68, 18, COL.accent, 600);
+  text(pace + "  ·  robot time " + (st0.t / 60).toFixed(1) + " min", 420, 68, 16, COL.muted);
+  // the arena, from above
+  const [bx0, by0, bx1, by1] = D.arena.bounds;
+  panel(24, 84, 720, 620, "From above: the arena, and the robot's own footprint");
+  const sc = Math.min(700 / (bx1 - bx0), 560 / (by1 - by0));
+  const ox = 34 + (700 - (bx1 - bx0) * sc) / 2, oy = 112 + (560 - (by1 - by0) * sc) / 2;
+  const P = (x, y) => [ox + (x - bx0) * sc, oy + (by1 - y) * sc];
+  g.fillStyle = "#e9e4d8"; const [ax0, ay0] = P(bx0, by1); g.fillRect(ax0, ay0, (bx1 - bx0) * sc, (by1 - by0) * sc);
+  g.fillStyle = "#8a6a43";
+  for (const [x, y, w, h] of D.arena.boxes) { const [px, py] = P(x, y + h); g.fillRect(px, py, w * sc, h * sc); }
+  g.strokeStyle = "#1c2229"; g.lineWidth = 5;
+  for (const [x1, y1, x2, y2] of D.arena.segs) { g.beginPath(); g.moveTo(...P(x1, y1)); g.lineTo(...P(x2, y2)); g.stroke(); }
+  const trail = (key, col, dash) => {
+    g.strokeStyle = col; g.lineWidth = 3; g.setLineDash(dash || []); g.beginPath();
+    for (let k = 0; k < i; k++) { const q = D.steps[k][key]; k ? g.lineTo(...P(q[0], q[1])) : g.moveTo(...P(q[0], q[1])); }
+    const q = key === "true" ? truth : belief; g.lineTo(...P(q[0], q[1])); g.stroke(); g.setLineDash([]);
+  };
+  trail("belief", "rgba(220,60,60,0.7)", [6, 5]); trail("true", "rgba(46,158,91,0.85)");
+  if (f > 0.85) for (const [ang, cm] of st.rays) {                        // the scan after the move
+    const r = cm < 0 ? 1.0 : cm / 100, th = truth[2] + ang * Math.PI / 180;
+    g.strokeStyle = cm < 0 ? "rgba(214,160,0,0.3)" : "rgba(214,160,0,0.95)"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(...P(truth[0], truth[1])); g.lineTo(...P(truth[0] + Math.cos(th) * r, truth[1] + Math.sin(th) * r)); g.stroke();
+  }
+  if (smp) {                                                               // the footprint, to scale
+    const c = Math.cos(truth[2]), s = Math.sin(truth[2]);
+    const W2 = q => { const fwd = q[1] / 1000, left = -q[0] / 1000;
+      return P(truth[0] + fwd * c - left * s, truth[1] + fwd * s + left * c); };
+    g.strokeStyle = "rgba(0,0,0,0.25)"; g.lineWidth = 1.5; g.beginPath();
+    g.arc(...P(truth[0], truth[1]), 0.09 * sc, 0, 7); g.stroke();
+    for (const foot in smp.soles) {
+      const lifted = smp.stance !== "both" && !foot.startsWith(smp.stance);
+      g.fillStyle = foot === "L_foot" ? "rgba(59,111,214,0.9)" : "rgba(230,120,40,0.9)";
+      g.globalAlpha = lifted ? 0.4 : 1;
+      g.beginPath(); smp.soles[foot].forEach((q, k) => k ? g.lineTo(...W2(q)) : g.moveTo(...W2(q))); g.closePath(); g.fill();
+      g.globalAlpha = 1;
+    }
+    const C = W2(smp.com); g.fillStyle = smp.margin >= 0 ? "#1f8a4c" : "#d32f2f";
+    g.beginPath(); g.arc(C[0], C[1], 4, 0, 7); g.fill();
+    const H0 = P(truth[0], truth[1]), H1 = P(truth[0] + c * 0.16, truth[1] + s * 0.16);
+    g.strokeStyle = "#222"; g.lineWidth = 2; g.beginPath(); g.moveTo(...H0); g.lineTo(...H1); g.stroke();
+  }
+  if (st.bump && f > 0.4) { const [bx, by] = P(truth[0], truth[1]); text("BUMP", bx + 20, by - 20, 22, COL.bad, 800); }
+  drawKey([{ line: "#2e9e5b", says: "where it really walks" }, { line: "rgba(220,60,60,0.9)", dash: true, says: "where it thinks" },
+    { square: "rgba(59,111,214,0.9)", says: "left foot" }, { square: "rgba(230,120,40,0.9)", says: "right foot (faint: lifted)" },
+    { dot: "#1f8a4c", says: "centre of mass (red: outside the feet)" }, { line: "rgba(214,160,0,0.95)", says: "the scan" },
+    { line: "#1c2229", says: "a wall" }, { square: "#8a6a43", says: "a box" }], 34, 680, 700, "#555");
+  // the body: front and side
+  const views = [["Front", 0, 760], ["Side  (front →)", 1, 1020]];
+  for (const [title, ax, x0] of views) {
+    panel(x0, 84, 250, 300, title);
+    if (!smp) continue;
+    const cx = x0 + 125, base = 364, s2 = 0.85;
+    const Q = p => [cx + p[ax] * s2 * (ax === 0 ? -1 : 1), base - p[2] * s2];
+    g.strokeStyle = COL.line; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 12, base); g.lineTo(x0 + 238, base); g.stroke();
+    g.strokeStyle = COL.bone; g.lineWidth = 4; g.lineCap = "round";
+    for (const [a, b] of smp.bones) { g.beginPath(); g.moveTo(...Q(a)); g.lineTo(...Q(b)); g.stroke(); }
+    const C = Q(smp.com); g.fillStyle = smp.margin >= 0 ? COL.ok : COL.bad; g.beginPath(); g.arc(C[0], C[1], 6, 0, 7); g.fill();
+  }
+  if (smp) text("balance " + (smp.margin >= 0 ? "+" : "") + smp.margin.toFixed(0) + " mm", 1266, 112, 14, smp.margin >= 0 ? COL.ok : COL.bad, 700, "right");
+  // its own map
+  panel(760, 394, 510, 310, "What it thinks: its map");
+  const G = D.grid, grid = st0.grid, sc2 = Math.min(490 / (bx1 - bx0), 270 / (by1 - by0));
+  const mox = 770 + (490 - (bx1 - bx0) * sc2) / 2;
+  const M = (x, y) => [mox + (x - bx0) * sc2, 424 + (by1 - y) * sc2];
+  for (let j = 0; j < G.ny; j++) for (let k = 0; k < G.nx; k++) {
+    const ch = grid[j * G.nx + k];
+    g.fillStyle = ch === "o" ? "#0b0d10" : ch === "f" ? "#e9e4d8" : "#59606a";
+    const [px, py] = M(G.x0 + k * G.cell, G.y0 + (j + 1) * G.cell); g.fillRect(px, py, G.cell * sc2 + 0.5, G.cell * sc2 + 0.5);
+  }
+  const [mx, my] = M(belief[0], belief[1]); g.fillStyle = "#dc3c3c"; g.beginPath(); g.arc(mx, my, 5, 0, 7); g.fill();
+  if (t > intro + total) {
+    const al = Math.min(1, (t - intro - total) / 0.6), sc3 = D.score;
+    g.globalAlpha = al * 0.9; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.globalAlpha = al;
+    text(stageName, W / 2, 250, 30, COL.text, 700, "center");
+    if (N < D.steps.length - 1) text("The first " + N + " of " + (D.steps.length - 1) + " moves.", W / 2, 300, 22, COL.muted, 400, "center");
+    else {
+      text("Map coverage " + Math.round(sc3.coverage * 100) + " %  ·  back at the door " + sc3.return_cm.toFixed(0) + " cm away", W / 2, 300, 22, COL.text, 400, "center");
+      text(sc3.moves + " moves, " + sc3.minutes + " min of robot time", W / 2, 336, 20, COL.muted, 400, "center");
+    }
+    text("Simulation: one run (seed " + D.seed + "). The moves are the library's; the floor and turn errors are modelled.", W / 2, 400, 15, COL.muted, 400, "center");
+    g.globalAlpha = 1;
+  }
+  return intro + total + outro;
+}
+// ---------------------------------------------------------------- 4. the overview video
+// Plays overview.json: title cards, stretches of the simulation videos, and the real clips
+// (or a "to film" card until they exist), with the voice-over mixed in.
+const OV = { board: null, segs: [], sets: {}, images: {}, audio: null, gain: null, dest: null, sources: [], cur: -1 };
+function ovUrl(p) { return p.startsWith("/") ? p : "/media/Video/Overview/images/" + p; }
+function loadImage(src) {
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+}
+async function prepare(which) {                      // a simulation dataset, ready to draw
+  const [file, opt] = which.split("@");
+  const d = await (await fetch(`${await robotData()}${file}.json`)).json();
+  let fn = file.startsWith("course") ? drawCourse : drawBalance;
+  const keep = data; data = d;
+  if (file.startsWith("tour")) {
+    const [sp, lim] = (opt || "4").split(":");
+    d.speed = +sp || 1; d.limit = Math.min(lim ? +lim : 1e9, d.steps.length - 1);
+    tourTimes(); fn = drawTour;
+  }
+  data = keep;
+  return { data: d, fn };
+}
+async function loadOverview() {
+  const board = await (await import("../../Control-Room/js/jsonc.js")).fetchJsonc("/overview/storyboard.json");   // hand-edited: may have // comments
+  if (!OV.falls) {
+    try { OV.falls = await (await fetch("/media/Video/Overview/model-falls/falls.json")).json(); }
+    catch (e) { OV.falls = { fps: 15, falls: {} }; }
+  }
+  OV.board = board;
+  if (!OV.audio) {
+    OV.audio = new AudioContext();
+    OV.gain = OV.audio.createGain(); OV.gain.connect(OV.audio.destination);
+    OV.dest = OV.audio.createMediaStreamDestination(); OV.gain.connect(OV.dest);
+  }
+  let t = 0;
+  OV.segs = [];
+  OV.music = null;
+  if (board.music && board.music.file) {
+    try {
+      const r = await fetch("/media/Video/Overview/music/" + encodeURIComponent(board.music.file));
+      if (r.ok) OV.music = Object.assign({ buf: await OV.audio.decodeAudioData(await r.arrayBuffer()) }, board.music);
+    } catch (e) { OV.music = null; }
+  }
+  for (const s of board.segments) {
+    const seg = Object.assign({}, s);
+    if (seg.voice) {
+      try {
+        const r = await fetch(`/media/Video/Overview/voice/${seg.id}.wav`);
+        seg.buf = r.ok ? await OV.audio.decodeAudioData(await r.arrayBuffer()) : null;
+      } catch (e) { seg.buf = null; }
+    }
+    const vlen = seg.buf ? seg.buf.duration + 0.9 : 0;
+    if (seg.type === "sim" || seg.type === "arena_build") {
+      if (!OV.sets[seg.dataset]) OV.sets[seg.dataset] = await prepare(seg.dataset);
+    }
+    if (seg.type === "sim") seg.dur = Math.max(seg.len || 6, vlen);
+    else seg.dur = Math.max(seg.min || 3, vlen);
+    if (seg.type === "frames") {
+      const names = OV.falls.falls[seg.fall] || [];
+      seg.frames = [];
+      for (const n of names) {
+        const key = "/media/Video/Overview/model-falls/" + n;
+        if (!(key in OV.images)) OV.images[key] = await loadImage(key);
+        seg.frames.push(OV.images[key]);
+      }
+      seg.frames = seg.frames.filter(Boolean);
+    }
+    for (const p of [...(seg.images || []), ...(seg.cutaway || [])])
+      if (!(p in OV.images)) OV.images[p] = await loadImage(ovUrl(p));
+    if (seg.type === "real") {
+      const v = document.createElement("video");
+      // the maintainer's clips are used for their pictures only: never their sound (Media/README.md)
+      v.src = `/media/Video/Overview/real/${seg.file}`; v.playsInline = true; v.preload = "auto"; v.muted = true;
+      seg.video = await new Promise(res => { v.onloadeddata = () => res(v); v.onerror = () => res(null); });
+      if (seg.video) {
+        seg.dur = Math.max(seg.dur, v.duration || 0);
+      }
+    }
+    seg.start = t; t += seg.dur;
+    OV.segs.push(seg);
+  }
+  OV.total = t;
+  return t;
+}
+function ovStartAudio() {
+  OV.audio.resume();
+  OV.sources.forEach(s => { try { s.stop(); } catch (e) {} });
+  OV.sources = [];
+  const now = OV.audio.currentTime;
+  if (OV.music) {
+    const m = OV.music, src = OV.audio.createBufferSource(), mg = OV.audio.createGain();
+    src.buffer = m.buf; src.loop = true; src.connect(mg); mg.connect(OV.gain);
+    const full = m.volume ?? 0.3, low = m.under_voice ?? 0.1, g0 = mg.gain;
+    g0.setValueAtTime(0, now); g0.linearRampToValueAtTime(full, now + 1.0);
+    for (const seg of OV.segs) if (seg.buf) {
+      const a = now + seg.start + 0.3, b = a + seg.buf.duration;
+      g0.setValueAtTime(full, Math.max(now + 1.0, a - 0.35)); g0.linearRampToValueAtTime(low, a);
+      g0.setValueAtTime(low, b); g0.linearRampToValueAtTime(full, b + 0.5);
+    }
+    const end = now + OV.total, fade = m.fade_out ?? 4;
+    g0.setValueAtTime(full, end - fade); g0.linearRampToValueAtTime(0, end);
+    src.start(now); src.stop(end + 0.1); OV.sources.push(src);
+  }
+  for (const seg of OV.segs) if (seg.buf) {
+    const src = OV.audio.createBufferSource(); src.buffer = seg.buf; src.connect(OV.gain);
+    src.start(now + seg.start + 0.3); OV.sources.push(src);
+  }
+  OV.cur = -1;
+}
+function ovStop() {
+  OV.sources.forEach(s => { try { s.stop(); } catch (e) {} });
+  OV.segs.forEach(s => s.video && s.video.pause());
+}
+// an image's or a video's own size (a <video>'s width and height are 0 unless set)
+const sizeOf = m => [m.videoWidth || m.naturalWidth || m.width, m.videoHeight || m.naturalHeight || m.height];
+function cover(img, x, y, w, h, zoom) {              // fill the box, keep the aspect, slow zoom
+  const [mw, mh] = sizeOf(img), k = Math.max(w / mw, h / mh) * (zoom || 1);
+  const iw = mw * k, ih = mh * k;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.restore();
+}
+function contain(img, x, y, w, h) {
+  const [mw, mh] = sizeOf(img), k = Math.min(w / mw, h / mh), iw = mw * k, ih = mh * k;
+  g.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+}
+function caption(textLine) {
+  if (!textLine) return;
+  g.fillStyle = "rgba(0,0,0,0.72)"; g.fillRect(0, H - 78, W, 78);
+  text(textLine, W / 2, H - 28, 30, "#fff", 700, "center");
+}
+function drawOverview(t) {
+  if (t >= 1e8) return OV.total;
+  const i = Math.max(0, OV.segs.findIndex(s => t >= s.start && t < s.start + s.dur));
+  const seg = OV.segs[t >= OV.total ? OV.segs.length - 1 : i], lt = Math.min(t, OV.total) - seg.start;
+  if (i !== OV.cur && playing) {                     // entering a segment: start its real clip
+    OV.segs.forEach(s => s.video && s !== seg && s.video.pause());
+    if (seg.video) { seg.video.currentTime = 0; seg.video.play(); }
+    OV.cur = i;
+  }
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  if (seg.type === "title") {
+    const imgs = (seg.images || []).map(p => OV.images[p]).filter(Boolean);
+    if (imgs.length) {
+      const per = seg.dur / imgs.length, k = Math.min(imgs.length - 1, Math.floor(lt / per));
+      cover(imgs[k], 0, 0, W, H, 1 + 0.06 * (lt - k * per) / per);
+    }
+    const grd = g.createLinearGradient(0, H * 0.45, 0, H); grd.addColorStop(0, "rgba(0,0,0,0)"); grd.addColorStop(1, "rgba(0,0,0,0.85)");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    text(seg.text, 60, H - 110, 54, "#fff", 800);
+    if (seg.sub) text(seg.sub, 62, H - 62, 28, "#d6dbe1", 400);
+  } else if (seg.type === "card") {
+    g.fillStyle = "#101418"; g.fillRect(0, 0, W, H);
+    text(seg.text, W / 2, H / 2 - 6, 54, "#fff", 800, "center");
+    if (seg.sub) text(seg.sub, W / 2, H / 2 + 44, 26, "#9aa4ae", 400, "center");
+  } else if (seg.type === "arena_build") {
+    // the simulated copy of the course being built: walls draw in, then the door, then boxes
+    const A = OV.sets[seg.dataset].data.arena, [bx0, by0, bx1, by1] = A.bounds;
+    g.fillStyle = "#14181d"; g.fillRect(0, 0, W, H);
+    const sc = Math.min(1000 / (bx1 - bx0), 560 / (by1 - by0));
+    const ox = (W - (bx1 - bx0) * sc) / 2, oy = 40 + (560 - (by1 - by0) * sc) / 2;
+    const P = (x, y) => [ox + (x - bx0) * sc, oy + (by1 - y) * sc];
+    g.strokeStyle = "rgba(79,179,255,0.18)"; g.lineWidth = 1;                // a 25 cm grid
+    for (let x = Math.ceil(bx0 * 4) / 4; x <= bx1; x += 0.25) { g.beginPath(); g.moveTo(...P(x, by0)); g.lineTo(...P(x, by1)); g.stroke(); }
+    for (let y = Math.ceil(by0 * 4) / 4; y <= by1; y += 0.25) { g.beginPath(); g.moveTo(...P(bx0, y)); g.lineTo(...P(bx1, y)); g.stroke(); }
+    const build = Math.min(1, lt / (seg.dur * 0.55));
+    const ZONE = { rug: "rgba(170,40,60,0.45)", cables: "rgba(10,10,10,0.85)", bridge: "rgba(79,179,255,0.45)" };
+    for (const z of A.zones || []) {                       // floor areas that don't block: rugs, cables, the bridge
+      const [x, y, w, h] = z.rect, [px, py] = P(x, y + h);
+      g.globalAlpha = build; g.fillStyle = ZONE[z.kind] || "rgba(255,213,79,0.3)"; g.fillRect(px, py, w * sc, h * sc);
+      g.globalAlpha = 1;
+    }
+    const segs = A.segs, total = segs.reduce((a, q) => a + Math.hypot(q[2] - q[0], q[3] - q[1]), 0);
+    let left = build * total;
+    g.strokeStyle = "#e9e4d8"; g.lineWidth = 7; g.lineCap = "round";
+    for (const [x1, y1, x2, y2] of segs) {
+      if (left <= 0) break;
+      const L = Math.hypot(x2 - x1, y2 - y1), f = Math.min(1, left / L); left -= L;
+      g.beginPath(); g.moveTo(...P(x1, y1)); g.lineTo(...P(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f)); g.stroke();
+    }
+    A.boxes.forEach(([x, y, w, h], k) => {                // in turn, all in by 85 % of the scene
+      const a = Math.max(0, Math.min(1, (lt - seg.dur * (0.55 + 0.3 * k / Math.max(1, A.boxes.length))) / 0.4));
+      if (!a) return;
+      g.globalAlpha = a; g.fillStyle = "#8a6a43"; const [px, py] = P(x, y + h); g.fillRect(px, py, w * sc, h * sc); g.globalAlpha = 1;
+    });
+    if (build >= 1) {
+      const [sx, sy] = P(A.start[0], A.start[1]);
+      g.fillStyle = "#5fd38d"; g.beginPath(); g.arc(sx, sy, 10, 0, 7); g.fill();
+      text(A.finish ? "start" : "start / finish", sx + 16, sy + 6, 18, "#5fd38d", 700);
+      if (A.finish) {
+        const [fx, fy] = P(A.finish[0], A.finish[1]);
+        g.strokeStyle = "#ffd54f"; g.lineWidth = 4; g.beginPath(); g.arc(fx, fy, 12, 0, 7); g.stroke();
+        text("finish", fx - 16, fy - 20, 18, "#ffd54f", 700, "right");
+      }
+      // its key: the walls and boxes, and the zones it has (start and finish are labelled where they are)
+      const legend = [["rug", "rug"], ["cables", "cables"], ["bridge", "bridge (under the bench)"]]
+        .filter(([k]) => (A.zones || []).some(z => z.kind === k)).map(([k, says]) => ({ square: ZONE[k], says }));
+      drawKey([{ line: "#e9e4d8", says: "a wall" }, ...(A.boxes.length ? [{ square: "#8a6a43", says: "a box" }] : []), ...legend], 40, 54, W - 80, "#c9d1d9");
+    }
+    text(`simulated copy: ${A.name.replace(/ \(.*\)$/, "")}`, W - 30, 30, 14, "#6c7783", 400, "right");
+    caption(seg.caption);
+  } else if (seg.type === "credits") {
+    g.fillStyle = "#0b0d10"; g.fillRect(0, 0, W, H);
+    const lines = seg.lines || [], sizes = { h: 44, t: 18, "": 26, s: 17, i: 24, gap: 30 };
+    const gapBefore = { h: 0, t: 26, "": 4, s: 2, i: 8, gap: 0 };
+    let total = 0; lines.forEach(([k]) => total += (sizes[k] || 24) + 12 + (gapBefore[k] || 0));
+    const travel = H + total, y0 = H - travel * Math.min(1, lt / (seg.dur - 1.5)) + 40;
+    let y = y0;
+    for (const [k, txt] of lines) {
+      y += (gapBefore[k] || 0) + (sizes[k] || 24);
+      if (y > -40 && y < H + 60 && txt) {
+        const col = k === "t" ? "#4fb3ff" : k === "s" ? "#9aa4ae" : k === "i" ? "#ffd54f" : "#e6e9ec";
+        const weight = k === "h" ? 800 : k === "t" ? 700 : 400;
+        g.font = `${k === "i" ? "italic " : ""}${weight} ${sizes[k] || 24}px system-ui`;
+        g.fillStyle = col; g.textAlign = "center"; g.fillText(k === "t" ? txt.toUpperCase() : txt, W / 2, y);
+        g.textAlign = "left";
+      }
+      y += 12;
+    }
+  } else if (seg.type === "frames") {
+    // an image sequence: hold the first frame, play it at its rate, hold the last
+    const fr = seg.frames || [], fps = (OV.falls && OV.falls.fps) || 15, hold = 0.7;
+    if (fr.length) {
+      const k = Math.max(0, Math.min(fr.length - 1, Math.floor((lt - hold) * fps)));
+      contain(fr[k], 0, 0, W, H);
+    } else {
+      g.fillStyle = "#1b1410"; g.fillRect(0, 0, W, H);
+      text("Run Mission/Overview-Video/make_falls.py to render this scene", W / 2, H / 2, 24, "#ffd54f", 600, "center");
+    }
+    caption(seg.caption);
+  } else if (seg.type === "sim") {
+    const ds = OV.sets[seg.dataset], keep = data;
+    data = ds.data; ds.fn((seg.from || 0) + lt); data = keep;
+    caption(seg.caption);
+  } else if (seg.type === "real") {
+    if (seg.video) {
+      contain(seg.video, 0, 0, W, H);
+      const cut = (seg.cutaway || []).map(p => OV.images[p]).filter(Boolean);
+      if (cut.length && lt > seg.dur * 0.6) {                    // a diagram inset near the end
+        const k = Math.min(cut.length - 1, Math.floor((lt - seg.dur * 0.6) / (seg.dur * 0.4) * cut.length));
+        g.fillStyle = "rgba(255,255,255,0.95)"; g.fillRect(W - 470, 30, 440, 260); contain(cut[k], W - 465, 35, 430, 250);
+      }
+    } else {                                                     // not filmed yet
+      g.fillStyle = "#1b1410"; g.fillRect(0, 0, W, H);
+      g.strokeStyle = "#ffd54f"; g.setLineDash([14, 10]); g.lineWidth = 4; g.strokeRect(30, 30, W - 60, H - 140); g.setLineDash([]);
+      text("REAL FOOTAGE TO FILM", 70, 100, 30, "#ffd54f", 800);
+      text(`Media/Video/Overview/real/${seg.file}`, 70, 136, 18, "#d6c48f", 400);
+      const words = seg.shot.split(" "), lines = []; let ln = "";
+      g.font = "400 24px system-ui";
+      for (const w of words) { if (g.measureText(ln + " " + w).width > 700) { lines.push(ln); ln = w; } else ln = ln ? ln + " " + w : w; }
+      lines.push(ln);
+      lines.forEach((l, n) => text(l, 70, 200 + n * 36, 24, "#f1e6c8"));
+      const cut = (seg.cutaway || []).map(p => OV.images[p]).filter(Boolean);
+      if (cut.length) {
+        const k = Math.min(cut.length - 1, Math.floor(lt / seg.dur * cut.length));
+        g.fillStyle = "#fff"; g.fillRect(800, 170, 430, 320); contain(cut[k], 805, 175, 420, 310);
+      }
+    }
+    caption(seg.caption);
+  }
+  const fade = Math.max(0, 1 - lt / 0.4);                         // fade in from black
+  if (fade > 0) { g.globalAlpha = fade; g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  return OV.total;
+}
+function angleLerp(p, q, a) { let d = q - p; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d * a; }
+function robotIcon(P, pose, col, sc, ghost) {
+  const [x, y] = P(pose[0], pose[1]), r = 0.09 * sc;
+  g.strokeStyle = col; g.lineWidth = 3; g.setLineDash(ghost ? [5, 4] : []);
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.setLineDash([]);
+  if (!ghost) { g.fillStyle = col; g.globalAlpha = 0.35; g.fill(); g.globalAlpha = 1; }
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(pose[2]) * r * 1.6, y - Math.sin(pose[2]) * r * 1.6); g.stroke();
+}
+
+// ---------------------------------------------------------------- play / record
+let duration = 0, drawFn = null, spoiled = false, drawn = 0, stopped = false, stopAll = false;
+const params = new URLSearchParams(location.search);
+const ROBOT_NAME = params.get("robot") || (() => {   // none named: roost.json's "default" (never typed here), then again
+  fetch("../../../roost.json").then(r => r.json()).then(d => {
+    if (d.default) { params.set("robot", d.default); location.replace("?" + params + location.hash); }
+  });
+  throw new Error("no robot named in the address: opening roost.json's default robot");
+})();
+// the robot (?robot=<folder>, default roost.json's): its simulations' data is in its own folder
+const ROBOT = new URL("../../../" + ROBOT_NAME + "/", location.href).href;
+let DATA = "";
+async function robotData() {
+  if (DATA) return DATA;
+  const rb = await (await import("../../Control-Room/js/jsonc.js")).fetchJsonc(ROBOT + "robot.json");   // robot.json may have // comments
+  return (DATA = new URL(rb.paths.player_data + "/", ROBOT).href);
+}
+// one library move (?move=<name>): the library dataset cut to that move,
+// with the standard pose before and after
+function cutToMove(d, name) {
+  const i = d.moves.findIndex(m => m.name === name);
+  if (i < 0) return false;
+  const a = d.moves[Math.max(0, i - 1)], b = d.moves[Math.min(d.moves.length - 1, i + 1)];
+  const from = a.start, to = b.end;
+  d.samples = d.samples.slice(from, to);
+  d.moves = d.moves.slice(Math.max(0, i - 1), i + 2).map(m => ({ ...m, start: m.start - from, end: m.end - from }));
+  d.title = name; d.subtitle = "One move through the balance check";
+  d.intro = "From the standard pose, the move, and back";
+  return true;
+}
+// A hidden window hardly draws, so a recording made while hidden comes out frozen. The page
+// can't always tell it's hidden, so count the frames actually drawn instead.
+async function load(which) {
+  $("status").innerHTML = '<span class="spinner"></span> Loading…';
+  if (which === "overview") {
+    duration = await loadOverview(); drawFn = drawOverview; drawFn(0);
+    const todo = OV.segs.filter(s => s.type === "real" && !s.video).length;
+    $("status").textContent = `overview: ${duration.toFixed(0)} s` + (todo ? ` (${todo} real clips still to film)` : "");
+    return;
+  }
+  const [file, opt] = which.split("@");
+  if (file === "runs") {                               // every seed of one row at once (replay.many)
+    const [arena, robot, variant, mode, seeds, max_moves] = opt.split("/");
+    $("status").innerHTML = '<span class="spinner"></span> Simulating the runs (a few seconds the first time)…';
+    const q = new URLSearchParams({ arena, robot, variant, mode, seeds, max_moves: max_moves || "800" });
+    const rr = await fetch("/api/sim/runs?" + q);
+    const d = await rr.json().catch(() => ({ error: "no reply" }));
+    if (!rr.ok) throw new Error(d.error || rr.statusText);
+    data = d; drawFn = drawMany;
+    duration = drawFn(1e9); drawFn(0);
+    $("status").textContent = `${data.robot}, ${data.arena.name}, ${data.name}, ${data.mode}: ${data.runs.length} runs together, ` +
+      `${duration.toFixed(0)} s at 1×` + await tableCheck([arena, robot, variant, mode], max_moves || "800", data.runs);
+    return;
+  }
+  if (file === "run") {                                // one run from an experiment (Software/Mapping/replay.py)
+    const [arena, robot, variant, mode, seed, max_moves] = opt.split("/");
+    $("status").innerHTML = '<span class="spinner"></span> Simulating the run (a few seconds the first time)…';
+    const q = new URLSearchParams({ arena, robot, variant, mode, seed, max_moves: max_moves || "800" });
+    const rr = await fetch("/api/sim/run?" + q);
+    const d = await rr.json().catch(() => ({ error: "no reply" }));
+    if (!rr.ok) throw new Error(d.error || rr.statusText);
+    data = d; drawFn = drawCourse;
+    duration = drawFn(1e9); drawFn(0);
+    $("status").textContent = `${data.robot}, ${data.arena.name}, ${data.name}, ${data.mode}, seed ${data.seed}: ` +
+      `${data.steps.length - 1} moves, ${duration.toFixed(0)} s at 1×` +
+      await tableCheck([arena, robot, variant, mode], [{ seed: +seed, score: data.score }]);
+    return;
+  }
+  const r = await fetch(`${await robotData()}${file}.json`);
+  if (!r.ok) throw new Error(`this simulation's data (data/${file}.json) hasn't been made yet. On the PC run: ` +
+    `.venv/Scripts/python.exe Software/Simulation/player/export_sim.py${file === "library" ? " library" : ""}`);
+  data = await r.json();
+  if (file === "library" && opt && !cutToMove(data, opt)) throw new Error(`no move called ${opt} in data/library.json: run export_sim.py library again`);
+  if (file.startsWith("tour")) {
+    const [sp, lim] = (opt || "4").split(":");
+    data.speed = +sp || 1; data.limit = Math.min(lim ? +lim : 1e9, data.steps.length - 1);
+    tourTimes();
+    drawFn = drawTour;
+  } else drawFn = file.startsWith("course") ? drawCourse : drawBalance;
+  duration = drawFn(1e9);                 // a draw far past the end returns the length
+  drawFn(0);
+  $("status").textContent = `${which}: ${duration.toFixed(0)} s` + await dataCheck();
+}
+// The saved table's row for a run (arena, robot, variant, mode and move limit): its arena's table
+// (Software/Mapping/results/arenas/<arena>.json, proposal 0079). {row, name} or null.
+async function tableRow(key, moves) {
+  const t = await fetch("../../Mapping/results/arenas/" + encodeURIComponent(key[0]) + ".json", { cache: "no-cache" })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const row = t && t.rows.find(x => [x.robot, x.variant, x.mode].join("|") === key.slice(1).join("|") && String(x.max_moves || 800) === String(moves));
+  return row ? { row, name: `${key[0]} table` } : null;
+}
+// The run watched is simulated again with today's simulator: say whether it still matches its saved table
+async function tableCheck(key, moves, runs) {
+  try {
+    const found = await tableRow(key, moves), row = found && found.row;
+    if (!row || !row.each) return "";
+    const differ = [];
+    for (const run of runs) {
+      const t = row.each.find(e => e.seed === run.seed), s = run.score;
+      if (!t) continue;
+      if (t.done !== s.done || t.finished !== s.finished || t.bumps !== s.bumps || Math.abs(t.coverage - s.coverage) > 0.0015 ||
+          (t.reached_end != null && t.reached_end !== s.reached_end))
+        differ.push(`seed ${run.seed}: table ${Math.round(t.coverage * 100)} %, ${t.bumps} bumps; now ${Math.round(s.coverage * 100)} %, ${s.bumps}`);
+    }
+    return differ.length
+      ? ` · ✗ differs from the ${found.name} (${differ.length} of ${runs.length}: ${differ.slice(0, 2).join("; ")}): the simulator or its files changed since; rerun it on the Experiments tab`
+      : ` · ✓ matches the ${found.name}`;
+  } catch (e) { return ""; }
+}
+// the player's own data (data/*.json, from the robot's export script): say if it's out of date
+async function dataCheck() {
+  try {
+    const f = await (await fetch("/api/freshness", { cache: "no-store" })).json();
+    const robot = ROBOT_NAME;
+    const it = f.items.find(i => i.kind === "player" && i.name === robot);
+    return it && (it.state === "stale" || it.state === "untracked")
+      ? ` · ⚠ this data is ${it.state === "stale" ? "out of date" : "not tracked"} (${it.reasons.join("; ")}): rerun it on the Experiments tab` : "";
+  } catch (e) { return ""; }                         // a hosted copy: nothing to ask
+}
+function finish() {                                   // the end, or Stop
+  playing = false; setButtons();
+  if (drawFn === drawOverview) ovStop();
+  if (rec) { if (stopped || drawn / duration < 20) spoiled = true; rec.stop(); }
+}
+function setButtons() {
+  $("stop").disabled = !playing && !rec;
+  ["play", "rec", "recAll", "which"].forEach(id => $(id).disabled = playing || !!rec);
+  ["runMode", "seed"].forEach(id => $(id).disabled = !!rec);   // switching while playing just starts the other
+  $("speed").disabled = !!rec;
+}
+$("stop").onclick = () => {
+  stopped = true; stopAll = true;
+  if (playing) finish();
+  $("status").textContent = "Stopped." + (rec ? " The recording is thrown away." : "");
+  if (drawFn === drawOverview && OV.segs) OV.segs.forEach(sg => sg.video && sg.video.pause());
+};
+function loop() {
+  if (!playing) return;
+  const t = tAt + (performance.now() - t0) / 1000 * speed;
+  drawFn(t); drawn++;
+  if (t >= duration) {
+    finish();
+    return;
+  }
+  requestAnimationFrame(loop);
+}
+async function play(record) {
+  await load($("which").value);
+  if (record) {
+    const withSound = drawFn === drawOverview;
+    const mime = (withSound ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/webm;codecs=vp9,opus"] : [])
+      .concat(["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"]).find(m => MediaRecorder.isTypeSupported(m));
+    const chunks = [], stream = c.captureStream(30);
+    if (withSound) OV.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8e6 });
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    spoiled = false; drawn = 0;
+    rec.onstop = async () => {
+      if (spoiled && stopped) { window.__lastSaved = "STOPPED"; rec = null; setButtons(); return; }
+      if (spoiled) {
+        $("status").textContent = `Not saved: only ${(drawn / duration).toFixed(0)} frames a second were drawn (the window was hidden?). Keep it visible and record again.`;
+        window.__lastSaved = "SPOILED"; rec = null; setButtons(); return;
+      }
+      const blob = new Blob(chunks, { type: mime }), ext = mime.includes("mp4") ? "mp4" : "webm";
+      const name = `sim_${$("which").value.replace("@", "_x").replace(":", "_first").replace(/[^\w.-]+/g, "_")}.${ext}`;
+      try {
+        const r = await fetch(`/api/player/save?name=${name}`, { method: "POST", body: blob });   // serve.py (openapi.json)
+        if (!r.ok) throw new Error(r.status);
+        $("status").textContent = `Saved ${await r.text()} (${(blob.size / 1e6).toFixed(1)} MB)`;
+      } catch (e) {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+        $("status").textContent = `Downloaded ${name}`;
+      }
+      window.__lastSaved = name; rec = null; setButtons();
+    };
+    rec.start(1000);
+    $("status").textContent = "Recording…";
+  }
+  speed = record ? 1 : +$("speed").value;
+  t0 = performance.now(); tAt = 0; playing = true; stopped = false; setButtons();
+  if (drawFn === drawOverview) ovStartAudio();
+  requestAnimationFrame(loop);
+}
+$("play").onclick = () => play(false).catch(e => { $("status").textContent = e.message; });
+$("recAll").onclick = async () => {
+  const all = [...$("which").options].map(o => o.value), saved = [];
+  stopAll = false;
+  for (const w of all) {
+    if (stopAll) { saved.push("stopped"); break; }
+    $("which").value = w; window.__lastSaved = null;
+    await play(true);
+    while (!window.__lastSaved) await new Promise(r => setTimeout(r, 500));
+    saved.push(`${w}: ${window.__lastSaved === "SPOILED" ? "NOT saved (hidden)" : window.__lastSaved === "STOPPED" ? "stopped" : "saved"}`);
+  }
+  $("status").textContent = "Record all: " + saved.join(" · ");
+  window.__recordAll = saved;
+};
+$("rec").onclick = () => play(true);
+$("speed").onchange = () => {                         // keep the picture where it is, change the pace
+  if (playing) { tAt += (performance.now() - t0) / 1000 * speed; t0 = performance.now(); }
+  speed = +$("speed").value;
+};
+$("which").onchange = () => load($("which").value).catch(e => { $("status").textContent = e.message; });
+// The overview video has real footage in it, so it isn't one of the simulations: it only
+// appears when the page is opened with ?overview=1 (Mission/Overview-Video/README.md).
+const overview = params.get("overview");
+if (overview) {
+  const o = document.createElement("option"); o.value = "overview";
+  o.textContent = "0. Overview (home page video: simulations and real clips)"; $("which").prepend(o);
+}
+// ?which=<dataset> picks one; ?move=<library move> plays that move on its own
+if (params.get("move")) {
+  const o = document.createElement("option"); o.value = "library@" + params.get("move");
+  o.textContent = "Move: " + params.get("move"); $("which").prepend(o);
+}
+// ?run=<arena>/<robot>/<variant>/<mode>/<seed>/<max moves>: one run of an experiment (the Experiments tab's ▶ Watch)
+if (params.get("run")) {
+  const o = document.createElement("option"); o.value = "run@" + params.get("run");
+  o.textContent = "Run: " + params.get("run"); $("which").prepend(o);
+}
+// ?runs=<arena>/<robot>/<variant>/<mode>/<seeds, e.g. 1-30>/<max moves>: all of them at once (▶ Watch all)
+if (params.get("runs")) {
+  const o = document.createElement("option"); o.value = "runs@" + params.get("runs");
+  o.textContent = "Runs: " + params.get("runs"); $("which").prepend(o);
+}
+// An experiment's run(s): switch between one seed and all of them (&seeds=<1-30 or 1,4,7>, from the
+// Experiments tab; a ?runs= link carries its own). The page's address follows, so a reload keeps it.
+function expandSeeds(s) {
+  return (s || "").split(",").flatMap(p => {
+    const [a, b] = p.split("-").map(Number);
+    return Number.isInteger(a) ? (Number.isInteger(b) ? Array.from({ length: Math.max(0, b - a + 1) }, (_, k) => a + k) : [a]) : [];
+  });
+}
+async function setupRunPick() {
+  const one = params.get("run"), all = params.get("runs");
+  const p = (one || all || "").split("/");
+  if (p.length < 6) return;
+  const seedsText = params.get("seeds") || (all ? p[4] : ""), seeds = expandSeeds(seedsText);
+  if (!seeds.length) return;                         // a single run with no list to switch to
+  const base = p.slice(0, 4).join("/"), moves = p[5];
+  $("seed").innerHTML = seeds.map(s => `<option value="${s}">seed ${s}</option>`).join("");
+  $("seed").value = one ? p[4] : String(seeds[0]);
+  $("runMode").value = one ? "one" : "all";
+  $("runMode").options[1].textContent = `All ${seeds.length} runs`;
+  $("seed").hidden = !one;
+  $("runPick").hidden = false;
+  const go = () => {
+    const isOne = $("runMode").value === "one";
+    $("seed").hidden = !isOne;
+    const value = isOne ? `run@${base}/${$("seed").value}/${moves}` : `runs@${base}/${seedsText}/${moves}`;
+    const o = $("which").options[0]; o.value = value; o.textContent = (isOne ? "Run: " : "Runs: ") + value.split("@")[1];
+    $("which").value = value;
+    const q = new URLSearchParams(location.search);
+    q.delete(isOne ? "runs" : "run"); q.set(isOne ? "run" : "runs", value.split("@")[1]); q.set("seeds", seedsText);
+    history.replaceState(null, "", "?" + q.toString().replace(/%2F/g, "/"));
+    if (playing) { stopped = true; finish(); }
+    play(false).catch(e => { $("status").textContent = "Couldn't simulate that run: " + e.message; });
+  };
+  $("runMode").onchange = go; $("seed").onchange = go;
+  // label each seed with its result in the saved table, when there is one
+  try {
+    const found = await tableRow(p.slice(0, 4).map(decodeURIComponent), moves), row = found && found.row;
+    if (!row || !row.each) return;
+    for (const o of $("seed").options) {
+      const e = row.each.find(x => x.seed === +o.value);
+      if (!e || e.coverage == null) continue;
+      o.textContent = `seed ${o.value}: ${e.done ? "✓" : "✗ " + (e.why || "")} · ${Math.round(e.coverage * 100)} %, ${e.bumps} bump${e.bumps === 1 ? "" : "s"}`;
+    }
+  } catch (e) { /* a hosted copy or no table: plain seed numbers */ }
+}
+setupRunPick();
+// Opened from a link (a move, a run, or ?view=1 with ?which=): just that one, no list and no Record all.
+// The full list with Record all is the Film tab's (the series videos).
+if (params.get("move") || params.get("run") || params.get("runs") || params.get("view")) document.body.classList.add("viewer");
+const first = params.get("runs") ? "runs@" + params.get("runs") : params.get("run") ? "run@" + params.get("run") : params.get("move") ? "library@" + params.get("move")
+  : overview ? "overview" : params.get("which") || "balance";
+$("which").value = first;
+load(first).then(() => { if (params.get("autoplay")) play(false); })
+  .catch(e => { $("status").textContent = /hasn't been made/.test(e.message) ? "Not ready: " + e.message
+    : (params.get("run") || params.get("runs")) && e.message !== "Failed to fetch" ? "Couldn't simulate that run: " + e.message
+    : `Couldn't load the data (${e.message}). Run Software/Control-Room/serve.py and open the page from http://127.0.0.1:8770/`; });
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "low-sharps",
+  "name": "Low IR sensors for obstacles the head looks over",
+  "type": "distance",
+  "part": "Sharp GP2Y0A41SK0F",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "analog_in": 2
+    }
+  },
+  "settings": {
+    "sensors": {
+      "list": true,
+      "min": 1,
+      "max": 3,
+      "default": [
+        {
+          "direction_deg": 25
+        },
+        {
+          "direction_deg": -25
+        }
+      ],
+      "each": {
+        "direction_deg": {
+          "default": 0,
+          "min": -60,
+          "max": 60,
+          "unit": "°"
+        },
+        "height_m": {
+          "about": "set only where it isn't at its mount's height (the mount gives it otherwise: proposal 0091)",
+          "min": 0.03,
+          "max": 0.15,
+          "unit": "m"
+        }
+      }
+    }
+  },
+  "impact": {
+    "once": {"mounts": {"low_front": 1}},
+    "per": "sensors",
+    "mass_g": 8,
+    "power_ma": 12,
+    "ports": {
+      "analog_in": 1
+    },
+    "at": {
+      "link": "torso",
+      "point": [
+        0.0,
+        0.03,
+        -0.09
+      ]
+    },
+    "gives": [
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": "sharp-gp2y0a41", "per": "sensors"},
+  "note": "AD4 and AD5 (Mapping-Robot.bas HAS_LOW = 1); Decision 0018"
+}

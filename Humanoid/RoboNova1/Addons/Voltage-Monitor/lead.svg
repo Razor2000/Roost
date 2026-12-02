@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="472" viewBox="0 0 680 472" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Voltage monitor lead (estimate)</title>
+<desc>A servo plug on a free servo channel feeds battery + through R1 to a junction; R2 and a 100 nF capacitor go from the junction to ground; the junction and ground go to a plug on AD6. The joints sit under clear heat-shrink. A drawing of a likely build, not to scale.</desc>
+<rect width="680" height="472" fill="#FFFFFF"/>
+<rect x="215" y="100" width="255" height="140" rx="14" fill="none" stroke="#888780" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="342" y="88" text-anchor="middle" font-size="12" fill="#5F5E5A">Clear heat-shrink over the joints</text>
+<path d="M90 165 L180 165 L180 145 L255 145" fill="none" stroke="#E24B4A" stroke-width="4" stroke-linecap="round"/>
+<path d="M90 185 L200 185 L200 220 L570 220 L570 185 L590 185" fill="none" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M305 145 L590 145" fill="none" stroke="#D3D1C7" stroke-width="4" stroke-linecap="round"/>
+<path d="M305 145 L590 145" fill="none" stroke="#888780" stroke-width="0.5"/>
+<rect x="255" y="137" width="50" height="16" rx="7" fill="#E8D3A8" stroke="#BA7517" stroke-width="0.5"/>
+<rect x="263" y="137" width="4" height="16" fill="#EF9F27"/><rect x="272" y="137" width="4" height="16" fill="#7F77DD"/><rect x="281" y="137" width="4" height="16" fill="#D85A30"/><rect x="294" y="137" width="3" height="16" fill="#BA7517"/>
+<text x="280" y="126" text-anchor="middle" font-size="12" fill="#5F5E5A">R1 47k</text>
+<line x1="340" y1="145" x2="340" y2="160" stroke="#888780" stroke-width="1.5"/>
+<rect x="332" y="160" width="16" height="50" rx="7" fill="#E8D3A8" stroke="#BA7517" stroke-width="0.5"/>
+<rect x="332" y="168" width="16" height="4" fill="#EF9F27"/><rect x="332" y="177" width="16" height="4" fill="#7F77DD"/><rect x="332" y="186" width="16" height="4" fill="#D85A30"/><rect x="332" y="199" width="16" height="3" fill="#BA7517"/>
+<line x1="340" y1="210" x2="340" y2="220" stroke="#888780" stroke-width="1.5"/>
+<text x="356" y="189" font-size="12" fill="#5F5E5A">R2 47k</text>
+<circle cx="340" cy="145" r="4" fill="#B4B2A9"/>
+<line x1="425" y1="145" x2="425" y2="166" stroke="#888780" stroke-width="1.5"/>
+<circle cx="425" cy="180" r="14" fill="#EF9F27" stroke="#854F0B" stroke-width="0.5"/>
+<text x="425" y="184" text-anchor="middle" font-size="12" fill="#412402">104</text>
+<line x1="425" y1="194" x2="425" y2="220" stroke="#888780" stroke-width="1.5"/>
+<circle cx="425" cy="145" r="3" fill="#B4B2A9"/>
+<rect x="40" y="130" width="50" height="70" rx="4" fill="#2C2C2A"/>
+<circle cx="65" cy="145" r="4" fill="#5F5E5A"/><circle cx="65" cy="165" r="4" fill="#B4B2A9"/><circle cx="65" cy="185" r="4" fill="#B4B2A9"/>
+<rect x="590" y="130" width="50" height="70" rx="4" fill="#2C2C2A"/>
+<circle cx="615" cy="145" r="4" fill="#B4B2A9"/><circle cx="615" cy="165" r="4" fill="#5F5E5A"/><circle cx="615" cy="185" r="4" fill="#B4B2A9"/>
+<text x="65" y="262" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">Servo plug</text>
+<text x="65" y="282" text-anchor="middle" font-size="12" fill="#5F5E5A">Free channel</text>
+<text x="65" y="300" text-anchor="middle" font-size="12" fill="#5F5E5A">S empty · V · G</text>
+<text x="615" y="262" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">AD6 plug</text>
+<text x="615" y="282" text-anchor="middle" font-size="12" fill="#5F5E5A">S · V empty · G</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="326" x2="660" y2="326" stroke="#ccc"/>
+  <text x="20" y="346" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 366)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#E24B4A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">red wire: battery +</text></g>
+  <g transform="translate(340 366)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">black wire: ground</text></g>
+  <g transform="translate(20 388)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#D3D1C7" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">white wire: the signal to AD6</text></g>
+  <g transform="translate(340 388)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#B4B2A9"/><text x="36" y="0" fill="#444">a plug: a light pin is used</text></g>
+  <g transform="translate(20 410)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#5F5E5A"/><text x="36" y="0" fill="#444">a plug: a dark pin is empty</text></g>
+  <g transform="translate(340 410)"><circle cx="14" cy="-4" r="4" fill="#B4B2A9"/><text x="36" y="0" fill="#444">a soldered joint</text></g>
+  <g transform="translate(20 432)"><rect x="2" y="-11" width="24" height="14" rx="6" fill="#E8D3A8" stroke="#BA7517" stroke-width="0.5"/><rect x="7" y="-11" width="3" height="14" fill="#EF9F27"/><rect x="12" y="-11" width="3" height="14" fill="#7F77DD"/><rect x="17" y="-11" width="3" height="14" fill="#D85A30"/><text x="36" y="0" fill="#444">47k resistor (yellow, violet, orange, gold)</text></g>
+  <g transform="translate(340 432)"><circle cx="14" cy="-4" r="7" fill="#EF9F27" stroke="#854F0B"/><text x="36" y="0" fill="#444">100 nF capacitor (marked 104)</text></g>
+  <g transform="translate(20 454)"><rect x="2" y="-12" width="24" height="16" rx="6" fill="none" stroke="#888780" stroke-dasharray="6 4"/><text x="36" y="0" fill="#444">clear heat-shrink over the joints</text></g>
+</g>
+</svg>

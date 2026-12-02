@@ -1,0 +1,13 @@
+{
+  "name": "Robot Control Room",
+  "short_name": "Robot Room",
+  "description": "Drive, map, film and learn a robot: Roost's Control Room.",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "icons": [
+    {"src": "../../Media/roost-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}

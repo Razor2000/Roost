@@ -1,0 +1,39 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Mass and current: ESTIMATES until weighed and measured (a small IR receiver module and its lead).
+{
+  "id": "ir-receiver",
+  "name": "Hitec IR sensor for the Remocon (the IR remote)",
+  "type": "other",
+  "part": "Hitec Remocon IR sensor (with the Remocon handset)",
+  "about": "Lets the person drive a program from the Remocon's keys (REMOCON(1) in roboBASIC). Plugged into AD7, taped on top of the head (manual pp. 52-53). Fitted on Stock as sold (the maintainer, 2026-11-28)",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "analog_in": 1
+    }
+  },
+  "settings": {
+    "remote_id": {
+      "default": 1,
+      "min": 1,
+      "max": 4,
+      "about": "The Remocon's ID (set with its P1 button): REMOCON(id) in the program, so up to four robots each answer their own remote"
+    }
+  },
+  "impact": {
+    "mounts": {"head": 1},
+    "mass_g": 4,
+    "power_ma": 5,
+    "ports": {
+      "analog_in": 1
+    },
+    "pins": [
+      "AD7"
+    ]
+  },
+  "note": "AD7 only (the manual's port for it). Gyro 4 takes AD3 + AD7, and the gyros-head variant's Sharp IR is on AD7: neither can share it. Gives commands from the person's hand, a word 0080 adds (what a port carries); the add-on format has no gives word for it yet",
+  // how a program reads it (proposal 0080, step E4: Software/Programming/robobasic/maker.py)
+  "program": {"robobasic": {"hears": "ir", "note": "the remote's keys, by REMOCON(1)"}}
+}

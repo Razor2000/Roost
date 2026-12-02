@@ -1,0 +1,37 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "lifepo4",
+  "name": "2S LiFePO4 pack in place of the 6 V NiMH",
+  "type": "power",
+  "part": "2S LiFePO4 (Battery-LiFePO4/README.md: the picks)",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ]
+  },
+  "settings": {
+    "capacity_mah": {
+      "default": 1100,
+      "min": 500,
+      "max": 3000,
+      "unit": "mAh"
+    }
+  },
+  "impact": {
+    "mounts": {"battery": 1},
+    "mass_g": -30,
+    "at": {
+      "link": "torso",
+      "point": [
+        0.0,
+        -0.01,
+        0.05
+      ]
+    },
+    "gives": [
+      "power"
+    ]
+  },
+  "note": "lighter than the NiMH: an estimate, weigh both"
+}

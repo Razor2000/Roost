@@ -1,0 +1,30 @@
+{
+  "about": "The Moveo's basic moves, for the shared arm engine (../../Software/Arm/arm_moves.py, which checks them; G-code waits until its axes and units are known, robot.json arm.gcode). Each frame sets joints in degrees from the zero pose (robot.json arm.joints) and the gripper (0 closed, 100 open); a joint a frame leaves out holds where it is. start: the move it's meant to follow (any: from anywhere). Hand-written: edit here, then run arm_moves.py. Directions are unchecked until the arm is built: run every move slowly the first time, hand on the power switch.",
+  "moves": [
+    {"name": "zero", "about": "every joint to 0 (upright), gripper closed: the pose it's set to by hand at power-up (no limit switches)", "start": "any",
+     "frames": [{"joint1": 0, "joint2": 0, "joint3": 0, "joint4": 0, "joint5": 0, "gripper": 0}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "ready", "about": "shoulder forward, elbow and wrist bent: the hand in front, above the table", "start": "zero",
+     "frames": [{"joint2": 30, "joint3": 45, "joint5": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "reach_forward", "about": "from ready, stretch out and down in front, then back to ready", "start": "ready",
+     "frames": [{"joint2": 55, "joint3": 25, "joint5": 60, "note": "reached"}, {"joint2": 30, "joint3": 45, "joint5": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "turn_left", "about": "from ready, turn the base 45 degrees", "start": "ready",
+     "frames": [{"joint1": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "turn_right", "about": "from ready, turn the base 45 degrees the other way", "start": "ready",
+     "frames": [{"joint1": -45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "wave", "about": "raise the forearm, wave the hand twice, back to ready", "start": "ready",
+     "frames": [{"joint1": 0, "joint2": 0, "joint3": 30, "joint5": 0}, {"joint5": 40}, {"joint5": -40}, {"joint5": 40}, {"joint5": -40},
+                {"joint5": 0}, {"joint2": 30, "joint3": 45, "joint5": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "gripper_open", "about": "open the gripper", "start": "any",
+     "frames": [{"gripper": 100}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "gripper_close", "about": "close the gripper", "start": "any",
+     "frames": [{"gripper": 0}],
+     "status": "PC-tested", "robot_tested": null}
+  ]
+}

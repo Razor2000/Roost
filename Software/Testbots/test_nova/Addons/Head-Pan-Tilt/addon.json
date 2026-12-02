@@ -1,0 +1,64 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "scanning-head",
+  "name": "Scanning head: a distance sensor on a pan servo",
+  "type": "scan",
+  "part": "HSR-8498HB pan servo + Sharp GP2D12 (or a sonar, or a laser rangefinder)",
+  "parts": [{"name": "head pan", "type": "servo", "axis": "yaw"}, {"name": "head sensor", "type": "sensor", "points": "forward", "on": "head pan"}],
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "servo": 1,
+      "analog_in": 1
+    }
+  },
+  "settings": {
+    "sensor": {
+      "default": "ir",
+      "choices": [
+        "ir",
+        "sonar",
+        "laser"
+      ]
+    },
+    "sweep_deg": {
+      "default": 180,
+      "min": 60,
+      "max": 180,
+      "unit": "°"
+    }
+  },
+  "impact": {
+    "mounts": {"head": 1},
+    "mass_g": 45,
+    "power_ma": 200,
+    "ports": {
+      "servo": 1,
+      "analog_in": 1
+    },
+    "channels": [
+      10
+    ],
+    "at": {
+      "link": "torso",
+      "point": [
+        0.0,
+        0.01,
+        0.135
+      ]
+    },
+    "blocks": [
+      "roll"
+    ],
+    "recentred_by_moves": true,
+    "gives": [
+      "scan",
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": {"setting": "sensor", "choose": {"ir": "sharp-gp2y0a02", "sonar": "maxsonar-ez1", "laser": "tfmini"}}, "pans_deg": {"setting": "sensor", "choose": {"ir": [-60, -40, -20, 0, 20, 40, 60], "sonar": [-60, -30, 0, 30, 60], "laser": [-60, -40, -20, 0, 20, 40, 60]}}},
+  "note": "on channel 10 (Mapping-Robot.bas PAN_CH): Hitec's moves set ch 10 to 100, so they re-centre it: a big change"
+}

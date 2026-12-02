@@ -1,0 +1,44 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "lcd-backpack",
+  "name": "16x2 serial LCD in its printed backpack",
+  "type": "display",
+  "part": "SparkFun serial LCD, 3D-Models/LCD-Backpack/",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "display": 1
+    }
+  },
+  "settings": {
+    "on_robot": {"default": true, "about": "false: held off the robot, cabled to its display port"}
+  },
+  "impact": {
+    "off_robot_when": {"on_robot": false},
+    "mounts": {"back": 1},
+    "mass_g": 45,
+    "power_ma": 25,
+    "ports": {
+      "display": 1
+    },
+    "at": {
+      "link": "torso",
+      "point": [
+        0.0,
+        -0.045,
+        0.09
+      ]
+    },
+    "blocks": [
+      "roll"
+    ],
+    "presses": {"back": "lies on the LCD backpack: in the physics simulation backward_standup presses it with 8-11 N (about 1 kg) and still gets up"},
+    "gives": [
+      "display"
+    ]
+  },
+  "note": "with on_robot true, tumbles land on it, so they're out; with it false (held off the robot) it weighs nothing and blocks nothing, but its 25 mA still comes from the robot's battery"
+}

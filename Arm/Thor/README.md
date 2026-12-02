@@ -1,0 +1,17 @@
+# Thor: a 3D-printed 6-axis robot arm (series 2)
+
+**Status: not started.** This folder will hold everything about the Thor for the shared
+software (`../../Software/`): its profile, model, moves and notes, as `../../Humanoid/RoboNova1/` does for
+the RoboNova. The plan for the arms is [`../../Mission/Arms.md`](../../Mission/Arms.md).
+
+| What | Where | In the repository? |
+|---|---|---|
+| This README, `robot.json` (the front door: where each of its files is, `"paths"`; each one's job and writer: [`../../Software/robots.py`](../../Software/robots.py)), `firmware.json` (its controller's firmware and where the builds are) | here | Yes |
+| What's next for it, in order (onto the shared G-code driver) | [`Proposals/`](Proposals/README.md) | Yes |
+| Its basic moves (zero, ready, reach, turn, wave, gripper), checked against its joint limits and made into G-code by [`../../Software/Arm/`](../../Software/Arm/README.md): PC-tested 2026-11-17, never run on the arm | `moves.json`; joints and limits in `robot.json` `"arm"` | Yes |
+| The GRBL firmware fork with local edits (a "Hello!" start-up banner; generic defaults in `config.h`; a voltage example sketch) | [`Firmware/grbl-thor/`](Firmware/grbl-thor/) | **Yes**: GRBL is GPL-3.0 (its `COPYING`); AngelLM's fork, edited here |
+| The project archive: AngelLM's design (V2.0 developer branch, V2.1), STL releases, extras, the latest upstream downloads | `Third-Party/Thor-developer/` (its own README compares them) | **No, linked instead**: it's all licensed (CC BY-SA 4.0 design, GPL-3.0 GRBL, MIT StepDriver, Apache-2.0 board config) but 2 GB, and it's on GitHub: [AngelLM/Thor](https://github.com/AngelLM/Thor), [AngelLM/grbl](https://github.com/AngelLM/grbl), [AngelLM/Asgard](https://github.com/AngelLM/Asgard), [AngelLM/Thor-ROS](https://github.com/AngelLM/Thor-ROS) |
+
+Upstream: [github.com/AngelLM/Thor](https://github.com/AngelLM/Thor), documentation at
+[thor.angel-lm.com](http://thor.angel-lm.com/). Stepper motors driven by a GRBL fork (G-code),
+so the shared software will need a G-code driver beside the RoboNova's servo one.

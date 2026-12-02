@@ -1,0 +1,30 @@
+{
+  "about": "Thor's basic moves, for the shared arm engine (../../Software/Arm/arm_moves.py, which checks them and makes their G-code). Each frame sets joints in degrees from the zero pose (robot.json arm.joints) and the gripper (0 closed, 100 open); a joint a frame leaves out holds where it is. start: the move it's meant to follow (any: from anywhere, after homing). Hand-written: edit here, then run arm_moves.py. Directions are unchecked until the arm is built: run every move slowly the first time, hand on the power switch.",
+  "moves": [
+    {"name": "zero", "about": "every joint to 0 (upright), gripper closed: where homing leaves it", "start": "any",
+     "frames": [{"art1": 0, "art2": 0, "art3": 0, "art4": 0, "art5": 0, "art6": 0, "gripper": 0}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "ready", "about": "shoulder forward, elbow and wrist bent: the hand in front, above the table", "start": "zero",
+     "frames": [{"art2": 30, "art3": 45, "art5": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "reach_forward", "about": "from ready, stretch out and down in front, then back to ready", "start": "ready",
+     "frames": [{"art2": 55, "art3": 25, "art5": 60, "note": "reached"}, {"art2": 30, "art3": 45, "art5": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "turn_left", "about": "from ready, turn the base 45 degrees", "start": "ready",
+     "frames": [{"art1": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "turn_right", "about": "from ready, turn the base 45 degrees the other way", "start": "ready",
+     "frames": [{"art1": -45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "wave", "about": "raise the forearm, wave the hand twice, back to ready", "start": "ready",
+     "frames": [{"art1": 0, "art2": 0, "art3": 30, "art5": 0}, {"art5": 40}, {"art5": -40}, {"art5": 40}, {"art5": -40},
+                {"art5": 0}, {"art2": 30, "art3": 45, "art5": 45}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "gripper_open", "about": "open the gripper", "start": "any",
+     "frames": [{"gripper": 100}],
+     "status": "PC-tested", "robot_tested": null},
+    {"name": "gripper_close", "about": "close the gripper", "start": "any",
+     "frames": [{"gripper": 0}],
+     "status": "PC-tested", "robot_tested": null}
+  ]
+}

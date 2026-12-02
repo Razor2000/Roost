@@ -1,0 +1,45 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "scanner",
+  "name": "A distance sensor on a pan servo: it looks all round without turning",
+  "type": "scan",
+  "part": "generic",
+  "parts": [{"name": "scan pan servo", "type": "servo", "axis": "yaw"}, {"name": "scan sensor", "type": "sensor", "points": "forward", "on": "scan pan servo"}],
+  "settings": {
+    "kind": {
+      "default": "ir",
+      "choices": [
+        "ir",
+        "sonar",
+        "laser"
+      ]
+    },
+    "sweep_deg": {
+      "default": 180,
+      "min": 30,
+      "max": 360,
+      "unit": "°"
+    },
+    "height_m": {
+          "about": "set only where it isn't at its mount's height (the mount gives it otherwise: proposal 0091)",
+      "min": 0,
+      "max": 3,
+      "unit": "m"
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"head": 1}, "car": {"roof": 1}, "arm": {"wrist": 1}, "hexapod": {"top": 1}, "quadcopter": {"top": 1}},
+    "mass_g": 60,
+    "power_ma": 150,
+    "ports": {
+      "analog_in": 1,
+      "servo": 1
+    },
+    "gives": [
+      "scan",
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": {"setting": "kind", "choose": {"ir": "sharp-gp2y0a02", "sonar": "maxsonar-ez1", "laser": "tfmini"}}, "pans_deg": {"setting": "kind", "choose": {"ir": [-60, -40, -20, 0, 20, 40, 60], "sonar": [-60, -30, 0, 30, 60], "laser": [-60, -40, -20, 0, 20, 40, 60]}}}
+}

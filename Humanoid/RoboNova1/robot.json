@@ -1,0 +1,201 @@
+// The RoboNova-1's robot.json: where the shared engines (Software/) find everything particular
+// to this robot, and its settings (Software/robots.py reads it). Change a setting here, never in an engine.
+// It may carry // comments (Software/jsonc.py, Decision 0029); the longer explanations are in the "note" fields.
+{
+  "name": "Hitec RoboNova-1",
+  "kind": "humanoid",
+  "summary": "a 16-servo humanoid (MR-C3024, roboBASIC)",
+  "series": 1,
+  "talks_back": false,
+  "about": "A 2005 hobby humanoid, 16 servos, restored on film from stock to mapping and ROS 2 (Mission/README.md). The shared engines (../../Software) read its specifics from the paths and settings here (../../Software/robots.py).",
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080; the ports from 0081).
+  // A port "empty_until" an add-on carries nothing until it's fitted; the IR receiver takes AD7 (its "pins").
+  "controller": {
+    "name": "Hitec MR-C3024",
+    "about": "programmed in roboBASIC v2.72 (never reflash its firmware)",
+    "channels": [0, 23],
+    "documented": {"channels": "ROBONOVA-Manual-ENG, printed page 2: the control board runs up to 24 servos"},
+    "ports": {
+      "uart": {"label": "ERX/ETX", "way": "both", "carries": ["commands", "readings", "status"], "pc": "serial",
+               "empty_until": "a link add-on (the Bluetooth module)"},
+      "display": {"label": "LCD port", "way": "out", "carries": ["status", "readings"], "pc": "camera",
+                  "empty_until": "the LCD backpack"},
+      "buzzer": {"label": "on the board", "built_in": true, "way": "out", "carries": ["status"], "pc": "microphone"},
+      "program": {"label": "programming jack (RS-232)", "built_in": true, "way": "in", "carries": ["programs"], "pc": "native tool"},
+      "analog_in": {"label": "AD header", "count": 8, "names": ["AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7"],
+                    "way": "in", "carries": ["readings", "commands"]},
+      "i2c": {"count": 4, "way": "both"},
+      "digital_in": {"count": 8, "way": "in"}
+    }
+  },
+  // Its stock pack; how much current is left for add-ons isn't known until 3 Power measures it (no supply_ma yet).
+  "power": {
+    "pack": "6 V NiMH, 5 cells, 1,000 mAh",
+    "documented": {"pack": "ROBONOVA-Manual-ENG, printed pages 6-7 (the kit's parts) and page 2 (5 cells)"}
+  },
+  "servos": "Hitec HSR-8498HB (HMI), 16 standard plus add-ons",
+
+  // What its model (the URDF) already weighs, and where each mount is (proposal 0091 step 4, Software/Simulation/physics/weights.py).
+  // The URDF is the robot as found: the left grip, the dart launcher and the four as-found sensors (tilt, LED pair, light, MaxSonar: proposal 0094) are in its weight, so a
+  // variant without one has it taken off. A weight with no "at" of its own sits at its mount: a link of the URDF and a point
+  // in its frame (metres; torso: x right, y forward, z up from the hip axis), from the old build list's estimates.
+  "model_includes": ["hitec-grip", "dart-launcher", "tilt-sensor", "led-pair", "light-sensor", "maxsonar-ez1", "ir-receiver", "bluetooth"],
+  "mounts_at": {
+    "head": {"link": "torso", "point": [0.0, 0.01, 0.135]},
+    "chest": {"link": "torso", "point": [0.0, 0.02, 0.08]},
+    "back": {"link": "torso", "point": [0.0, -0.045, 0.09]},
+    "low_front": {"link": "torso", "point": [0.0, 0.03, -0.09]},
+    "shoulder_l": {"link": "torso", "point": [-0.045, 0.0, 0.115]},
+    "shoulder_r": {"link": "torso", "point": [0.045, 0.0, 0.115]},
+    "inside": {"link": "torso"},
+    "battery": {"link": "torso", "point": [0.0, -0.01, 0.05]},
+    "hand_l": {"link": "L_forearm"},
+    "hand_r": {"link": "R_forearm"}
+  },
+
+  // Where each thing is, relative to this folder. An engine asks for one by name: robots.robot(...).path("urdf").
+  "paths": {
+    "gamepad": "gamepad.json",
+    "variants": "variants.json",
+    "commands": "commands.json",
+    "profile": "robonova1.json",
+    "model": "3D-Models/RoboNova-Block-Model/RoboNova.scad",
+    "urdf": "Simulation/urdf/robonova.urdf",
+    "moves": "Simulation/moves",
+    "library": "Simulation/moves/library/moves.json",
+    "joint_map": "Simulation/moves/joint_map.csv",
+    "balance_check": "../../Software/Simulation/moves/balance.py",
+    "physics_results": "Simulation/physics",
+    "player_data": "Simulation/player/data",
+    "player_export": "Simulation/player/export_sim.py",
+    "programs": "Programs",
+    "firmware": "firmware.json",
+    "wiring": "wiring.json",
+    "body": "body.json",
+    "sessions": "Mission/sessions.json",
+    "sessions_built": "Mission/sessions-built.json",
+    "checks": "Software/robot_checks.py"
+  },
+
+  // Its generated files (never edited by hand: Development/ai_guard.py refuses an edit, check_all.py checks each pattern
+  // matches and its maker exists), paths from this folder; "local": kept out of git, made on the PC that uses it.
+  "generated": [
+    {"path": "Programs/*.bas", "made_by": "Software/roboBasic/regenerate_all.py"},
+    {"path": "Software/roboBasic/MoveLibrary.bas", "made_by": "Software/roboBasic/regenerate_all.py"},
+    {"path": "Mission/sessions-built.json", "made_by": "../../Software/Filming/make_sessions.py"},
+    {"path": "Simulation/moves/library/moves.json", "made_by": "Simulation/moves/build_library.py"},
+    {"path": "Simulation/moves/report.md", "made_by": "Simulation/moves/check_moves.py"},
+    {"path": "Simulation/urdf/robonova.urdf", "made_by": "../../Software/Simulation/urdf/generate_urdf.py"},
+    {"path": "Simulation/urdf/meshes/*", "made_by": "../../Software/Simulation/urdf/generate_urdf.py"},
+    {"path": "Simulation/physics/results.*", "made_by": "../../Software/Simulation/physics/matrix.py"},
+    {"path": "Simulation/player/data/*", "made_by": "Simulation/player/export_sim.py", "local": true},
+    {"path": "Addons/Spare-Bracket-Joints/*-exploded.svg", "made_by": "Addons/Spare-Bracket-Joints/make_exploded.py"}
+  ],
+
+  // Its own code's tests, run as its checks in the Control Room (Software/checks.py, proposal 0099); "slow" ones go on the queue.
+  "tests": [
+    {"file": "Software/test_robot_program.py", "slow": true},
+    "Software/roboBasic/test_probe.py",
+    "Simulation/moves/test_routines.py",
+    "Simulation/moves/test_builds.py",
+    "Simulation/moves/test_bas_moves_sections.py"
+  ],
+
+  // The Control Room's Probe tab for the real robot: which of the probe's drivers talks to its controller.
+  "probe": {"driver": "probe"},
+
+  // The robot's own programs (roboBASIC), for the Control Room's Program tab.
+  "programming": {
+    "language": "robobasic",
+    "about": "roboBASIC v2.72 on the MR-C3024",
+    // proposal 0060: what's downloaded is in Programs/<variant>/; what makes it stays in sources
+    "programs": "Programs",
+    "sources": ["Software/roboBasic"],
+    "for_variants": {"every": ["Zero-Check", "Power-Test", "Calibration-Simple", "Calibration", "Routines", "Safe-Idle", "Owner-Safe-Start", "Overall-Template-v272-fixed"],
+                     "talks_back": ["Probe", "Mapping-Robot"]},
+    "not_programs": ["MoveLibrary"],
+    "regenerate": "Software/roboBasic/regenerate_all.py",
+    "record": "Software/roboBasic/compiled.json",
+    "tool": "C:\\Program Files (x86)\\roboBASIC v2.72\\rbv2.exe",
+    "how": "In roboBASIC: Compile, then Download (or Run All). Downloading replaces the program on the robot, and it starts at once: robot lying down or held, hand near the switch.",
+    "note": "The Control Room's Program tab (../../Software/Programming/programs.py): MoveLibrary.bas is the move library listing, not a program to download; record is what was compiled and what's on the robot, written by the tab; tool is where roboBASIC installs (the tab works without it)."
+  },
+
+  "standard_pose_note": "roboBASIC servo values for the 24 channels (100 = centre): the RoboNova's standing pose, the project's own (Decision 0027): knees bent 45 degrees, feet flat under the hips, the weight between them, arms hanging; solved on the robot model by Simulation/moves/design_moves.py (run it with stance to print these). The move tools (Simulation/moves/bas_moves.py) and the physics read it from here.",
+  // One number per servo channel, 0 to 23 (the controller has 24): 100 is the servo's centre.
+  "standard_pose": [101, 77, 140, 97, 99, 100, 100, 22, 80, 100, 100, 100,
+                    100, 22, 80, 100, 100, 100, 99, 77, 140, 97, 101, 100],
+
+  // The servos: the range roboBASIC accepts, and their speed and strength from the manual.
+  "servo": {
+    "values": [10, 190],
+    "centre": 100,
+    "top_deg_s": 300.0,
+    "torque_nm": 0.980665,
+    "velocity_rad_s": 5.235987755982989,
+    "note": "HSR-8498HB, manual p.11: 10 kg.cm at 6 V, 0.20 s / 60 deg; roboBASIC values 10-190, 100 = centre; SPEED moves at top_deg_s x speed / 15"
+  },
+
+  // When the Control Room warns you (and stops exploring).
+  "warnings": {
+    "stuck_after": 5,
+    "note": "The Control Room's warnings (Software/Control-Room/js/remote.js; the battery's are with each pack in electrics). stuck_after: blocked (B) this many moves in a row stops exploring. A reply_s here would set how long to wait for a reply; without one it's the profile's slowest move x 2 + 10 s. Any robot without these gets the same defaults."
+  },
+
+  // Power: what the servos draw and the battery packs, for the physics HUD and the battery warnings.
+  // Volts (V), amps (A), ohms, milliamp-hours (mAh). Mostly ESTIMATES until measured: see "note".
+  "electrics": {
+    "servo": {"stall_a_at_6v": 1.2, "stall_a_at_7v4": 1.48, "idle_a": 0.1, "running_a": 0.25},
+    "electronics_a": 0.06,
+    "batteries": {
+      "nimh": {"name": "stock NiMH, 5 cells", "volts": 6.0, "ohms": 0.25, "mah": 1000, "warn_v": 5.8, "stop_v": 5.5},
+      "lifepo4": {"name": "LiFePO4, 2 cells", "volts": 6.6, "ohms": 0.05, "mah": 2200, "warn_v": 6.2, "stop_v": 6.0}
+    },
+    "battery_addon": {"lifepo4": "lifepo4"},
+    "default_battery": "nimh",
+    "variant_battery": {"power_yaw": "lifepo4"},
+    "limits_note": "The Control Room's battery warnings (Software/Control-Room/js/remote.js): warn_v shows a warning, stop_v stops exploring (the pack is empty; a brown-out mid-move can drop the robot). From Addons/Battery-LiFePO4/README.md: the factory template warns at 5.8 V for NiMH, 6.2 V (3.1 V a cell) for LiFePO4; empty is about 5.5 V and 6.0 V. The battery is the mapping profile variant's in variant_battery (the demo robot's simulator key 5 on: the sonar-hips fit, with the LiFePO4 of the power-hips variant), else default_battery: change default_battery when the LiFePO4 pack is fitted to the real robot.",
+    "note": "ESTIMATES for the physics HUD (Software/Simulation/physics/physics.py, electrics), until the watt meter measures them (Addons/Battery-LiFePO4/README.md, bench tests). A servo draws idle_a (holding still: the low end of the 0.1-0.3 A each that README gives), plus running_a at full speed, plus its stall current times the share of its torque it's using (a DC motor's current follows its torque); the stall current is the HSR-8498HB's 1.2 A at 6 V (1.48 A at 7.4 V, between them in proportion). electronics_a: the controller and receiver. Batteries: volts with the robot drawing nothing, ohms their internal resistance with the leads and switch (the stock pack is about 20 years old: a guess), mah their capacity; a variant with the add-on in battery_addon has that battery, else default_battery. Only the servos in the model are counted (not the head pan or hip-yaw servos, which have no joint in it)."
+  },
+
+  // Settings for the physics simulation (MuJoCo): how strong, fast and springy the servos are.
+  "physics": {
+    "feet": ["L_foot", "R_foot"],
+    "torque_nm": 0.98,
+    "kp": 6.0,
+    "armature": 0.005,
+    "damping": 0.1,
+    "loaded": 1.5,
+    "backpack": {"addon": "lcd-backpack", "pos": [0.0, -0.045, 0.09], "half": [0.0424, 0.012, 0.0204], "mass": 0.045},
+    "note": "torque_nm: the servos' strength in the physics (the URDF's effort is servo.torque_nm); kp: N.m per radian (full torque at about 9 deg off target); armature: the motor's inertia through the gearbox (kg.m2); damping: gear friction (N.m.s/rad); loaded: a servo carrying the robot moves this many times slower than the SPEED rule, calibrated so Hitec's walk, turns and shifts (the library's moves until 2026-11-19) stay up (at 1.35 the shifts fell); the rebuilt moves (Decision 0027) are static walks that stay up at any servo speed, so they don't test it: an assumption until the calibration film measures it; backpack: the LCD backpack (3D-Models/LCD-Backpack/, the add-on named) as a box on the back plate when a variant fits it (metres, kg)"
+  },
+
+  // Settings for making the robot model (URDF) from the 3D block model: masses in grams, colours.
+  "urdf": {
+    "name": "robonova1",
+    "mass_g": {
+      "torso": 560, "hip": 15, "thigh": 125, "shin": 70, "ankle": 15, "foot": 95,
+      "shoulder": 10, "upper_arm": 65,
+      "forearm_grip": 145, "forearm_dart": 125, "forearm_stock": 80,
+      "thumb": 10, "dart": 71
+    },
+    "mass_note": "ESTIMATES until weighed (3D-Models/RoboNova-Block-Model/MEASURING.md); or generate_urdf.py --total-mass scales them to the weighed robot. HSR-8498HB = 55 g. torso: hip-roll and shoulder servos (4), MR-C3024, 6 V NiMH pack, armour, frame, the four as-found sensors (not the LCD: held off the robot, so its 20 g came out on 2026-12-01, proposal 0094); thigh: hip-pitch and knee servos, knee bracket; shin: ankle-pitch servo, plates; foot: ankle-roll servo, tray and plate; upper_arm: shoulder-roll servo; forearm: elbow servo, plus a grip servo and shell (grip), the grip servo that aims the dart launcher (dart), or the stock hand; dart: the printed launcher, Sharp sensor, Futaba S3115 and a dart (about 6 g, the worst case)",
+    "variants": {
+      "forearm": {"_thumb": "forearm_grip", "_dart": "forearm_dart", "default": "forearm_stock"}
+    },
+    "variants_note": "a forearm's mass depends on its hand: the first link on the same side ending in the suffix picks the key",
+    "colours": {"gold": [0.80, 0.62, 0.15, 1], "black": [0.10, 0.10, 0.11, 1],
+                "dark": [0.22, 0.22, 0.24, 1], "purple": [0.40, 0.08, 0.40, 1]},
+    "link_colours": {"gold": ["hip", "ankle", "shoulder"], "dark": ["torso", "thumb", "dart"], "default": "black"},
+    "bracket_colour": "gold",
+    "colour_meanings": {"gold": "the brackets, plates and the head", "black": "the servos and the hands", "dark": "the chest, a grip's thumb, the dart launcher"},
+    "colour_meanings_note": "what each colour stands for, in the 3D model's key (the viewer, urdf-viewer.html; every diagram has a key: Development/Coding-Standards.md)",
+    "bracket_note": "the model's gold pieces (brackets, plates, the head) are exported as their own meshes and drawn in bracket_colour; link_colours colours the rest of each link (its servos, armour, hands)",
+    "export_defines": {"dart_loaded": "false"},
+    "export_note": "the dart launcher as it's carried: empty (a dart goes in only to fire it; loaded, its head hangs about 22 mm above the floor with the arms down, and would prop the robot up)",
+    "viewer_meshes": [
+      {"file": "dart.stl", "defines": {"part": "\"dart\""}, "if_link_endswith": "_dart"},
+      {"file": "R_dart_loaded.stl", "defines": {"part": "\"R_dart\"", "dart_loaded": "true"}, "if_link_endswith": "_dart"}
+    ]
+  }
+}

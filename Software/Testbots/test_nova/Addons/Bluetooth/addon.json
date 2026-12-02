@@ -1,0 +1,33 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "bluetooth",
+  "name": "Bluetooth module (Promi-ESD)",
+  "type": "link",
+  "part": "Hitec/Multiplex Promi-ESD",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "uart": 1
+    }
+  },
+  "settings": {},
+  "impact": {
+    "mounts": {"inside": 1},
+    "mass_g": 5,
+    "power_ma": 40,
+    "ports": {
+      "uart": 1
+    },
+    "pc": "serial",
+    "baud": 4800,
+    "gives": [
+      "wireless"
+    ],
+    "drives": true,
+    "talks_back": true
+  },
+  "note": "on ERX/ETX: the Control Room drives it over this instead of the cable"
+}

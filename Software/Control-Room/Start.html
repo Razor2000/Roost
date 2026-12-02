@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Roost</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  [hidden] { display:none !important; }
+  .wrap { max-width:860px; margin:0 auto; }
+  .big { font-size:17px; }
+  .file { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  .file code { font-size:15px; padding:6px 10px; overflow-wrap:anywhere; }
+  .path { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+  .steps { margin:8px 0 0; padding-left:20px; } .steps li { margin:4px 0; }
+  .state { display:inline-block; font-size:13px; padding:2px 10px; border-radius:999px; background:var(--chip); }
+  .state.on { background:var(--ok-bg); color:var(--ok); }
+  a.button { display:inline-block; text-decoration:none; padding:8px 14px; border-radius:8px; background:var(--primary);
+             border:1px solid var(--primary-line); color:var(--on-primary); }
+  .facts { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:8px; margin-top:8px; }
+  .facts div { background:var(--raised); border:1px solid var(--line); border-radius:8px; padding:8px; min-width:0; overflow-wrap:anywhere; }
+  .facts b { display:block; font-size:12px; color:var(--muted); font-weight:600; }
+  iframe { width:100%; height:640px; border:1px solid var(--line); border-radius:10px; margin-top:12px; background:var(--bg); }
+  details summary { cursor:pointer; color:var(--muted); }
+  table td:first-child { white-space:nowrap; }
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+<h1>Roost: start the Control Room</h1>
+<div class="muted">Open this file in Chrome or Edge, straight from the folder (bookmark it, or make it the browser's start page).
+  It works out which system this is and says what to start.</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">The server <span class="state" id="state">checking…</span></h2>
+    <a class="button" id="open" href="http://127.0.0.1:8770/Software/Control-Room/index.html" hidden>Open the Control Room</a>
+  </div>
+  <div id="startBox">
+    <p class="big" id="osLine">…</p>
+    <div class="file"><code id="fileName">…</code><button id="copy">Copy its full path</button><span class="muted" id="copied"></span></div>
+    <div class="path" id="fullPath"></div>
+    <ol class="steps" id="steps"></ol>
+    <p class="muted">A browser can't start a program from a link (a safety rule of every browser), so start the file
+      above yourself; this page sees the server come up and shows the link. It checks every 3 seconds.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>This machine, as the browser sees it</h2>
+  <div class="facts" id="facts"></div>
+  <div class="muted" style="margin-top:6px">With the server running, the processor and memory use, the graphics card's load and the
+    simulation's speed show below (the Machine tab).</div>
+  <iframe id="machine" title="This PC" hidden></iframe>
+</div>
+
+<details class="card">
+  <summary>The start file for each system</summary>
+  <table style="margin-top:8px">
+    <tr><th>System</th><th>File (in this folder)</th><th>How</th></tr>
+    <tr><td>Windows</td><td><code>Start-Control-Room.bat</code></td><td>Double-click it in File Explorer</td></tr>
+    <tr><td>macOS</td><td><code>Start-Control-Room.command</code></td><td>Double-click it in Finder (the first time: right-click, Open, Open)</td></tr>
+    <tr><td>Linux</td><td><code>start-control-room.sh</code></td><td>In a terminal: <code>sh start-control-room.sh</code></td></tr>
+  </table>
+  <p class="muted">Each needs the project's Python set up once (<code>uv sync --all-groups</code>): <code>Development/Platforms.md</code>.</p>
+</details>
+</div>
+
+<script type="module" src="js/howto.js?page=start"></script>
+<script>
+// @ts-check
+// Start.html: a plain page opened from disk (file://), no server needed. It picks the start file for
+// this system, and asks the Control Room's server (serve.py, port 8770) every 3 s whether it's up
+// (by loading the Roost logo: a page from disk may load an image from another address, but not read its
+// answers). Once it's up: the link to the app and the Machine tab in a frame.
+const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const SERVER = "http://127.0.0.1:8770/Software/Control-Room/";
+const nav = /** @type {any} */ (navigator);
+const hint = ((nav.userAgentData && nav.userAgentData.platform) || navigator.platform || "") + " " + navigator.userAgent;
+const os = /win/i.test(hint) ? "Windows" : /mac|iphone|ipad/i.test(hint) ? "macOS" : /linux|x11|cros/i.test(hint) ? "Linux" : "";
+const START = {
+  Windows: { file: "Start-Control-Room.bat", steps: ["Open the folder: paste the folder below into File Explorer's address bar.",
+    "Double-click <code>Start-Control-Room.bat</code>. A black window opens: leave it open while you use the Control Room.",
+    "To have it start with Windows: press Win+R, type <code>shell:startup</code>, and put a shortcut to the file there."] },
+  macOS: { file: "Start-Control-Room.command", steps: ["In Finder, press Cmd+Shift+G and paste the folder's path.",
+    "Double-click <code>Start-Control-Room.command</code> (the first time: right-click it, Open, then Open again). Leave its Terminal window open."] },
+  Linux: { file: "start-control-room.sh", steps: ["In a terminal, in that folder, run <code>sh start-control-room.sh</code>. Leave it running."] },
+};
+const s = START[os] || START.Linux;
+$("osLine").textContent = os ? `This is a ${os} machine. Start the server with:` : "Couldn't tell which system this is. On Linux, start the server with:";
+$("fileName").textContent = s.file;
+$("steps").innerHTML = s.steps.map(x => `<li>${x}</li>`).join("");
+
+// the file's full path on this machine, from where this page was opened
+let full = "", folder = "";
+if (location.protocol === "file:") {
+  let p = decodeURIComponent(location.pathname.replace(/[^/]*$/, ""));
+  if (os === "Windows") p = p.replace(/^\/([A-Za-z]:)/, "$1").replace(/\//g, "\\");
+  folder = p; full = p + s.file;
+  $("fullPath").textContent = "Folder: " + folder;
+} else {
+  $("fullPath").textContent = "In Software/Control-Room/ in the project folder.";
+}
+$("copy").onclick = async () => {
+  const text = full || s.file;
+  try { await navigator.clipboard.writeText(text); $("copied").textContent = "copied"; }
+  catch (e) { $("copied").textContent = text; }
+};
+
+// what the browser can say without the server
+const facts = [["System", os || "not known"], ["Cores (logical)", String(navigator.hardwareConcurrency || "not known")]];
+if (nav.deviceMemory) facts.push(["Memory", `about ${nav.deviceMemory} GB (rounded by the browser)`]);
+try {
+  const gl = /** @type {WebGLRenderingContext | null} */ (document.createElement("canvas").getContext("webgl"));
+  const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+  if (gl && ext) facts.push(["Graphics the browser draws with", String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \((.*)\)$/, "$1")]);
+} catch (e) {}
+$("facts").innerHTML = facts.map(([k, v]) => `<div><b>${k}</b>${v.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] || c)}</div>`).join("");
+
+// is the server up?
+let up = false;
+function check() {
+  const img = new Image();
+  img.onload = () => show(true);
+  img.onerror = () => show(false);
+  img.src = SERVER + "../../Media/roost-logo.svg?t=" + Date.now();
+}
+/** @param {boolean} on */
+function show(on) {
+  if (on !== up) {
+    up = on;
+    $("state").textContent = on ? "running" : "not running";
+    $("state").classList.toggle("on", on);
+    $("open").hidden = !on;
+    $("startBox").hidden = on;
+    const fr = /** @type {HTMLIFrameElement} */ ($("machine"));
+    fr.hidden = !on;
+    if (on && !fr.src) fr.src = SERVER + "machine.html";
+    if (!on) fr.removeAttribute("src");
+  } else if (!on) $("state").textContent = "not running";
+  setTimeout(check, 3000);
+}
+check();
+</script>
+</body>
+</html>

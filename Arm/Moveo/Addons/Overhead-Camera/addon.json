@@ -1,0 +1,31 @@
+// One of Arm/Moveo's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "overhead-camera",
+  "name": "A camera over the workspace",
+  "type": "position",
+  "part": "Raspberry Pi Camera Module 3 on a Pi, above the table",
+  "fits": {
+    "kinds": [
+      "arm"
+    ]
+  },
+  "settings": {
+    "marker": {
+      "default": true,
+      "choices": [
+        true,
+        false
+      ]
+    }
+  },
+  "simulate": {"fix": "overhead"},
+  "impact": {
+    "gives": [
+      "scan",
+      "position"
+    ],
+    "new_program": true
+  },
+  "note": "off the arm: it sees the workspace, and the tool's position from a marker on the gripper"
+}

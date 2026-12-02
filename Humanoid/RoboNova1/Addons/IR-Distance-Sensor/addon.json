@@ -1,0 +1,49 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "sharp-gp2d12",
+  "name": "Sharp GP2D12 IR distance sensor",
+  "type": "distance",
+  "part": "Sharp GP2D12 (the Hitec/Multiplex sensor)",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "analog_in": 1
+    }
+  },
+  "settings": {
+    "sensors": {
+      "list": true,
+      "min": 1,
+      "max": 4,
+      "default": [
+        {
+          "direction_deg": 0
+        }
+      ],
+      "each": {
+        "direction_deg": {
+          "default": 0,
+          "min": -90,
+          "max": 90,
+          "unit": "°"
+        }
+      }
+    }
+  },
+  "impact": {
+    "once": {"mounts": {"chest": 1}},
+    "per": "sensors",
+    "mass_g": 4,
+    "power_ma": 35,
+    "ports": {
+      "analog_in": 1
+    },
+    "gives": [
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": "sharp-gp2d12", "per": "sensors"}
+}

@@ -1,0 +1,6 @@
+{
+  "about": "The Roost's own settings (Software/roost.py, proposal 0052, Decision 0038): what the Roost shows, over what's in the folders. Nothing is deleted: a robot (its folder) or a variant (in its variants.json) taken out of the Roost is listed here with the date, its files kept; putting it back takes it off. \"default\" is the robot every tool and page opens when none is named (Software/robots.py default_name()). Saved by the Control Room (serve.py /api/roost), so no // comments; may be typed.",
+  "default": "Humanoid/RoboNova1",
+  "robots_removed": {},
+  "variants_removed": {}
+}

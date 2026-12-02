@@ -1,0 +1,656 @@
+#!/usr/bin/env python3
+"""Test the shared stages, each robot's variants and their notes (robots.py), and the add-ons
+(addons.py, proposal 0048): the stages' numbers and phases, where a variant is now, what a new
+variant keeps and redoes, the 5% and big-change rules, and the checks on a robot's file.
+
+    .venv/Scripts/python.exe Software/test_robots.py
+
+Uses a made-up robot whose variants are in a temporary folder, so no robot's files are touched, and
+then the test robots (Software/Testbots/, proposal 0099): never a real or demo robot, whose own checks
+run in the Control Room (Software/checks.py). Standard library only.
+"""
+
+import json
+import os
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import addons   # noqa: E402
+import robots   # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Mapping"))
+import testbots  # noqa: E402  (the test robots: Software/Testbots/, proposal 0099)
+
+
+def check(name, ok, detail=""):
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  ({detail})" if detail else ""))
+    return ok
+
+
+def _made_from():
+    """A robot made from another by a body change (Decision 0045): a made-up RoboNova with SwivelHips,
+    made from the real RoboNova's Current, in a temporary folder."""
+    r = []
+    with tempfile.TemporaryDirectory() as tmp:
+        hips = fake("humanoid", {"power": {"how": "the ramp again, with two more servos", "status": "PC-tested"}}, tmp)
+        hips.data["made_from"] = {"robot": testbots.FOLDER, "variant": "current"}
+        nova = robots.robot(testbots.FOLDER)
+        origin = hips.made_from()
+        r.append(check("made from: the robot and the variant robot.json names",
+                       origin is not None and origin[0].name == testbots.FOLDER and origin[1] == "current"
+                       and [a.name for a in hips.ancestors()] == [testbots.FOLDER]))
+        notes, theirs = hips.notes("stock"), nova.notes("current")
+        r.append(check("stages 1 and 2 carried over from it, marked as its; its own note kept; nothing after carried",
+                       notes.get("bringup", {}).get("from_robot") == testbots.FOLDER
+                       and notes["bringup"].get("status") == theirs["bringup"].get("status")
+                       and notes["bringup"].get("from") == "current"
+                       and notes["power"]["status"] == "PC-tested" and "from_robot" not in notes["power"]
+                       and not any(k in notes for k in ("zero", "calibrate", "moves")), str(sorted(notes))))
+        r.append(check("its add-ons: the one it was made from's real parts too (the IR receiver), the generic ones",
+                       "ir-receiver" in hips.addons() and "distance" in hips.addons()))
+        r.append(check("a sound made_from has no problems", robots.made_from_problems(hips) == []))
+        bad = {"another kind": {"robot": testbots.KINDS["car"]}, "a variant it hasn't got": {"robot": testbots.FOLDER, "variant": "x"},
+               "a robot that isn't there": {"robot": "Humanoid/Nobody"}, "the wrong shape": testbots.FOLDER,
+               "itself": {"robot": "Test/Fake"}}
+        for what, m in bad.items():
+            hips.data["made_from"] = m
+            r.append(check(f"caught: made_from naming {what}", bool(robots.made_from_problems(hips))))
+        hips.data["made_from"] = {"robot": testbots.FOLDER}
+        r.append(check("made_from with no variant: that robot's main one", hips.made_from()[1] == nova.main()))
+    r.append(check("a robot made from none has no origin, and the page is told so",
+                   nova.made_from() is None and nova.summary()["made_from"] is None and isinstance(nova.summary()["made_into"], list)))
+    return r
+
+
+def _controller():
+    """The controller section and the power beside it in robot.json (proposal 0080, step B1)."""
+    r = []
+    names = robots.names()
+    r.append(check("every robot's controller section and power are sound",
+                   all(robots.controller_problems(robots.robot(x)) == [] for x in names),
+                   "; ".join(p for x in names for p in robots.controller_problems(robots.robot(x)))))
+    r.append(check("no variants.json has \"ports\" (it moved into robot.json's controller)",
+                   not any("ports" in robots.robot(x).file() for x in names)))
+    r.append(check("every robot's controller is a section with a name",
+                   all(isinstance(robots.robot(x).data.get("controller"), dict) and robots.robot(x).controller().get("name") for x in names)))
+    nova, hum = robots.robot(testbots.FOLDER), robots.robot(testbots.KINDS["humanoid"])
+    r.append(check("the RoboNova (B1b): channels 0..23 from the manual, no typed servo count, its pack but no supply yet; 8 analog_in",
+                   robots.portlib.count(nova.ports()["analog_in"]) == 8 and nova.controller_channels() == list(range(24))
+                   and "servo" not in nova.ports() and nova.supply_ma() is None and "1,000 mAh" in nova.data["power"]["pack"]
+                   and "channels" in nova.controller()["documented"] and nova.summary()["controller"] == "Hitec MR-C3024"))
+    r.append(check("the RoboNova's ports (B2, 0081): ERX/ETX empty until a link add-on, the LCD port, buzzer and jack built in, AD0-AD7",
+                   nova.ports()["uart"].get("empty_until") and nova.ports()["buzzer"].get("built_in") and nova.ports()["program"].get("built_in")
+                   and nova.ports()["analog_in"]["names"][-1] == "AD7" and nova.ports()["display"]["pc"] == "camera"))
+    r.append(check("...so Stock (no link) has no live link, and Current and gyros-head (the Bluetooth module, serial 4800) have serial",
+                   nova.links("stock")[0] == [] and nova.links("current")[0] == ["serial"] and nova.links("gyros-head")[0] == ["serial"]))
+    esp = nova.addons()["esp32-head"]
+    nova_fitted = nova.fitted
+    nova.fitted = lambda variant=None: [(esp, addons.settings(esp))]
+    r.append(check("...and the ESP32 head brings serial (its USB) and websocket (its Wi-Fi)", nova.links()[0] == ["serial", "websocket"], str(nova.links())))
+    nova.fitted = nova_fitted
+    r.append(check("...the IR receiver takes AD7 by name", nova.addons()["ir-receiver"]["impact"].get("pins") == ["AD7"]))
+    r.append(check("the example humanoid: channels 0..23, supply 3000, 8 named analog_in",
+                   hum.controller_channels() == list(range(24)) and hum.supply_ma() == 3000
+                   and hum.ports()["analog_in"]["names"] == [f"AD{i}" for i in range(8)]))
+    r.append(check("a robot with no controller section: {}, and no ports, channels or supply",
+                   all(f() in ({}, None) for f in (lambda: robots.Robot.controller(_bare()), lambda: _bare().ports(),
+                                                   lambda: _bare().controller_channels(), lambda: _bare().supply_ma()))))
+
+    def bad(controller=None, power=None):
+        rb = _bare()
+        if controller is not None:
+            rb.data["controller"] = controller
+        if power is not None:
+            rb.data["power"] = power
+        return robots.controller_problems(rb)
+    ok = {"name": "x", "channels": [0, 3], "ports": {"uart": {"way": "both"}}}
+    r.append(check("a sound section and power: no problems", bad(ok, {"pack": "p", "supply_ma": 500}) == []
+                   and bad({**ok, "documented": {"channels": "the manual, p.2"}}, {"pack": "p", "documented": {"pack": "the manual"}}) == []))
+    for what, got, word in [
+            ("a string controller", bad("Test board"), "should be a section"),
+            ("an unknown key", bad({**ok, "tx": 1}), "unknown key 'tx'"),
+            ("no name", bad({"channels": [0, 1]}), "needs a name"),
+            ("channels [5, 2]", bad({**ok, "channels": [5, 2]}), "channels"),
+            ("channels with a negative number", bad({**ok, "channels": [-1, 2]}), "channels"),
+            ("channels that aren't a pair", bad({**ok, "channels": [1]}), "channels"),
+            ("a bad port", bad({**ok, "ports": {"uart": {"way": "sideways"}}}), "way"),
+            ("supply_ma 0", bad(ok, {"supply_ma": 0}), "supply_ma"),
+            ("a power that isn't a section", bad(ok, "6 V"), "should be a section"),
+            ("an unknown power key", bad(ok, {"volts": 6}), "unknown key 'volts'"),
+            ("documented naming a value it hasn't got", bad({**ok, "documented": {"about": "x"}}), "documented 'about'"),
+            ("documented with no source", bad(ok, {"pack": "p", "documented": {"pack": ""}}), "documented 'pack'")]:
+        r.append(check(f"caught: {what}", any(word in p for p in got), "; ".join(got)))
+    return r
+
+
+def _bare():
+    """A Robot with no controller, power or files."""
+    rb = robots.Robot.__new__(robots.Robot)
+    rb.name, rb.dir, rb.data = "Test/Bare", ".", {"kind": "humanoid", "paths": {"variants": "variants.json"}}
+    return rb
+
+
+def _simulate():
+    """The shared sensor models and the add-ons' "simulate" (proposal 0091, step 1)."""
+    r = []
+    m = addons.models()
+    sys.path.insert(0, os.path.join(robots.ROOT, "Software", "Mapping"))
+    from rnmap import sim
+    from rnmap.fit import fit
+    kit = sim.kits_of_fit(fit(robots.robot(testbots.KINDS["car"]), "good"))[0]
+    r.append(check("sensors.json: the simulator's kits are made from it (a LiDAR's 120 beams its zones, its range the part's; the IMU's noise its)",
+                   len(kit["pans"]) == 120 and kit["max"] == m["sensors"]["ld06"]["max"] and sim.HEADING["imu"]["sigma"] == m["headings"]["imu"]["sigma"]))
+    gen = addons.generic()
+    r.append(check("simulate: every generic sensing add-on has a model", not [g for g in gen if addons.not_simulated(gen[g])]))
+    nova = robots.robot(testbots.FOLDER).addons()
+    r.append(check("simulate: the RoboNova's sonar, Sharps, scanning head, ESP32 head and compass have theirs; every section sound",
+                   all(nova[k].get("simulate") for k in ("maxsonar-ez1", "sharp-gp2d12", "low-sharps", "scanning-head", "esp32-head", "low-tof", "cmps-compass"))
+                   and not any(addons.simulate_problems(a, k) for k, a in nova.items())))
+    base = {"id": "x", "name": "x", "settings": {"kind": {"default": "a", "choices": ["a", "b"]}}, "impact": {"gives": ["distance"]}}
+    for what, sim_, word in [("a part that isn't in sensors.json", {"sensor": "pigeon-eye"}, "pigeon-eye"),
+                             ("a choice the setting hasn't got", {"sensor": {"setting": "kind", "choose": {"c": "ld06"}}}, "'c'"),
+                             ("a setting that isn't there", {"sensor": {"setting": "colour", "choose": {}}}, "colour"),
+                             ("no sensor, heading or fix", {"pans_deg": [0]}, "names no sensor"),
+                             ("an unknown key", {"sensor": "ld06", "range_m": 4}, "range_m")]:
+        r.append(check(f"simulate: caught, {what}", any(word in p for p in addons.simulate_problems({**base, "simulate": sim_}, "x"))))
+    r.append(check("simulate: a sensing add-on without one is listed as not simulated; one that senses nothing isn't",
+                   addons.not_simulated(base) and not addons.not_simulated({**base, "impact": {"gives": ["grip"]}})))
+    return r
+
+
+def _addon_parts():
+    """The parts an add-on brings to a drawing (proposal 0049): its "parts", per item, channels in order."""
+    r = []
+    own = addons.in_folder(os.path.join(robots.robot(testbots.FOLDER).dir, "Addons"))
+    grip = own["hitec-grip"]
+    both = addons.parts(grip, addons.settings(grip, {"hands": [{"side": "left"}, {"side": "right"}]}), "humanoid")
+    r.append(check("parts: the grip's per hand, named by its side, each on its channel and at its hand's mount",
+                   [(n, m, p["channel"]) for n, m, p in both] == [("left grip", "hand_l", 9), ("right grip", "hand_r", 15)], str(both)))
+    found = addons.parts(own["as-found-electronics"], None, "humanoid")
+    r.append(check("parts: \"when\": the as-found electronics bring only their MaxSonar, as the chest sensor on port 3",
+                   [(n, p["port"]) for n, _, p in found] == [("chest sensor", 3)], str(found)))
+    dist = addons.generic()["distance"]
+    two = addons.parts(dist, addons.settings(dist, {"sensors": [{"direction_deg": 0}, {"direction_deg": 90}, {"direction_deg": -100}]}), "car")
+    r.append(check("parts: a list setting gives a part each, numbered, pointing its item's way (counter-clockwise: 90 is left)",
+                   [(n, p["points"]) for n, _, p in two] == [("distance sensor 1", "forward"), ("distance sensor 2", "left"), ("distance sensor 3", "right")],
+                   str(two)))
+    bad = {"id": "x", "name": "x", "type": "other", "part": "generic", "settings": {},
+           "parts": [{"name": "{colour} arm", "type": "servo"}, {"name": "eye", "type": "sensor", "on": "nose", "points": "sideways"}]}
+    said = addons.problems(bad)
+    r.append(check("parts: caught: a name with a setting it hasn't, a joint with no axis, hanging from a part it hasn't, a way it can't point",
+                   all(any(w in p for p in said) for w in ("{colour}", "axis is pitch", "'nose'", "points one of")), "; ".join(said)))
+    every = [f"{n}: {p}" for n in robots.names() for p in sum((addons.problems(a) for a in addons.in_folder(os.path.join(robots.robot(n).dir, "Addons")).values()), [])]
+    r.append(check("parts: every add-on file sound with its parts", not every and not sum((addons.problems(a) for a in addons.generic().values()), []),
+                   "; ".join(every)))
+    return r
+
+
+def _mounts():
+    """Mounts on every add-on and drawn part (proposal 0087, 0080's step B3)."""
+    import body as bodylib
+    r, bad = [], []
+    for n in robots.names():
+        rb = robots.robot(n)
+        kind = rb.data["kind"]
+        for vid in rb.variants():
+            d = bodylib.drawing(rb, vid)
+            drawn = [p["mount"] for p in (d or {}).get("parts", {}).values() if p.get("mount")]
+            f = addons.fit(rb.fitted(vid), mounts=bodylib.mounts(kind, rb.data.get("mounts")), kind=kind, drawn=drawn)
+            bad += [f"{n} {vid}: {p}" for p in f["problems"]]
+    r.append(check("mounts: every variant of every robot fits, its drawing's parts counted", not bad, "; ".join(bad)))
+    gen = addons.generic()
+    r.append(check("mounts: every generic add-on but joints and stronger has its mounts by kind",
+                   all(gen[g]["impact"].get("mounts") for g in gen if g not in ("joints", "stronger"))))
+    nova = robots.robot(testbots.FOLDER)
+    A = nova.addons()
+
+    def took(aid, given=None):
+        return addons.impact(A[aid], addons.settings(A[aid], given), "humanoid")["mounts"]
+    r.append(check("mounts_each: the grip on both hands takes hand_l and hand_r; the gyros their shoulders",
+                   took("hitec-grip", {"hands": [{"side": "left"}, {"side": "right"}]}) == {"hand_l": 1, "hand_r": 1}
+                   and took("gyro") == {"shoulder_l": 1, "shoulder_r": 1}))
+    three = [(A["gyro"], addons.settings(A["gyro"], {"gyros": [{"number": 1, "side": "left"}, {"number": 2, "side": "left"}, {"number": 3, "side": "left"}]}))]
+    r.append(check("...a third on one shoulder finds it full (a humanoid's shoulder holds 2: proposal 0094)",
+                   any("shoulder_l" in p for p in addons.fit(three, mounts=bodylib.mounts("humanoid"), kind="humanoid")["problems"])))
+    r.append(check("once: the as-found board takes one place inside whatever it lists, and its MaxSonar the chest",
+                   took("as-found-electronics") == {"inside": 1, "chest": 1}
+                   and took("as-found-electronics", {"sensors": [{"which": "tilt"}, {"which": "light"}]}) == {"inside": 1}))
+    r.append(check("the compass on the RoboNova's back (the maintainer); the example car's front bumper holds 2",
+                   took("cmps-compass") == {"back": 1} and robots.robot(testbots.KINDS["car"]).data["mounts"] == {"bumper_front": 2}))
+    odd = {"id": "x", "name": "x", "settings": {"l": {"list": True, "each": {"s": {"choices": ["a"]}}}},
+           "impact": {"per": "l", "mounts_each": {"s": {"a": {"head": 0}}}}}
+    r.append(check("mounts_each with a count below 1 is caught", any("mounts_each" in p for p in addons.problems(odd))))
+    return r
+
+
+def _links():
+    """How the PC reaches a variant (proposal 0080, step A2e): its live ports' transports, or None
+    while nothing says yet (the page then offers what it always has)."""
+    r = []
+    with tempfile.TemporaryDirectory() as tmp:
+        spider = fake("hexapod", {}, tmp)             # its controller is unknown yet: no ports
+        r.append(check("links: a robot whose ports aren't listed yet gives None, and why (the page keeps Real and Sim)",
+                       spider.links()[0] is None and "B1" in spider.links()[1] and spider.summary()["links"] is None))
+    bt = {"id": "bt", "name": "Bluetooth module", "impact": {"ports": {"uart": 1}, "pc": "serial", "baud": 4800}}
+    esp = {"id": "esp", "name": "ESP32 head", "impact": {"ports": {"uart": 1}, "provides": {"ports": {
+        "wifi": {"way": "both", "pc": "websocket", "carries": ["commands", "readings"]},
+        "usb": {"way": "both", "pc": "native tool", "carries": ["programs"]}}}}}
+    lcd = {"id": "lcd", "name": "LCD backpack", "impact": {"ports": {"display": 1}}}
+    with tempfile.TemporaryDirectory() as tmp:
+        rb = fake("humanoid", {}, tmp)
+
+        def on(ports, *fitted):
+            rb.data["controller"] = {"name": "Test board", "ports": ports} if ports is not None else {"name": "Test board"}
+            rb.fitted = lambda variant=None: [(a, addons.settings(a)) for a in fitted]
+            return rb.links()
+        uart = {"uart": {"way": "both", "carries": ["commands", "readings"], "pc": "serial", "empty_until": "a link add-on"},
+                "buzzer": {"way": "out", "carries": ["status"], "pc": "microphone", "built_in": True}}
+        got = on(uart)
+        r.append(check("links: ports listed, but the only transport port is empty until an add-on, and beeps aren't a link: none, and why",
+                       got[0] == [] and "a link add-on" in got[1], str(got)))
+        r.append(check("links: a link add-on (pc serial) gives serial", on(uart, bt, lcd)[0] == ["serial"]))
+        r.append(check("links: a controller add-on's own ports give theirs (the ESP32's Wi-Fi); a native tool isn't a link",
+                       on(None, esp)[0] == ["websocket"]))
+        live = {"usb": {"way": "both", "carries": ["commands", "readings"], "pc": "serial"}}
+        r.append(check("links: a controller's own live port, and an add-on on the same transport, listed once",
+                       on(live, bt)[0] == ["serial"]))
+        r.append(check("links: an add-on with no pc, on a robot that says nothing: still None", on(None, lcd)[0] is None))
+    r.append(check("add-ons: a pc that isn't one of ports.PCS, or a baud without a pc, is caught",
+                   any("impact pc" in p for p in addons.problems({**bt, "impact": {"pc": "carrier pigeon"}}))
+                   and any("baud only" in p for p in addons.problems({**bt, "impact": {"baud": 4800}}))
+                   and not any("pc" in p or "baud" in p for p in addons.problems(bt))))
+    return r
+
+
+def _fit():
+    """addons.fit() (proposal 0087, step A5): made-up add-ons and data, nothing on disk."""
+    r = []
+
+    def ad(i, **im):
+        many = im.pop("many", False)
+        return {"id": i, "name": i, "type": "other", "part": "x", "impact": im, **({"many": True} if many else {})}
+
+    def fit(items, **kw):
+        return addons.fit([(a, addons.settings(a)) for a in items], **kw)
+    uart = {"way": "both", "carries": ["commands"]}
+    r.append(check("fit: a variant over a port fits, and says what it used and has",
+                   fit([ad("a", ports={"uart": 1})], ports={"uart": 1})["problems"] == []
+                   and fit([ad("a", ports={"uart": 1})], ports={"uart": 1})["used"]["ports"] == {"uart": 1}
+                   and fit([ad("a", ports={"uart": 1})], ports={"uart": 1})["have"]["ports"] == {"uart": 1}))
+    p = fit([ad("a", ports={"uart": 1}), ad("b", ports={"uart": 1})], ports={"uart": 1})["problems"]
+    r.append(check("fit: more of a port kind than there are is caught, naming the add-ons",
+                   len(p) == 1 and "need 2 uart ports; it has 1" in p[0] and "a, b" in p[0], str(p)))
+    p = fit([ad("a", ports={"can": 1})], ports={"uart": 1})["problems"]
+    r.append(check("fit: a port kind the controller hasn't got", p == ["a needs 1 can port; it has none"], str(p)))
+    p = fit([ad("a", channels=[3]), ad("b", channels=[3])], channels=[1, 2, 3])["problems"]
+    r.append(check("fit: a channel taken twice", len(p) == 1 and "channel 3" in p[0] and "a, b" in p[0], str(p)))
+    p = fit([ad("a", channels=[9])], channels=[1, 2, 3])["problems"]
+    r.append(check("fit: a channel outside the controller's", len(p) == 1 and "channel 9" in p[0], str(p)))
+    p = fit([ad("a", pins=["AD3"]), ad("b", pins=["AD3"])])["problems"]
+    r.append(check("fit: a pin taken twice", len(p) == 1 and "pin AD3" in p[0], str(p)))
+    p = fit([ad("a", pins=["AD9"])], ports={"analog_in": {"way": "in", "count": 2, "names": ["AD0", "AD1"]}})["problems"]
+    r.append(check("fit: a pin not among its port's names", len(p) == 1 and "AD9" in p[0], str(p)))
+    pin = {"pin": {"default": "AD1", "choices": ["AD0", "AD1", "AD2"]}}
+    pa = lambda i, **kw: ad(i, pins_from="pin", ports={"analog_in": 1}, **kw) | {"settings": pin}
+    both = [(pa("a"), {"pin": "AD1"}), (pa("b"), {"pin": "AD1"})]
+    p = addons.fit(both)["problems"]
+    r.append(check("pins_from: two add-ons whose settings put them on one pin are caught, naming both",
+                   len(p) == 1 and "pin AD1" in p[0] and "a, b" in p[0], str(p)))
+    moved = [(pa("a"), {"pin": "AD1"}), (pa("b"), {"pin": "AD2"})]
+    r.append(check("pins_from: one moved by its setting passes; the default pin is used when it isn't set",
+                   addons.fit(moved)["problems"] == [] and addons.impact(pa("a"), addons.settings(pa("a")))["pins"] == ["AD1"]
+                   and addons.impact(pa("a"), {"pin": "AD2"})["pins"] == ["AD2"]))
+    two = {"id": "s", "name": "s", "type": "distance", "part": "x", "settings": {"sensors": {"list": True, "default": [{}, {}], "each": pin}},
+           "impact": {"per": "sensors", "pins_from": "pin", "ports": {"analog_in": 1}}}
+    r.append(check("pins_from with per: each item's own pin, and the file is sound; a pins_from naming no setting is caught",
+                   addons.impact(two, {"sensors": [{"pin": "AD0"}, {"pin": "AD2"}]})["pins"] == ["AD0", "AD2"]
+                   and addons.problems(two) == [] and bool(addons.problems(dict(two, impact={"pins_from": "nope"})))))
+    lcd = ad("lcd", mass_g=45, power_ma=25, ports={"display": 1}, mounts={"back": 1}, blocks=["roll"],
+             presses={"back": "lies on it"}, gives=["display"], off_robot_when={"on_robot": False}) | {
+        "settings": {"on_robot": {"default": True}}}
+    on, off = addons.impact(lcd, addons.settings(lcd)), addons.impact(lcd, {"on_robot": False})
+    r.append(check("off_robot_when: on the robot it weighs, takes its mount, blocks and presses; off it none, but its power, port and gift stay",
+                   on["mass_g"] == 45 and on["mounts"] == {"back": 1} and on["blocks"] == ["roll"] and on["presses"] == {"back": "lies on it"}
+                   and off["mass_g"] == 0 and off["mounts"] == {} and off["blocks"] == [] and off["presses"] == {} and off["off_robot"]
+                   and off["power_ma"] == on["power_ma"] == 25 and off["ports"] == on["ports"] and off["gives"] == ["display"]))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Simulation", "physics"))
+    import weights
+    stub = type("Rb", (), {"data": {"kind": "humanoid"}})()
+    lcd_at = dict(lcd, impact=dict(lcd["impact"], at={"link": "torso", "point": [0, 0, 0]}))
+    move = {"contacts": ["back", "roll"], "needs": []}
+    w_on, w_off = weights.entries(stub, lcd_at, addons.settings(lcd_at)), weights.entries(stub, lcd_at, {"on_robot": False})
+    v_on, v_off = weights.validity_of(stub, [(lcd_at, addons.settings(lcd_at))], move), weights.validity_of(stub, [(lcd_at, {"on_robot": False})], move)
+    r.append(check("...only the on-robot one weighs anything, blocks a contact or warns of one pressed",
+                   bool(w_on) and abs(w_on[0][1] - 0.045) < 1e-9 and w_off == [] and not v_on["valid"] and bool(v_on["warn"])
+                   and v_off == {"valid": True, "why": [], "warn": []}, str((w_on, w_off, v_on, v_off))))
+    r.append(check("...and a file with an off_robot_when naming no setting is caught",
+                   bool(addons.problems(dict(lcd, impact=dict(lcd["impact"], off_robot_when={"nope": 1}))))
+                   and addons.problems(lcd) == []))
+    p = fit([ad("a", mounts={"head": 1}), ad("b", mounts={"head": 1})], mounts={"head": 1})["problems"]
+    r.append(check("fit: two add-ons wanting one mount", len(p) == 1 and "head" in p[0] and "a, b" in p[0], str(p)))
+    r.append(check("fit: a mount it hasn't got", "needs the nose mount" in "".join(fit([ad("a", mounts={"nose": 1})], mounts={"head": 1})["problems"])))
+    r.append(check("fit: a drawn part filling the only head",
+                   len(fit([ad("a", mounts={"head": 1})], mounts={"head": 1}, drawn=["head"])["problems"]) == 1
+                   and fit([ad("a", mounts={"head": 1})], mounts={"head": 2}, drawn=["head"])["problems"] == []))
+    hub = ad("hub", provides={"ports": {"i2c": {"way": "both", "count": 2}}})
+    two = [ad("a", ports={"i2c": 1}), ad("b", ports={"i2c": 1})]
+    r.append(check("fit: a controller add-on's provides makes room (two i2c add-ons fit only with it)",
+                   fit(two, ports={"i2c": 1})["problems"] != [] and fit(two + [hub], ports={"i2c": 1})["problems"] == []
+                   and fit(two + [hub], ports={"i2c": 1})["have"]["ports"]["i2c"] == 3))
+    heavy = ad("m", power_ma=900)
+    r.append(check("fit: the supply is the robot's, and a battery's provides.supply_ma replaces it",
+                   fit([heavy], supply_ma=600)["have"]["current_ma"] == 600
+                   and fit([heavy, ad("batt", provides={"supply_ma": 2000})], supply_ma=600)["warnings"] == []
+                   and fit([heavy, ad("batt", provides={"supply_ma": 2000})], supply_ma=600)["have"]["current_ma"] == 2000))
+    f = fit([heavy], supply_ma=600)
+    r.append(check("fit: current over the supply is a warning, not a problem",
+                   f["problems"] == [] and f["warnings"] == ["its add-ons draw up to 900 mA; its supply is 600 mA"], str(f["warnings"])))
+    g = ad("g", mounts={"tool": 1})
+    p = fit([g, g], mounts={"tool": 2})["problems"]
+    r.append(check("fit: an add-on fitted twice is refused, and fine with many",
+                   len(p) == 1 and "g is fitted 2 times" in p[0] and fit([{**g, "many": True}] * 2, mounts={"tool": 2})["problems"] == []))
+    gen = ad("cam", mounts={"humanoid": {"head": 1}, "car": {"roof": 1}})
+    r.append(check("fit: a generic add-on's mounts by kind (a humanoid's head, a car's roof)",
+                   addons.impact(gen, kind="humanoid")["mounts"] == {"head": 1} and addons.impact(gen, kind="car")["mounts"] == {"roof": 1}
+                   and addons.impact(gen, kind="arm")["mounts"] == {} and addons.impact(gen)["mounts"] == {}
+                   and fit([gen], mounts={"head": 1}, kind="humanoid")["problems"] == []))
+    leds = {**ad("leds", per="rows", mounts={"top": 1}), "settings": {"rows": {"list": True, "min": 1, "max": 4, "default": [{}, {}], "each": {}}}}
+    r.append(check("fit: per multiplies mounts", addons.impact(leds)["mounts"] == {"top": 2}
+                   and fit([leds], mounts={"top": 1})["problems"] != [] and fit([leds], mounts={"top": 2})["problems"] == []))
+    counts = fit([ad("a", ports={"uart": 1})], ports={"uart": 2, "ir": 1})
+    entries = fit([ad("a", ports={"uart": 1})], ports={"uart": {**uart, "count": 2}, "ir": {"way": "in"}, "buzzer": {"way": "out", "built_in": True}})
+    r.append(check("fit: ports as counts and as A1 entries give the same (a built-in one counts as 0)",
+                   counts["problems"] == entries["problems"] == [] and counts["have"]["ports"]["uart"] == entries["have"]["ports"]["uart"] == 2
+                   and entries["have"]["ports"]["buzzer"] == 0))
+    r.append(check("fit: not checked when not given (ports, channels, mounts, supply all None)",
+                   fit([ad("a", ports={"can": 1}, channels=[99], mounts={"x": 1}, power_ma=5)])["problems"] == []))
+    bad = ad("b", mounts={"head": 0}, pins=["a", "a"], provides={"x": 1, "supply_ma": 0})
+    r.append(check("problems(): the new keys are checked (mounts, pins, provides, many)",
+                   len(addons.problems(bad)) >= 4 and any("many" in x for x in addons.problems({**ad("c"), "many": "yes"}))
+                   and addons.problems(ad("ok", mounts={"head": 1}, pins=["AD3"], provides={"ports": {"i2c": {"way": "both"}}, "supply_ma": 500})) == []))
+    # every robot's every variant, through Robot.fit(): its controller's ports (the spare servo sockets worked out from its
+    # channels), channels, mounts and drawing
+    allok, shown = True, ""
+    for x in robots.names():
+        rb = robots.robot(x)
+        for v in rb.variants():
+            res = rb.fit(v)
+            if res["problems"]:
+                allok, shown = False, f"{x} {v}: {res['problems']}"
+    r.append(check("fit: every robot's every variant has no problems (Robot.fit: ports, spare servo sockets, channels, mounts)", allok, shown))
+    nova = robots.robot(testbots.FOLDER)
+    r.append(check("Robot.fit on the RoboNova: 8 servo sockets spare (24 channels less the body's 16), none over, no problems in any variant",
+                   all(nova.fit(v)["have"]["ports"]["servo"] == 8 and nova.fit(v)["problems"] == [] for v in nova.variants())
+                   and all(nova.fit(v)["have"]["channels"] == list(range(24)) for v in nova.variants())))
+    with tempfile.TemporaryDirectory() as tmp:
+        rb = fake("humanoid", {}, tmp, {"stock": {"addons": [{"addon": "grip"}], "notes": {}}})
+        rb.data["controller"] = {"name": "Test board", "channels": [0, 3], "ports": {"uart": {"way": "both"}}}
+        rb.body_channels = lambda: [0, 1, 2, 3]
+        p = rb.fit("stock")["problems"]
+        r.append(check("Robot.fit: a 4-channel controller with a 4-channel body has no spare sockets: a servo add-on 'has none'",
+                       any("needs 1 servo port; it has none" in x for x in p) and "servo" not in rb.fit("stock")["have"]["ports"], str(p)))
+        rb.data["controller"]["channels"] = [0, 5]
+        r.append(check("...and two spare sockets are counted: the grip fits", rb.fit("stock")["have"]["ports"]["servo"] == 2
+                       and rb.fit("stock")["problems"] == [], str(rb.fit("stock")["problems"])))
+        # problems() catches a variant over its ports, over its mounts, and a sign it hasn't got
+        rb2 = fake("humanoid", {}, tmp, {"stock": {"addons": [{"addon": "link"}, {"addon": "lidar"}], "notes": {}}})
+        rb2.data["controller"] = {"name": "Test board", "ports": {"uart": {"way": "both"}}}
+        got = robots.problems(rb2)
+        r.append(check("problems: a variant over its ports is caught, with the variant's name",
+                       any("variant stock" in x and "need 2 uart ports; it has 1" in x for x in got), str(got)))
+        rb2 = fake("humanoid", {}, tmp, {"stock": {"addons": [{"addon": "lidar"}, {"addon": "scanner"}], "notes": {}}})
+        rb2.data["mounts"] = {"head": 1}
+        got = robots.problems(rb2)
+        r.append(check("problems: a variant over its mounts is caught (two add-ons for one head)",
+                       any("head mount" in x for x in got), str(got)))
+        for sign, word in (("lcd", "isn't one it has"), ("smoke", "should be one of")):
+            rb3 = fake("humanoid", {}, tmp, {"stock": {"addons": [], "sign": sign, "notes": {}}})
+            rb3.data["controller"] = {"name": "Test board", "ports": {"buzzer": {"way": "out", "built_in": True, "pc": "microphone"}}}
+            got = robots.problems(rb3)
+            r.append(check(f"problems: a sign {sign!r} the variant hasn't got (or that isn't one) is caught",
+                           any(word in x for x in got), str(got)))
+    return r
+
+
+def _unlisted():
+    """A made-up robot with no ports listed, no drawing and no supply (a robot just started), its variants in a
+    temporary folder that stays for the run."""
+    return fake("hexapod", {}, tempfile.mkdtemp())
+
+
+def fake(kind, notes, tmp, variants=None, **top):
+    """A Robot (without its folder) whose variants are these (or one, stock, with these notes):
+    robots.Robot's methods, on a temporary file."""
+    path = os.path.join(tmp, "variants.json")
+    vs = variants if variants is not None else {"stock": {"name": "Stock", "addons": [], "notes": notes}}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({**top, "variants": vs}, f)
+    rb = robots.Robot.__new__(robots.Robot)
+    rb.name, rb.dir, rb.data = "Test/Fake", tmp, {"kind": kind, "paths": {"variants": "variants.json"}}
+    return rb
+
+
+def main():
+    testbots.register()
+    r = []
+    shared = robots.stages()
+    keys = [s["key"] for s in shared]
+    r.append(check("18 shared stages, numbered 1-18 by their place (proposals 0093, 0095)", [s["n"] for s in shared] == [str(i) for i in range(1, 19)]))
+    r.append(check("in four phases, in order", [p["name"] for p in robots.phases()] == ["Get it working", "Use it", "Use it advanced", "Hand over"]
+                   and [len(p["stages"]) for p in robots.phases()] == [8, 4, 4, 2]))
+    r.append(check("Use it's stages are its types: dance, route, map, find", keys[8:12] == ["dance", "route", "map", "find"]))
+    r.append(check("stage 8 is Talks to the Control Room, needing Talks back; Handles and Launches things need a grip and a launcher",
+                   keys[7] == "talks" and shared[7]["needs"] == "talks_back" and keys[14:16] == ["handles", "launches"]
+                   and [shared[14]["needs"], shared[15]["needs"]] == ["grip", "launches"]))
+    r.append(check("stages 1 to 7 have one to-do list each, with no Connect: native programs (proposal 0095)",
+                   all(not s.get("actions_without") and all(a["do"] != "connect" for a in s["actions"]) for s in shared[:7])))
+    with tempfile.TemporaryDirectory() as tmp:
+        rb = fake("humanoid", {"bringup": {"status": "robot-tested", "date": "2026-11-20"}, "language": {"how": "roboBASIC", "status": "simulated"}}, tmp)
+        s = rb.stages()
+        r.append(check("a variant's stages: every shared one, its notes on it", len(s) == 18 and s[1]["title"] == "roboBASIC" and s[1]["status"] == "simulated"))
+        r.append(check("a stage with no note: not started, titled with its name", s[2]["status"] == "not started" and s[2]["title"] == s[2]["name"]))
+        r.append(check("now: the first stage not robot-tested", rb.now()["n"] == "2"))
+        done = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in keys}, tmp)
+        r.append(check("...and nothing left: now is none", done.now() is None))
+        r.append(check("good notes: no problems", robots.problems(fake("humanoid", {"bringup": {"how": "x", "status": "PC-tested"}}, tmp)) == []))
+        r.append(check("refuses a stage that doesn't exist", any("no stage called" in p for p in robots.problems(fake("humanoid", {"heading": {}}, tmp)))))
+        r.append(check("robot-tested needs a date", any("needs a date" in p for p in robots.problems(fake("humanoid", {"zero": {"status": "robot-tested"}}, tmp)))))
+        r.append(check("only the project's status words", any("status" in p for p in robots.problems(fake("humanoid", {"zero": {"status": "done"}}, tmp)))))
+        r.append(check("only the note's own fields", any("isn't one of" in p for p in robots.problems(fake("humanoid", {"zero": {"flavour": "s1"}}, tmp)))))
+
+        # variants: what a new one keeps and redoes (the generic add-ons)
+        base = {k: {"status": "robot-tested", "date": "2026-11-20"} for k in keys}
+        vs = {"stock": {"addons": [], "notes": base},
+              "sonar": {"from": "stock", "addons": [{"addon": "distance"}], "notes": {"map": {"status": "simulated"}}},
+              "compass": {"from": "stock", "addons": [{"addon": "compass"}], "notes": {}},
+              "battery": {"from": "stock", "addons": [{"addon": "battery"}], "notes": {}},
+              "lidar": {"from": "stock", "addons": [{"addon": "lidar"}], "notes": {}},
+              "grip": {"from": "stock", "addons": [{"addon": "grip"}], "notes": {}},
+              "four": {"from": "sonar", "addons": [{"addon": "distance", "settings": {"sensors": [{"direction_deg": d} for d in (0, 90, 180, -90)]}}], "notes": {}}}
+        rb = fake("humanoid", {}, tmp, vs, mass_g=1500)
+        rb.data["mounts"] = {"chest": 4}          # the four distance sensors of "four" (fit() checks the mounts too)
+        r.append(check("the variants pass the checks", robots.problems(rb) == [], "; ".join(robots.problems(rb))))
+        how, redo, _ = rb.redo("sonar")
+        r.append(check("a distance sensor redoes Switch on, Power, the moves and the uses, not Zero or Native program control",
+                       how == "some" and {"bringup", "power", "moves", "simcheck", "route", "map", "find"} <= set(redo)
+                       and not {"zero", "calibrate", "language", "handles", "ros2"} & set(redo), redo))
+        st = {x["key"]: x for x in rb.stages("sonar")}
+        r.append(check("...it keeps the rest from stock, marked where from", st["zero"]["status"] == "robot-tested" and st["zero"].get("from") == "stock"))
+        r.append(check("...a stage it redoes starts again, with what it was before", st["power"]["status"] == "not started" and st["power"].get("before") == "robot-tested"))
+        r.append(check("...and its own note wins", st["map"]["status"] == "simulated"))
+        r.append(check("...so it's now at Switch on again", rb.now("sonar")["key"] == "bringup"))
+        r.append(check("a real robot planning with a generic add-on: its part isn't chosen",
+                       rb.summary()["variants"]["sonar"]["part_not_chosen"] and not rb.summary()["variants"]["stock"]["part_not_chosen"]))
+        r.append(check("a compass that needs a new program redoes Native program control", "language" in rb.redo("compass")[1]))
+        r.append(check("a grip redoes Handles things", "handles" in rb.redo("grip")[1]))
+        im0 = {"ports": {}, "channels": [], "power_ma": 0, "mass_g": 0, "blocks": [], "gives": [], "drives": False, "talks_back": False, "new_program": False}
+        r.append(check("a launcher redoes Launches things only, a grip Handles things only, a link Talks to the Control Room alone (proposals 0093, 0095)",
+                       addons.stages_for({**im0, "gives": ["launches"]}) == {"launches"} and addons.stages_for({**im0, "gives": ["grip"]}) == {"handles"}
+                       and addons.stages_for({**im0, "drives": True, "talks_back": True}) == {"talks"}))
+        r.append(check("a power add-on is a big change: every stage", rb.redo("battery")[0] == "all"
+                       and all(x["status"] == "not started" for x in rb.stages("battery"))))
+        r.append(check("over 5% of the robot's weight is a big change (a 190 g LiDAR on 1.5 kg)", rb.redo("lidar")[0] == "all", rb.redo("lidar")[2]))
+        r.append(check("reconfiguring an add-on is a change too (one sensor to four)", rb.redo("four")[0] == "some" and "map" in rb.redo("four")[1]))
+        rb2 = fake("humanoid", {}, tmp, {"stock": {"addons": [], "notes": base},
+                                         "pan": {"from": "stock", "addons": [{"addon": "scanner"}], "notes": {}}},
+                   mass_g=10000, move_channels=[10])
+        a = dict(addons.generic()["scanner"])
+        a["impact"] = {**a["impact"], "channels": [10]}
+        r.append(check("an add-on taking a channel moves use is a big change",
+                       addons.redo([(a, addons.settings(a))], 10000, [10])[0] == "all"))
+        r.append(check("...and one that doesn't isn't", rb2.redo("pan")[0] == "some"))
+
+        def bad(vs_, **top):
+            return robots.problems(fake("humanoid", {}, tmp, vs_, **top))
+        r.append(check("refuses variants without stock", any("stock" in p for p in bad({"one": {"addons": [], "notes": {}}}))))
+        r.append(check("refuses a variant made from one that isn't there", any("isn't one of its variants" in p for p in bad(
+            {"stock": {"notes": {}}, "x": {"from": "nope", "notes": {}}}))))
+        r.append(check("refuses an add-on that doesn't exist", any("no add-on called" in p for p in bad(
+            {"stock": {"notes": {}}, "x": {"from": "stock", "addons": [{"addon": "warp-drive"}], "notes": {}}}))))
+        r.append(check("refuses settings out of range", any("direction_deg" in p for p in bad(
+            {"stock": {"notes": {}}, "x": {"from": "stock", "addons": [{"addon": "distance", "settings": {"sensors": [{"direction_deg": 400}]}}], "notes": {}}}))))
+        three = {"stock": {"notes": {}}, "x": {"from": "stock", "addons": [{"addon": "distance", "settings": {"sensors": [{}, {}, {}]}}], "notes": {}}}
+        rbp = fake("humanoid", {}, tmp, three)
+        rbp.data["controller"] = {"name": "Test board", "ports": {"analog_in": {"count": 2, "way": "in"}, "buzzer": {"way": "out", "built_in": True}}}
+        r.append(check("refuses more ports than its controller has (its robot.json ports, a built-in one counting 0)",
+                       any("3 analog_in ports" in p and "has 2" in p for p in robots.problems(rbp)), "; ".join(robots.problems(rbp))))
+
+        r.append(check("refuses a variant with a joints add-on, naming Decision 0045", any("adds joints" in p and "Decision 0045" in p for p in bad(
+            {"stock": {"notes": {}}, "x": {"from": "stock", "addons": [{"addon": "joints"}], "notes": {}}}))))
+        r.append(check("a stronger add-on is accepted in a variant, and redoes every stage", not bad(
+            {"stock": {"notes": {}}, "x": {"from": "stock", "addons": [{"addon": "stronger"}], "notes": {}}})
+            and fake("humanoid", {}, tmp, {"stock": {"notes": {}}, "x": {"from": "stock", "addons": [{"addon": "stronger"}], "notes": {}}},
+                     mass_g=10000).redo("x")[0] == "all"))
+        rbc = fake("humanoid", {}, tmp, {"stock": {"notes": {}}, "x": {"from": "stock", "addons": [{"addon": "scanner"}], "notes": {}}})
+        rbc.body_channels = lambda: [2]
+        rbc.addons = lambda: {"scanner": {**addons.generic()["scanner"], "impact": {**addons.generic()["scanner"]["impact"], "channels": [2]}}}
+        r.append(check("refuses a variant whose add-on takes a body channel", any("takes channel 2" in p and "body's" in p for p in robots.problems(rbc))))
+
+        sys.path.insert(0, os.path.join(robots.ROOT, "Development"))
+        import make_robot_table as table               # README.md's robot table, from the notes
+        plain = fake("humanoid", {"bringup": {"status": "robot-tested", "date": "2026-11-20"}, "language": {"status": "PC-tested"},
+                                  "handles": {"status": "robot-tested", "date": "2026-11-20"}}, tmp)
+        row, can = table.where(plain), len(plain.counted())
+        r.append(check("README's row: now, and how many of the stages it can do are robot-tested (a greyed one not counted, proposal 0093)",
+                       row.startswith("**Now: stage 2**") and f"1 of the {can} stages it can do robot-tested" in row, row))
+        ps = plain.stages()
+        greyed = [st["key"] for st in ps if st.get("cant")]
+        r.append(check("a variant with no add-ons and no link: Talks to the Control Room, Map, Find, Handles, Launches things and Runs in ROS 2 greyed, each saying what it needs",
+                       greyed == ["talks", "map", "find", "handles", "launches", "ros2"] and can == 12
+                       and next(st for st in ps if st["key"] == "handles")["cant"] == "needs a grip"
+                       and next(st for st in ps if st["key"] == "launches")["cant"] == "needs a launcher", str(greyed)))
+        nowp = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in ("bringup", "language", "power", "zero", "calibrate", "moves", "simcheck")}, tmp)
+        r.append(check("...and a greyed stage is never where it is now: past Matches its simulation, it's at Dance, not Talks to the Control Room",
+                       nowp.now()["key"] == "dance"))
+        ex = fake("car", {"route": {"status": "robot-tested", "date": "2026-11-21"}}, tmp)
+        ex.data["example"] = True
+        r.append(check("...and a demo robot says it's one, and how many stages are marked robot-tested (Decision 0035)",
+                       table.where(ex).startswith("A demo robot") and f"1 of the {len(ex.counted())} stages it can do marked robot-tested" in table.where(ex)))
+
+    # the add-ons
+    g = addons.generic()
+    r.append(check("the generic add-ons are in the format", all(not addons.problems(a) for a in g.values()), f"{len(g)}"))
+    d = g["distance"]
+    two = addons.settings(d, {"sensors": [{"direction_deg": 25}, {"direction_deg": -25}]})
+    r.append(check("one add-on, set up two ways: two sensors weigh and take twice what one does",
+                   addons.impact(d, two)["mass_g"] == 2 * addons.impact(d)["mass_g"] and addons.impact(d, two)["ports"]["analog_in"] == 2))
+    r.append(check("...and its defaults fill in what isn't set (a height setting has none: the mount gives it)", two["sensors"][0]["kind"] == "sonar" and two["sensors"][0]["height_m"] is None))
+    kit = {"id": "kit", "name": "A display with sensors", "type": "other", "part": "x",
+           "settings": {"sensors": {"list": True, "min": 1, "max": 4, "default": [{}, {}], "each": {}}},
+           "impact": {"per": "sensors", "mass_g": 5, "ports": {"analog_in": 1},
+                      "once": {"mass_g": 30, "ports": {"display": 1}}}}
+    im1, im3 = addons.impact(kit, addons.settings(kit, {"sensors": [{}]})), addons.impact(kit, addons.settings(kit, {"sensors": [{}, {}, {}]}))
+    r.append(check("\"once\" is added once, however many items \"per\" counts",
+                   (im1["mass_g"], im1["ports"], im3["mass_g"], im3["ports"])
+                   == (35, {"analog_in": 1, "display": 1}, 45, {"analog_in": 3, "display": 1}) and not addons.problems(kit)))
+
+    # the real robots
+    n = robots.names()
+    r.append(check("every robot has variants, and they pass the checks",
+                   all(not robots.problems(robots.robot(x)) for x in n), f"{len(n)} robots"))
+    r.append(check("every robot's first variant is stock", all("stock" in robots.robot(x).variants() for x in n)))
+    r.append(check("every variant's stages are the 15 shared ones",
+                   all([s["key"] for s in robots.robot(x).stages(v)] == keys for x in n for v in robots.robot(x).variants())))
+    real = [x for x in n if not robots.robot(x).data.get("example")]
+    own = [a for x in real for a in addons.in_folder(os.path.join(robots.robot(x).dir, "Addons")).values()]
+    r.append(check("a real robot's own add-ons are real parts", own and all(a["part"] != "generic" for a in own), f"{len(own)}"))
+    every = [a for x in n for a in robots.robot(x).addons().values()]
+    r.append(check("no add-on anywhere has the type body, and each joints or stronger one is one of those",
+                   not any(a["type"] == "body" for a in every) and robots.robot(testbots.FOLDER).addons()["swivelhips"]["type"] == "joints",
+                   f"{len(every)}"))
+    nova, hum = robots.robot(testbots.FOLDER), robots.robot(testbots.KINDS["humanoid"])
+    tb = (nova.talks_back("stock"), nova.talks_back("gyros-head"), hum.talks_back("stock"), nova.talks_back("current"))
+    r.append(check("Talks back: the test RoboNova's Stock is off (its controller), gyros-head is on (the Bluetooth module), the test humanoid's Stock is on; Current on too (its Bluetooth module)",
+                   (tb[0][0], tb[1][0], tb[2][0], tb[3][0]) == (False, True, True, True) and "Bluetooth" in tb[1][1], str(tb)))
+    r.append(check("Talks back: every robot says why, and the generic link and ESP32 head give it",
+                   all(isinstance(robots.robot(x).talks_back()[1], str) and robots.robot(x).talks_back()[1] for x in n)
+                   and addons.impact(g["link"])["talks_back"] and addons.impact(nova.addons()["esp32-head"])["talks_back"]))
+    pt = {row["kind"]: row for row in nova.port_table("current")}
+    r.append(check("the port table (proposal 0080, D5): Current's uart is full with the Bluetooth module, reached over serial; Stock's is empty",
+                   pt["uart"]["used"] == pt["uart"]["count"] == 1 and "Bluetooth" in pt["uart"]["by"][0] and pt["uart"]["pc"] == "serial"
+                   and {row["kind"]: row["used"] for row in nova.port_table("stock")}["uart"] == 0
+                   and _unlisted().port_table() == [], str(pt.get("uart"))))
+    body16 = [0, 1, 2, 3, 4, 6, 7, 8, 12, 13, 14, 18, 19, 20, 21, 22]
+    r.append(check("the RoboNova's body channels come from its own drawing: the 16 stock servos",
+                   nova.body_channels() == body16, str(nova.body_channels())))
+    r.append(check("a variant's channels: the body's, its add-ons' and its drawing's add-on parts "
+                   "(Current: the grips 9 and 15; gyros-head: the head 10)",
+                   nova.channels("stock") == body16 and nova.channels("current") == sorted(body16 + [9, 15])
+                   and nova.channels("gyros-head") == sorted(body16 + [9, 10, 15])))
+    grip = nova.addons()["hitec-grip"]
+    r.append(check("a channel per item (channels_each): the Hitec grip's left hand on 9, right on 15, both on both",
+                   addons.impact(grip, addons.settings(grip, {"hands": [{"side": "right"}]}))["channels"] == [15]
+                   and sorted(addons.impact(grip, addons.settings(grip, {"hands": [{"side": "left"}, {"side": "right"}]}))["channels"]) == [9, 15]))
+    bad_grip = {**grip, "impact": {**grip["impact"], "channels_each": {"colour": {"red": 9}}}}
+    r.append(check("caught: channels_each naming a setting its items haven't got",
+                   any("channels_each" in p for p in addons.problems(bad_grip))))
+    r.append(check("the channels the moves drive: the body's, and ch 10 while the library still drives it",
+                   nova.moved_channels() == sorted(body16 + [10])))
+    r.append(check("a robot with no drawing has no body channels yet", _unlisted().body_channels() == []))
+    r += _controller()
+    r += _made_from()
+    r += _fit()
+    r += _links()
+    r += _mounts()
+    r += _addon_parts()
+    r += _simulate()
+    r += _same_in_the_browser()
+    print(f"\n{sum(r)} of {len(r)} passed")
+    return 0 if all(r) else 1
+
+
+def _same_in_the_browser():
+    """The Home tab works out each robot's main variant's stages in the browser
+    (Control-Room/js/stages.js): run it in Node on every robot and check it says what robots.py says
+    (Node.js: CLAUDE.md)."""
+    import shutil
+    import subprocess
+    import jsonc
+    node = shutil.which("node")
+    if not node:
+        return [check("js/stages.js agrees with robots.py (skipped: no Node.js)", True)]
+    robots_in = {}
+    for n in robots.names():
+        rb = robots.robot(n)
+        robots_in[n] = {"kind": rb.data.get("kind", ""), "file": rb.file(),   # "cant": what serve.py's /api/greyed gives the Home tab
+                        "cant": {s["key"]: s["cant"] for s in rb.stages() if s.get("cant")},
+                        "want": {"now": (rb.now() or {}).get("n"), "stages": [[s["n"], s["title"], s["status"]] for s in rb.stages()]}}
+    stages_js = os.path.join(robots.ROOT, "Software", "Control-Room", "js", "stages.js")
+    script = ("import(process.argv[1]).then(m => { let s = ''; process.stdin.on('data', c => s += c); process.stdin.on('end', () => {"
+              " const d = JSON.parse(s), out = {};"
+              " for (const [n, rb] of Object.entries(d.robots)) { const st = m.robotStages(d.stages, m.mainNotes(rb.file), rb.kind).map(x => rb.cant[x.key] ? { ...x, cant: rb.cant[x.key] } : x);"
+              "   out[n] = { now: (m.now(st) || {}).n ?? null, stages: st.map(x => [x.n, x.title, x.status]) }; }"
+              " process.stdout.write(JSON.stringify(out)); }); });")
+    data = json.dumps({"stages": jsonc.load(robots.STAGES), "robots": robots_in})
+    url = "file:///" + stages_js.replace(os.sep, "/").lstrip("/")
+    p = subprocess.run([node, "--input-type=module", "-e", script, url], input=data, capture_output=True, text=True)
+    if p.returncode:
+        return [check("js/stages.js runs in Node", False, p.stderr.strip()[-300:])]
+    got = json.loads(p.stdout)
+    bad = [n for n, rb in robots_in.items() if got.get(n) != rb["want"]]
+    return [check(f"js/stages.js agrees with robots.py on every robot's main variant: now, and each stage's title and status ({len(robots_in)})",
+                  not bad, ", ".join(bad))]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,18 @@
+{
+  "about": "Which channel and AD port each part of Spider is on, from its body diagram (body.json: body.wiring); a part whose channel isn't known yet is left out: find it with the probe.",
+  "servos": {
+    "front right hip": 0,
+    "front right knee": 1,
+    "front left hip": 2,
+    "front left knee": 3,
+    "middle right hip": 4,
+    "middle right knee": 5,
+    "middle left hip": 6,
+    "middle left knee": 7,
+    "back right hip": 8,
+    "back right knee": 9,
+    "back left hip": 10,
+    "back left knee": 11
+  },
+  "sensors": {}
+}

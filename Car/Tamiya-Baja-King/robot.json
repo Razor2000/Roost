@@ -1,0 +1,23 @@
+{
+  "name": "Tamiya Baja King",
+  "kind": "car",
+  "summary": "a 1/10 4WD off-road truck (RC), an ESP32 on it designed, not built",
+  "talks_back": false,
+  "about": "A Tamiya 1/10 electric off-road truck (kit 58301, 2002) on the TL-01B chassis: shaft-driven 4WD, an RS-540 motor, steering servo, and a Tamiya TBLE-02S ESC (in place of the kit's mechanical speed controller). Driven by a RadioLink RC4GS V3 transmitter and R6F receiver (2.4 GHz). Plan: Control.md.",
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  "controller": {
+    "name": "ESP32 (designed, not built)",
+    "about": "for now its RadioLink R6F receiver (steering, throttle) and TBLE-02S ESC; the ESP32 on the car is designed, not built (Computer-Control.md)",
+    "channels": [0, 1],
+    "documented": {"channels": "Computer-Control.md: two outputs, steering (GPIO25) and throttle (GPIO26)"},
+    "ports": {
+      "digital_in": {"count": 12, "way": "in"},
+      "analog_in": {"count": 6, "way": "in"},
+      "uart": {"count": 2, "way": "both"},
+      "i2c": {"count": 4, "way": "both"}
+    }
+  },
+  "paths": {"variants": "variants.json", "profile": "baja-king.json", "firmware": "firmware.json", "programs": "Programs"},
+  // Its own code's tests, run as its checks in the Control Room (Software/checks.py, proposal 0099).
+  "tests": ["test_car_driver.py"]
+}

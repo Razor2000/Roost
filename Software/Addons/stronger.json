@@ -1,0 +1,19 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "stronger",
+  "name": "Stronger joints: better servos or motors on the same joints",
+  "type": "stronger",
+  "part": "generic",
+  "settings": {
+    "servos": {
+      "default": 2,
+      "min": 1,
+      "max": 8
+    }
+  },
+  "impact": {
+    "mass_g": 20,
+    "power_ma": 300
+  }
+}

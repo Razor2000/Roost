@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "current": {
+      "Calibration": {
+        "compiled": {
+          "sha256": "14f1dc40b90a97d97a870471e69f62ce451b5fdd4cc552894f0429d2f16ef006",
+          "date": "2026-11-18",
+          "note": ""
+        }
+      },
+      "Power-Test": {
+        "compiled": {
+          "sha256": "bfc3db18b58ff425f0ff7b29228ea8aecae221526819df47863da762d1b1021d",
+          "date": "2026-11-19",
+          "note": ""
+        }
+      }
+    }
+  },
+  "on_robot": null
+}

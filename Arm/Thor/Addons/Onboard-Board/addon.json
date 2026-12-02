@@ -1,0 +1,31 @@
+// One of Arm/Thor's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "onboard-board",
+  "name": "A board on the arm for its sensors",
+  "type": "controller",
+  "part": "ESP32-S3 DevKit, or a Raspberry Pi 4",
+  "fits": {
+    "kinds": [
+      "arm"
+    ]
+  },
+  "settings": {
+    "board": {
+      "default": "esp32",
+      "choices": [
+        "esp32",
+        "pi"
+      ]
+    }
+  },
+  "impact": {
+    "mounts": {"base": 1},
+    "mass_g": 30,
+    "power_ma": 250,
+    "gives": [
+      "onboard"
+    ],
+    "new_program": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "about": "The example quadcopter's flights (proposal 0083, Software/Simulation/physics/flight.py; named in robot.json paths.flights): what a desktop micro quad does in its box (120 x 60 x 60 cm). Each flight is a list of targets the simulated flight controller follows. A target names only what it changes: x_cm (right) and y_cm (forward), in the desk's axes as it took off; height_cm above where it rests on the desk; heading in degrees (+ anticlockwise from where it faced); s the seconds to get there (straight lines), hold_s the seconds it then stays. A flight starts on the desk, facing 0; a height of 0 lands it, its motors stopping after half a second on the desk.",
+  "flights": [
+    {"name": "desk_hop", "about": "Take off to 30 cm, hover 10 s, turn 90 degrees, 20 cm each way, land",
+     "targets": [
+       {"height_cm": 30, "s": 2},
+       {"hold_s": 10},
+       {"heading": 90, "s": 2},
+       {"x_cm": 20, "s": 2}, {"x_cm": -20, "s": 3}, {"x_cm": 0, "s": 2},
+       {"y_cm": 20, "s": 2}, {"y_cm": -20, "s": 3}, {"y_cm": 0, "s": 2},
+       {"height_cm": 0, "s": 3}
+     ]}
+  ]
+}

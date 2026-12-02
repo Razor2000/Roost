@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="624" viewBox="0 0 900 624" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Head pan from spare brackets (estimate)</title>
+<desc>Front view of the RoboNova's chest with the cover and front frame cut away. A new HSR-8498HB hangs shaft up from the spare top body frame (HR1B-0007) by its two front case screws, the way the hip-roll servos hang from the front frame. Its shaft comes up through the frame's front round hole (so the head sits about 10-12 mm further forward, out of this view), and the stock head screws to the horn as before. Sizes from the block model; an estimate.</desc>
+<rect width="900" height="624" fill="#FFFFFF"/>
+<text x="450" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#2C2C2A">Head pan: front view, chest cover and front frame cut away</text>
+<text x="450" y="50" text-anchor="middle" font-size="12" fill="#5F5E5A">Sizes from the block model (3 px per mm): an estimate until measured</text>
+
+<!-- chest cover outline (cut away): x -47.5..47.5 mm, z 63..117 ; y = 592 - 3z -->
+<rect x="237.5" y="241" width="285" height="162" rx="10" fill="none" stroke="#888780" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="245" y="420" font-size="12" fill="#5F5E5A">Chest cover outline (HR1C-0001, cut away)</text>
+
+<!-- shoulder servos (x 13..49 mm, z 90.5..130.5) in their stock mounts -->
+<rect x="419" y="200.5" width="108" height="120" fill="#2C2C2A"/>
+<rect x="233" y="200.5" width="108" height="120" fill="#2C2C2A"/>
+<rect x="414.5" y="193" width="4.5" height="135" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="527" y="193" width="4.5" height="135" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="341" y="193" width="4.5" height="135" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="228.5" y="193" width="4.5" height="135" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="531.5" y="224.5" width="16.5" height="72" rx="3" fill="#444441"/>
+<rect x="212" y="224.5" width="16.5" height="72" rx="3" fill="#444441"/>
+<text x="473" y="268" text-anchor="middle" font-size="12" fill="#FFFFFF">shoulder</text>
+<text x="473" y="284" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 12</text>
+<text x="287" y="268" text-anchor="middle" font-size="12" fill="#FFFFFF">shoulder</text>
+<text x="287" y="284" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 6</text>
+
+<!-- pan servo: x -10..10 mm, z 81..117 : hangs from the frame -->
+<rect x="350" y="241" width="60" height="108" fill="#2C2C2A"/>
+<text x="380" y="292" text-anchor="middle" font-size="12" fill="#FFFFFF">pan</text>
+<text x="380" y="308" text-anchor="middle" font-size="12" fill="#FFFFFF">servo</text>
+<text x="380" y="324" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">ch 10</text>
+<rect x="365" y="349" width="30" height="12" rx="2" fill="#444441"/>
+
+<!-- spare top frame 0007 (z 117..118.5), windows for the shoulder tops -->
+<rect x="260" y="236.5" width="81" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="419" y="236.5" width="81" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="345.5" y="236.5" width="23" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="391.5" y="236.5" width="23" height="4.5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<!-- the two case screws through the frame -->
+<rect x="352" y="231" width="9" height="5.5" rx="1.5" fill="#5F5E5A"/>
+<rect x="399" y="231" width="9" height="5.5" rx="1.5" fill="#5F5E5A"/>
+<line x1="356.5" y1="241" x2="356.5" y2="262" stroke="#888780" stroke-width="1.2" stroke-dasharray="3 2"/>
+<line x1="403.5" y1="241" x2="403.5" y2="262" stroke="#888780" stroke-width="1.2" stroke-dasharray="3 2"/>
+
+<!-- horn above the front round hole (z 117..124) -->
+<rect x="368.5" y="236.5" width="23" height="4.5" fill="#444441"/>
+<rect x="344" y="220" width="72" height="11" rx="3" fill="#444441"/>
+
+<!-- stock head (x -17.5..17.5, z 124..156) -->
+<rect x="327.5" y="124" width="105" height="96" rx="12" fill="#C9A227" stroke="#8A6D12" stroke-width="0.8"/>
+<rect x="345" y="152" width="70" height="26" rx="10" fill="#2C2C2A"/>
+<circle cx="380" cy="165" r="9" fill="#378ADD"/>
+<text x="380" y="206" text-anchor="middle" font-size="12" fill="#2C2C2A">stock head</text>
+
+<!-- turn arrow -->
+<path d="M300 112 A80 20 0 0 0 460 112" fill="none" stroke="#D85A30" stroke-width="2"/>
+<path d="M460 112 l-11 -5 l2 12 z" fill="#D85A30"/>
+<text x="468" y="100" font-size="13" font-weight="600" fill="#D85A30">turns the head</text>
+
+<!-- gap -->
+<line x1="345.5" y1="330" x2="345.5" y2="460" stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3"/>
+<line x1="414.5" y1="330" x2="414.5" y2="460" stroke="#888780" stroke-width="0.6" stroke-dasharray="3 3"/>
+<path d="M345.5 452 L414.5 452" stroke="#2C2C2A" stroke-width="1"/>
+<path d="M345.5 452 l7 -4 v8 z M414.5 452 l-7 -4 v8 z" fill="#2C2C2A"/>
+<text x="380" y="476" text-anchor="middle" font-size="12" fill="#2C2C2A">About 23 mm between the shoulder mounts for a 20 mm servo: measure first</text>
+
+<!-- labels -->
+<g font-size="12" fill="#2C2C2A">
+  <line x1="416" y1="224" x2="600" y2="110" stroke="#888780" stroke-width="0.8"/>
+  <text x="604" y="100">Horn (HSR8498HA2): moved from</text>
+  <text x="604" y="115">the frame onto the servo; the head</text>
+  <text x="604" y="130">screws to it with its 2 screws, as now</text>
+
+  <line x1="500" y1="239" x2="600" y2="190" stroke="#888780" stroke-width="0.8"/>
+  <text x="604" y="180">Spare top frame (HR1B-0007): centre</text>
+  <text x="604" y="195">hole opened out for the horn's hub,</text>
+  <text x="604" y="210">2 holes drilled for the case screws</text>
+
+  <line x1="408" y1="234" x2="600" y2="300" stroke="#888780" stroke-width="0.8"/>
+  <text x="604" y="295">The servo's 2 front case screws hold</text>
+  <text x="604" y="310">it under the frame, as the hip-roll</text>
+  <text x="604" y="325">servos hang on the front frame (p.31)</text>
+
+  <line x1="350" y1="300" x2="175" y2="150" stroke="#888780" stroke-width="0.8"/>
+  <text x="18" y="125">New HSR-8498HB, shaft up,</text>
+  <text x="18" y="140">long side front to back, shaft</text>
+  <text x="18" y="155">at the back end (clears the board)</text>
+</g>
+
+<!-- key -->
+<g class="diagram-key" font-size="12" fill="#2C2C2A">
+  <rect x="40" y="520" width="16" height="12" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/><text x="62" y="531">Robot's own bracket or head</text>
+  <rect x="250" y="520" width="16" height="12" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/><text x="272" y="531">Spare part (drilled)</text>
+  <rect x="430" y="520" width="16" height="12" fill="#2C2C2A"/><text x="452" y="531">Servo</text>
+  <rect x="520" y="520" width="16" height="12" fill="#444441"/><text x="542" y="531">Horn / idler</text>
+  <path d="M40 549 h24" stroke="#D85A30" stroke-width="2"/><path d="M64 549 l-7 -4 l0 8 z" fill="#D85A30"/><text x="72" y="554">The new joint's movement</text>
+  <rect x="250" y="543" width="16" height="12" rx="3" fill="none" stroke="#888780" stroke-dasharray="4 3"/><text x="272" y="554">Cut away to show inside</text>
+  <line x1="436" y1="543" x2="436" y2="555" stroke="#888780" stroke-width="1.2" stroke-dasharray="3 2"/><text x="446" y="554">A screw</text>
+  <circle cx="528" cy="549" r="5" fill="#378ADD"/><text x="542" y="554">The head's front</text>
+</g>
+<text x="450" y="590" text-anchor="middle" font-size="12" fill="#5F5E5A">Not built yet: a drawing of the design in this folder's README, not a photo of a fit.</text>
+</svg>

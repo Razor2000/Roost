@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="620" viewBox="0 0 680 620" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>HC-05 Bluetooth module on ERX/ETX (estimate)</title>
+<desc>An HC-05 on a ZS-040 board wired to the MR-C3024's serial header. Red VCC to 5V, black GND to GND, yellow from the HC-05's TXD straight to ERX. Blue from ETX goes through R1 (1k) to the HC-05's RXD, with R2 (2k2) from RXD's side to ground, cutting 5 V to about 3.4 V. The two resistors sit under clear heat-shrink. STATE and EN stay empty. A drawing of a likely build, not to scale.</desc>
+<rect width="680" height="620" fill="#FFFFFF"/>
+<text x="340" y="34" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2A">Wireless link: HC-05 on the serial header</text>
+<!-- HC-05 board -->
+<rect x="90" y="88" width="122" height="242" rx="6" fill="#1F5FA8"/>
+<rect x="102" y="100" width="56" height="218" rx="3" fill="#14467F"/>
+<path d="M110 108 L150 108 L150 116 L110 116 L110 124 L150 124" fill="none" stroke="#D4A90A" stroke-width="2"/>
+<text x="130" y="215" text-anchor="middle" font-size="12" fill="#FFFFFF" transform="rotate(-90 130 215)">HC-05</text>
+<text x="196" y="114" text-anchor="end" font-size="11" fill="#FFFFFF">STATE</text>
+<text x="196" y="154" text-anchor="end" font-size="11" fill="#FFFFFF">RXD</text>
+<text x="196" y="194" text-anchor="end" font-size="11" fill="#FFFFFF">TXD</text>
+<text x="196" y="234" text-anchor="end" font-size="11" fill="#FFFFFF">GND</text>
+<text x="196" y="274" text-anchor="end" font-size="11" fill="#FFFFFF">VCC</text>
+<text x="196" y="314" text-anchor="end" font-size="11" fill="#FFFFFF">EN</text>
+<!-- heat-shrink over the divider -->
+<rect x="398" y="124" width="122" height="84" rx="12" fill="none" stroke="#888780" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="459" y="114" text-anchor="middle" font-size="12" fill="#5F5E5A">Clear heat-shrink over the divider</text>
+<!-- red: VCC to 5V -->
+<path d="M204 270 L565 270" fill="none" stroke="#E24B4A" stroke-width="4" stroke-linecap="round"/>
+<text x="440" y="288" text-anchor="middle" font-size="12" fill="#5F5E5A">5 V supply</text>
+<!-- black: GND to GND, crossing under yellow -->
+<path d="M204 230 L270 230 L310 190 L565 190" fill="none" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- yellow: TXD to ERX, passing over black -->
+<path d="M204 190 L270 190 L310 230 L565 230" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M204 190 L270 190 L310 230 L565 230" fill="none" stroke="#D4A90A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="440" y="248" text-anchor="middle" font-size="12" fill="#5F5E5A">HC-05 → robot</text>
+<!-- blue: ETX through R1 to RXD -->
+<path d="M565 150 L500 150" fill="none" stroke="#378ADD" stroke-width="4" stroke-linecap="round"/>
+<line x1="500" y1="150" x2="420" y2="150" stroke="#888780" stroke-width="1.5"/>
+<path d="M420 150 L204 150" fill="none" stroke="#378ADD" stroke-width="4" stroke-linecap="round"/>
+<text x="300" y="142" text-anchor="middle" font-size="12" fill="#5F5E5A">robot → HC-05, about 3.4 V</text>
+<rect x="450" y="142" width="40" height="16" rx="7" fill="#E8D3A8" stroke="#BA7517" stroke-width="0.5"/>
+<rect x="457" y="142" width="4" height="16" fill="#7A4A1F"/><rect x="465" y="142" width="4" height="16" fill="#2C2C2A"/><rect x="473" y="142" width="4" height="16" fill="#D63A2F"/><rect x="483" y="142" width="3" height="16" fill="#BA7517"/>
+<text x="470" y="136" text-anchor="middle" font-size="12" fill="#5F5E5A">R1 1k</text>
+<!-- R2 from the junction down to ground -->
+<line x1="420" y1="150" x2="420" y2="190" stroke="#888780" stroke-width="1.5"/>
+<rect x="412" y="156" width="16" height="28" rx="7" fill="#E8D3A8" stroke="#BA7517" stroke-width="0.5"/>
+<rect x="412" y="161" width="16" height="3" fill="#D63A2F"/><rect x="412" y="167" width="16" height="3" fill="#D63A2F"/><rect x="412" y="173" width="16" height="3" fill="#D63A2F"/><rect x="412" y="179" width="16" height="2" fill="#BA7517"/>
+<text x="404" y="176" text-anchor="end" font-size="12" fill="#5F5E5A">R2 2k2</text>
+<circle cx="420" cy="150" r="4" fill="#B4B2A9"/>
+<circle cx="420" cy="190" r="4" fill="#B4B2A9"/>
+<!-- HC-05 pins -->
+<circle cx="204" cy="110" r="4" fill="#5F5E5A"/>
+<circle cx="204" cy="150" r="4" fill="#B4B2A9"/>
+<circle cx="204" cy="190" r="4" fill="#B4B2A9"/>
+<circle cx="204" cy="230" r="4" fill="#B4B2A9"/>
+<circle cx="204" cy="270" r="4" fill="#B4B2A9"/>
+<circle cx="204" cy="310" r="4" fill="#5F5E5A"/>
+<!-- controller header -->
+<rect x="540" y="130" width="50" height="160" rx="4" fill="#2C2C2A"/>
+<circle cx="565" cy="150" r="4" fill="#B4B2A9"/>
+<circle cx="565" cy="190" r="4" fill="#B4B2A9"/>
+<circle cx="565" cy="230" r="4" fill="#B4B2A9"/>
+<circle cx="565" cy="270" r="4" fill="#B4B2A9"/>
+<text x="600" y="154" font-size="12" fill="#2C2C2A">ETX</text>
+<text x="600" y="194" font-size="12" fill="#2C2C2A">GND</text>
+<text x="600" y="234" font-size="12" fill="#2C2C2A">ERX</text>
+<text x="600" y="274" font-size="12" fill="#2C2C2A">5V</text>
+<text x="150" y="356" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">HC-05 on a ZS-040 board</text>
+<text x="150" y="374" text-anchor="middle" font-size="12" fill="#5F5E5A">STATE and EN stay empty</text>
+<text x="570" y="318" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">MR-C3024 serial header</text>
+<text x="570" y="336" text-anchor="middle" font-size="12" fill="#5F5E5A">top left of the board</text>
+<text x="20" y="408" font-size="12" fill="#2C2C2A">Measure first, robot on: 5V to GND should read about 5 V, and ETX to GND about 5 V.</text>
+<text x="20" y="426" font-size="12" fill="#2C2C2A">Pin order drawn for clarity: go by the labels on both boards. Unplug the old module's lead first.</text>
+<text x="20" y="440" font-size="11" fill="#5F5E5A">* 5-band (1% metal film) kits: 1k is brown, black, black, brown, brown; 2k2 is red, red, black, brown, brown.</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="446" x2="660" y2="446" stroke="#ccc"/>
+  <text x="20" y="466" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 486)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#E24B4A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">red wire: 5 V supply</text></g>
+  <g transform="translate(340 486)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">black wire: ground</text></g>
+  <g transform="translate(20 508)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#D4A90A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">yellow wire: HC-05 TXD to controller ERX</text></g>
+  <g transform="translate(340 508)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#378ADD" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">blue wire: controller ETX to HC-05 RXD</text></g>
+  <g transform="translate(20 530)"><rect x="2" y="-11" width="24" height="14" rx="6" fill="#E8D3A8" stroke="#BA7517" stroke-width="0.5"/><rect x="7" y="-11" width="3" height="14" fill="#7A4A1F"/><rect x="12" y="-11" width="3" height="14" fill="#2C2C2A"/><rect x="17" y="-11" width="3" height="14" fill="#D63A2F"/><text x="36" y="0" fill="#444">1k resistor (brown, black, red, gold)*</text></g>
+  <g transform="translate(340 530)"><rect x="2" y="-11" width="24" height="14" rx="6" fill="#E8D3A8" stroke="#BA7517" stroke-width="0.5"/><rect x="7" y="-11" width="3" height="14" fill="#D63A2F"/><rect x="12" y="-11" width="3" height="14" fill="#D63A2F"/><rect x="17" y="-11" width="3" height="14" fill="#D63A2F"/><text x="36" y="0" fill="#444">2k2 resistor (red, red, red, gold)*</text></g>
+  <g transform="translate(20 552)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#B4B2A9"/><text x="36" y="0" fill="#444">a pin: a light pin is used</text></g>
+  <g transform="translate(340 552)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#5F5E5A"/><text x="36" y="0" fill="#444">a pin: a dark pin is empty</text></g>
+  <g transform="translate(20 574)"><circle cx="14" cy="-4" r="4" fill="#B4B2A9"/><text x="36" y="0" fill="#444">a soldered joint</text></g>
+  <g transform="translate(340 574)"><rect x="2" y="-12" width="24" height="16" rx="6" fill="none" stroke="#888780" stroke-dasharray="6 4"/><text x="36" y="0" fill="#444">clear heat-shrink over the joints</text></g>
+  <g transform="translate(20 596)"><line x1="0" y1="2" x2="28" y2="-10" stroke="#2C2C2A" stroke-width="4"/><line x1="0" y1="-10" x2="28" y2="2" stroke="#FFFFFF" stroke-width="9"/><line x1="0" y1="-10" x2="28" y2="2" stroke="#D4A90A" stroke-width="4"/><text x="36" y="0" fill="#444">one wire passing over another: not joined</text></g>
+  <g transform="translate(340 596)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#888780" stroke-width="1.5"/><text x="36" y="0" fill="#444">thin grey: a resistor's leg</text></g>
+</g>
+</svg>

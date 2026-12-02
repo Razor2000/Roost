@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 572" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <rect width="900" height="572" fill="#ffffff"/>
+  <text x="450" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">Permanent on-robot meter: 0.28" volt/amp display in the robot lead</text>
+  <text x="450" y="52" text-anchor="middle" fill="#555">Measures current on the NEGATIVE wire (low side). 48 × 29 × 22 mm, runs on 4.5–30 V, under 20 mA.</text>
+
+  <!-- input XT30 -->
+  <rect x="25" y="100" width="95" height="150" rx="10" fill="#9fc5e8" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="72" y="92" text-anchor="middle" font-weight="bold">XT30 M</text>
+  <text x="72" y="170" text-anchor="middle" font-size="12">from pack</text>
+  <text x="72" y="186" text-anchor="middle" font-size="12">or bench</text>
+
+  <!-- + rail -->
+  <line x1="120" y1="125" x2="760" y2="125" stroke="#d32f2f" stroke-width="5"/>
+  <rect x="160" y="108" width="90" height="34" rx="6" fill="#ffe0b2" stroke="#e65100" stroke-width="2"/>
+  <text x="205" y="130" text-anchor="middle" font-size="13" font-weight="bold">10 A fuse</text>
+  <text x="520" y="115" text-anchor="middle" font-size="12" fill="#d32f2f">+ goes straight through to the robot</text>
+
+  <!-- − from source to meter thick black -->
+  <line x1="120" y1="225" x2="330" y2="225" stroke="#222" stroke-width="5"/>
+  <text x="225" y="245" text-anchor="middle" font-size="12">source −</text>
+
+  <!-- meter -->
+  <rect x="330" y="170" width="230" height="120" rx="10" fill="#263238" stroke="#000" stroke-width="2"/>
+  <rect x="350" y="185" width="190" height="34" rx="4" fill="#3a0d0d"/>
+  <text x="445" y="209" text-anchor="middle" font-family="Courier New, monospace" font-size="20" fill="#ff5252" font-weight="bold">6.71 V</text>
+  <rect x="350" y="225" width="190" height="34" rx="4" fill="#0d1f3a"/>
+  <text x="445" y="249" text-anchor="middle" font-family="Courier New, monospace" font-size="20" fill="#64b5f6" font-weight="bold">1.42 A</text>
+  <text x="445" y="282" text-anchor="middle" font-size="11" fill="#cfd8dc">0–100 V / 0–10 A dual meter</text>
+
+  <!-- thick wires -->
+  <line x1="330" y1="225" x2="340" y2="225" stroke="#222" stroke-width="7"/>
+  <text x="300" y="300" text-anchor="middle" font-size="12" font-weight="bold">THICK black</text>
+  <text x="300" y="315" text-anchor="middle" font-size="12">= source −</text>
+  <line x1="560" y1="250" x2="760" y2="250" stroke="#222" stroke-width="5"/>
+  <line x1="560" y1="250" x2="575" y2="250" stroke="#d32f2f" stroke-width="7"/>
+  <text x="650" y="300" text-anchor="middle" font-size="12" font-weight="bold">THICK red</text>
+  <text x="650" y="315" text-anchor="middle" font-size="12">= robot's − wire</text>
+
+  <!-- thin wires -->
+  <line x1="400" y1="125" x2="400" y2="170" stroke="#d32f2f" stroke-width="2.5"/>
+  <line x1="470" y1="125" x2="470" y2="170" stroke="#f9a825" stroke-width="2.5"/>
+  <text x="392" y="160" text-anchor="end" font-size="12">thin RED (meter power) → +</text>
+  <text x="478" y="160" font-size="12">thin YELLOW (volts sense) → +</text>
+  <text x="445" y="345" text-anchor="middle" font-size="12">thin BLACK: leave unconnected (it's joined to the thick black inside) or tie to source −</text>
+
+  <!-- robot -->
+  <rect x="760" y="100" width="120" height="170" rx="8" fill="#eeeeee" stroke="#555" stroke-width="2"/>
+  <text x="820" y="92" text-anchor="middle" font-weight="bold">Robot plug</text>
+  <text x="820" y="130" text-anchor="middle" font-size="12">+</text>
+  <text x="820" y="255" text-anchor="middle" font-size="12">−</text>
+  <text x="820" y="185" text-anchor="middle" font-size="12">capacitor across</text>
+  <text x="820" y="201" text-anchor="middle" font-size="12">+ and − here</text>
+
+  <rect x="20" y="360" width="860" height="50" rx="8" fill="#fff4f4" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="35" y="381" fill="#b00020" font-weight="bold">Never put the thick wires in the + line, and never swap them: the meter will be damaged.</text>
+  <text x="35" y="400" fill="#333">Wire colours vary between sellers: follow the diagram that comes with yours if it differs.</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="426" x2="880" y2="426" stroke="#ccc"/>
+  <text x="20" y="446" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 466)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#d32f2f" stroke-width="5" stroke-linecap="round"/><text x="36" y="0" fill="#444">red wire: + (but the meter's THICK red is the robot's −)</text></g>
+  <g transform="translate(450 466)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#222" stroke-width="5" stroke-linecap="round"/><text x="36" y="0" fill="#444">thick black: source −, into the meter</text></g>
+  <g transform="translate(20 488)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#d32f2f" stroke-width="2.5" stroke-linecap="round"/><text x="36" y="0" fill="#444">thin red: the meter's power</text></g>
+  <g transform="translate(450 488)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#f9a825" stroke-width="2.5" stroke-linecap="round"/><text x="36" y="0" fill="#444">thin yellow: the meter's volts sense</text></g>
+  <g transform="translate(20 510)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#9fc5e8" stroke="#3b6fd6"/><text x="36" y="0" fill="#444">blue: an XT30 MALE (takes power)</text></g>
+  <g transform="translate(450 510)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#ffe0b2" stroke="#e65100"/><text x="36" y="0" fill="#444">the fuse, in the + wire</text></g>
+  <g transform="translate(20 532)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#263238" stroke="#000"/><text x="36" y="0" fill="#444">the meter (red window volts, blue amps)</text></g>
+  <g transform="translate(450 532)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#eeeeee" stroke="#555"/><text x="36" y="0" fill="#444">the robot's end</text></g>
+  <g transform="translate(20 554)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#fff4f4" stroke="#c0392b"/><text x="36" y="0" fill="#444">red box: a warning</text></g>
+</g>
+</svg>

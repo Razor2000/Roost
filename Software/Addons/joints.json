@@ -1,0 +1,22 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "joints",
+  "name": "More joints (a body change: a new robot, Decision 0045)",
+  "type": "joints",
+  "part": "generic",
+  "settings": {
+    "servos": {
+      "default": 2,
+      "min": 1,
+      "max": 8
+    }
+  },
+  "impact": {
+    "mass_g": 110,
+    "power_ma": 600,
+    "ports": {
+      "servo": 2
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "about": "The RoboNova's filming sessions: its pre-map stages (3, 4 and 5, Mission/README.md, \"The stages\"), the checks that get the robot working before any mapping, each with its program and what every step should show. The camera page (Software/Control-Room/Robot-Camera/camera.html) lets you pick one, records it and breaks the video down into its steps. Its timeline (when each step starts and when the robot moves) is worked out from the program itself by Software/Filming/make_sessions.py, into sessions-built.json: edit this file or the programs, then run Software/roboBasic/regenerate_all.py. Step numbers are the ones the program announces (STEP n); \"a-b\" covers a range. Guide: Checks.md.",
+  "sessions": [
+    {
+      "id": "battery-check",
+      "stage": "3",
+      "title": "Battery check",
+      "program": "Power-Test",
+      "start": "power_test_start",
+      "guide": "Mission/Power-Test.md",
+      "film": "A fixed camera with the watt meter close up and the robot in shot. Bench supply through the watt meter; read and reset the meter in each pause.",
+      "steps": {
+        "1": "Crouched, held 10 s",
+        "2": "Stands up, held 10 s",
+        "3-5": "Sits down and stands up",
+        "6": "Bows forward, stands back up",
+        "7": "Rolls its shoulders forward",
+        "8": "Rolls its shoulders back",
+        "9": "Arms up, then down",
+        "10": "Gets up from face down (lay it face down in the pause)",
+        "11": "Gets up from its back (lay it on its back in the pause)",
+        "12": "Back to the crouch, every servo off"
+      }
+    },
+    {
+      "id": "zero-point-check",
+      "stage": "4",
+      "title": "Zero-point check",
+      "program": "Zero-Check",
+      "start": "zero_check_start",
+      "guide": "Mission/Checks.md",
+      "film": "A fixed camera at robot height, about 1 m away, grid paper behind if you have it. For the side view, turn the robot, not the camera.",
+      "steps": {
+        "1": "Standard pose, front view: feet flat, legs about 8 mm apart, left matching right",
+        "2": "Standard pose, side view: upright, not leaning (turn it side-on in the pause)",
+        "3": "Every servo at 100, front view: arms straight out and level (hold it from behind)",
+        "4": "Back to the standard pose",
+        "5": "Back to the crouch, every servo off"
+      }
+    },
+    {
+      "id": "simple-calibration",
+      "stage": "5",
+      "title": "Simple calibration",
+      "program": "Calibration-Simple",
+      "start": "simple_cal_start",
+      "guide": "Mission/Checks.md",
+      "film": "A fixed camera high up, looking down at the lane and the taped cross, the robot in shot throughout. On the battery: the bench leads would tug it.",
+      "steps": {
+        "1": "Standard pose, held",
+        "2": "Every servo at 100 (hold it from behind)",
+        "3": "Back to the standard pose",
+        "4-6": "Walks forward (heels on the start line)",
+        "7-9": "Turns left (on the taped cross)",
+        "10-12": "Turns right (back on the cross)",
+        "13": "Back to the crouch, every servo off"
+      }
+    },
+    {
+      "id": "advanced-calibration",
+      "stage": "5",
+      "title": "Advanced calibration",
+      "program": "Calibration",
+      "start": "calibration_start",
+      "guide": "Mission/Calibration.md",
+      "film": "The full calibration: side, front and overhead views (the camera moves in the pauses), about 25 minutes. On the battery.",
+      "steps": {
+        "1": "Standard pose, side view",
+        "2": "Every servo at 100 (hold it from behind)",
+        "3": "Back to standard",
+        "4": "Each arm servo +20 and back, front view",
+        "5": "Each leg servo +20 and back (lift it by the chest)",
+        "6": "Arms up",
+        "7": "Sitting",
+        "8": "Standard",
+        "9-18": "Walks forward (overhead)",
+        "19-28": "Walks back",
+        "29-33": "Side-steps left",
+        "34-38": "Side-steps right",
+        "39-48": "Turns left (on the cross)",
+        "49-58": "Turns right",
+        "59": "Bow at SPEED 3",
+        "60": "Bow at SPEED 8",
+        "61": "Bow at SPEED 15",
+        "62": "Arms forward, 30 s of touch readings (press each hand back)",
+        "63": "40 s of distance readings (a board at 20-100 cm)"
+      }
+    }
+  ]
+}

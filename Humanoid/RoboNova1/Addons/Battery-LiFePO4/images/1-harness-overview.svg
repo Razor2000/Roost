@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 528" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <rect width="900" height="528" fill="#ffffff"/>
+  <text x="450" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">Bench and battery harness: one plug standard (XT30)</text>
+  <text x="450" y="52" text-anchor="middle" fill="#555">Power SOURCES end in an XT30 FEMALE; everything that TAKES power has an XT30 MALE</text>
+
+  <!-- sources -->
+  <rect x="20" y="85" width="170" height="70" rx="8" fill="#e8f0fe" stroke="#3b6fd6" stroke-width="2"/>
+  <text x="105" y="113" text-anchor="middle" font-weight="bold">Bench PSU</text>
+  <text x="105" y="133" text-anchor="middle" fill="#444">7.0 V, max current</text>
+  <rect x="20" y="245" width="170" height="70" rx="8" fill="#e6f4ea" stroke="#2e8b57" stroke-width="2"/>
+  <text x="105" y="273" text-anchor="middle" font-weight="bold">2S LiFePO4 pack</text>
+  <text x="105" y="293" text-anchor="middle" fill="#444">6.0 – 7.3 V</text>
+
+  <!-- bench lead -->
+  <rect x="215" y="98" width="120" height="44" rx="6" fill="#fff8e1" stroke="#b8860b" stroke-width="2"/>
+  <text x="275" y="117" text-anchor="middle" font-weight="bold">Bench lead</text>
+  <text x="275" y="134" text-anchor="middle" font-size="12" fill="#444">banana → XT30 F</text>
+  <line x1="190" y1="120" x2="215" y2="120" stroke="#333" stroke-width="3"/>
+
+  <!-- XT30 female labels -->
+  <rect x="345" y="105" width="44" height="30" rx="4" fill="#f2c94c" stroke="#8a6d00" stroke-width="2"/>
+  <text x="367" y="125" text-anchor="middle" font-size="12" font-weight="bold">F</text>
+  <line x1="335" y1="120" x2="345" y2="120" stroke="#333" stroke-width="3"/>
+  <rect x="345" y="265" width="44" height="30" rx="4" fill="#f2c94c" stroke="#8a6d00" stroke-width="2"/>
+  <text x="367" y="285" text-anchor="middle" font-size="12" font-weight="bold">F</text>
+  <line x1="190" y1="280" x2="345" y2="280" stroke="#333" stroke-width="3"/>
+
+  <!-- either/or join -->
+  <path d="M389 120 C 430 120, 430 200, 455 200" fill="none" stroke="#333" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M389 280 C 430 280, 430 200, 455 200" fill="none" stroke="#333" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="275" y="196" text-anchor="middle" font-size="13" fill="#b00020" font-weight="bold">Use ONE source</text>
+  <text x="275" y="214" text-anchor="middle" font-size="13" fill="#b00020" font-weight="bold">at a time</text>
+
+  <!-- watt meter -->
+  <rect x="465" y="160" width="160" height="80" rx="8" fill="#f3e8fd" stroke="#7b3fbf" stroke-width="2"/>
+  <text x="545" y="190" text-anchor="middle" font-weight="bold">Watt meter</text>
+  <text x="545" y="208" text-anchor="middle" font-size="12" fill="#444">GT Power 180A</text>
+  <text x="545" y="226" text-anchor="middle" font-size="12" fill="#444">in: XT30 M · out: XT30 F</text>
+  <line x1="455" y1="200" x2="465" y2="200" stroke="#333" stroke-width="3"/>
+  <text x="545" y="258" text-anchor="middle" font-size="12" fill="#7b3fbf">optional: leave out for normal use</text>
+
+  <!-- robot lead -->
+  <rect x="650" y="160" width="130" height="80" rx="8" fill="#fde8e8" stroke="#c0392b" stroke-width="2"/>
+  <text x="715" y="188" text-anchor="middle" font-weight="bold">Robot lead</text>
+  <text x="715" y="206" text-anchor="middle" font-size="12" fill="#444">XT30 M · fuse ·</text>
+  <text x="715" y="222" text-anchor="middle" font-size="12" fill="#444">capacitor · robot plug</text>
+  <line x1="625" y1="200" x2="650" y2="200" stroke="#333" stroke-width="3"/>
+
+  <!-- robot -->
+  <rect x="805" y="165" width="80" height="70" rx="8" fill="#eeeeee" stroke="#555" stroke-width="2"/>
+  <text x="845" y="196" text-anchor="middle" font-weight="bold">RoboNova</text>
+  <text x="845" y="216" text-anchor="middle" font-size="12" fill="#444">battery</text>
+  <text x="845" y="230" text-anchor="middle" font-size="12" fill="#444">socket</text>
+  <line x1="780" y1="200" x2="805" y2="200" stroke="#333" stroke-width="3"/>
+
+  <!-- notes -->
+  <rect x="20" y="345" width="860" height="60" rx="8" fill="#fff4f4" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="35" y="370" fill="#b00020" font-weight="bold">Never connect the bench supply and the battery at the same time.</text>
+  <text x="35" y="392" fill="#333">Leave the robot's DC charging jack empty. Set the supply's voltage BEFORE connecting. Check polarity at every plug.</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="426" x2="880" y2="426" stroke="#ccc"/>
+  <text x="20" y="446" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 466)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#333" stroke-width="3" stroke-linecap="round"/><text x="36" y="0" fill="#444">a lead (+ and − together)</text></g>
+  <g transform="translate(450 466)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4"/><text x="36" y="0" fill="#444">one or the other, never both</text></g>
+  <g transform="translate(20 488)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#f2c94c" stroke="#8a6d00"/><text x="14" y="0" text-anchor="middle" font-size="11" font-weight="bold">F</text><text x="36" y="0" fill="#444">an XT30 FEMALE: the end that gives power</text></g>
+  <g transform="translate(450 488)"><rect x="2" y="-12" width="24" height="16" rx="6" fill="#fff" stroke="#555"/><text x="36" y="0" fill="#444">each box is named on it</text></g>
+  <g transform="translate(20 510)"><rect x="2" y="-12" width="24" height="16" rx="4" fill="#fff4f4" stroke="#c0392b"/><text x="36" y="0" fill="#444">red box: a warning</text></g>
+</g>
+</svg>

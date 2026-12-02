@@ -1,0 +1,26 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "controller",
+  "name": "An on-board computer (an ESP32 or a Raspberry Pi) for its sensors",
+  "type": "controller",
+  "part": "generic",
+  "settings": {
+    "board": {
+      "default": "esp32",
+      "choices": [
+        "esp32",
+        "pi"
+      ]
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"back": 1}, "car": {"deck": 1}, "arm": {"base": 1}, "hexapod": {"inside": 1}, "quadcopter": {"stack": 1}},
+    "mass_g": 40,
+    "power_ma": 250,
+    "gives": [
+      "onboard"
+    ],
+    "new_program": true
+  }
+}

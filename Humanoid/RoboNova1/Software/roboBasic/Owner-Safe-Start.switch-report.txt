@@ -1,0 +1,8 @@
+Replaced 1 routines with library calls (0 sub-step labels removed); kept 6 as written:
+   kept grab                 (= mv_grab): has program logic in standard_pose: IF Fallen = 1 THEN RETURN
+   kept jump                 (= mv_jump): has program logic in standard_pose: IF Fallen = 1 THEN RETURN
+   kept kungfu_routine       (= mv_kungfu_routine): has program logic in standard_pose: IF Fallen = 1 THEN RETURN
+   kept pushup               (= mv_pushup): has program logic in standard_pose: IF Fallen = 1 THEN RETURN
+   kept smash                (= mv_smash): has program logic in standard_pose: IF Fallen = 1 THEN RETURN
+   kept wave                 (= mv_wave): has program logic in standard_pose: IF Fallen = 1 THEN RETURN
+Library moves used: begin_pushup

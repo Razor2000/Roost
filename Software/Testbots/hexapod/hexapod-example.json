@@ -1,0 +1,23 @@
+{
+  "name": "Example hexapod (spider)",
+  "kind": "hexapod",
+  "about": "An EXAMPLE profile for a small six-legged robot about 24 cm across, to show the software isn't tied to a humanoid. Numbers are typical guesses: measure yours (the Control Room's Probe tab helps). It turns on the spot and crab-walks sideways, so the explorer may use both.",
+  "radius_m": 0.12,
+  "height_m": 0.12,
+  "step_m": 0.04,
+  "sensor_height_m": 0.10,
+  "commands": {"scan": "R", "stop": "X", "header": "?"},
+  "moves": {
+    "walk_forward":  {"physics": "forward_walk", "role": "forward",  "code": "W", "dx": 0.06,  "sx": 0.006, "sth": 1.5, "time_s": 1.2},
+    "walk_back":     {"physics": "backward_walk", "role": "backward", "code": "S", "dx": -0.05, "sx": 0.006, "sth": 1.5, "time_s": 1.2},
+    "rotate_left":   {"physics": "left_turn", "role": "turn",     "code": "A", "dth": 20,  "sx": 0.004, "sth": 2.0, "time_s": 1.0},
+    "rotate_right":  {"physics": "right_turn", "role": "turn",     "code": "D", "dth": -20, "sx": 0.004, "sth": 2.0, "time_s": 1.0},
+    "crab_left":     {"role": "strafe",   "code": "Q", "dy": 0.05,  "sx": 0.006, "sth": 1.5, "time_s": 1.2},
+    "crab_right":    {"role": "strafe",   "code": "E", "dy": -0.05, "sx": 0.006, "sth": 1.5, "time_s": 1.2},
+    "stand":         {"physics": "standard_pose", "role": "rest",     "code": "P", "time_s": 0.5}
+  },
+  "variants": {
+    "default": {"description": "Six legs: steady, little slip", "walk_spread": 0.05, "turn_spread": 0.08, "sag": 0.05, "curve_deg": 0.5}
+  },
+  "default_variant": "default"
+}

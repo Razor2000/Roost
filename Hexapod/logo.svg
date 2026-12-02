@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Roost: hexapods</title>
+  <rect width="64" height="64" rx="14" fill="#101418"/>
+  <path d="M6 54 Q32 50 58 55" stroke="#8a6a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g stroke="#d6a01e" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 29 L12 20 L6 48"/><path d="M23 33 L15 29 L12 49"/><path d="M26 36 L21 36 L19 50"/>
+    <path d="M42 29 L52 20 L58 48"/><path d="M41 33 L49 29 L52 49"/><path d="M38 36 L43 36 L45 50"/>
+  </g>
+  <ellipse cx="32" cy="30" rx="13" ry="9" fill="#d6a01e"/>
+  <rect x="24" y="26" width="16" height="6" rx="2" fill="#2c343d"/>
+  <circle cx="28.5" cy="29" r="1.8" fill="#4fb3ff"/><circle cx="35.5" cy="29" r="1.8" fill="#4fb3ff"/>
+</svg>

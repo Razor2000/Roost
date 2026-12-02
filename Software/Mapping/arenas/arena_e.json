@@ -1,0 +1,25 @@
+// An arena: the space a robot maps, for the simulator and the Control Room's Map tab.
+// This file may carry // comments (Software/jsonc.py, Decision 0029). Every length is in metres,
+// measured from the inside bottom-left corner of the walls (x to the right, y up the drawing).
+{
+  "name": "E: 1.5 x 1.5 m, three boxes",
+  "about": "Mission/Obstacle-Course.md element E. Metres; origin at the inside bottom-left corner. 400 mm door at the bottom left. The robot starts outside the door, facing in.",
+
+  // Each wall is a line [x1, y1, x2, y2]. The bottom wall starts at x = 0.40, leaving the 400 mm door.
+  "walls": [[0.40, 0.0, 1.50, 0.0], [1.50, 0.0, 1.50, 1.50], [1.50, 1.50, 0.0, 1.50], [0.0, 1.50, 0.0, 0.0]],
+
+  // Each box is [x, y, width, depth]: its bottom-left corner and its size.
+  "boxes": [[0.60, 0.70, 0.20, 0.15], [1.05, 0.30, 0.15, 0.25], [0.25, 1.05, 0.15, 0.15]],
+
+  // Where the robot starts: [x, y, heading in degrees]. 90 = facing up the drawing, in through the door.
+  "start": [0.20, -0.25, 90],
+
+  // The inside of the walls, [x1, y1, x2, y2]: what "covered" is measured against.
+  "interior": [0.0, 0.0, 1.50, 1.50],
+
+  // The map's own edges: bigger than the arena, so the start outside the door is on it.
+  "map_bounds": [-0.40, -0.55, 1.90, 1.90],
+
+  // Where the explorer looks for unexplored space (frontiers): only inside the walls.
+  "explore_bounds": [0.0, 0.0, 1.50, 1.50]
+}

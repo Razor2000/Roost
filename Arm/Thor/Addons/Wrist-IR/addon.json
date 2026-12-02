@@ -1,0 +1,29 @@
+// One of Arm/Thor's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "wrist-ir",
+  "name": "An IR distance sensor on the wrist",
+  "type": "distance",
+  "part": "Sharp GP2Y0A21YK0F",
+  "fits": {
+    "kinds": [
+      "arm"
+    ],
+    "needs": {
+      "analog_in": 1
+    }
+  },
+  "settings": {},
+  "impact": {
+    "mounts": {"wrist": 1},
+    "mass_g": 4,
+    "power_ma": 30,
+    "ports": {
+      "analog_in": 1
+    },
+    "gives": [
+      "distance"
+    ]
+  },
+  "note": "maps the workspace as the arm sweeps"
+}

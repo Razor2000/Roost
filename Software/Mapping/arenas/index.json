@@ -1,0 +1,21 @@
+{
+  "about": "Arenas: the space to map, in metres (walls, boxes, start, bounds). Add a new arena's file here too, so the Control Room and tools can find it.",
+  "files": [
+    {
+      "file": "arena_e.json",
+      "name": "E: 1.5 x 1.5 m, three boxes"
+    },
+    {
+      "file": "arena_e_plus.json",
+      "name": "E+: 2 x 2 m, a dividing wall (dead end) and five boxes"
+    },
+    {
+      "file": "arena_a.json",
+      "name": "A: 4 x 2 m, Course 1 (draft from Media/Private/005.mp4)"
+    },
+    {
+      "file": "table_top.json",
+      "name": "Table top: 1.2 x 0.6 m, for the early checks and the arms (no mapping)"
+    }
+  ]
+}

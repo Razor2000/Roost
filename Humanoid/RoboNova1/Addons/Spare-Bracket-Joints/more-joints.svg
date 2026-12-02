@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="784" viewBox="0 0 960 784" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>More joints from spare brackets (estimate)</title>
+<desc>Four sketches. Wrist roll: two spare I-plates on the elbow servo hold a spare HR1B-0002 across the end of the forearm; the wrist servo's horn is screwed to its base and the gripper hangs below. Head tilt: a spare 0002 on the pan servo's horn holds the tilt servo by its horn and idler, and two spare I-plates carry a camera forward. Waist pitch: the waist servo lies across the waist in a spare 0009/0010 mount bolted under the chest, held by a spare 0002 whose base is bolted to the pelvis. Upper-arm twist: a spare 0002 across the ends of the upper arm's I-plates carries the twist servo by its horn, and two spare I-plates on the twist servo hold the elbow. Not to scale; an estimate.</desc>
+<rect width="960" height="784" fill="#FFFFFF"/>
+<text x="480" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#2C2C2A">More joints from the spare set: four sketches</text>
+<text x="480" y="50" text-anchor="middle" font-size="12" fill="#5F5E5A">Proportions roughly to scale; an estimate until test-fitted</text>
+<line x1="480" y1="70" x2="480" y2="730" stroke="#D3D1C7"/>
+<line x1="20" y1="400" x2="940" y2="400" stroke="#D3D1C7"/>
+
+<!-- ===== A. Wrist roll (front of the left forearm) ===== -->
+<g transform="translate(0,70)">
+  <text x="20" y="22" font-size="15" font-weight="600" fill="#2C2C2A">4. Wrist roll (ch 11)</text>
+  <rect x="140" y="40" width="20" height="36" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="128" y="60" width="44" height="64" fill="#2C2C2A"/>
+  <circle cx="150" cy="76" r="15" fill="#444441"/>
+  <text x="122" y="96" text-anchor="end" font-size="11" fill="#2C2C2A">elbow ch 8</text>
+  <rect x="137" y="66" width="26" height="104" rx="6" fill="#E0C873" fill-opacity="0.6" stroke="#8A6D12" stroke-width="0.8"/>
+  <path d="M126 150 L174 150 L174 176 L126 176 Z" fill="#E0C873" stroke="#8A6D12" stroke-width="0.8"/>
+  <circle cx="140" cy="163" r="2" fill="#5F5E5A"/><circle cx="160" cy="163" r="2" fill="#5F5E5A"/>
+  <rect x="124" y="176" width="52" height="4" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="128" y="180" width="44" height="8" rx="2" fill="#444441"/>
+  <rect x="118" y="188" width="64" height="58" fill="#2C2C2A"/>
+  <text x="150" y="214" text-anchor="middle" font-size="11" fill="#FFFFFF">wrist</text>
+  <text x="150" y="229" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">ch 11</text>
+  <rect x="126" y="246" width="48" height="16" fill="#888780"/>
+  <path d="M128 262 L120 304 L132 304 L142 262 Z" fill="#5F5E5A"/>
+  <path d="M172 262 L180 304 L168 304 L158 262 Z" fill="#5F5E5A"/>
+  <text x="150" y="320" text-anchor="middle" font-size="11" fill="#2C2C2A">gripper (ch 9)</text>
+  <path d="M96 196 A54 12 0 0 0 204 196" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="M204 196 l-10 -5 l2 11 z" fill="#D85A30"/>
+  <g font-size="12" fill="#2C2C2A">
+    <line x1="160" y1="50" x2="240" y2="46" stroke="#888780" stroke-width="0.8"/>
+    <text x="244" y="50">The upper arm's I-plates</text>
+    <line x1="163" y1="130" x2="240" y2="106" stroke="#888780" stroke-width="0.8"/>
+    <text x="244" y="100">2 spare I-plates (0003) on</text>
+    <text x="244" y="115">the elbow servo's faces</text>
+    <line x1="174" y1="165" x2="240" y2="160" stroke="#888780" stroke-width="0.8"/>
+    <text x="244" y="155">Spare 0002: ears on the</text>
+    <text x="244" y="170">plates' ends, base down</text>
+    <line x1="182" y1="215" x2="240" y2="215" stroke="#888780" stroke-width="0.8"/>
+    <text x="244" y="210">Wrist servo: its horn on</text>
+    <text x="244" y="225">the base, shaft up the arm</text>
+    <line x1="176" y1="255" x2="240" y2="262" stroke="#888780" stroke-width="0.8"/>
+    <text x="244" y="260">Gripper on the idler face</text>
+    <text x="244" y="275">(new holes in its bracket)</text>
+    <text x="244" y="305" fill="#5F5E5A">Hand about 45 mm longer</text>
+  </g>
+</g>
+
+<!-- ===== B. Head tilt (side view, front to the right) ===== -->
+<g transform="translate(480,70)">
+  <text x="20" y="22" font-size="15" font-weight="600" fill="#2C2C2A">5. Head tilt (ch 11 or 17)</text>
+  <text x="20" y="40" font-size="12" fill="#5F5E5A">Side view, the front to the right</text>
+  <rect x="140" y="250" width="80" height="60" fill="#2C2C2A"/>
+  <text x="180" y="285" text-anchor="middle" font-size="11" fill="#FFFFFF">pan 10</text>
+  <rect x="60" y="246" width="240" height="4" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="136" y="235" width="48" height="11" rx="2" fill="#444441"/>
+  <rect x="136" y="231" width="48" height="4" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="140" y="165" width="80" height="40" fill="#2C2C2A"/>
+  <path d="M136 231 L136 185 A24 24 0 0 1 184 185 L184 231 Z" fill="#E0C873" stroke="#8A6D12" stroke-width="0.8"/>
+  <circle cx="160" cy="185" r="12" fill="#444441"/>
+  <rect x="150" y="177" width="150" height="16" rx="6" fill="#E0C873" fill-opacity="0.7" stroke="#8A6D12" stroke-width="0.8"/>
+  <rect x="298" y="160" width="34" height="46" rx="4" fill="#888780"/>
+  <circle cx="332" cy="183" r="8" fill="#378ADD"/>
+  <path d="M188 150 A30 30 0 0 1 196 214" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="M196 214 l-1 -12 l-9 7 z" fill="#D85A30"/>
+  <g font-size="12" fill="#2C2C2A">
+    <line x1="210" y1="170" x2="250" y2="120" stroke="#888780" stroke-width="0.8"/>
+    <text x="254" y="100">Tilt servo, shaft left to</text>
+    <text x="254" y="115">right, held by its horn and idler</text>
+    <line x1="136" y1="215" x2="70" y2="200" stroke="#888780" stroke-width="0.8"/>
+    <text x="20" y="160">Spare 0002: base</text>
+    <text x="20" y="175">on the pan horn,</text>
+    <text x="20" y="190">ears up</text>
+    <line x1="300" y1="190" x2="350" y2="232" stroke="#888780" stroke-width="0.8"/>
+    <text x="300" y="248">2 spare I-plates</text>
+    <text x="300" y="263">forward to a camera</text>
+    <text x="300" y="278">or sensor</text>
+    <text x="230" y="320" fill="#5F5E5A">Replaces the stock head (35 mm)</text>
+  </g>
+</g>
+
+<!-- ===== C. Waist pitch (front view) ===== -->
+<g transform="translate(0,410)">
+  <text x="20" y="22" font-size="15" font-weight="600" fill="#2C2C2A">6. Waist pitch (ch 11 or 17)</text>
+  <rect x="80" y="60" width="200" height="80" rx="6" fill="#E0C873" fill-opacity="0.45" stroke="#8A6D12"/>
+  <text x="180" y="92" text-anchor="middle" font-size="12" fill="#2C2C2A">chest (upper halves</text>
+  <text x="180" y="107" text-anchor="middle" font-size="12" fill="#2C2C2A">of the spare frames)</text>
+  <rect x="140" y="140" width="80" height="6" fill="#E0C873" fill-opacity="0.8" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="140" y="146" width="80" height="60" fill="#2C2C2A"/>
+  <rect x="136" y="140" width="4" height="72" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="220" y="140" width="4" height="72" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+  <text x="180" y="172" text-anchor="middle" font-size="11" fill="#FFFFFF">waist</text>
+  <text x="180" y="186" text-anchor="middle" font-size="11" fill="#FFFFFF">pitch</text>
+  <rect x="124" y="156" width="12" height="40" rx="2" fill="#444441"/>
+  <rect x="224" y="156" width="12" height="40" rx="2" fill="#444441"/>
+  <rect x="118" y="150" width="6" height="66" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="236" y="150" width="6" height="66" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="118" y="216" width="124" height="5" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+  <line x1="100" y1="176" x2="260" y2="176" stroke="#D85A30" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <rect x="80" y="221" width="200" height="70" rx="6" fill="#E0C873" fill-opacity="0.45" stroke="#8A6D12"/>
+  <text x="180" y="252" text-anchor="middle" font-size="12" fill="#2C2C2A">pelvis (lower halves)</text>
+  <text x="180" y="267" text-anchor="middle" font-size="12" fill="#2C2C2A">with the hip-roll servos</text>
+  <g font-size="12" fill="#2C2C2A">
+    <line x1="224" y1="150" x2="300" y2="110" stroke="#888780" stroke-width="0.8"/>
+    <text x="304" y="100">Waist servo, shaft left</text>
+    <text x="304" y="115">to right, in a spare 0009</text>
+    <text x="304" y="130">+ 0010 mount under the chest</text>
+    <line x1="242" y1="200" x2="300" y2="190" stroke="#888780" stroke-width="0.8"/>
+    <text x="304" y="180">Spare 0002: ears on its</text>
+    <text x="304" y="195">horn and idler, base bolted</text>
+    <text x="304" y="210">to the top of the pelvis</text>
+    <text x="304" y="235" fill="#D85A30">The chest tips forward</text>
+    <text x="304" y="250" fill="#D85A30">and back about this axis</text>
+    <text x="304" y="280" fill="#5F5E5A">About 5 cm taller</text>
+  </g>
+</g>
+
+<!-- ===== D. Upper-arm twist (front of the right arm) ===== -->
+<g transform="translate(480,410)">
+  <text x="20" y="22" font-size="15" font-weight="600" fill="#2C2C2A">7. Upper-arm twist (right arm ch 17; left ch 11)</text>
+  <rect x="122" y="40" width="56" height="52" fill="#2C2C2A"/>
+  <text x="116" y="70" text-anchor="end" font-size="11" fill="#2C2C2A">shoulder roll ch 13</text>
+  <rect x="138" y="62" width="24" height="70" rx="6" fill="#C9A227" stroke="#8A6D12" stroke-width="0.8"/>
+  <path d="M128 116 L172 116 L172 138 L128 138 Z" fill="#E0C873" stroke="#8A6D12" stroke-width="0.8"/>
+  <circle cx="142" cy="127" r="2" fill="#5F5E5A"/><circle cx="158" cy="127" r="2" fill="#5F5E5A"/>
+  <rect x="126" y="138" width="48" height="4" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+  <rect x="130" y="142" width="40" height="7" rx="2" fill="#444441"/>
+  <rect x="120" y="149" width="60" height="52" fill="#2C2C2A"/>
+  <text x="114" y="172" text-anchor="end" font-size="11" fill="#2C2C2A">twist (new)</text>
+  <text x="114" y="186" text-anchor="end" font-size="11" font-weight="600" fill="#2C2C2A">ch 17</text>
+  <rect x="138" y="160" width="24" height="96" rx="6" fill="#E0C873" fill-opacity="0.6" stroke="#8A6D12" stroke-width="0.8"/>
+  <rect x="130" y="240" width="40" height="64" fill="#2C2C2A"/>
+  <circle cx="150" cy="252" r="12" fill="#444441"/>
+  <text x="124" y="280" text-anchor="end" font-size="11" fill="#2C2C2A">elbow ch 14</text>
+  <path d="M100 156 A50 11 0 0 0 200 156" fill="none" stroke="#D85A30" stroke-width="2"/>
+  <path d="M200 156 l-10 -5 l2 11 z" fill="#D85A30"/>
+  <g font-size="12" fill="#2C2C2A">
+    <line x1="162" y1="80" x2="230" y2="60" stroke="#888780" stroke-width="0.8"/>
+    <text x="234" y="55">The upper arm's own I-plates</text>
+    <line x1="172" y1="127" x2="230" y2="110" stroke="#888780" stroke-width="0.8"/>
+    <text x="234" y="105">Spare 0002: ears on their</text>
+    <text x="234" y="120">lower ends, base down</text>
+    <line x1="180" y1="175" x2="230" y2="168" stroke="#888780" stroke-width="0.8"/>
+    <text x="234" y="163">Twist servo: its horn on</text>
+    <text x="234" y="178">the base, shaft along the arm</text>
+    <line x1="162" y1="225" x2="230" y2="220" stroke="#888780" stroke-width="0.8"/>
+    <text x="234" y="215">2 spare I-plates down to</text>
+    <text x="234" y="230">the elbow's horn and idler</text>
+    <text x="234" y="280" fill="#5F5E5A">Each arm about 50 mm longer</text>
+  </g>
+</g>
+
+<g class="diagram-key" font-size="12" fill="#2C2C2A">
+  <rect x="190" y="736" width="16" height="12" fill="#C9A227" stroke="#8A6D12" stroke-width="0.6"/><text x="212" y="747">Robot's own part</text>
+  <rect x="340" y="736" width="16" height="12" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/><text x="362" y="747">Spare part</text>
+  <rect x="460" y="736" width="16" height="12" fill="#2C2C2A"/><text x="482" y="747">Servo</text>
+  <rect x="550" y="736" width="16" height="12" fill="#444441"/><text x="572" y="747">Horn / idler</text>
+  <path d="M660 742 h24" stroke="#D85A30" stroke-width="2"/><text x="690" y="747">The new joint's movement</text>
+  <line x1="190" y1="766" x2="214" y2="766" stroke="#D85A30" stroke-width="1.2" stroke-dasharray="5 3"/><text x="220" y="771">The axis it turns about</text>
+  <rect x="400" y="760" width="16" height="12" fill="#888780"/><text x="422" y="771">A gripper, camera or sensor (blue: its lens)</text>
+</g>
+</svg>

@@ -1,0 +1,79 @@
+{
+  "name": "Spider",
+  "kind": "hexapod",
+  "about": "The profile of Spider, made from the hexapod demo robot's (Hexapod/Example-Spider), its sizes times 1: every number in it a guess until measured (the stages measure them). Turns and times are the demo's, not scaled.",
+  "radius_m": 0.12,
+  "height_m": 0.12,
+  "step_m": 0.04,
+  "sensor_height_m": 0.1,
+  "commands": {
+    "scan": "R",
+    "stop": "X",
+    "header": "?"
+  },
+  "moves": {
+    "walk_forward": {
+      "role": "forward",
+      "code": "W",
+      "dx": 0.06,
+      "sx": 0.006,
+      "sth": 1.5,
+      "time_s": 1.2
+    },
+    "walk_back": {
+      "role": "backward",
+      "code": "S",
+      "dx": -0.05,
+      "sx": 0.006,
+      "sth": 1.5,
+      "time_s": 1.2
+    },
+    "rotate_left": {
+      "role": "turn",
+      "code": "A",
+      "dth": 20,
+      "sx": 0.004,
+      "sth": 2.0,
+      "time_s": 1.0
+    },
+    "rotate_right": {
+      "role": "turn",
+      "code": "D",
+      "dth": -20,
+      "sx": 0.004,
+      "sth": 2.0,
+      "time_s": 1.0
+    },
+    "crab_left": {
+      "role": "strafe",
+      "code": "Q",
+      "dy": 0.05,
+      "sx": 0.006,
+      "sth": 1.5,
+      "time_s": 1.2
+    },
+    "crab_right": {
+      "role": "strafe",
+      "code": "E",
+      "dy": -0.05,
+      "sx": 0.006,
+      "sth": 1.5,
+      "time_s": 1.2
+    },
+    "stand": {
+      "role": "rest",
+      "code": "P",
+      "time_s": 0.5
+    }
+  },
+  "variants": {
+    "default": {
+      "description": "Six legs: steady, little slip",
+      "walk_spread": 0.05,
+      "turn_spread": 0.08,
+      "sag": 0.05,
+      "curve_deg": 0.5
+    }
+  },
+  "default_variant": "default"
+}

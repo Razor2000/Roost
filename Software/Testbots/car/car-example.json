@@ -1,0 +1,24 @@
+{
+  "name": "Example car (front-wheel steering)",
+  "kind": "car",
+  "about": "An EXAMPLE profile for a small car about 22 cm long. It CAN'T turn on the spot: every turn moves it forward or back along an arc, which the explorer plans for by predicting where each move leaves it. Numbers are typical guesses: measure yours.",
+  "radius_m": 0.11,
+  "height_m": 0.12,
+  "step_m": 0.01,
+  "sensor_height_m": 0.10,
+  "stop_m": 0.17,
+  "commands": {"scan": "G", "stop": "X", "header": "?"},
+  "moves": {
+    "forward":        {"physics": {"speed_cm_s": 25, "s": 0.6}, "role": "forward",  "code": "F", "dx": 0.15,  "sx": 0.01, "sth": 1.5, "time_s": 0.6},
+    "reverse":        {"physics": {"speed_cm_s": -17, "s": 0.6}, "role": "backward", "code": "B", "dx": -0.10, "sx": 0.01, "sth": 1.5, "time_s": 0.6},
+    "forward_left":   {"physics": {"speed_cm_s": 17, "steer_deg": 30, "s": 0.6}, "role": "turn",     "code": "L", "dx": 0.10,  "dy": 0.02,  "dth": 25,  "sx": 0.01, "sth": 3.0, "time_s": 0.6},
+    "forward_right":  {"physics": {"speed_cm_s": 17, "steer_deg": -30, "s": 0.6}, "role": "turn",     "code": "R", "dx": 0.10,  "dy": -0.02, "dth": -25, "sx": 0.01, "sth": 3.0, "time_s": 0.6},
+    "reverse_left":   {"physics": {"speed_cm_s": -14, "steer_deg": 30, "s": 0.6}, "role": "turn",     "code": "Z", "dx": -0.08, "dy": -0.02, "dth": -20, "sx": 0.01, "sth": 3.0, "time_s": 0.6},
+    "reverse_right":  {"physics": {"speed_cm_s": -14, "steer_deg": -30, "s": 0.6}, "role": "turn",     "code": "C", "dx": -0.08, "dy": 0.02,  "dth": 20,  "sx": 0.01, "sth": 3.0, "time_s": 0.6},
+    "stop":           {"physics": {"speed_cm_s": 0, "s": 0.2}, "role": "rest",     "code": "P", "time_s": 0.2}
+  },
+  "variants": {
+    "default": {"description": "Wheels: steady distances, some wheel slip on turns", "walk_spread": 0.03, "turn_spread": 0.10, "sag": 0.03, "curve_deg": 0.3}
+  },
+  "default_variant": "default"
+}

@@ -1,0 +1,172 @@
+# The RoboNova's mission: from a stripped-back RoboNova to ROS 2, on film
+
+**Series 1 of the project's mission** ([`../../../Mission/`](../../../Mission/README.md): software that
+controls all of these home robots). **The RoboNova's part: get this kind of robot working in
+that software first.**
+
+**Goal:** take a Hitec RoboNova-1 back to **stock**, then build it up again, one step at a
+time, until it can
+1. **run an obstacle course**: walk, turn, side-step and get past obstacles, first by script,
+   then on its own; and then
+2. **map an unknown space**: walk into an area it hasn't seen, find the walls and obstacles,
+   and produce a map of it, ending back where it started;
+3. and finally **hand over to ROS 2**, the standard robot software, once its sensors are good
+   enough for it.
+
+**Every step is filmed**, from the stock robot doing it badly to confident steps and a
+finished map, so the videos show what each change actually did.
+
+It's a good challenge for a 2005 hobby humanoid because the robot has none of the things
+mapping normally relies on. It has no wheels to count, no way to turn on the spot (no hip
+yaw), and no sensors at all as stock. Each stage below adds one capability, and the project
+records how much each add-on actually helps.
+
+**The arc, in four parts:**
+
+| Part | What happens | Stages | Software |
+|---|---|---|---|
+| **A. Strip back** | Remove every add-on, photograph and label it, and film the stock robot as a baseline | before 1 | `../Getting-Started.md`, `Calibration.bas` |
+| **B. Stock robot, simple software** | Get it working (the pre-map stages), calibrate it, check its moves, check it against its simulation, script the course, feel its way | 1-10 | the probe page, the move library, the check programs, the camera page |
+| **C. Build it back up** | The LCD in a 3D-printed case, sensors; then power and turning, a scanning head, position fixes; then its limits and harder moves, the grips and the dart launcher | 11-18 | `Mapping-Robot.bas` + the PC/phone mapper (`rnmap`) |
+| **D. Hand over to ROS 2** | A modern sensor head; a bridge from the robot's report lines to ROS 2; then slam_toolbox, Nav2, RViz | 19-21 | ROS 2 ([`Mapping.md`](Mapping.md), "Should the project use ROS 2?") |
+
+Strip-down and rebuild order: [`Strip-And-Rebuild.md`](Strip-And-Rebuild.md). What to film
+at each step, and how: [`Filming.md`](../../../Mission/Filming.md).
+
+**The other series** (two arms, then any robot, ending in a spider) and the overview video:
+[`../../../Mission/`](../../../Mission/README.md).
+
+Written 2026-11-11, reframed 2026-11-14. **Almost nothing here has been run on the robot yet**
+(`Calibration.bas` ran on it on 2026-11-12; nothing has been measured from it): the numbers
+come from the simulation model (`../Simulation/`), with assumed step and turn errors,
+and each stage says what to measure. Simulated rankings are provisional until then.
+
+| Read | For |
+|---|---|
+| [`Strip-And-Rebuild.md`](Strip-And-Rebuild.md) | Part A: taking this robot back to stock, and the order to build it back up |
+| `Mission/Overview-Video/` (kept on the PC, not published yet) | The home-page trailer: the real course, its simulated copy, the robot's first steps (falling over, power, the first models); shots to film, voice-over, recording |
+| [`Filming.md`](../../../Mission/Filming.md) | The video series: what to film at each stage, the standard shots, and the camera page that records with a tracking overlay |
+| [`Stock-Robot.md`](Stock-Robot.md) | What the stock RoboNova can do for this, and its hard limits |
+| [`Addons.md`](Addons.md) | Add-ons ranked by how much they help the mission, stage by stage |
+| [`Courses.md`](../../../Mission/Courses.md) | **Easy, medium and hard courses** for robots that move (wake up and show off; a gymnastics mat; the obstacle course) and for arms (reach; pick and place; draw and map), plus the **walk styles and moods** |
+| [`Obstacle-Course.md`](Obstacle-Course.md) | The course: elements, sizes, how to build it from cardboard and tape, scoring |
+| [`Mapping.md`](Mapping.md) | How the mapping works at each stage: position estimate, sensors, map, exploring |
+| [`Positioning.md`](Positioning.md) | Knowing where the robot is: on-robot sensors, a base home unit, or course alterations (what works if you can't touch the course), with simulated results |
+| [`Calibration.md`](Calibration.md) | The filmed calibration routine: one session that measures the real robot's joints, steps, turns, speed, touch and sensor |
+| [`Checks.md`](Checks.md) | **The pre-map stages** (2-5): four filmed checks, each with its program, and how the camera page breaks their videos down into steps |
+| [`Power-Test.md`](Power-Test.md) | The bench power test: what the robot draws holding still, sitting and standing, walking and getting up, read off the watt meter |
+| [`Arms.md`](../../../Mission/Arms.md) | A side branch, in plan: the same software for robot arms (shared drivers, body description and move library; arm checks and tasks to write), starting with the RoboNova's own arm |
+
+**Optional branches:**
+- cliff sensors, a laser rangefinder, two angled sonars, cameras, thermal, a Pi or a phone
+  as the brain, outdoor GPRS and GPS: the extras table in [`Addons.md`](Addons.md)
+- position fixes: [`Positioning.md`](Positioning.md).
+
+**Software:**
+- `../Programs/current/Mapping-Robot.bas`: the robot's side of mapping, driven one letter
+  per move over Bluetooth
+- `../Programs/current/Calibration.bas`: the calibration routine
+- `../../../Software/Mapping/run_robot.py`: the PC side, live.
+
+All three are tested on the PC, not yet on the robot.
+
+## The stages
+
+The 18 stages every robot goes through ([`../../../Software/stages.json`](../../../Software/stages.json),
+proposal 0048), in their four **phases**, and how the RoboNova does each. New hardware isn't a stage:
+it makes a **variant** (below), which goes through the stages again where its add-ons change them.
+Its variants and their notes on each stage, with their status, are [`../variants.json`](../variants.json);
+the simulator runs each variant as its add-ons say (`../../../Software/Mapping/rnmap/fit.py`). Each stage has a
+test. Pass it before going on.
+
+| Stage | It can | Course test |
+|---|---|---|
+| ***Get it working*** | | **Stages 3, 4 and 5 are filmed checks**, each with its own program: pick it in the camera page, which breaks the video down into its steps ([`Checks.md`](Checks.md)) |
+| **1. Switch on** | Switch on from its pack, nothing hot; its overall height, width and depth and its weight measured, then ticked on its project page (proposal 0061) | `../Getting-Started.md`, parts 1 to 3; the Measure dialog |
+| **2. Native program control: roboBASIC** | The show-me probe in roboBASIC, compiled and downloaded, on every variant, link or not (proposal 0095): lying on its back, each channel beeps its number, then moves a little, filmed; the body drawing signed off | The show-me probe, still to write |
+| **3. Power** | Hold still, sit, stand, lean, get up, measuring what it draws and whether the voltage sags; warn before the pack is low | `Power-Test.bas`: [`Power-Test.md`](Power-Test.md); the Control Room's battery warnings, checked against the watt meter |
+| **4. Zero** | Stand level and upright, left matching right | `Zero-Check.bas`: [`Checks.md`](Checks.md) |
+| **5. Calibrate** | First walk and turn without falling, roughly how far; then a known distance per walk and a known turn per turn command on *your* floor | `Calibration-Simple.bas`, then the filmed calibration routine (`Calibration.bas`, [`Calibration.md`](Calibration.md)); then walk 1 m straight and turn 90° (measure the error) |
+| **6. Its moves** | Every move in its library (the rebuilt moves: Decision 0027, proposal 0004), getting up after a fall among them, run without a fall | Each move, filmed, against its balance check and physics result |
+| **7. Matches its simulation** | Run one script in the physics simulation and on the robot, and compare where it went, how long it took and what it drew | The scripted course's script, filmed, against its simulated run; the differences fed back into the model |
+| **8. Talks to the Control Room** | On a variant with the Bluetooth module (Current, gyros-head; greyed on Stock): `Probe.bas` over it, lying on its back; every servo and sensor answers in the probe, its readings live, the round trip and dropouts over five minutes recorded, ALL OFF tried first; Drive for a minute on the mat (proposal 0095) | `Probe.bas` and the probe ([`../Software/roboBasic/`](../Software/roboBasic/)) |
+| ***Use it*** (its types of use: what it senses is its variant's) | | |
+| **9. Dance** | A routine of its moves, start to finish, no sensing (`dances.json`) | A dance, filmed, without a fall |
+| **10. Route** | Follow a set course point by point; on stock, from memory (dead reckoning) | Course A (open), then B (gates) |
+| **11. Map** | Explore an unknown space, map it and get home: on stock by touch (its arms and servo positions), then by each variant's sensors | Course C (one hidden box, stop on contact), then **map the unknown space** (arena E), then arena E+ |
+| **12. Find** | Reach a finish it knows only the place of, and get back | Arena E's door |
+| ***Use it advanced*** | | |
+| **13. Finds its limits** | Its fastest walk and turn, furthest lean and heaviest load, found a step at a time: the spec for its advanced moves | Each limit filmed and written down (hazard M3: on the mat, on the floor) |
+| **14. Advanced moves** | Moves beyond the library's basics: faster, longer or more dynamic, each checked for balance and in the physics like stage 6 | Each new move, filmed, without a fall |
+| **15. Handles things** | On a variant with a grip (Current, gyros-head; greyed on Stock): grip, carry and place something light | To agree (no course test yet) |
+| **16. Launches things** | On a variant with the dart launcher (none now; greyed): launch a dart at a target, by hand only, set up as hazard G1 says | To agree (no course test yet) |
+| ***Hand over*** | | |
+| **17. Described in ROS 2** | Its model loads in RViz with every frame, generated from what stages 1-13 recorded, and its joints move from a recorded run (proposal 0050) | The launch test passes; RViz shows a recorded walk |
+| **18. Runs in ROS 2** | slam_toolbox and Nav2 map and plan instead of `rnmap` (on the ESP32 head's variant, or with a Raspberry Pi companion) | Map arena E+ through ROS 2 |
+
+### Its variants
+
+Each is the robot with some of its add-ons ([`../Addons/`](../Addons/README.md), each a real part with
+its `addon.json`), made from another; it keeps that one's results on every stage its add-ons don't
+change, and a big change (a controller, a body or power change, a channel its moves use, or over 5%
+of its weight) starts every stage again ([`Software/addons.py`](../../../Software/addons.py)). Three,
+since 2026-11-27: as bought, as it is now, and one step up. The other add-ons (the LCD backpack, the
+LiFePO4 pack, SwivelHips, the ESP32 head, the low sensors, UWB) stay in `../Addons/` for a variant to use later.
+
+| Variant | Made from | Adds | Redoes |
+|---|---|---|---|
+| **stock** | | nothing: 16 servos, the MR-C3024, the NiMH pack | everything (the first) |
+| current | stock | as it is now: the left grip, the dart launcher, the 2009 LCD and sensors (tilt AD0, LED pair AD1, light AD2, MaxSonar AD3), Bluetooth | everything (106 g launcher: over 5%) |
+| gyros-head | current | two balance gyros (AD0 + AD4, AD2 + AD6), the compass, a turning head (pan servo on ch 10 with the dart launcher's Sharp IR, AD7) and a grip on each hand (9 and 15); the dart launcher off, the tilt sensor moved to AD5, the light sensor off | everything (ch 10, which its moves use) |
+
+**Where it gets hard:**
+- **Stage 9 (Route):** turning. With no hip yaw the robot turns by shuffling its feet and letting
+  them slip, so a "90° turn" is different on carpet, wood and tiles. The SwivelHips add-on fixes the cause (in no variant now).
+- **Stage 10 (Map):** heading. Every map error grows from a wrong idea of which way the robot is
+  facing, so the first sensor worth adding for mapping is one that measures heading.
+
+**Try it in the simulator first.** `../../../Software/Mapping/` runs every sensor fit (each a variant) in a simulated
+arena and scores the maps (10 runs each). The biggest gain is a narrow sensor on a pan servo
+(the head variant): about 60 % coverage becomes 90-97 %. Next comes a heading sensor (the robot gets
+back to the door within about 15 cm instead of 40-170). SwivelHips helps most when there's no
+heading sensor, and for the route by its moves alone.
+
+## How the rest of the project fits
+
+| Part | Use in the mission |
+|---|---|
+| `../Getting-Started.md` | Stage 1 (Switch on), and on into 2: inspect, charge, power up, connect, calibrate zero points |
+| `../Programs/current/Owner-Safe-Start.bas` | A safe start-up, fall detection and get-up, and a working **sonar walk** (key 2): the starting point for the sensors variant |
+| `../Simulation/moves/` | The **move library** (every move checked for tipping over), distance-per-move estimates, playback of any move |
+| `../Simulation/urdf/` | Robot model for a physics simulator: practise the course before risking the robot |
+| `../../../Software/Control-Room/Robot-Camera/` | **Film every stage**: records video with an overlay that tracks the robot (two coloured stickers) and gives its position and heading in cm; saves the track for measuring steps and turns |
+| `../Software/roboBasic/` | Stage 2 (Native program control): **learn the robot**. Connect to its controller, find which channels have servos and sensors, and jog each joint beside live video. Works for other robots too |
+| `../../../Software/Mapping/` | **Mapping simulator**: practise and score every stage's mapping in a simulated arena; the same mapper will run against the real robot. Robot-agnostic: each robot is a profile in its folder, with example humanoid, car, spider and quadcopter robots (`../../../Humanoid/Example-Humanoid/`, ...) |
+| `../Addons/` | Every add-on, with wiring and code; `Addons.md` here ranks them for the mission |
+| `../Addons/Controller-Upgrade-ESP32/` | The esp32 variants: the ESP32 carrier, IMU and wiring |
+| `../Addons/RoboNova-MkII-Bus-Servos/` | A later variant (a big change): smart servos with position and load feedback, sensing feet |
+| `../Docs/Previous-Owner-Robot.md` | Background: what this particular robot came with (LCD, sensors, dart launcher) |
+
+**This robot vs a stock one:** the robot this project started from has many
+add-ons fitted (its current variant): a chest sonar, a tilt sensor, an LCD, a Bluetooth module and gamepad, a
+gripper and a dart launcher carrying a Sharp IR sensor. **Part A takes them all off**
+([`Strip-And-Rebuild.md`](Strip-And-Rebuild.md)), so the series starts from a genuine stock
+robot. They come back as variants, in the order they're refitted ("Its variants", above): the grip, the LCD, the sensors, the LiFePO4 and SwivelHips, the head, and the dart launcher last of all (or not at all: it makes the robot
+wider and heavier on one side, and locks out the floor moves).
+
+## First steps
+
+1. **Part A:** strip the robot back to stock, photographing and labelling everything
+   ([`Strip-And-Rebuild.md`](Strip-And-Rebuild.md)), and film the stock baseline
+   ([`Filming.md`](../../../Mission/Filming.md)).
+2. **Stages 1 and 2 (Switch on, Native program control):** `../Getting-Started.md`, then check the joint mapping on the robot (two poses,
+   `../Simulation/moves/README.md`). `../Software/roboBasic/` (`Probe.bas` plus
+   a browser page with live video) lets you check each channel one at a time.
+3. **Stage 5 (Calibrate):** build course element A (a 1 m taped lane) and measure, on your floor:
+   - distance per `forward_walk`, `backward_walk` and side-step
+   - degrees per `left_turn` and `right_turn` (the number that matters most).
+
+   Ten repeats each; write the averages and spread into `Stock-Robot.md`. The camera page's
+   tracking overlay can measure these from the video.
+4. **Decide the first add-on** from `Addons.md`. For mapping, a heading sensor plus a
+   scanning distance sensor beats anything else.

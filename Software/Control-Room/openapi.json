@@ -1,0 +1,2219 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Roost Control Room API",
+    "version": "1",
+    "summary": "What the Control Room's pages ask serve.py for, on this PC.",
+    "description": "serve.py (Software/Control-Room/serve.py) serves the repository's files read-only and answers these routes. The pages call them with fetch(). Everything here runs only on the PC with serve.py (127.0.0.1); a hosted copy of the Control Room has no API, and its pages say what they can't do without it.\n\nThis file is the API's one description: serve.py's route tables (GET_ROUTES, POST_ROUTES) list exactly these paths, and test_serve.py checks both ways. It's served at /api/openapi.json, drawn by api.html (the Control Room's API tab), and any OpenAPI tool can read it. It's plain JSON, with no comments, so those tools can.\n\nErrors: a wrong request gets 400 with {\"error\": \"what was wrong\"} (plain text for the two saves); an unknown route 404; a route used with the wrong method 405."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8770",
+      "description": "serve.py on this PC (Start-Control-Room.bat, .command or .sh)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Server",
+      "description": "About serve.py itself."
+    },
+    {
+      "name": "Machine",
+      "description": "This PC: the Machine tab (machine.py)."
+    },
+    {
+      "name": "Experiments",
+      "description": "Simulation experiments, scheduled and run in the background (Software/Mapping/batch.py, Decision 0019). Nothing runs until Start."
+    },
+    {
+      "name": "Results",
+      "description": "Whether the saved results are up to date (Software/Mapping/freshness.py: fingerprints of what each was made from)."
+    },
+    {
+      "name": "Programs",
+      "description": "A robot's own programs, for the Program tab (Software/Programming/programs.py). Compiling and downloading stay in the robot's own tool."
+    },
+    {
+      "name": "Simulation",
+      "description": "Runs recorded to watch in the simulation viewer: the mapping simulator (Software/Mapping/replay.py) and the physics simulation (MuJoCo)."
+    },
+    {
+      "name": "Robots",
+      "description": "A robot's variants and its steps, worked out by Software/robots.py for its project page."
+    },
+    {
+      "name": "Files",
+      "description": "The only writes into the project: edited profiles, arenas, wiring and a robot's stages, and the player's recordings, each checked and only into its own folder."
+    }
+  ],
+  "paths": {
+    "/api/info": {
+      "get": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "Is serve.py here (and can this copy save to the project)?",
+        "description": "The pages ask this first: an answer means saving and the other routes work; no answer means a hosted copy, where saving downloads the file instead.",
+        "responses": {
+          "200": {
+            "description": "serve.py is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "save": {
+                      "type": "boolean"
+                    },
+                    "server": {
+                      "type": "string",
+                      "examples": [
+                        "serve.py"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "tags": [
+          "Server"
+        ],
+        "summary": "This description of the API",
+        "responses": {
+          "200": {
+            "description": "The OpenAPI document (this file)",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/machine": {
+      "get": {
+        "tags": [
+          "Machine"
+        ],
+        "summary": "This PC at a glance, and how fast the simulations are running",
+        "description": "Standard-library Python only: each system is asked in its own way (Windows functions, Linux /proc, macOS sysctl); what a system can't say is null, never guessed. NVIDIA graphics cards through nvidia-smi.",
+        "responses": {
+          "200": {
+            "description": "A snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Machine"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/batch": {
+      "get": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Everything the Experiments tab shows",
+        "description": "The experiments that exist, the queue, the runner's progress, the finished results, the options for a new experiment or move check, and the freshness of every saved result. The page asks every second while something runs.",
+        "responses": {
+          "200": {
+            "description": "The state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/batch/result": {
+      "get": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "One experiment's results table",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ExperimentName"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The results file (Software/Mapping/results/<name>.json): every row, with ranges over its seeds",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/batch/schedule": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Add an experiment, or just its options, to the queue (nothing runs)",
+        "description": "With name: a saved experiment. Without (proposal 0079): the options in the body, checked as the form's are (batch.check_spec) and queued with no name, shown by a summary of them.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "description": "A saved experiment in Software/Mapping/experiments/ (leave out to send just the options)",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "arenas-e-robonova-main-stages"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Note"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Without name: the options, at most 100 kB",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "arenas",
+                  "modes",
+                  "seeds",
+                  "max_moves"
+                ],
+                "description": "Variants (each a robot with one of its own variants: what + New sends) and/or whatifs (a robot with add-ons its variants don't have together), or, as old callers send them, robots and stages (those robots' variants at those simulator keys).",
+                "properties": {
+                  "arenas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "examples": [
+                        "robonova1/stock"
+                      ]
+                    }
+                  },
+                  "whatifs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "robot",
+                        "name",
+                        "addons"
+                      ],
+                      "properties": {
+                        "robot": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string",
+                          "description": "Lower-case letters, digits and dashes; not one of the robot's variants"
+                        },
+                        "addons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "addon"
+                            ],
+                            "properties": {
+                              "addon": {
+                                "type": "string"
+                              },
+                              "settings": {
+                                "type": "object"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "robots": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "stages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "modes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "map",
+                        "route",
+                        "find"
+                      ]
+                    }
+                  },
+                  "seeds": {
+                    "type": "integer"
+                  },
+                  "max_moves": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/batch/moves": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Queue a move check in the physics simulation",
+        "description": "The physics test ladder (Software/Simulation/physics/matrix.py): does each move stay up on each of the robot's variants? Empty lists mean every one.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Note"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "At most 100 kB",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "robot"
+                ],
+                "properties": {
+                  "robot": {
+                    "type": "string",
+                    "examples": [
+                      "Humanoid/RoboNova1"
+                    ]
+                  },
+                  "moves": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/batch/everything": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Queue every combination: every robot's every variant (nothing runs)",
+        "description": "Every arena and mode, and every robot's every variant (its variants.json), 30 runs each, as one set of options.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Note"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/batch/unschedule": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Take one item off the queue",
+        "parameters": [
+          {
+            "name": "i",
+            "in": "query",
+            "required": true,
+            "description": "Its place in the queue, from 0",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/batch/start": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Run the queue, in the background",
+        "description": "Starts `batch.py start` as its own process, which uses every processor core. Only a person presses this (Decision 0019).",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          }
+        }
+      }
+    },
+    "/api/batch/stop": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Stop the queue",
+        "description": "After the experiment that's running, or at once with now=1 (the runner and its worker processes are ended).",
+        "parameters": [
+          {
+            "name": "now",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          }
+        }
+      }
+    },
+    "/api/batch/rerun": {
+      "post": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Queue one out-of-date result again",
+        "description": "Only what changed is worked out again; the rest is reused from the cache.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "experiment",
+                "arena",
+                "moves",
+                "player"
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "The experiment, the arena (arena_e) for an arena table, or the robot (Humanoid/RoboNova1) for moves and player",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/AlsoStart"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/batch/rerun_all": {
+      "post": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Queue everything that's out of date",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AlsoStart"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/BatchDone"
+          }
+        }
+      }
+    },
+    "/api/freshness": {
+      "get": {
+        "tags": [
+          "Results"
+        ],
+        "summary": "Is every saved result up to date?",
+        "description": "Each saved result (the experiments, the physics test ladder, the player's data) records a fingerprint of the files it was made from, without their comments (Software/fingerprint.py). Worked out again at most every 5 seconds unless force=1.",
+        "parameters": [
+          {
+            "name": "force",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Each result's state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Freshness"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/programs": {
+      "get": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "A robot's programs: settings, checks, and what's compiled and on the robot",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RobotFolder"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every program",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Programs"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/programs/settings": {
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "Change a generated program's settings, then regenerate them all",
+        "description": "Writes the CONST values in the program's template only, never the generated file itself.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RobotFolder"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          },
+          {
+            "$ref": "#/components/parameters/Program"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "description": "{SETTING_NAME: value}",
+                "examples": [
+                  {
+                    "HAS_TILT": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ProgramsDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/programs/regenerate": {
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "Regenerate every program (only changed files are rewritten)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RobotFolder"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ProgramsDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/programs/mark": {
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "Record that a program compiled, or is on the robot",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RobotFolder"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          },
+          {
+            "$ref": "#/components/parameters/Program"
+          },
+          {
+            "name": "what",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "compiled",
+                "downloaded"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Note"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ProgramsDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/programs/open": {
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "Open a program in the robot's own tool (roboBASIC)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RobotFolder"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          },
+          {
+            "$ref": "#/components/parameters/Program"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ProgramsDone"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/programs/make": {
+      "post": {
+        "tags": [
+          "Programs"
+        ],
+        "summary": "One program made for a variant, now",
+        "description": "Proposal 0096: the program made for the chosen variant by its robot's maker (the same Python the hosted copy runs in the page: Decision 0052): its text, what it was made from, its check (roboBASIC's, the robot's own rules, a note for each channel the variant hasn't), and whether it's the same as the copy in Programs/<variant>/. With write=1 it's written there, unless it fails its check.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RobotFolder"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          },
+          {
+            "$ref": "#/components/parameters/Program"
+          },
+          {
+            "name": "write",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "description": "1: write it into the variant's folder"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{name, variant, text, made_from, check, ok, file, same, written}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sim/run": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "One simulated run, recorded move by move",
+        "description": "The same run as a row of an experiment, run again from its seed (the random numbers come out the same, so the run does too). Cached in Software/Mapping/out/batch/replays/.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Arena"
+          },
+          {
+            "$ref": "#/components/parameters/Robot"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          },
+          {
+            "$ref": "#/components/parameters/Mode"
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "$ref": "#/components/parameters/MaxMoves"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/sim/runs": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Every seed's path of one row, to watch together",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Arena"
+          },
+          {
+            "$ref": "#/components/parameters/Robot"
+          },
+          {
+            "$ref": "#/components/parameters/Variant"
+          },
+          {
+            "$ref": "#/components/parameters/Mode"
+          },
+          {
+            "name": "seeds",
+            "in": "query",
+            "description": "A range",
+            "schema": {
+              "type": "string",
+              "default": "1-30",
+              "examples": [
+                "1-30"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/MaxMoves"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The runs",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/physics/run": {
+      "get": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "One move on one robot variant in the physics simulation, recorded",
+        "description": "Runs physics.py --record (MuJoCo) and returns each frame of the robot model, for the model viewer to play. Cached in Software/Mapping/out/batch/physics/.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RobotFolder"
+          },
+          {
+            "name": "move",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "bow_pose"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "stock"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recording",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "500": {
+            "description": "The simulation couldn't run (MuJoCo missing, or it failed)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/robot": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "A robot's project page: its variants and its steps, for one variant",
+        "description": "From Software/robots.py summary (proposals 0047, 0048): every variant (what it was made from, its add-ons, what it redoes and why, whether a generic add-on stands for a part not chosen yet), and the 15 stages with this variant's status on each and its actions, filled from its notes.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "The robot's folder",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "description": "One of its variants (its main one if left out)",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "stock"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The robot, its variants and its steps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/robot/addons": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "Every add-on a robot can be fitted with",
+        "description": "The generic ones (Software/Addons/) and the robot's own real parts (its Addons/*/addon.json), each as its file says (Software/addons.py: its settings and its impact). For the project page's new-variant dialog.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The add-ons",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/variant": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Make a new variant of a robot, from one it has, or change one",
+        "description": "The body is {id, name, from, addons: [{addon, settings}], about}. With edit=<a variant's id> (proposal 0052) that variant is changed instead: its name, about and add-ons from the body (each left as it is if not sent), its id, what it was made from and its notes kept; stock keeps its add-ons, and so does a variant the move library or the simulator stands for (build, sim). Checked with the whole variants file as check_all.py does (the add-ons there, fitting the robot and its controller's ports, settings in range), then written into the robot's variants file. With dry=1 it's only checked, and the reply says what the variant would redo.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "edit",
+            "in": "query",
+            "required": false,
+            "description": "A variant's id: change that one rather than make a new one",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "sonar"
+              ]
+            }
+          },
+          {
+            "name": "dry",
+            "in": "query",
+            "required": false,
+            "description": "1: check it and say what it redoes, write nothing",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The new variant, as JSON, at most 100 kB",
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new variant as its project page shows it, and where it was written (empty for dry)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/variant/fit": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "Whether a variant's add-ons fit: its budget, its problems, what it redoes",
+        "description": "Software/robots.py fit() (proposals 0087, 0080): the variant's add-ons (or, with addons, the add-ons as they would be, so the variant dialog can ask before saving; nothing is written) against its controller's ports, channels, mounts and supply. The reply is {robot, variant, used: {ports, channels, mounts, current_ma}, have (the same, ports null when the robot lists none), problems [text], warnings [text], redo (all or some), redo_stages, why}.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "description": "its main one if left out",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "current"
+              ]
+            }
+          },
+          {
+            "name": "addons",
+            "in": "query",
+            "required": false,
+            "description": "JSON, a list of {addon, settings}: the add-ons as they would be (the variant's own if left out)",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "[{\"addon\":\"bluetooth\"}]"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The fit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/body": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "A variant's body drawing, its own or composed",
+        "description": "Software/body.py drawing() (proposal 0049): the variant's own drawing file, or one composed from the drawing it was made from and the parts its add-ons bring (each at its mount's place), which a page can't work out by itself. own says which.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "description": "its main one if left out",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "gyros-head"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{robot, variant, own, drawing}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Put measured or documented values into a robot's body drawings",
+        "description": "With whole=1, a variant's whole drawing from the drawing's editor (proposal 0049): the body is {variant (stock if left out), drawing (the whole body.json)}, checked as check_all.py checks every drawing (sound; only its add-ons' parts beyond stock's; the main variant's giving its wiring.json and joint_map.csv exactly) and written one part to a line; the reply says which parts were added, changed (and which fields) or taken off. Otherwise the Measure dialog's save (proposal 0059). The body is {changes: [{variants: [ids], part, field, value, how, source}]}: field length_mm (a part's) or mass_g (the whole robot's: no part), value a number above 0, how measured or documented, source where it came from (a ruler and the date, the manual's page). Each variant's drawing (stock's is robot.json's paths.body, any other's its body in variants.json) has only that part's line, or its weight line, rewritten, with the part's measured or documented saying where the value came from. Each drawing is checked as check_all.py does (Software/body.py) before anything is written. With dry=1 nothing is written, and the reply gives each change's old value.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "dry",
+            "in": "query",
+            "required": false,
+            "description": "1: check them and give each old value, write nothing",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "whole",
+            "in": "query",
+            "required": false,
+            "description": "1: a variant's whole drawing (the drawing's editor)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The changes, as JSON, at most 100 kB (a whole drawing: 500 kB)",
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Each change (variant, file, part, field, old, new, how, source), and the files written (none for dry)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/command": {
+      "post": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "A command's bytes, for one variant's channels only",
+        "description": "Software/Links/commands.py (proposal 0078, Decision 0045). The probe asks it for every command's bytes. The body is {robot (none for the probe on its own, finding channels: no move then), variant (its main one if left out), controller (probe, ssc32 or maestro), do (jog, off, all_off, ask or move), channel, value, what (who, list, ad or hold, for ask), move (a library move's name), probe (true: the probe finding channels, any channel)}. A channel the variant hasn't got is refused; a move is cut to the variant's channels. Nothing is sent or written: the page holds the link and sends the bytes.",
+        "requestBody": {
+          "required": true,
+          "description": "The command, as JSON, at most 10 kB",
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{robot, variant, controller, channels (the variant's), bytes (numbers), frames (a move's, each frame's bytes)}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/addrobot": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Add a robot: its folder, drawn from its kind's example",
+        "description": "The Add a robot page (proposal 0049): the body is Software/addrobot.py's answers ({kind, name, from, variant, folder, summary, channels, body, controller, size_m, mass_g, made_from, photo: {file, data in base64}, at most 3 MB}; only kind and name needed, or made_from and name). With check=1 nothing is written: the reply says what's wrong and the files it would write. Without it the folder is written, every file new (a clash refuses the whole robot before anything is written), then the robot list and README.md's robot table.",
+        "parameters": [
+          {
+            "name": "check",
+            "in": "query",
+            "required": false,
+            "description": "1: say what it would write and what's wrong, write nothing",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The answers, as JSON, at most 5 MB (a photo in base64)",
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{problems, folder (Kind/Name), files (relative to the project: those written, or with check=1 those it would write)}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/variant/main": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Make one of a robot's variants its main one",
+        "description": "The variant the Roost shows for the robot (proposal 0052): written as \"main\" in its variants file. Not one taken out of the Roost.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "stock"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where it was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/roost": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "What's here and not in the Roost",
+        "description": "From Software/roost.py not_added (proposal 0052): the robots taken out of the Roost (roost.json), the folders under a kind with no robot.json yet, and every kind with how many robots it has and its demo robot. For the Roost's Add a robot box.",
+        "responses": {
+          "200": {
+            "description": "{removed, folders, kinds}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Take a robot or a variant out of the Roost, or put it back",
+        "description": "The body is {robot, variant (left out for the robot itself), removed: true or false}. Nothing is deleted: roost.json at the top of the repository lists what's out, its files kept (Software/roost.py, Decision 0038). Refused, saying why, for stock, the main variant, and a variant another one still in the Roost was made from; and putting back a variant whose parent is out.",
+        "requestBody": {
+          "required": true,
+          "description": "As JSON, at most 10 kB",
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where it was written, and what's not in the Roost now (as the GET)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/save": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Save an edited robot profile, arena, wiring or stages into the project",
+        "description": "Profiles and arenas go only into Software/Mapping/robots/ or arenas/ (or a robot's own folder, as its index entry says), after checking they parse; a new one is added to that folder's index.json. Wiring goes to the file the profile's index entry names, after the same check as the page's. A file with // comments is saved as typed (Decision 0029).",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "robots",
+                "arenas",
+                "wiring",
+                "stages"
+              ]
+            }
+          },
+          {
+            "name": "file",
+            "in": "query",
+            "required": true,
+            "description": "The file name (lower-case, ending .json); for wiring, the profile it belongs to; for stages, the robot's folder (Humanoid/RoboNova1), whose robot.json names its stages file",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "arena_e.json"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The JSON text, at most 1 MB",
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved: where, relative to the repository",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "Software/Mapping/arenas/arena_e.json"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not saved: why",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/player/save": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Save a recording from the simulation player",
+        "description": "Only .mp4 or .webm, only into Media/Video/Simulation/ (kept out of git), at most 500 MB.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w.-]{1,120}\\.(mp4|webm)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "video/mp4": {},
+            "video/webm": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved: where",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "examples": [
+                    "Media/Video/Simulation/sim_dances.mp4"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not saved: why",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gamepad": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "A robot's gamepad choices",
+        "description": "What a gamepad's stick and buttons do for the robot on Control's Drive part (proposal 0100), from the file its robot.json names (\"paths\": \"gamepad\"): one entry per pad, by the name the browser gives it, or \"any\". file is \"\" for a robot that names none (the defaults from its moves are used).",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{file, pads}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Save one pad's choices for a robot",
+        "description": "The body: {up, down, left, right, buttons: {number: letter}, allOff}. Checked first: allOff is a button given nothing else (it is always ALL OFF, Hazard Log M5). Written into the robot's gamepad file.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "pad",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "any"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where it was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/checks": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "A robot's checks: what passes and fails, since when, and what it holds back",
+        "description": "Software/checks.py (proposal 0099): each of the robot's checks (shared ones by what it has, its own module's and its own code's tests, some once per variant), with its state (passed, failed, not run yet), why, when it ran, since when it fails and the change since its last pass (the files in its folder that changed, or what was saved in the app), and what it stops (stages, moves, tables, programs). Its fast checks run first when a file in its folder has changed since they last ran (by hand, by git or a save in the app), or with run=1; the slow ones are never run here, only queued (POST /api/checks/queue). The record is kept out of git, in out/checks/.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The robot's folder, as Kind/Name (Humanoid/RoboNova1)"
+          },
+          {
+            "name": "run",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            },
+            "description": "1: run its fast checks now, changed or not"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{robot, checks: [{id, key, name, about, variant, slow, state, why, note, ran, since, last_pass, change, rerun, stops, queued}], summary, impact, ran, stale}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/checks/all": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "Every robot's checks, from their records (nothing run)",
+        "description": "For the Roost's marks: each robot's summary (how many pass, fail, not run yet; the failing ones' names), what they hold back, when they last ran, and whether a file has changed since (Software/checks.py state()).",
+        "responses": {
+          "200": {
+            "description": "{robots: [{robot, summary, impact, ran, stale}]}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/greyed": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "The stages each robot's main variant can't do",
+        "description": "For the Home tab's boxes (proposal 0093): {robot: {stage key: what it needs}}, e.g. {\"Humanoid/RoboNova1\": {\"launches\": \"needs a launcher\"}}. A greyed stage is left out of a robot's count and never where it is now.",
+        "responses": {
+          "200": {
+            "description": "{robot: {stage key: what it needs}}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/checks/queue": {
+      "post": {
+        "tags": [
+          "Experiments"
+        ],
+        "summary": "Put a robot's slow checks on the queue",
+        "description": "Its slow checks (a simulator run, a test that takes seconds), or only id's, go on the Experiments queue (Software/Mapping/batch.py schedule_check), unless queued already. Nothing runs until Start (Decision 0019); each result goes into its record when the queue runs it.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The robot's folder, as Kind/Name (Humanoid/RoboNova1)"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "One check's id (from GET /api/checks); left out, all its slow ones"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ok: what was queued, ...its checks, as the GET}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ExperimentName": {
+        "name": "name",
+        "in": "query",
+        "required": true,
+        "description": "An experiment in Software/Mapping/experiments/",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "arenas-e-robonova-main-stages"
+          ]
+        }
+      },
+      "Note": {
+        "name": "note",
+        "in": "query",
+        "description": "Why (shown in the queue; at most 200 characters)",
+        "schema": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "AlsoStart": {
+        "name": "start",
+        "in": "query",
+        "description": "1: also start the queue",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        }
+      },
+      "RobotFolder": {
+        "name": "robot",
+        "in": "query",
+        "description": "The robot's folder (its name); empty for the default robot",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "Humanoid/RoboNova1"
+          ]
+        }
+      },
+      "Program": {
+        "name": "program",
+        "in": "query",
+        "required": true,
+        "description": "The program's name",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "Mapping-Robot"
+          ]
+        }
+      },
+      "Arena": {
+        "name": "arena",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "examples": [
+            "arena_e"
+          ]
+        }
+      },
+      "Robot": {
+        "name": "robot",
+        "in": "query",
+        "required": true,
+        "description": "A robot profile's name",
+        "schema": {
+          "type": "string",
+          "examples": [
+            "robonova1"
+          ]
+        }
+      },
+      "Variant": {
+        "name": "variant",
+        "in": "query",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Which of its variants (its main one if not given): its programs are Programs/<variant>/ (proposal 0060)"
+      },
+      "Mode": {
+        "name": "mode",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "map",
+            "route",
+            "find"
+          ],
+          "default": "map"
+        }
+      },
+      "MaxMoves": {
+        "name": "max_moves",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "default": 800
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The request was wrong: what was wrong",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Nothing there",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "BatchDone": {
+        "description": "Done: a message, and the Experiments tab's new state",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Ok"
+                },
+                {
+                  "$ref": "#/components/schemas/BatchState"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ProgramsDone": {
+        "description": "Done: a message, and the programs as they are now",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Ok"
+                },
+                {
+                  "$ref": "#/components/schemas/Programs"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Ok": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "string",
+            "description": "What was done, for the page to show"
+          }
+        }
+      },
+      "Machine": {
+        "type": "object",
+        "properties": {
+          "cores": {
+            "type": "integer"
+          },
+          "cpu": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Per cent busy"
+          },
+          "memory": {
+            "type": "object",
+            "properties": {
+              "total_gb": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "used_gb": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "gpus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "use": {
+                  "type": "number"
+                },
+                "mem_used_mb": {
+                  "type": "number"
+                },
+                "mem_total_mb": {
+                  "type": "number"
+                },
+                "temp_c": {
+                  "type": "number"
+                },
+                "power_w": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "system": {
+            "type": "string"
+          },
+          "python": {
+            "type": "string"
+          },
+          "simulation": {
+            "type": "object",
+            "description": "The experiments runner: progress, workers, runs a minute, time left"
+          },
+          "time": {
+            "type": "string"
+          }
+        }
+      },
+      "BatchState": {
+        "type": "object",
+        "properties": {
+          "experiments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "about": {
+                  "type": "string"
+                },
+                "runs": {
+                  "type": "integer"
+                },
+                "arenas": {
+                  "type": "array"
+                },
+                "robots": {
+                  "type": "array"
+                },
+                "stages": {
+                  "type": "array"
+                },
+                "modes": {
+                  "type": "array"
+                },
+                "seeds": {
+                  "type": "integer"
+                },
+                "max_moves": {
+                  "type": "integer"
+                },
+                "protected": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "queue": {
+            "type": "array"
+          },
+          "status": {
+            "type": "object",
+            "description": "The runner's progress; starting and stop flags"
+          },
+          "results": {
+            "type": "array"
+          },
+          "options": {
+            "type": "object"
+          },
+          "move_checks": {
+            "type": "object"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          }
+        }
+      },
+      "Freshness": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "experiment",
+                    "arena",
+                    "moves",
+                    "player"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "description": "current, stale or none"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "runs": {
+                  "type": "integer"
+                },
+                "to_compute": {
+                  "type": "integer"
+                },
+                "queued": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "out_of_date": {
+            "type": "integer"
+          }
+        }
+      },
+      "Programs": {
+        "type": "object",
+        "properties": {
+          "robot": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "how": {
+            "type": "string"
+          },
+          "programs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "generated": {
+                  "type": "boolean"
+                },
+                "about": {
+                  "type": "string"
+                },
+                "settings": {
+                  "type": "array"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "on_robot": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Run": {
+        "type": "object",
+        "description": "One run: the arena, the map's grid, the robot's sensor, its score, and each move (where it really was, where it thought it was, what it saw)",
+        "properties": {
+          "job": {
+            "type": "object"
+          },
+          "robot": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "shown": {
+            "type": "string",
+            "description": "The stage number people see"
+          },
+          "arena": {
+            "type": "object"
+          },
+          "grid": {
+            "type": "object"
+          },
+          "sensor": {
+            "type": "string"
+          },
+          "score": {
+            "type": "object"
+          },
+          "steps": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  }
+}

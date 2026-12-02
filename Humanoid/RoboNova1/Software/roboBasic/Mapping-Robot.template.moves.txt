@@ -1,0 +1,1 @@
+forward_walk,backward_walk,left_turn,right_turn,left_shift,right_shift,standard_pose,forward_standup,backward_standup,yaw_left,yaw_right,jump_forward

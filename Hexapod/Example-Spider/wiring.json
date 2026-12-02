@@ -1,0 +1,24 @@
+{
+  "about": "Which channel and AD port each part of this hexapod is on (the outline parts in Software/Control-Room/Robot-Probe/outlines.js). An EXAMPLE, 18 servos (hip, knee and ankle on each leg, channels 0-17 front to back, right then left): the probe's demo robot is wired this way; for a real one, set it in the Control Room (the robot's ✎, or Probe).",
+  "servos": {
+    "front right hip": 0,
+    "front right knee": 1,
+    "front right ankle": 2,
+    "front left hip": 3,
+    "front left knee": 4,
+    "front left ankle": 5,
+    "middle right hip": 6,
+    "middle right knee": 7,
+    "middle right ankle": 8,
+    "middle left hip": 9,
+    "middle left knee": 10,
+    "middle left ankle": 11,
+    "back right hip": 12,
+    "back right knee": 13,
+    "back right ankle": 14,
+    "back left hip": 15,
+    "back left knee": 16,
+    "back left ankle": 17
+  },
+  "sensors": {}
+}

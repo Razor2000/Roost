@@ -1,0 +1,32 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "position",
+  "name": "A position fix from outside the robot (UWB, beacons or an overhead camera)",
+  "type": "position",
+  "part": "generic",
+  "settings": {
+    "how": {
+      "default": "uwb",
+      "choices": [
+        "uwb",
+        "beacons",
+        "camera",
+        "gps"
+      ]
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"head": 1}, "car": {"roof": 1}, "hexapod": {"top": 1}, "quadcopter": {"top": 1}, "arm": {"base": 1}},
+    "mass_g": 10,
+    "power_ma": 60,
+    "ports": {
+      "uart": 1
+    },
+    "gives": [
+      "position"
+    ],
+    "new_program": true
+  },
+  "simulate": {"fix": {"setting": "how", "choose": {"uwb": "uwb", "beacons": "beacons", "camera": "overhead", "gps": null}}}
+}

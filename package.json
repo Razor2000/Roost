@@ -1,0 +1,11 @@
+{
+  "name": "roost-robots",
+  "private": true,
+  "description": "Development tools only: TypeScript type-checks the project's plain JavaScript (no build step; nothing is compiled). npm ci, then npm run typecheck (Development/check_all.py runs it when Node is installed). Decision 0016.",
+  "scripts": {
+    "typecheck": "tsc -p jsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

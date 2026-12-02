@@ -1,0 +1,53 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.terminal.activateEnvironment": true,
+  "ruff.importStrategy": "fromEnvironment",
+  "mypy-type-checker.importStrategy": "fromEnvironment",
+  "[python]": {
+    "editor.rulers": [
+      100,
+      120
+    ]
+  },
+  "files.associations": {
+    "*.ino": "cpp"
+  },
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.mypy_cache": true,
+    "**/.ruff_cache": true
+  },
+  "search.exclude": {
+    "_Not-In-Repo/**": true,
+    "**/Third-Party/**": true,
+    "**/Private/**": true,
+    "Media/Video/**": true,
+    "Software/Mapping/out/**": true,
+    "**/out/**": true,
+    "node_modules/**": true,
+    ".venv/**": true
+  },
+  "files.watcherExclude": {
+    "_Not-In-Repo/**": true,
+    "**/Third-Party/**": true,
+    "Media/Video/**": true,
+    "**/out/**": true,
+    "node_modules/**": true,
+    ".venv/**": true
+  },
+  "python.analysis.exclude": [
+    "_Not-In-Repo",
+    "**/Third-Party",
+    "**/Private",
+    "node_modules",
+    ".venv",
+    "**/out"
+  ],
+  "git.allowNoVerifyCommit": false,
+  // The project's JSON files may carry // comments (Software/jsonc.py, Decision 0029): open them
+  // as "JSON with comments" so the editor doesn't mark the comments as errors. Only the files people
+  // edit by hand should have any; Development/check_all.py says if one a program writes does.
+  "files.associations": {
+    "*.json": "jsonc"
+  }
+}

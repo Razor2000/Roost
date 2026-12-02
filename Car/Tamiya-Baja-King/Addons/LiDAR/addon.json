@@ -1,0 +1,31 @@
+// One of Car/Tamiya-Baja-King's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "lidar",
+  "name": "A 360° LiDAR",
+  "type": "scan",
+  "part": "LDROBOT LD06",
+  "fits": {
+    "kinds": [
+      "car"
+    ],
+    "needs": {
+      "uart": 1
+    }
+  },
+  "settings": {},
+  "simulate": {"sensor": "ld06"},
+  "impact": {
+    "mounts": {"roof": 1},
+    "mass_g": 42,
+    "power_ma": 180,
+    "ports": {
+      "uart": 1
+    },
+    "gives": [
+      "scan",
+      "distance"
+    ],
+    "new_program": true
+  }
+}

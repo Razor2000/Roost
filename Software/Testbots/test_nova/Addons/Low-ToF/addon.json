@@ -1,0 +1,47 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Mass and power: ESTIMATES until weighed (a VL53L5CX breakout and its bracket).
+{
+  "id": "low-tof",
+  "name": "Low 8-zone ToF for obstacles the head looks over",
+  "type": "distance",
+  "part": "VL53L5CX",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "i2c": 1,
+      "onboard": 1
+    }
+  },
+  "settings": {
+    "max_m": {
+      "about": "the farthest it maps: low down it sees the floor beyond this (the old 7low key's 1.5 m; the part reads to 4 m)",
+      "default": 1.5,
+      "min": 0.3,
+      "max": 4.0,
+      "unit": "m"
+    }
+  },
+  "impact": {
+    "mounts": {"low_front": 1},
+    "mass_g": 6,
+    "power_ma": 100,
+    "ports": {
+      "i2c": 1
+    },
+    "at": {
+      "link": "torso",
+      "point": [
+        0.0,
+        0.03,
+        -0.09
+      ]
+    },
+    "gives": [
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": "vl53l5cx"},
+  "note": "Rides with the ESP32 head (Controller-Upgrade-ESP32), which reads it on its I2C: the MR-C3024 can't run a VL53L5CX. It needs another add-on that gives \"onboard\" (fits.needs: addons.fit refuses it without; proposal 0091 step 4b). Decision 0018 (12low); ../Low-Sensors/README.md"
+}

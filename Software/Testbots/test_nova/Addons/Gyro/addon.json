@@ -1,0 +1,48 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// 10 mA from the GWS PG-03 sheet; the 10 g a gyro is an ESTIMATE until weighed.
+{
+  "id": "gyro",
+  "name": "Balance gyros on a shoulder (HG-R01 or GWS PG-03)",
+  "type": "other",
+  "part": "Hitec HG-R01 or GWS PG-03 (README.md)",
+  "about": "Each gyro takes a fixed pair of AD ports (gyro 1 = AD0 + AD4, 2 = AD1 + AD5, 3 = AD2 + AD6, 4 = AD3 + AD7), so it replaces whatever sensor was on its first port",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "analog_in": 2
+    }
+  },
+  "settings": {
+    "gyros": {
+      "list": true,
+      "min": 1,
+      "max": 4,
+      "about": "the gyros fitted: which of the four (its AD pair) and which way it senses",
+      "default": [{"number": 1, "senses": "front-back", "side": "left"}, {"number": 3, "senses": "left-right", "side": "right"}],
+      "each": {
+        "number": {"default": 1, "min": 1, "max": 4, "about": "gyro n uses AD(n-1) and AD(n+3)"},
+        "senses": {"default": "front-back", "choices": ["front-back", "left-right"]},
+        "side": {"default": "left", "choices": ["left", "right"], "about": "the shoulder it sits on (one gyro per shoulder)"}
+      }
+    }
+  },
+  "impact": {
+    "mounts_each": {"side": {"left": {"shoulder_l": 1}, "right": {"shoulder_r": 1}}},
+    "per": "gyros",
+    "mass_g": 10,
+    "power_ma": 10,
+    "ports": {
+      "analog_in": 2
+    },
+    "at": {
+      "link": "torso"
+    },
+    "gives": [
+      "tilt"
+    ],
+    "new_program": true
+  },
+  "note": "GYROSET, GYRODIR and GYROSENSE in the program (README.md); the robot's balance, not a sensor the map reads"
+}

@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Control Room</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="../../Media/roost-logo.svg">
+<meta name="theme-color" content="#101418" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0 8px 0 0; }
+  /* The Roost logo: the bird hops on hover, and the link (to GitHub, js/util.js REPO_URL) shows by its underline */
+  .logo { display:flex; align-items:center; gap:8px; color:var(--text); text-decoration:none; font-weight:600; font-size:18px; letter-spacing:.02em; }
+  .logo img { display:block; border-radius:9px; transform-origin:50% 80%; transition:transform .25s cubic-bezier(.3,1.6,.5,1); }
+  .logo:hover img, .logo:focus-visible img { transform:translateY(-3px) rotate(-6deg); }
+  .logo[href]:hover span, .logo[href]:focus-visible span { text-decoration:underline; text-decoration-color:#d6a01e; text-underline-offset:4px; }
+  .logo span { padding-right:10px; border-right:1px solid var(--line); }
+  @media (prefers-reduced-motion: reduce) { .logo img { transition:none; } }
+  header .grow { flex:1; }
+  /* the project's links beside the logo; the ⌂ is the Roost (proposal 0047) */
+  .projlinks { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+  .projlinks button { padding:5px 10px; font-size:14px; }
+  .projlinks button.on { background:var(--primary); border-color:var(--primary-line); color:var(--on-primary); }
+  .projlinks .homebtn { font-size:18px; line-height:1; padding:4px 10px; }
+  /* Sim | Real: one switch, two halves */
+  .simreal { display:inline-flex; }
+  .simreal button { border-radius:0; padding:6px 12px; }
+  .simreal button:first-child { border-radius:8px 0 0 8px; } .simreal button:last-child { border-radius:0 8px 8px 0; border-left:none; }
+  .simreal button.on { background:var(--primary); border-color:var(--primary-line); color:var(--on-primary); }
+  /* the robot's pages: shown only under a robot */
+  nav.robotnav { display:flex; flex-wrap:wrap; gap:4px; padding:8px 16px 0; border-bottom:1px solid var(--line); align-items:flex-end; }
+  nav.robotnav button { border-radius:8px 8px 0 0; border-bottom:none; }
+  nav.robotnav button.on { background:var(--primary); border-color:var(--primary-line); color:var(--on-primary); }
+  nav.robotnav #robotTab { font-weight:600; }
+  body:not(.robotpage) nav.robotnav { display:none; }
+  /* away from a robot (the Roost, the project's pages): its controls hide (ALL OFF stays while connected) */
+  body:not(.robotpage) header .ctl { display:none; }
+  body:not(.robotpage):not(.connected) #stopBtn { display:none; }
+  .mappicks label { display:inline-flex; gap:6px; align-items:center; }
+  /* a robot's project page (js/project.js) */
+  .phead { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; margin-bottom:8px; }
+  .phead h2 { margin:0; font-size:20px; }
+  .phead img { border-radius:10px; }
+  .plinks { display:flex; flex-direction:column; gap:4px; font-size:14px; }
+  .ptrack { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
+  .pphase { display:flex; flex-wrap:wrap; gap:4px; align-items:stretch; }
+  .pphase .g { width:100%; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .ph { border:1px solid var(--line); border-radius:6px; padding:4px 8px; font-size:12px; background:var(--raised); text-align:left; }
+  .ph b { font-weight:600; display:block; }
+  .ph .st { display:block; font-size:11px; color:var(--muted); }
+  .ph.tested { border-color:var(--ok); } .ph.sim { border-color:var(--accent); } .ph.pc { border-color:var(--pc); }
+  .ph.na { opacity:.45; } .ph.now { box-shadow:0 0 0 2px var(--warn); } .ph.open { outline:2px solid var(--accent); }
+  .vtree td.name { white-space:nowrap; } .vtree td.name .up { color:var(--muted); }
+  .vtree tr.main td.name b::after { content:" ★"; color:var(--warn); }
+  .vtree tr.out { opacity:.6; } .vtree td.acts { white-space:nowrap; } .vtree td.acts button { padding:3px 9px; font-size:13px; }
+  .rmbanner { border:1px solid var(--warn); border-radius:8px; padding:6px 10px; margin-bottom:8px; }
+  ol.acts li { margin:6px 0; }
+  ol.acts li button { margin-left:6px; padding:3px 9px; font-size:13px; }
+  ol.acts li.confirm button.primary { margin:6px 0 0; padding:5px 12px; font-size:14px; }
+  .signoff { margin:10px 0; } .sotable { border-collapse:collapse; font-size:13px; } .sotable td, .sotable th { padding:2px 8px; text-align:left; } .sotable label { white-space:nowrap; }
+  ul.gate { margin:4px 0 0; padding-left:18px; } ul.gate li { margin:2px 0; } ul.gate .mk { display:inline-block; width:1.2em; }
+  main { padding:12px 16px 40px; }
+  section { display:none; } section.on { display:block; }
+  button, select, input { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 12px; }
+  button { cursor:pointer; } button:hover:not(:disabled) { border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.primary { background:var(--primary); border-color:var(--primary-line); color:var(--on-primary); }
+  button.stop { background:var(--stop); border-color:var(--bad); color:var(--on-stop); font-weight:700; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--bad); display:inline-block; }
+  .dot.on { background:var(--ok); }
+  .muted { color:var(--muted); font-size:13px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  /* Control (proposal 0055): the side column and the work area; on a phone the column goes on top */
+  .ctlgrid { display:grid; grid-template-columns:minmax(240px,300px) minmax(0,1fr); gap:16px; align-items:start; }
+  .ctlside { position:sticky; top:8px; }
+  .ctlside .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ctlparts button.dim { opacity:.6; }
+  .ctlparts button.on { border-color:var(--accent); }
+  .ctlpart { display:none; } .ctlpart.on { display:block; }
+  .lastin { font:12px ui-monospace,monospace; white-space:pre-wrap; background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:6px; min-height:5.5em; }
+  @media (max-width:820px) { .ctlgrid { grid-template-columns:minmax(0,1fr); } .ctlside { position:static; } }
+  /* the variant dialog (js/variantdialog.js): fitted beside the list to add from; stacked on a phone */
+  .vdgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; margin-top:8px; }
+  .vdgrid > div { min-width:0; } .vdadd .row span { overflow-wrap:anywhere; }
+  .vdadd { max-height:45vh; overflow:auto; }
+  .vdfit { border:1px solid var(--line); border-radius:8px; padding:6px 8px; margin-bottom:6px; }
+  .vdform { padding:6px 0 0 8px; }
+  @media (max-width:820px) { .vdgrid { grid-template-columns:minmax(0,1fr); } }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:820px) { .grid2 { grid-template-columns:minmax(0,1fr); } }
+  /* the Model tab (proposal 0054): the model wide, Sim readiness a column; below it on a phone */
+  #modelLive { grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+  @media (max-width:820px) { #modelLive { grid-template-columns:minmax(0,1fr); } }
+  .bodyviews { display:flex; gap:12px; color:var(--text); }
+  .bodyviews svg { flex:1; min-width:0; max-height:calc(100vh - 260px); }
+  .bodyview .bone { stroke:var(--accent); stroke-width:4; stroke-linecap:round; }
+  .bodyview .bone.told, .bodyview .needle.told { stroke-opacity:0.3; }
+  .bodyview .bone.read { stroke:var(--ok); }
+  .bodyview .part circle { fill:var(--panel); stroke:var(--text); stroke-width:1.5; }
+  .bodyview .part.body circle { fill:var(--text); }
+  .bodyview .part.sensor circle { stroke:var(--warn); }
+  .bodyview .part.past circle { stroke:var(--bad); stroke-width:3; }
+  .bodyview .dial { fill:none; stroke:var(--muted); stroke-width:2; }
+  .bodyview .measure { fill:none; stroke:var(--ok); stroke-width:3; }
+  .bodyview line.measure { stroke-dasharray:6 4; }
+  .bodyview .needle { stroke:var(--accent); stroke-width:2; }
+  .bodyview .needle.read { stroke:var(--ok); }
+  #modelUrdf { height:calc(100vh - 260px); min-height:420px; }
+  .modellines { font-family:ui-monospace, Consolas, monospace; font-size:12px; max-height:180px; overflow:auto; }
+  .modellines .read { color:var(--ok); }
+  .readysteps { display:flex; flex-direction:column; gap:6px; }
+  .readysteps button { display:flex; gap:8px; text-align:left; width:100%; align-items:flex-start; }
+  .readysteps button .mk { width:1.2em; flex:none; font-weight:bold; }
+  .readysteps button small { display:block; color:var(--muted); font-weight:normal; }
+  .readysteps .ready .mk { color:var(--ok); }
+  .readysteps .documented .mk { color:var(--accent); }
+  .readysteps .guessed .mk { color:var(--warn); }
+  .readysteps .missing .mk { color:var(--bad); }
+  .readysteps .later, .readysteps .optional { opacity:0.6; }
+  .readysteps button.now { outline:2px solid var(--accent); outline-offset:1px; }
+  .readysteps button.measure { width:auto; align-self:flex-end; margin-top:-4px; font-size:13px; }
+  /* the Measure page (js/measure.js): each row's stripe says where its value came from; the key says which */
+  #measureDlg { --st-guess:var(--warn); --st-measured:var(--ok); --st-documented:var(--accent); --st-both:var(--pc); }
+  .msgrid { display:grid; grid-template-columns:minmax(200px, 300px) minmax(0, 1fr); gap:16px; align-items:start; margin-top:8px; }
+  @media (max-width:820px) { .msgrid { grid-template-columns:minmax(0, 1fr); } }
+  .msdraw { position:sticky; top:0; }
+  .msdraw .bodyviews svg { max-height:340px; }
+  .mstable { width:100%; border-collapse:collapse; }
+  .mstable td, .mstable th { padding:5px 8px; vertical-align:top; text-align:left; }
+  .mstable tr[data-row] { cursor:pointer; border-left:5px solid var(--line); }
+  .mstable tr.st-guess { border-left-color:var(--st-guess); background:var(--warn-bg); }
+  .mstable tr.st-measured { border-left-color:var(--st-measured); }
+  .mstable tr.st-documented { border-left-color:var(--st-documented); }
+  .mstable tr.on, .mstable tr.st-guess.on { background:var(--sel); }
+  .mstable tr.on td:first-child b:first-child::before { content:"▸ "; }
+  .mstable tr.sect th { padding-top:12px; color:var(--muted); font-weight:600; }
+  .mstable small { display:block; color:var(--muted); max-width:22em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .mstable td.new { white-space:nowrap; }
+  .mstable td.new input { width:6em; }
+  .mstable input[data-doc] { display:block; margin-top:4px; width:12em; }
+  .mstable input[data-doc][hidden] { display:none; }
+  #measureDlg input.typed { outline:2px solid var(--text); font-weight:bold; }
+  #measureDlg .both { color:var(--st-both); font-weight:600; font-size:12px; white-space:nowrap; }
+  #measureDlg button.small { display:block; font-size:12px; padding:2px 6px; margin-top:4px; white-space:nowrap; }
+  .mskey { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:13px; color:var(--muted); }
+  .mskey span { display:inline-flex; align-items:center; gap:6px; }
+  .mskey i { display:inline-block; width:5px; height:16px; }
+  .mskey .mk-guess i { background:var(--st-guess); } .mskey .mk-measured i { background:var(--st-measured); }
+  .mskey .mk-documented i { background:var(--st-documented); }
+  .mskey input { width:3.5em; padding:0 4px; font-size:12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .card h2 { font-size:15px; margin:0 0 8px; color:var(--muted); font-weight:600; }
+  .pad { display:grid; grid-template-columns:repeat(3, 64px); gap:6px; justify-content:start; }
+  .pad button { height:56px; padding:0; font-size:13px; }
+  .pad .k { display:block; font-size:11px; color:var(--muted); }
+  #log { height:220px; overflow:auto; font:12px ui-monospace, monospace; background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:8px; white-space:pre-wrap; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:8px; }
+  .stat { background:var(--sunken); border:1px solid var(--line); border-radius:8px; padding:8px; }
+  .stat b { display:block; font-size:20px; }
+  .stat span { color:var(--muted); font-size:12px; }
+  #mapimg { width:100%; max-width:640px; image-rendering:pixelated; border-radius:8px; background:#59606a; display:block; }
+  iframe { width:100%; height:calc(100vh - 170px); min-height:520px; border:1px solid var(--line); border-radius:10px; background:#000; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; position:sticky; top:0; background:var(--bg); }
+  tr.sel td { background:var(--sel); }
+  .tablewrap { max-height:60vh; overflow:auto; }
+  /* the robot's problems (no reply, fallen), on whichever tab is open (js/remote.js robotAlert) */
+  .alert { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:10px 16px 0; padding:8px 12px;
+           background:var(--bad-bg); border:1px solid var(--bad); border-radius:8px; font-weight:600; }
+  .alert > span { flex:1; min-width:200px; }
+  .alert[hidden] { display:none; }
+  /* rows and headers that act as buttons (js/util.js keyboardClick): clickable, and seen when Tab reaches them */
+  tr[tabindex], th[tabindex] { cursor:pointer; }
+  tr[tabindex]:focus-visible, th[tabindex]:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:6px; background:var(--chip); margin:1px; }
+  .tag.bad { background:var(--bad-bg); } .tag.ok { background:var(--ok-bg); } .tag.warn { background:var(--warn-bg); }
+  #pyStatus { font-size:12px; }
+  .pick { display:inline-flex; gap:0; max-width:100%; min-width:0; }
+  .pick select { border-radius:8px 0 0 8px; min-width:0; max-width:100%; }
+  .pick .edit { border-radius:0 8px 8px 0; border-left:none; padding:7px 10px; }
+  dialog { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:0;
+           width:min(1100px, calc(100vw - 24px)); max-height:calc(100vh - 32px); }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  dialog .dhead { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line);
+                  position:sticky; top:0; background:var(--bg); z-index:2; }
+  dialog .dhead h2 { margin:0; font-size:17px; flex:1; }
+  dialog .dhead select { min-width:0; max-width:100%; flex:0 1 auto; }
+  dialog select { max-width:100%; }
+  dialog .dbody { padding:12px 16px 18px; }
+  textarea { width:100%; min-height:340px; font:12px/1.4 ui-monospace, monospace; color:var(--text); background:var(--sunken);
+             border:1px solid var(--line); border-radius:8px; padding:8px; resize:vertical; }
+  .filebtn { display:inline-block; font-size:15px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  .filebtn:hover { border-color:var(--accent); }
+  dialog.drop { outline:3px dashed var(--accent); outline-offset:-6px; }
+  .msg { font-size:13px; margin:6px 0; white-space:pre-wrap; } .msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); }
+  #libTable th[data-sort] { cursor:pointer; } #libTable th[data-sort]:hover { color:var(--text); }
+  .frames td, .frames th { padding:3px 6px; font:12px ui-monospace, monospace; text-align:right; white-space:nowrap; }
+  .frames th { position:static; }
+  .frames td.j, .frames th.j { text-align:left; font-family:system-ui, sans-serif; position:sticky; left:0; background:var(--panel); }
+  .frames tr.grp td { color:var(--muted); font:600 12px system-ui, sans-serif; text-align:left; background:var(--raised); }
+  .frames td.chg { color:var(--warn); }
+  .frames td.unset { color:var(--unset); }
+  .frames .worst { background:rgba(255,107,107,.13); }
+  .facts td:first-child { color:var(--muted); white-space:nowrap; width:1%; }
+  #tabs button.onlyopen:not(.on):not(.kept) { display:none; }   /* Film: from Film this step until its × */
+  #tabs #filmClose { padding:2px 7px; margin-left:-4px; }
+  #tabs #filmClose[hidden] { display:none; }
+  #tabs button.staleLink { color:var(--warn); border-color:var(--warn-line); }
+  #tabs button.staleLink[hidden] { display:none; }    /* the viewer: only while something is shown in it */
+  #sequences button { margin:2px 0; }
+  .stagesEdit td { vertical-align:top; } .stagesEdit input:not([type]) { width:100%; }
+  .chipbox { display:inline-block; font-size:12px; white-space:nowrap; margin:0 4px 3px 0; padding:1px 2px 1px 7px;
+             border:1px solid var(--line); border-radius:10px; background:var(--chip); }
+  .chipbox .chipx { padding:0 5px; border:none; background:none; font-size:11px; }
+  /* a robot's checks (js/checks.js, proposal 0099): the project page's summary and the Checks tab */
+  .checksum { margin:6px 0; padding:6px 10px; border-radius:8px; border:1px solid var(--line); }
+  .checksum.ok { border-color:var(--ok-line); } .checksum.bad { border-color:var(--bad); background:var(--bad-bg); }
+  table.checks { width:100%; border-collapse:collapse; margin-top:8px; }
+  table.checks td, table.checks th { text-align:left; vertical-align:top; padding:6px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  table.checks td.mk { width:1.5em; font-weight:bold; } table.checks tr.ok td.mk { color:var(--ok); } table.checks tr.bad td.mk { color:var(--bad); }
+  table.checks .chkwhy { font-size:13px; margin:3px 0; } table.checks tr.bad .chkwhy { color:var(--bad); }
+  @media (max-width: 700px) { table.checks td:nth-child(3), table.checks th:nth-child(3) { display:none; } }
+</style>
+</head>
+<body>
+<header>
+  <a id="logo" class="logo" target="_blank" rel="noopener" title="Roost"><img src="../../Media/roost-logo.svg" alt="Roost" width="34" height="34"><span>Roost</span></a>
+  <!-- the Roost (Home), then the project's own pages, beside the logo (proposal 0047) -->
+  <nav id="projLinks" class="projlinks" aria-label="The project">
+    <button data-tab="home" class="homebtn" title="The Roost: every robot, and where everything is" aria-label="The Roost (home)">⌂</button>
+    <button data-tab="mission" title="What the project is for: Mission/README.md">Mission</button>
+    <button data-tab="timeline">Timeline</button>
+    <button data-tab="sitemap" title="Every tab, page and dialog of the Control Room, and where the docs are">Site map</button>
+    <button data-tab="glossary" title="What the project calls things: one meaning per word, with a box to find one">Glossary</button>
+    <button data-tab="experiments">Experiments</button>
+    <button id="staleLink" class="staleLink" hidden>⚠ out of date</button>
+  </nav>
+  <span class="grow"></span>
+  <!-- the robot whose page is open: Sim (the demo robot) or Real (its link); a demo robot is never Real -->
+  <span class="simreal ctl" role="group" aria-label="Simulated or real">
+    <button id="simBtn" title="The demo robot: simulated in this page">Sim</button><button id="realBtn" title="The robot itself, on its link">Real</button>
+  </span>
+  <span class="dot ctl" id="dot"></span>
+  <button id="connectBtn" class="primary ctl">Connect</button>
+  <button id="stopBtn" class="stop" title="Stops exploring and sends the servos-off command (Esc)">ALL OFF</button>
+  <span class="muted ctl" id="pyStatus">Python: not loaded</span>
+  <!-- about this PC and the server, on the right beside "How does this work?" (js/tabs.js puts it after them) -->
+  <nav id="pcLinks" class="projlinks" aria-label="This PC and the server">
+    <button data-tab="machine" title="This PC: cores, processor, memory, graphics card, and how fast the simulations run">Machine</button>
+    <button data-tab="api" title="What the pages ask serve.py for: every route, and try the ones that only read">API</button>
+    <button data-tab="gamepad" title="Check a USB gamepad's stick and buttons before it drives a robot (sends nothing)">Gamepad</button>
+  </nav>
+  <span id="waitPill" class="waitpill" hidden role="status" aria-live="polite"></span>
+  <!-- the robot profile's ✎, opened from its project page and Home (the robot and Sim or Real are in js/state.js, proposal 0075) -->
+  <span hidden>
+    <button class="edit" id="robotEdit" title="View and edit this robot profile">✎</button>
+  </span>
+</header>
+<!-- under a robot: where you are, and its pages (proposal 0047) -->
+<nav id="tabs" class="robotnav" aria-label="This robot">
+  <!-- the robot's name (and variant) is its project page's tab (js/tabs.js); its variants open from there (All variants ›) -->
+  <button data-tab="robot" id="robotTab" title="Its project: where it is, its next steps and their actions">Project</button>
+  <button data-tab="control" title="Connect, probe and drive the robot (or the demo robot), with its readings and every line it sends">Control</button>
+  <button data-tab="program" title="The robot's own programs: choose, set up, check, then compile and download in its own tool">Program</button>
+  <button data-tab="map" title="Route, map and find, in an arena chosen here">Map</button>
+  <button data-tab="library" title="Its moves, checked for balance, and the simulation">Move library</button>
+  <button data-tab="checks" title="What passes and fails on this robot as it is now, since when, and what it holds back (proposal 0099)">Checks</button>
+  <button data-tab="model" title="The robot as well as it can be drawn, what it is told to do, and its Sim readiness; a move, a set or a run opened from the Move library, Experiments or an arena plays here">Model</button>
+  <button data-tab="film" class="onlyopen" title="Opened from a step: Film this step">Film</button>
+  <button id="filmClose" hidden title="Close Film: stops the camera (save a recording first)" aria-label="Close Film">×</button>
+</nav>
+<div id="robotAlert" class="alert" role="alert" hidden><span id="robotAlertText"></span><button id="robotAlertClose">Dismiss</button></div>
+<main>
+
+
+<section id="map">
+  <!-- only here: the arena, and the simulated sensors the demo robot maps with (proposal 0047) -->
+  <div class="row mappicks">
+    <label class="muted">Arena <span class="pick" id="arenaPick"><select id="arenaSel" title="The space being mapped (its size and the start)"><option value="arena_e.json">E</option></select><button class="edit" id="arenaEdit" title="View and edit this arena">✎</button></span></label>
+    <label class="muted" id="stagePick">Simulated sensors <span class="pick"><select id="stageSel" title="What the demo robot is fitted with: one of the robot's variants, from its add-ons"></select><button class="edit" id="stageEdit" title="The variants: what each is fitted with">✎</button></span></label>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>The map <span class="muted" style="font-weight:normal">(the arena's walls as described until something is connected, the true ones with the demo robot)</span></h2>
+      <div id="mapWait" class="loading">Loading Python, then the map…</div>
+      <img id="mapimg" alt="The robot's map">
+      <div id="mapKey"></div>
+    </div>
+    <div class="card">
+      <h2>Explore</h2>
+      <div class="row">
+        <button id="exploreBtn" class="primary">Start exploring</button>
+        <button id="stepBtn">One move</button>
+        <button id="pauseBtn" disabled>■ Stop</button>
+        <button id="resetBtn">New map</button>
+        <span class="muted" id="exploreWhy"></span>
+      </div>
+      <div class="row">
+        <label class="muted" title="Mode. map: explore until everything is seen. route: follow the arena's route through every section. find: only the finish is known, find the way. After route or find: explore what's left, then home.">Mode <select id="modeSel">
+          <option value="">map</option><option value="route">route</option><option value="find">find</option></select></label>
+        <label class="muted">Look-around <select id="lookSel"><option value="0">off</option><option value="30">30°</option></select></label>
+        <label class="muted">Stop after <input id="maxMoves" type="number" value="300" style="width:80px"> moves</label>
+      </div>
+      <p class="muted">The explorer heads for the edges of what it has seen, then walks home to the
+        start. The same Python code as <code>run_robot.py</code> on the PC, running in this page.</p>
+      <div class="stats" id="scoreBox"></div>
+    </div>
+  </div>
+</section>
+
+
+<section id="film">
+  <div class="row" id="filmTabs">
+    <button data-film="camera" class="primary">Camera: the robot tracked from two coloured stickers</button>
+    <button data-film="sim">Simulation videos: record the series' simulations</button>
+  </div>
+  <iframe id="cameraFrame" data-src="Robot-Camera/camera.html" allow="camera; microphone"></iframe>
+  <iframe id="simVideoFrame" data-src="../Simulation/player/sim-player.html" style="display:none"></iframe>
+</section>
+
+<section id="model">
+  <!-- Live (the default) and Playing (a move, a set or a run in the simulation player); js/tabs.js switches them (proposal 0054) -->
+  <div id="modelLive" class="grid2">
+    <div class="card">
+      <h2>Live <span id="modelWhich" class="muted" style="font-weight:normal"></span></h2>
+      <!-- the simple robot view (its body drawing, js/model.js) or its URDF in the 3D view -->
+      <div id="modelBody" class="bodyviews"></div>
+      <div id="modelKey"></div>
+      <iframe id="modelUrdf" data-src="../Simulation/urdf/urdf-viewer.html" style="display:none"></iframe>
+      <p id="modelNote" class="muted"></p>
+      <h2 style="margin-top:12px">Told and read</h2>
+      <p id="modelTold" class="muted"></p>
+      <div id="modelLines" class="modellines"></div>
+    </div>
+    <div class="card">
+      <h2>Sim readiness</h2>
+      <!-- the steps to good simulations, from its files and stage statuses (js/readiness.js, js/model.js) -->
+      <div id="modelReady"></div>
+    </div>
+  </div>
+  <div id="modelPlaying" style="display:none">
+    <div class="row"><span id="modelPlayingWhat" class="muted" style="flex:1"></span>
+      <button id="modelBack" title="Back to the live view">← Back to live</button></div>
+    <p class="muted"><b>A simulation</b> (nothing here is filmed), opened from the <b>Move library</b> (a move, or a set
+      such as the dances), the <b>Experiments</b> tab (one run of a row, or all of them at once) or an arena's ✎ dialog.
+      Runs are simulated by the local server (<code>serve.py</code>); moves need
+      the robot's own player export (its robot.json's <code>player_export</code>) run once.</p>
+    <iframe data-src="../Simulation/player/sim-player.html?view=1"></iframe>
+  </div>
+</section>
+
+<section id="program">
+  <div class="row"><span id="progHead" class="muted" style="flex:1"></span>
+    <button id="progRegen" title="Run the robot's regenerate script: only programs whose text changes are rewritten">Regenerate all</button>
+    <button id="progRefresh">Refresh</button></div>
+  <div id="progMsg" class="msg"></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Programs</h2>
+      <div class="tablewrap"><table id="progTable"><thead><tr><th>Program</th><th>Kind</th><th>State</th><th>Size</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted">The controller holds one program at a time: downloading one replaces the last. Generated programs
+        are never edited by hand: change their settings here, or their template, and regenerate.</p>
+    </div>
+    <div class="card" id="progDetail"></div>
+  </div>
+  <div class="card" id="fwCard"></div>
+</section>
+
+<section id="control">
+  <!-- Control (proposal 0055, layout C): the link, what the robot runs and its readings down the left, always in
+       view; the work area on the right, Probe | Drive | Terminal, opening on the part that fits what it runs -->
+  <div class="ctlgrid">
+    <aside class="card ctlside" aria-label="The link and the readings">
+      <h2>The link</h2>
+      <p class="muted" id="linkWays"></p>
+      <div class="row">
+        <button id="connBtn2" class="primary">Connect</button>
+        <span class="dot" id="dot2"></span><span class="muted" id="connState">not connected</span>
+      </div>
+      <div class="row">
+        <button id="pickPortBtn">Choose a port…</button>
+        <select id="knownPorts" title="Ports this site may already use"><option value="">(no port chosen)</option></select>
+        <label class="muted">Baud <select id="baudSel">
+          <option>4800</option><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option>
+        </select></label>
+      </div>
+      <p class="muted" id="portInfo">Pair the robot's Bluetooth module in the operating system first, then choose it here.
+        The speed is set from the robot's port (its What it can do card); change it here only if its programs use another.</p>
+      <div class="row">
+        <label class="muted"><input type="checkbox" id="startSession" checked> Start a mapping session when connecting (asks for the sensor and a first scan)</label>
+      </div>
+      <div class="row">
+        <button id="identifyBtn">Identify (send ?)</button>
+        <button id="pingBtn">Ping ×5</button>
+        <span class="muted" id="testWhy"></span>
+      </div>
+      <div class="stats" id="connStats">
+        <div class="stat"><b id="cProg">–</b><span>what it runs</span></div>
+        <div class="stat"><b id="cRtt">–</b><span>reply time</span></div>
+        <div class="stat"><b id="cOut">0</b><span>bytes sent</span></div>
+        <div class="stat"><b id="cIn">0</b><span>bytes received</span></div>
+        <div class="stat"><b id="cLast">–</b><span>last byte in</span></div>
+      </div>
+      <p class="muted" id="ctlOffer" hidden></p>
+      <div id="connAdvice" class="muted" style="margin-top:8px"></div>
+      <p class="muted" style="margin-top:8px">Controller firmware (recorded, not read: the link can't ask for it):
+        <b id="cFirmware">–</b>. Details on the Program tab.</p>
+      <p class="muted">How the PC reaches this variant (its live ports): <b id="cLinks">–</b></p>
+      <h2 style="margin-top:14px">Readings</h2>
+      <div class="stats">
+        <div class="stat"><b id="sDist">–</b><span>last reading (raw)</span></div>
+        <div class="stat"><b id="sBatt">–</b><span>battery</span></div>
+        <div class="stat"><b id="sTilt">–</b><span>tilt (raw)</span></div>
+        <div class="stat"><b id="sState">–</b><span>state</span></div>
+        <div class="stat"><b id="sMoves">0</b><span>moves</span></div>
+        <div class="stat"><b id="sPose">–</b><span>where it thinks it is</span></div>
+      </div>
+      <h2 style="margin-top:14px">Last in</h2>
+      <div id="lastIn" class="lastin" aria-live="off"><span class="muted">nothing yet</span></div>
+    </aside>
+    <div class="ctlwork">
+      <nav class="row ctlparts" id="ctlParts" aria-label="Control's parts">
+        <button data-part="probe">Probe</button>
+        <button data-part="drive">Drive</button>
+        <button data-part="terminal">Terminal</button>
+      </nav>
+      <p class="msg" id="ctlNeeds" hidden></p>
+      <div class="ctlpart" id="partDrive">
+        <div class="card">
+          <h2>Moves (one press = one library move; its keys work while Drive is shown)</h2>
+          <p class="muted" id="padBar">A gamepad: plug it in and press any of its buttons (proposal 0100).</p>
+          <div id="pad" class="pad"></div>
+      <div class="row" id="extraMoves"><div class="loading">Loading the robot's moves (Python first)…</div></div>
+      <div class="row">
+        <button id="headerBtn">? Sensor</button>
+        <button id="scanBtn">Scan</button>
+        <span class="muted">The robot runs <code>Mapping-Robot.bas</code>. Each move also updates the map.</span>
+        <span class="muted" id="padWhy"></span>
+      </div>
+      <p class="row"><a href="#" id="gamepadTest" title="Check a USB gamepad's stick and buttons before it drives a robot (sends nothing)">Test a gamepad ›</a></p>
+        </div>
+      </div>
+      <div class="ctlpart" id="partProbe">
+        <p class="muted" id="probeNote">The robot probe: find servos and sensors, jog each joint with live video, and draw
+    where each one is. The robot chosen gives the drawing's outline and the name its findings are kept under. Under Sim it
+    has its own demo robot; on Real it sends through the link on the left (the robot's live probe program, such as the RoboNova's
+    <code>Probe.bas</code>, a different program from the mapping one: upload it on the Program tab). Hold the robot or put it on a stand
+    before jogging.</p>
+  <div id="probeNone"></div>
+  <p class="row"><a href="#" id="probeSee3d" title="The Model tab's Live view: the robot as it is told to move on this link">See it in 3D ›</a></p>
+  <iframe id="probeFrame" data-src="Robot-Probe/probe.html" allow="serial; camera; microphone"></iframe>
+      </div>
+      <div class="ctlpart" id="partTerminal">
+        <div class="card">
+          <h2>Terminal</h2>
+          <div class="row">
+        <input id="rawText" placeholder="letters to send, e.g. ?  R  W" style="flex:1;min-width:160px">
+        <label class="muted"><input type="checkbox" id="rawEol"> + CR LF</label>
+        <button id="rawSend">Send</button>
+      </div>
+      <div class="row">
+        <label class="muted"><input type="checkbox" id="rawHex"> show bytes as hex</label>
+        <button id="rawClear">Clear</button>
+      </div>
+          <div class="row">
+            <label class="muted"><input type="radio" name="termView" value="raw" checked> the bytes</label>
+            <label class="muted"><input type="radio" name="termView" value="read"> as read</label>
+          </div>
+          <div id="raw" style="height:300px;overflow:auto;font:12px ui-monospace,monospace;background:var(--sunken);border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap"></div>
+          <div id="log" style="display:none"></div>
+          <p class="muted">Every line sent (blue) and received: the bytes as they came, or as the Control Room read
+            them. Lines the robot sends here are also fed to the map.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section id="home">
+  <iframe data-src="home.html"></iframe>
+</section>
+
+<!-- a robot's project page (js/project.js, proposal 0047): its variants, where it is, its steps -->
+<section id="robot">
+  <div id="project"><div class="loading">Reading the robot…</div></div>
+</section>
+<!-- a robot's checks (js/checks.js, proposal 0099): each check, passed or failed and why, since when, what it holds back -->
+<section id="checks">
+  <div id="checksPage"><div class="loading">Reading its checks…</div></div>
+</section>
+<!-- a robot's variants (js/variants.js, proposal 0052): the family tree, each with its buttons -->
+<section id="variants">
+  <div id="variantsPage"><div class="loading">Reading the robot…</div></div>
+</section>
+
+<section id="mission">
+  <iframe data-src="mission.html"></iframe>
+</section>
+
+<section id="timeline">
+  <iframe data-src="timeline.html"></iframe>
+</section>
+
+<section id="experiments">
+  <iframe data-src="experiments.html"></iframe>
+</section>
+
+<section id="machine">
+  <iframe data-src="machine.html"></iframe>
+</section>
+
+<section id="api">
+  <iframe data-src="api.html"></iframe>
+</section>
+
+<section id="gamepad">
+  <iframe data-src="gamepad-test.html"></iframe>
+</section>
+
+<section id="sitemap">
+  <iframe data-src="sitemap.html"></iframe>
+</section>
+
+<section id="glossary">
+  <iframe data-src="glossary.html"></iframe>
+</section>
+
+<section id="library">
+  <div id="libAbout"></div>
+  <div class="row" id="sequences"><span class="muted">Watch a set through the balance check:</span>
+    <button data-seq="balance">Seven moves</button><button data-seq="walks">Walk styles</button>
+    <button data-seq="dances">Dances</button><button data-seq="routine_easy">Easy routine</button>
+    <button data-seq="routine_medium">Medium routine</button>
+    <span class="muted">(one move: pick it below, then ▶ Simulate this move)</span></div>
+  <div class="row" id="libFilters">
+    <input id="libSearch" placeholder="Search moves, moods, notes, programs" style="flex:1;min-width:200px">
+    <select id="libSet" title="Basic: in the robot profile, with a letter that can be sent live. Extended: the rest of the move library"><option value="">basic and extended</option><option value="basic">basic moves</option><option value="extended">extended moves</option></select>
+    <span id="libLibFilters" style="display:contents">
+    <select id="libOrigin"><option value="">every origin</option></select>
+    <select id="libStatus"><option value="">any status</option></select>
+    <select id="libCheck"><option value="">any balance check</option></select>
+    <select id="libFloor"><option value="">standing or floor</option><option value="stand">stays standing</option><option value="floor">goes to the floor</option></select>
+    </span>
+  </div>
+  <div class="row" id="libBuildRow">
+    <label class="muted">Variant <select id="libBuild" title="Which of the robot's variants: validity (what each move needs and touches against what its add-ons give and block) and the balance check change with its add-ons (proposal 0091)"><option value="">as modelled (as found)</option></select></label>
+    <label class="muted"><input type="checkbox" id="libValid"> only moves valid for this variant</label>
+  </div>
+  <div class="muted" id="libSummary"></div>
+  <div class="grid2" id="libGrid">
+    <div class="tablewrap card"><table id="libTable"><thead><tr><th data-sort="name">Move</th><th data-sort="set">Set</th><th data-sort="origin">From</th>
+      <th data-sort="margin">Check</th><th data-sort="status">Status</th><th data-sort="frames">Frames</th><th data-sort="time">Time</th></tr></thead><tbody></tbody></table></div>
+    <div class="card" id="libDetail"><h2>Pick a move</h2><p class="muted">Every move the robot may make.</p></div>
+  </div>
+</section>
+</main>
+
+<dialog id="stageDlg">
+  <div class="dhead"><h2>Variants</h2><button data-close>Close</button></div>
+  <div class="dbody">
+    <div class="card" id="stageNow"></div>
+    <p class="muted" style="margin-top:12px">Every variant of this robot as the simulator runs it, worked out from its add-ons
+      (<code>Software/Mapping/fits.json</code>), with its map results in arenas E and E+ (30 simulated runs each, from each arena's table,
+      <code>Software/Mapping/results/arenas/</code>; the Experiments tab has the full table).
+      Click a "demo" row to pick it.</p>
+    <div class="tablewrap card"><table id="stageTable"><thead><tr>
+      <th>Variant</th><th>Its sensors (the simulator's fit)</th><th>Heading</th><th>Position fix</th><th>Moves</th>
+      <th>Arena E: coverage / home</th><th>Arena E+: coverage / home</th><th>Demo</th></tr></thead><tbody></tbody></table></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h2>Sensors</h2><div id="sensorList"></div></div>
+      <div class="card"><h2>Heading sensors and position fixes</h2><div id="headingList"></div></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="robotDlg">
+  <div class="dhead"><h2>Robot profile</h2><select id="cfgRobotSel"></select><button data-close>Close</button></div>
+  <div class="dbody">
+    <div id="robotView"></div>
+    <div class="card" id="wiringCard" style="margin-top:12px"></div>
+    <div class="card" id="stagesCard" style="margin-top:12px"></div>
+    <div class="card" style="margin-top:12px">
+      <h2>Edit (<code>Software/Mapping/robots/</code>; the format: <code>Software/Mapping/README.md</code>)</h2>
+      <textarea id="robotText" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="robotCheck">Check</button>
+        <button id="robotApply" class="primary" title="Use it, and keep it in this browser">Keep</button>
+        <label class="filebtn" title="A robot or arena file from your device (or drop one onto this window)">Open a file…<input type="file" id="robotOpen" accept=".json,application/json" hidden></label>
+        <label class="muted">File <input id="robotFile" style="width:200px"></label>
+        <button id="robotSave" class="projectSave" style="display:none">Save to the project</button>
+        <button id="robotDown" title="Save it as a file on your device">Download</button>
+        <button id="robotRevert" title="Back to the project's own, or forget yours">Forget mine</button>
+      </div>
+      <div class="msg" id="robotMsg"></div>
+        <p class="muted hostedNote">This copy of the app can't write to the project: yours are kept in this
+          browser (and listed as "yours"). <b>Download</b> to keep a file; to add it to the project, put it in
+          <code>Software/Mapping/robots/</code> and list it in its <code>index.json</code>.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="arenaDlg">
+  <div class="dhead"><h2>Arena</h2><select id="cfgArenaSel"></select><button data-close>Close</button></div>
+  <div class="dbody">
+    <div class="grid2">
+      <div class="card">
+        <div class="row" id="arenaViews"><button data-av="plan" class="primary">Plan</button><button data-av="3d">3D</button></div>
+        <canvas id="arenaCanvas" width="600" height="600" style="width:100%;max-width:600px;background:#14181d;border-radius:8px;touch-action:none"></canvas>
+        <div id="routeBox">
+          <div class="row"><button id="routeEdit" title="Add, move, delete and reorder the waypoints the route runs follow">✎ Edit the route</button>
+            <span class="muted" id="routeSum"></span></div>
+          <div id="routeEditor" style="display:none">
+            <p class="muted"><b>Click the plan</b> to add a waypoint (after the one selected, or at the end); <b>drag</b> one to move it
+              (5 cm steps; hold Alt for any spot); <b>right-click</b> one, or select it and press Delete, to remove it. A route run
+              (<i>route</i> mode, in the Map tab and in experiments) reaches them in order from the start (within
+              15 cm; one it can't get nearer to for 60 moves is skipped), then explores what's left and goes home.
+              Edits go into the text; <b>Check</b>, then <b>Keep</b> or <b>Save to the project</b>.</p>
+            <div class="row"><button id="routeReverse">Reverse the order</button><button id="routeClear">Clear the route</button>
+              <button id="routeDone" class="primary">Done</button></div>
+            <div class="tablewrap" style="max-height:260px"><table id="routeTable"></table></div>
+          </div>
+        </div>
+        <div id="arena3dBox" style="display:none">
+          <canvas id="arena3d" width="720" height="540" style="width:100%;border-radius:8px;touch-action:none"></canvas>
+          <div class="row">
+            <select id="a3View" title="Camera"><option value="overview">Overview (drag to turn)</option><option value="follow">Follow the robot</option><option value="eye">The robot's eye</option></select>
+            <button id="a3Play" class="primary">▶ Fly through</button><button id="a3Stop" disabled>■ Stop</button>
+            <select id="a3Speed" title="Playback speed"><option>2</option><option>4</option><option selected>8</option><option>16</option><option>32</option></select>
+          </div>
+          <p class="muted" id="a3Info">Drag to turn, wheel to zoom. <b>Fly through</b> runs the chosen robot round the course in the
+            simulator (by its route if it has one) and follows it. Heights: the arena's <code>wall_height</code> and <code>box_heights</code>.</p>
+        </div>
+        <div id="arenaKey"></div>
+        <div id="arenaInfo"></div>
+        <div id="arenaResults"></div></div>
+      <div class="card">
+        <h2>Edit (metres, from the start corner; the drawing follows as you type)</h2>
+        <textarea id="arenaText" spellcheck="false"></textarea>
+        <div class="row">
+          <button id="arenaCheck">Check</button>
+          <button id="arenaApply" class="primary" title="Use it, and keep it in this browser">Keep</button>
+        <label class="filebtn" title="A robot or arena file from your device (or drop one onto this window)">Open a file…<input type="file" id="arenaOpen" accept=".json,application/json" hidden></label>
+        </div>
+        <div class="row">
+          <label class="muted">File <input id="arenaFile" style="width:200px"></label>
+          <button id="arenaSave" class="projectSave" style="display:none">Save to the project</button>
+          <button id="arenaDown" title="Save it as a file on your device">Download</button>
+          <button id="arenaRevert" title="Back to the project's own, or forget yours">Forget mine</button>
+        </div>
+        <div class="msg" id="arenaMsg"></div>
+        <p class="muted hostedNote">This copy of the app can't write to the project: yours are kept in this
+          browser (and listed as "yours"). <b>Download</b> to keep a file; to add it to the project, put it in
+          <code>Software/Mapping/arenas/</code> and list it in its <code>index.json</code>.</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

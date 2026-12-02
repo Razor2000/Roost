@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "WebWorker"
+    ],
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true
+  },
+  "include": [
+    "Software/Control-Room/sw.js",
+    "Software/Control-Room/key.js",
+    "Software/Control-Room/experiments.js",
+    "Software/Control-Room/timeline.js",
+    "Software/Control-Room/api.js",
+    "Software/Control-Room/sitemap.js",
+    "Software/Control-Room/glossary.js",
+    "Software/Control-Room/mission.js",
+    "Software/Control-Room/home.js",
+    "Software/Control-Room/js/*.js",
+    "Software/Control-Room/Robot-Camera/breakdown.js",
+    "Software/Links/transports/*.js",
+    "Software/Links/dialects/*.js"
+  ]
+}

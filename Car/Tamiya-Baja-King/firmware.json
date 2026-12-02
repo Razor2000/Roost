@@ -1,0 +1,28 @@
+{
+  "about": "The Baja King's on-car controller and its firmware (information only; Software/Programming/firmware.py checks it). Paths are relative to this folder.",
+  "policy": "Flashing the ESP32 is routine and recoverable (USB). Flash it with the car on its stand, wheels off the ground, and the transmitter's channel 3 switch on hand control.",
+  "controllers": [
+    {
+      "id": "esp32-car",
+      "name": "ESP32 (WROOM-32) on the car",
+      "role": "Drives the steering and the TBLE-02S through the RC multiplexer when the transmitter's channel 3 hands it control; reads the VL53L5CX and BNO085; speaks the mapping protocol over Bluetooth",
+      "flashing": "routine",
+      "on_robot": {"version": null, "certainty": "not built", "how": "Not fitted yet (Computer-Control.md)."},
+      "tool": "Arduino IDE (esp32 by Espressif 3.x, board: ESP32 Dev Module), over USB",
+      "readme": "Computer-Control.md",
+      "builds": [
+        {
+          "id": "car-driver",
+          "speaks": "letters",
+          "name": "car_driver.ino: the mapping protocol on the car",
+          "by": "this project",
+          "official": true,
+          "ours": true,
+          "adds": "One timed step per command letter, then neutral; refuses moves in hand mode; forward moves look first; a task watchdog. Not compiled or run yet",
+          "file": "Programs/stock/car_driver/car_driver.ino"
+        }
+      ]
+    }
+  ],
+  "addons": []
+}

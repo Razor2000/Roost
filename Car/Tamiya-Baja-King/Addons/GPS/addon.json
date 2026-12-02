@@ -1,0 +1,29 @@
+// One of Car/Tamiya-Baja-King's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "gps",
+  "name": "GPS, outdoors",
+  "type": "position",
+  "part": "u-blox NEO-M8N module",
+  "fits": {
+    "kinds": [
+      "car"
+    ],
+    "needs": {
+      "uart": 1
+    }
+  },
+  "settings": {},
+  "impact": {
+    "mounts": {"roof": 1},
+    "mass_g": 20,
+    "power_ma": 45,
+    "ports": {
+      "uart": 1
+    },
+    "gives": [
+      "position"
+    ],
+    "new_program": true
+  }
+}

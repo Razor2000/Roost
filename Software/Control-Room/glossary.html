@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<!-- The Glossary page: the Control Room's Glossary tab, also a page of its own. Draws
+     Development/Glossary.md (what the project calls things), so every word is written once, in
+     that doc, with a box to find a word. The drawing is glossary.js. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  #doc { max-width:1000px; }
+  #doc h1 { font-size:20px; }
+  #doc h2 { font-size:17px; color:var(--text); margin:24px 0 6px; }
+  #doc p { margin:6px 0; }
+  #doc a { color:var(--link); }
+  #doc code { font:12px ui-monospace, monospace; background:var(--sunken); border-radius:4px; padding:0 4px; }
+  .wrap { overflow-x:auto; margin:8px 0; }
+  #doc table { border-collapse:collapse; width:100%; font-size:13px; }
+  #doc th, #doc td { border-top:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  #doc th { color:var(--muted); font-weight:500; }
+  #doc td:first-child { white-space:nowrap; }
+  #doc mark { background:var(--sel); color:inherit; border-radius:3px; }
+  .find { display:flex; gap:8px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+  .find input { font:inherit; padding:5px 10px; border:1px solid var(--line); border-radius:999px; min-width:240px;
+                background:var(--panel); color:var(--text); }
+  .toc { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .toc a { font-size:13px; color:var(--link); border:1px solid var(--line); border-radius:999px; padding:3px 10px; text-decoration:none; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body class="page">
+<div id="find" class="find">
+  <input id="q" type="search" placeholder="Find a word (arena, stage, build…)" aria-label="Find a word" autocomplete="off">
+  <span id="count" class="muted" role="status" aria-live="polite"></span>
+</div>
+<nav id="toc" class="toc" aria-label="Sections"></nav>
+<div id="doc"><div class="loading">Reading the glossary…</div></div>
+<p class="muted">Drawn from <a id="src" href="../../Development/Glossary.md" target="_blank" rel="noopener">Development/Glossary.md</a>; edit it there.</p>
+<script type="module" src="glossary.js"></script>
+<script type="module" src="js/howto.js?page=glossary"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+# The project's Python setup: its dependencies (in groups), and the settings for ruff (lint)
+# and mypy (types). Managed with uv (https://docs.astral.sh/uv/): `uv sync --all-groups`
+# makes .venv match uv.lock exactly. Decision 0016.
+#
+#   uv sync                     # the core only (pyserial): enough for the mapping and the robot link
+#   uv sync --all-groups        # everything: video tools, the physics simulation, ruff and mypy
+#   uv run python Development/check_all.py
+#
+# uv.lock holds every version, direct and indirect (so nothing upgrades quietly). For plain
+# pip: `uv export --no-hashes --group sim -o requirements.txt` makes a requirements file from it.
+
+[project]
+name = "roost-robots"
+version = "0.1.0"
+description = "One set of software for the maintainer's home robots: the RoboNova-1 first, then two arms and a spider"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "pyserial==3.5",               # the robot link (run_robot.py)
+]
+
+[dependency-groups]
+video = [                          # Mission/Overview-Video: the voice-over and transcribing clips
+    "piper-tts==1.8.0",
+    "faster-whisper==1.2.1",
+]
+sim = [                            # Software/Simulation/physics: MuJoCo
+    "mujoco==4.0.1",
+]
+manuals = [                        # Development/manual_pages.py: scanned manuals to page images and text
+    "pymupdf==2.1",
+]
+dev = [                            # Development/check_all.py's lint and type checks
+    "ruff==0.17.5",
+    "mypy==2.4.1",
+]
+
+[tool.uv]
+package = false                    # an application, not a library to publish
+
+# ---------------------------------------------------------------- ruff: lint (Coding-Standards.md)
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["Third-Party", "Private", "_Not-In-Repo", "Media", "out", "data", "node_modules", "grbl-thor"]   # D:\Robots holds more than the project: these are never linted
+
+[tool.ruff.lint]
+# pyflakes and pycodestyle errors, plus bugbear (likely bugs), pyupgrade (modern syntax),
+# and simplify; long lines are the formatter's business, not an error
+select = ["E", "F", "W", "B", "UP", "SIM", "C4"]
+ignore = [
+    "E501",     # long lines: the formatter's business
+    "E731",     # a one-line lambda assigned to a name: used for small local helpers
+    "SIM108", "SIM102",                # ternaries and nested ifs: whichever reads better
+    "B905",     # zip() without strict=: the lists are the same length by construction
+    "SIM115",   # json.load(open(...)): CPython closes the file at once; the project's idiom in short scripts
+    "E741",     # the name "l" for a line in short loops
+]
+
+[tool.ruff.lint.per-file-ignores]
+"Development/hooks/*" = ["E402"]
+
+# ---------------------------------------------------------------- mypy: types, the mapping core first
+[tool.mypy]
+python_version = "3.13"
+files = ["Software/Mapping/rnmap"]
+check_untyped_defs = true          # check function bodies even before they have annotations
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = "rnmap.profile"
+disallow_untyped_defs = true       # fully annotated: the next modules follow it

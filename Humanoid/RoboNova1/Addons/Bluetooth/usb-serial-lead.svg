@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="500" viewBox="0 0 680 500" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>CH340G USB-TTL stick on ERX/ETX (estimate)</title>
+<desc>A CH340G USB-TTL stick plugs straight into the laptop. Its six pins are GND, RXD, TXD, 3.3V, VCC and 5.0V, with the jumper across VCC and 5.0V so it sends at 5 V. Three jumper wires go to the MR-C3024's serial header: black GND to GND, blue from the controller's ETX to the stick's RXD, yellow from the stick's TXD to the controller's ERX. The 3.3V pin and the header's 5V pin stay empty. A drawing of a likely build, not to scale.</desc>
+<rect width="680" height="500" fill="#FFFFFF"/>
+<text x="340" y="34" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2A">Wired link: CH340G stick on the serial header</text>
+<!-- USB-A plug -->
+<rect x="60" y="138" width="92" height="74" rx="2" fill="#D3D1C7" stroke="#888780" stroke-width="1"/>
+<rect x="76" y="160" width="12" height="10" fill="#888780"/><rect x="76" y="180" width="12" height="10" fill="#888780"/>
+<text x="106" y="126" text-anchor="middle" font-size="12" fill="#5F5E5A">into the laptop</text>
+<!-- the stick -->
+<rect x="150" y="98" width="150" height="158" rx="6" fill="#1F5FA8"/>
+<rect x="172" y="150" width="44" height="30" rx="2" fill="#2C2C2A"/>
+<text x="194" y="200" text-anchor="middle" font-size="10" fill="#FFFFFF">CH340G</text>
+<text x="288" y="119" text-anchor="end" font-size="11" fill="#FFFFFF">GND</text>
+<text x="288" y="144" text-anchor="end" font-size="11" fill="#FFFFFF">RXD</text>
+<text x="288" y="169" text-anchor="end" font-size="11" fill="#FFFFFF">TXD</text>
+<text x="288" y="194" text-anchor="end" font-size="11" fill="#FFFFFF">3.3V</text>
+<text x="288" y="219" text-anchor="end" font-size="11" fill="#FFFFFF">VCC</text>
+<text x="288" y="244" text-anchor="end" font-size="11" fill="#FFFFFF">5.0V</text>
+<!-- wires -->
+<path d="M300 115 L565 115" fill="none" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round"/>
+<path d="M300 140 L565 140" fill="none" stroke="#378ADD" stroke-width="4" stroke-linecap="round"/>
+<path d="M300 165 L565 165" fill="none" stroke="#D4A90A" stroke-width="4" stroke-linecap="round"/>
+<text x="430" y="133" text-anchor="middle" font-size="11" fill="#5F5E5A">robot → laptop</text>
+<text x="430" y="183" text-anchor="middle" font-size="11" fill="#5F5E5A">laptop → robot</text>
+<!-- stick pins -->
+<circle cx="300" cy="115" r="4" fill="#B4B2A9"/>
+<circle cx="300" cy="140" r="4" fill="#B4B2A9"/>
+<circle cx="300" cy="165" r="4" fill="#B4B2A9"/>
+<circle cx="300" cy="190" r="4" fill="#5F5E5A"/>
+<circle cx="300" cy="215" r="4" fill="#5F5E5A"/>
+<circle cx="300" cy="240" r="4" fill="#5F5E5A"/>
+<rect x="293" y="205" width="16" height="45" rx="3" fill="#EF9F27" stroke="#854F0B" stroke-width="0.5"/>
+<text x="316" y="232" font-size="11" fill="#5F5E5A">jumper</text>
+<!-- controller header -->
+<rect x="540" y="100" width="50" height="105" rx="4" fill="#2C2C2A"/>
+<circle cx="565" cy="115" r="4" fill="#B4B2A9"/>
+<circle cx="565" cy="140" r="4" fill="#B4B2A9"/>
+<circle cx="565" cy="165" r="4" fill="#B4B2A9"/>
+<circle cx="565" cy="190" r="4" fill="#5F5E5A"/>
+<text x="600" y="119" font-size="12" fill="#2C2C2A">GND</text>
+<text x="600" y="144" font-size="12" fill="#2C2C2A">ETX</text>
+<text x="600" y="169" font-size="12" fill="#2C2C2A">ERX</text>
+<text x="600" y="194" font-size="12" fill="#2C2C2A">5V (empty)</text>
+<text x="190" y="286" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">CH340G USB-TTL stick</text>
+<text x="190" y="304" text-anchor="middle" font-size="12" fill="#5F5E5A">jumper across VCC and 5.0V</text>
+<text x="565" y="234" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">MR-C3024 serial header</text>
+<text x="565" y="252" text-anchor="middle" font-size="12" fill="#5F5E5A">top left of the board</text>
+<text x="20" y="338" font-size="12" fill="#2C2C2A">Three wires only: no power wire, as the robot runs on its own battery. A USB extension lead helps reach.</text>
+<text x="20" y="356" font-size="12" fill="#2C2C2A">Pin order on the header drawn for clarity: go by its labels. Measure ETX to GND first (about 5 V).</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="376" x2="660" y2="376" stroke="#ccc"/>
+  <text x="20" y="396" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 416)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">black wire: ground</text></g>
+  <g transform="translate(340 416)"><rect x="2" y="-12" width="24" height="16" rx="2" fill="#D3D1C7" stroke="#888780"/><text x="36" y="0" fill="#444">the stick's USB-A plug</text></g>
+  <g transform="translate(20 438)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#D4A90A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">yellow wire: stick TXD to controller ERX</text></g>
+  <g transform="translate(340 438)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#378ADD" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">blue wire: controller ETX to stick RXD</text></g>
+  <g transform="translate(20 460)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#B4B2A9"/><text x="36" y="0" fill="#444">a pin: a light pin is used</text></g>
+  <g transform="translate(340 460)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#5F5E5A"/><text x="36" y="0" fill="#444">a pin: a dark pin has no wire</text></g>
+  <g transform="translate(20 482)"><rect x="6" y="-14" width="16" height="20" rx="3" fill="#EF9F27" stroke="#854F0B" stroke-width="0.5"/><text x="36" y="0" fill="#444">orange jumper: VCC to 5.0V, so it sends at 5 V</text></g>
+</g>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="650" viewBox="0 0 760 650" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Two GWS PG-03 gyros on the RoboNova's AD ports</title>
+<desc>Gyro 1 (front-back) has its own lead on AD0 and a servo extension from its socket to AD4; gyro 3 (left-right, turned 90 degrees) has its own lead on AD2 and an extension to AD6. Each sits flat on a foam pad on a shoulder. A drawing, not to scale.</desc>
+<rect width="760" height="650" fill="#FFFFFF"/>
+<rect x="50" y="318" width="660" height="150" rx="8" fill="#DCE8D2" stroke="#7A9A6A" stroke-width="1"/>
+<text x="66" y="456" font-size="12" fill="#3B5A2E">MR-C3024 on the robot's back: the AD0-AD7 header (top-right bank). Each plug goes ground toward the board's G mark.</text>
+<text x="135" y="34" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Gyro 1 (GWS PG-03)</text>
+<text x="135" y="52" text-anchor="middle" font-size="12" fill="#5F5E5A">senses front-back · flat on a shoulder</text>
+<rect x="77" y="70" width="116" height="118" rx="4" fill="#F7F1C9" stroke="#C9BB6A" stroke-width="1"/>
+<rect x="85" y="80" width="100" height="100" rx="6" fill="#2C2C2A"/>
+<g><rect x="95" y="90" width="80" height="44" rx="3" fill="#D3D1C7"/><text x="127" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#2C2C2A">PG-03</text><circle cx="162" cy="112" r="6" fill="#B08A5A" stroke="#5F5E5A"/></g>
+<circle cx="103" cy="166" r="7" fill="#B08A5A" stroke="#5F5E5A"/>
+<circle cx="157" cy="166" r="4" fill="#E24B4A"/><circle cx="169" cy="166" r="4" fill="#3FA34D"/>
+<rect x="143" y="180" width="34" height="14" rx="2" fill="#5F5E5A"/>
+<text x="535" y="34" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">Gyro 3 (GWS PG-03)</text>
+<text x="535" y="52" text-anchor="middle" font-size="12" fill="#5F5E5A">senses left-right · turned 90° from gyro 1</text>
+<rect x="477" y="70" width="116" height="118" rx="4" fill="#F7F1C9" stroke="#C9BB6A" stroke-width="1"/>
+<rect x="485" y="80" width="100" height="100" rx="6" fill="#2C2C2A"/>
+<g transform="rotate(90 535 122)"><rect x="503" y="105" width="64" height="34" rx="3" fill="#D3D1C7"/><text x="527" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#2C2C2A">PG-03</text><circle cx="554" cy="122" r="6" fill="#B08A5A" stroke="#5F5E5A"/></g>
+<circle cx="503" cy="166" r="7" fill="#B08A5A" stroke="#5F5E5A"/>
+<circle cx="557" cy="166" r="4" fill="#E24B4A"/><circle cx="569" cy="166" r="4" fill="#3FA34D"/>
+<rect x="543" y="180" width="34" height="14" rx="2" fill="#5F5E5A"/>
+<path d="M160 194 L160 240 L410 240 L410 346" fill="none" stroke="#5F5E5A" stroke-width="18" stroke-linejoin="round"/>
+<path d="M154 194 L154 246 L404 246 L404 346" fill="none" stroke="#2C2C2A" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M160 194 L160 240 L410 240 L410 346" fill="none" stroke="#E24B4A" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M166 194 L166 234 L416 234 L416 346" fill="none" stroke="#F1EFE8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M110 180 L110 346" fill="none" stroke="#5F5E5A" stroke-width="18" stroke-linejoin="round"/>
+<path d="M104 180 L104 346" fill="none" stroke="#7A4A26" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M110 180 L110 346" fill="none" stroke="#E24B4A" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M116 180 L116 346" fill="none" stroke="#EF9F27" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M560 194 L560 346" fill="none" stroke="#5F5E5A" stroke-width="18" stroke-linejoin="round"/>
+<path d="M554 194 L554 346" fill="none" stroke="#2C2C2A" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M560 194 L560 346" fill="none" stroke="#E24B4A" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M566 194 L566 346" fill="none" stroke="#F1EFE8" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M510 180 L510 285 L260 285 L260 346" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round"/>
+<path d="M510 180 L510 285 L260 285 L260 346" fill="none" stroke="#5F5E5A" stroke-width="18" stroke-linejoin="round"/>
+<path d="M504 180 L504 279 L254 279 L254 346" fill="none" stroke="#7A4A26" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M510 180 L510 285 L260 285 L260 346" fill="none" stroke="#E24B4A" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M516 180 L516 291 L266 291 L266 346" fill="none" stroke="#EF9F27" stroke-width="4.5" stroke-linejoin="round"/>
+<rect x="93" y="342" width="34" height="40" rx="4" fill="#2C2C2A"/>
+<text x="110" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD0</text>
+<text x="110" y="420" text-anchor="middle" font-size="11" fill="#2C2C2A">to gyro 1</text>
+<rect x="173" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="182" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="191" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="185" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD1</text>
+<text x="185" y="420" text-anchor="middle" font-size="11" fill="#7A776E">LED pair</text>
+<rect x="243" y="342" width="34" height="40" rx="4" fill="#2C2C2A"/>
+<text x="260" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD2</text>
+<text x="260" y="420" text-anchor="middle" font-size="11" fill="#2C2C2A">to gyro 3</text>
+<rect x="323" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="332" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="341" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="335" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD3</text>
+<text x="335" y="420" text-anchor="middle" font-size="11" fill="#7A776E">chest sonar</text>
+<rect x="393" y="342" width="34" height="40" rx="4" fill="#2C2C2A"/>
+<text x="410" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD4</text>
+<text x="410" y="420" text-anchor="middle" font-size="11" fill="#2C2C2A">from gyro 1</text>
+<rect x="473" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="482" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="491" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="485" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD5</text>
+<text x="485" y="420" text-anchor="middle" font-size="11" fill="#7A776E">free</text>
+<rect x="543" y="342" width="34" height="40" rx="4" fill="#2C2C2A"/>
+<text x="560" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD6</text>
+<text x="560" y="420" text-anchor="middle" font-size="11" fill="#2C2C2A">from gyro 3</text>
+<rect x="623" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="632" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="641" y="357" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="635" y="403" text-anchor="middle" font-size="13" font-weight="600" fill="#2C2C2A">AD7</text>
+<text x="635" y="420" text-anchor="middle" font-size="11" fill="#7A776E">IR remote</text>
+<text x="560" y="437" text-anchor="middle" font-size="11" font-weight="600" fill="#A32D2D">also the voltage monitor's port</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<line x1="20" y1="490" x2="740" y2="490" stroke="#ccc"/>
+<text x="20" y="510" font-weight="bold" fill="#333">Key</text>
+<g transform="translate(20 534)"><rect x="0" y="-13" width="30" height="18" rx="2" fill="#5F5E5A"/><line x1="2" y1="-10" x2="28" y2="-10" stroke="#7A4A26" stroke-width="4.5"/><line x1="2" y1="-4" x2="28" y2="-4" stroke="#E24B4A" stroke-width="4.5"/><line x1="2" y1="2" x2="28" y2="2" stroke="#EF9F27" stroke-width="4.5"/><text x="40" y="0" fill="#444">the gyro's own lead: brown ground, red +, orange signal</text></g>
+<g transform="translate(390 534)"><rect x="0" y="-13" width="30" height="18" rx="2" fill="#5F5E5A"/><line x1="2" y1="-10" x2="28" y2="-10" stroke="#2C2C2A" stroke-width="4.5"/><line x1="2" y1="-4" x2="28" y2="-4" stroke="#E24B4A" stroke-width="4.5"/><line x1="2" y1="2" x2="28" y2="2" stroke="#F1EFE8" stroke-width="4.5"/><text x="40" y="0" fill="#444">servo extension from the gyro's socket: black, red, white</text></g>
+<g transform="translate(20 560)"><rect x="2" y="-14" width="26" height="18" rx="3" fill="#2C2C2A"/><text x="40" y="0" fill="#444">a plug pushed onto a port</text></g>
+<g transform="translate(390 560)"><rect x="3" y="-7" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/><rect x="12" y="-7" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/><rect x="21" y="-7" width="6" height="6" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/><text x="40" y="0" fill="#444">a port the gyros leave alone (grey: what's on it)</text></g>
+<g transform="translate(20 586)"><rect x="2" y="-14" width="26" height="18" rx="3" fill="#2C2C2A"/><rect x="6" y="-11" width="18" height="9" fill="#D3D1C7"/><text x="40" y="0" fill="#444">a GWS PG-03 gyro (its label turned = the gyro turned)</text></g>
+<g transform="translate(390 586)"><rect x="2" y="-11" width="26" height="12" rx="2" fill="#5F5E5A"/><text x="40" y="0" fill="#444">the gyro's servo socket</text></g>
+<g transform="translate(20 612)"><rect x="0" y="-15" width="30" height="20" rx="3" fill="#F7F1C9" stroke="#C9BB6A"/><text x="40" y="0" fill="#444">the foam pad it sits on</text></g>
+<g transform="translate(390 612)"><circle cx="8" cy="-4" r="6" fill="#B08A5A" stroke="#5F5E5A"/><circle cx="19" cy="-4" r="3.5" fill="#E24B4A"/><circle cx="27" cy="-4" r="3.5" fill="#3FA34D"/><text x="40" y="0" fill="#444">screws (gain on the label, setup below) · red and green LEDs</text></g>
+<g transform="translate(20 638)"><text x="0" y="0" font-weight="600" fill="#A32D2D">Red</text><text x="40" y="0" fill="#444">a port another add-on also wants</text></g>
+</g>
+</svg>

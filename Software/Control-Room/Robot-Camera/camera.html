@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Camera</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; }
+  header { padding:10px 16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  #status { color:var(--muted); font-size:13px; }
+  #forStep { margin:0 16px 8px; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--panel); }
+  #forStep[hidden] { display:none; }
+  #stage { position:relative; background:#000; }
+  #view { display:block; width:100%; height:auto; max-height:72vh; object-fit:contain; touch-action:none; }
+  #hint { position:absolute; left:50%; top:10px; transform:translateX(-50%); background:#000c;
+          padding:6px 12px; border-radius:6px; font-size:14px; display:none; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; padding:10px 16px; }
+  button, select, input { font:inherit; color:var(--text); background:var(--panel);
+          border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:#1d4f7a; border-color:#2b6ea5; }
+  button.rec { background:#5a1d1d; border-color:var(--rec); }
+  button.rec.on { background:var(--rec); color:#fff; }
+  input[type=number] { width:80px; } input[type=text] { width:150px; }
+  details { margin:0 16px 10px; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+  summary { padding:10px 12px; cursor:pointer; font-weight:600; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:0 12px 12px; }
+  .row label { color:var(--muted); font-size:13px; display:flex; gap:6px; align-items:center; }
+  .swatch { width:22px; height:22px; border-radius:50%; border:2px solid #fff4; display:inline-block; }
+  #readout { font:13px ui-monospace, monospace; color:var(--muted); padding:0 16px 10px; }
+  small { color:var(--muted); }
+  #steps { margin:0 12px 12px; border-collapse:collapse; font-size:14px; }
+  #steps th, #steps td { text-align:left; padding:4px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  #steps tr.go { cursor:pointer; }
+  #steps tr.go:hover td { background:var(--line); }
+  #steps td.v-ok { color:#5fd38d; } #steps td.v-bad { color:#ff8a80; font-weight:600; } #steps td.v-none { color:var(--muted); }
+  #sessionInfo { display:block; max-width:70em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Robot Camera</h1>
+  <span id="status">Choose a source and press Start.</span>
+</header>
+<!-- opened from a step (a robot's project page, Film this step): which robot, variant and stage it's filming -->
+<div id="forStep" hidden></div>
+
+<div id="stage">
+  <canvas id="view" width="1280" height="720"></canvas>
+  <div id="hint"></div>
+</div>
+<div id="viewKey" style="padding:0 12px"></div>
+
+<div class="bar">
+  <select id="source">
+    <option value="camera">Camera</option>
+    <option value="file">Video file…</option>
+    <option value="demo">Demo robot</option>
+  </select>
+  <select id="cameraSel" title="Which camera"></select>
+  <button id="start" class="primary">Start</button>
+  <button id="rec" class="rec">● Record</button>
+  <button id="snap">Snapshot</button>
+  <input id="fileIn" type="file" accept="video/*" hidden>
+</div>
+<div id="readout">—</div>
+
+<details open>
+  <summary>Labels on the video</summary>
+  <div class="row">
+    <label>Robot <input id="robot" type="text" value="RoboNova"></label>
+    <label>Stage <input id="stageNo" type="text" value="0" style="width:60px"></label>
+    <label>Take <input id="take" type="number" value="1" min="1"></label>
+    <label>Caption <input id="caption" type="text" value="" placeholder="e.g. stock walk, 1 m" style="width:220px"></label>
+  </div>
+</details>
+
+<details open id="sessionBox">
+  <summary>Session: the filmed run you're about to record (one stage's program)</summary>
+  <div class="row">
+    <label>Session <select id="sessionSel"><option value="">Free filming (no session)</option></select></label>
+    <button id="watchArea" title="Tap two opposite corners round where the robot will be: movement elsewhere (a screen, people) is then ignored">Mark the robot's area</button>
+    <button id="breakdown" disabled title="Split what was filmed into the session's steps">Break down</button>
+    <label id="demoFallLbl" hidden><input id="demoFall" type="checkbox"> Demo: fall in step <input id="demoFallStep" type="number" value="9" min="1" style="width:60px"></label>
+  </div>
+  <div class="row"><small id="sessionInfo">Pick a session to see what to film. Then record it (or open a video of it): when it stops, the page breaks it down into the session's steps from the movement it saw. It needs the camera to stay still (a tripod or a webcam).</small></div>
+  <div class="row"><small id="bdSummary"></small></div>
+  <table id="steps" hidden><thead><tr><th>Step</th><th>What it should show</th><th>At</th><th>Result</th></tr></thead><tbody></tbody></table>
+  <div class="row" id="bdFiles" hidden><button id="saveChapters">Save chapters</button><button id="saveSteps">Save steps (CSV)</button></div>
+</details>
+
+<details open>
+  <summary>Find the robot (two coloured stickers on its head)</summary>
+  <div class="row">
+    <label><input id="trackOn" type="checkbox" checked> Track</label>
+    <button id="pickFront">Pick FRONT colour</button><span id="swFront" class="swatch"></span>
+    <button id="pickBack">Pick BACK colour</button><span id="swBack" class="swatch"></span>
+    <label>Tolerance <input id="tol" type="range" min="6" max="40" value="16"></label>
+    <label><input id="showMask" type="checkbox"> Show matches</label>
+  </div>
+  <div class="row"><small>Tap "Pick", then tap the sticker in the picture. Front = the way the robot faces.</small></div>
+</details>
+
+<details open>
+  <summary>The floor (for positions in cm)</summary>
+  <div class="row">
+    <button id="corners">Mark 4 corners</button>
+    <label>Width <input id="floorW" type="number" value="150"> cm</label>
+    <label>Depth <input id="floorD" type="number" value="150"> cm</label>
+    <label><input id="grid" type="checkbox" checked> Grid</label>
+    <button id="clearTrail">Clear path</button>
+  </div>
+  <div class="row"><small>Tap the corners in order: 1 = the start corner (origin), 2 = along the width, 3 = opposite, 4 = along the depth.</small></div>
+</details>
+
+<details>
+  <summary>Recording and files</summary>
+  <div class="row">
+    <label><input id="recOverlay" type="checkbox" checked> Record with the overlay</label>
+    <label><input id="recSound" type="checkbox"> Sound (microphone)</label>
+    <button id="saveTrack">Save track (CSV)</button>
+    <button id="saveFixes">Save fixes (L lines)</button>
+  </div>
+  <div class="row"><small>Stopping a recording also saves its track and fixes. Files go to your Downloads.</small></div>
+</details>
+
+<video id="vid" playsinline muted hidden></video>
+
+<script type="module" src="../js/howto.js?page=camera"></script>
+<script src="breakdown.js"></script>
+<script src="../key.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const view = $("view"), ctx = view.getContext("2d");
+const vid = $("vid");
+const work = document.createElement("canvas");          // small copy for tracking
+const wctx = work.getContext("2d", { willReadFrequently: true });
+const WORK_W = 320;
+
+// ------------------------------------------------------------------ settings
+const S = {
+  front: null, back: null,       // {h,s,v} picked colours
+  corners: [],                   // 4 points in video pixels
+  area: [],                      // 2 opposite corners of the robot's area (motion is measured there)
+  floorW: 150, floorD: 150,
+};
+let savedSession = "";                                   // the session picked last time (loaded later)
+function saveSettings() {
+  try {
+    localStorage.setItem("robotCamera", JSON.stringify({
+      front: S.front, back: S.back, corners: S.corners, area: S.area, session: $("sessionSel").value || savedSession,
+      floorW: +$("floorW").value, floorD: +$("floorD").value,
+      robot: $("robot").value, stageNo: $("stageNo").value, tol: $("tol").value }));
+  } catch (e) {}
+}
+function loadSettings() {
+  try {
+    const d = JSON.parse(localStorage.getItem("robotCamera") || "null");
+    if (!d) return;
+    Object.assign(S, { front: d.front, back: d.back, corners: d.corners || [], area: d.area || [] });
+    savedSession = d.session || "";
+    if (d.floorW) $("floorW").value = d.floorW;
+    if (d.floorD) $("floorD").value = d.floorD;
+    if (d.robot) $("robot").value = d.robot;
+    if (d.stageNo != null) $("stageNo").value = d.stageNo;
+    if (d.tol) $("tol").value = d.tol;
+  } catch (e) {}
+}
+
+// ------------------------------------------------------------------ colour
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) {
+    if (mx === r) h = ((g - b) / d) % 6;
+    else if (mx === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60; if (h < 0) h += 360;
+  }
+  return { h, s: mx ? d / mx : 0, v: mx };
+}
+function hsvCss(c) {
+  if (!c) return "transparent";
+  return `hsl(${c.h.toFixed(0)},${Math.round(c.s * 100)}%,${Math.round(c.v * 50)}%)`;
+}
+function matches(c, t, tol) {
+  let dh = Math.abs(c.h - t.h); if (dh > 180) dh = 360 - dh;
+  return dh < tol && c.s > Math.max(0.25, t.s * 0.55) && c.v > Math.max(0.2, t.v * 0.5);
+}
+
+// ------------------------------------------------------------------ floor homography
+// H maps floor (cm) -> image (px). Solved from the 4 corners.
+function solveHomography(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  const n = 8;                                     // Gaussian elimination
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+    if (Math.abs(A[c][c]) < 1e-12) return null;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = A[r][c] / A[c][c];
+      for (let k = c; k < n; k++) A[r][k] -= f * A[c][k];
+      b[r] -= f * b[c];
+    }
+  }
+  const h = b.map((v, i) => v / A[i][i]);
+  return [[h[0], h[1], h[2]], [h[3], h[4], h[5]], [h[6], h[7], 1]];
+}
+function invert3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
+  const det = a * A + b * B + c * C;
+  if (Math.abs(det) < 1e-12) return null;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det],
+          [B / det, (a * i - c * g) / det, -(a * f - c * d) / det],
+          [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+}
+function apply(m, x, y) {
+  const w = m[2][0] * x + m[2][1] * y + m[2][2];
+  return [(m[0][0] * x + m[0][1] * y + m[0][2]) / w, (m[1][0] * x + m[1][1] * y + m[1][2]) / w];
+}
+let H = null, Hinv = null;
+function updateFloor() {
+  S.floorW = +$("floorW").value || 150; S.floorD = +$("floorD").value || 150;
+  H = Hinv = null;
+  if (S.corners.length === 4) {
+    const W = S.floorW, D = S.floorD;
+    H = solveHomography([[0, 0], [W, 0], [W, D], [0, D]], S.corners);
+    Hinv = H && invert3(H);
+  }
+  saveSettings();
+}
+
+// ------------------------------------------------------------------ sources
+let source = null, running = false, stream = null, demo = null;
+async function listCameras() {
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const sel = $("cameraSel"), keep = sel.value;
+    sel.innerHTML = "";
+    devs.forEach((d, i) => sel.add(new Option(d.label || `Camera ${i + 1}`, d.deviceId)));
+    if (keep) sel.value = keep;
+  } catch (e) {}
+}
+async function startCamera() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("This browser can't use the camera here (it needs https, or a file opened on a PC).");
+  const id = $("cameraSel").value;
+  const video = id ? { deviceId: { exact: id } } : { facingMode: "environment" };
+  Object.assign(video, { width: { ideal: 1280 }, height: { ideal: 720 } });
+  stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
+  vid.srcObject = stream; vid.src = "";
+  await vid.play();
+  listCameras();
+  return { kind: "camera", el: vid };
+}
+function startFile(file) {
+  vid.srcObject = null; vid.src = URL.createObjectURL(file); vid.loop = false;
+  vid.muted = true; vid.play();
+  return { kind: "file", el: vid };
+}
+function stopSource() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; demo = null; vid.pause();
+}
+
+// ------------------------------------------------------------------ demo robot
+// A pretend arena seen by an angled camera, with a robot (two stickers) walking a course.
+function makeDemo() {
+  const W = 1280, Hh = 720, floor = [150, 150];
+  const cam = solveHomography([[0, 0], [150, 0], [150, 150], [0, 150]],
+                              [[300, 640], [1000, 640], [880, 160], [420, 160]]);
+  const c = document.createElement("canvas"); c.width = W; c.height = Hh;
+  const g = c.getContext("2d");
+  const path = [];                                   // waypoints: x, y (cm)
+  const pts = [[20, 20], [120, 20], [120, 120], [40, 120], [40, 60], [90, 70]];
+  return { canvas: c, g, cam, floor, pts, t0: performance.now(), truth: null,
+           demoCorners: [[300, 640], [1000, 640], [880, 160], [420, 160]], path };
+}
+function demoPose(d, t) {                            // walk the waypoints, turning on the spot
+  const segs = [];
+  for (let i = 0; i < d.pts.length; i++) segs.push([d.pts[i], d.pts[(i + 1) % d.pts.length]]);
+  const speed = 4, turnT = 2.0;                      // cm per s, s per turn
+  let total = 0; const legs = segs.map(([a, b]) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); total += L / speed + turnT; return L; });
+  let tt = t % total;
+  for (let i = 0; i < segs.length; i++) {
+    const [a, b] = segs[i], L = legs[i], dir = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const prev = segs[(i + segs.length - 1) % segs.length];
+    const pdir = Math.atan2(prev[1][1] - prev[0][1], prev[1][0] - prev[0][0]);
+    if (tt < turnT) {                                // turning from the previous heading
+      let dd = dir - pdir; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+      return { x: a[0], y: a[1], th: pdir + dd * (tt / turnT) };
+    }
+    tt -= turnT;
+    if (tt < L / speed) {
+      const f = tt * speed / L, bob = Math.sin(tt * 6) * 0.8;   // a little side-to-side sway
+      return { x: a[0] + (b[0] - a[0]) * f - Math.sin(dir) * bob, y: a[1] + (b[1] - a[1]) * f + Math.cos(dir) * bob, th: dir };
+    }
+    tt -= L / speed;
+  }
+  return { x: 20, y: 20, th: 0 };
+}
+function demoSessionPose(d, t) {                     // standing in the middle, moving when the plan says
+  const a = d.plan.moving.some(m => t >= m.s && t < m.e) ? 1 : 0;
+  return { x: 75 + a * Math.sin(t * 9) * 4, y: 75 + a * Math.cos(t * 7) * 3, th: -Math.PI / 2 + a * Math.sin(t * 5) * 0.5 };
+}
+function drawDemo(d) {
+  const g = d.g, W = d.canvas.width, Hh = d.canvas.height, t = (performance.now() - d.t0) / 1000;
+  g.fillStyle = "#3b3a36"; g.fillRect(0, 0, W, Hh);                    // the room
+  const P = (x, y) => apply(d.cam, x, y);
+  g.fillStyle = "#b9b2a5"; g.beginPath();                              // the floor
+  [[0, 0], [150, 0], [150, 150], [0, 150]].forEach(([x, y], i) => { const [u, v] = P(x, y); i ? g.lineTo(u, v) : g.moveTo(u, v); });
+  g.closePath(); g.fill();
+  g.strokeStyle = "#e8e2d4"; g.lineWidth = 6; g.stroke();
+  g.fillStyle = "#8a6a43";                                             // boxes
+  [[60, 30, 20, 20], [95, 95, 25, 15]].forEach(([x, y, w, h]) => {
+    g.beginPath(); [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].forEach(([a, b], i) => { const [u, v] = P(a, b); i ? g.lineTo(u, v) : g.moveTo(u, v); });
+    g.closePath(); g.fill(); });
+  const p = d.plan ? demoSessionPose(d, t) : demoPose(d, t); d.truth = p;
+  const body = (dx, dy) => P(p.x + dx * Math.cos(p.th) - dy * Math.sin(p.th), p.y + dx * Math.sin(p.th) + dy * Math.cos(p.th));
+  g.fillStyle = "#c9ccd0"; g.beginPath();                              // the robot's shoulders, seen from above
+  [[-5, -9], [5, -9], [5, 9], [-5, 9]].forEach(([a, b], i) => { const [u, v] = body(a, b); i ? g.lineTo(u, v) : g.moveTo(u, v); });
+  g.closePath(); g.fill();
+  const dot = (dx, col) => { const [u, v] = body(dx, 0); g.fillStyle = col; g.beginPath(); g.arc(u, v, 9, 0, 7); g.fill(); };
+  dot(3.5, "#22e05a"); dot(-3.5, "#e022c8");                           // front green, back magenta
+  for (let i = 0; i < 400; i++) {                                      // camera noise
+    g.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`;
+    g.fillRect(Math.random() * W, Math.random() * Hh, 3, 3);
+  }
+  return d.canvas;
+}
+
+// ------------------------------------------------------------------ tracking
+let track = [], trail = [], last = { front: null, back: null };
+function findColour(img, w, h, t, near, tol) {
+  const data = img.data;
+  let sx = 0, sy = 0, n = 0;
+  const r = near ? 40 : 1e9;
+  const x0 = near ? Math.max(0, Math.floor(near[0] - r)) : 0, x1 = near ? Math.min(w, Math.ceil(near[0] + r)) : w;
+  const y0 = near ? Math.max(0, Math.floor(near[1] - r)) : 0, y1 = near ? Math.min(h, Math.ceil(near[1] + r)) : h;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * w + x) * 4;
+    if (matches(rgb2hsv(data[i], data[i + 1], data[i + 2]), t, tol)) { sx += x; sy += y; n++; if (mask) mask.push(x, y); }
+  }
+  return n >= 4 ? [sx / n, sy / n, n] : null;
+}
+let mask = null;
+function trackFrame(srcEl, sw, sh) {
+  if (!$("trackOn").checked || !S.front || !S.back) return null;
+  const scale = WORK_W / sw, w = WORK_W, h = Math.round(sh * scale);
+  if (work.width !== w || work.height !== h) { work.width = w; work.height = h; }
+  wctx.drawImage(srcEl, 0, 0, w, h);
+  const img = wctx.getImageData(0, 0, w, h), tol = +$("tol").value;
+  mask = $("showMask").checked ? [] : null;
+  let f = findColour(img, w, h, S.front, last.front, tol);
+  if (!f && last.front) f = findColour(img, w, h, S.front, null, tol);
+  let b = findColour(img, w, h, S.back, last.back, tol);
+  if (!b && last.back) b = findColour(img, w, h, S.back, null, tol);
+  last = { front: f, back: b };
+  if (!f || !b) return { lost: true };
+  const F = [f[0] / scale, f[1] / scale], B = [b[0] / scale, b[1] / scale];
+  const out = { F, B, mid: [(F[0] + B[0]) / 2, (F[1] + B[1]) / 2], n: Math.min(f[2], b[2]), scale };
+  if (Hinv) {
+    const ff = apply(Hinv, ...F), bb = apply(Hinv, ...B);
+    out.x = (ff[0] + bb[0]) / 2; out.y = (ff[1] + bb[1]) / 2;
+    out.th = Math.atan2(ff[1] - bb[1], ff[0] - bb[0]) * 180 / Math.PI;
+  } else {
+    out.th = Math.atan2(F[1] - B[1], F[0] - B[0]) * 180 / Math.PI;
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ overlay
+// Its key (every diagram has a key: Coding-Standards.md), below the picture, only the marks drawn
+// now; written again only when that list changes, not every frame.
+let keyShown = "";
+function overlayKey(res) {
+  const items = [];
+  if (H) items.push({ line: "rgba(79,179,255,0.9)", says: "the floor's edge (0,0 marked)" });
+  if (H && $("grid").checked) items.push({ line: "rgba(79,179,255,0.5)", width: 1.5, says: "a 25 cm grid on the floor" });
+  if (!H && S.corners.length) items.push({ dot: "#4fb3ff", says: "a floor corner clicked, numbered" });
+  if (S.area.length === 2 && currentSession()) items.push({ svg: `<rect x="3" y="4" width="20" height="12" fill="none" stroke="rgba(255,213,79,0.8)" stroke-width="2" stroke-dasharray="4 3"/>`, says: "where movement is measured" });
+  else if (S.area.length === 1) items.push({ dot: "#ffd54f", says: "the area's first corner" });
+  if (mask && res) items.push({ square: "rgba(255,255,0,0.7)", says: "pixels matching a sticker's colour" });
+  if (trail.length > 1) items.push({ line: "rgba(95,211,141,0.9)", width: 4, says: "the path it walked" });
+  if (res && !res.lost) items.push({ svg: `<circle cx="9" cy="10" r="6" fill="none" stroke="#ffd54f" stroke-width="2"/><line x1="9" y1="10" x2="22" y2="10" stroke="#ffd54f" stroke-width="2"/><path d="M25 10 L19 6.5 L19 13.5 Z" fill="#ffd54f"/>`, says: "the robot, its arrow the way it faces" });
+  if (res && res.lost) items.push({ square: "#ff8a80", says: "robot not found" });
+  const html = items.length ? DiagramKey.html(items, "the camera overlay") : "";
+  if (html !== keyShown) { $("viewKey").innerHTML = html; keyShown = html; }
+}
+function drawOverlay(res, w, h) {
+  overlayKey(res);
+  const s = Math.max(1, w / 1280);
+  ctx.save();
+  ctx.lineCap = ctx.lineJoin = "round";
+  if (H) {                                                     // floor outline + grid
+    const W = S.floorW, D = S.floorD, P = (x, y) => apply(H, x, y);
+    ctx.strokeStyle = "rgba(79,179,255,0.9)"; ctx.lineWidth = 3 * s;
+    ctx.beginPath(); [[0, 0], [W, 0], [W, D], [0, D]].forEach(([x, y], i) => { const [u, v] = P(x, y); i ? ctx.lineTo(u, v) : ctx.moveTo(u, v); });
+    ctx.closePath(); ctx.stroke();
+    if ($("grid").checked) {
+      ctx.strokeStyle = "rgba(79,179,255,0.35)"; ctx.lineWidth = 1.5 * s;
+      for (let x = 25; x < W; x += 25) { const a = P(x, 0), b = P(x, D); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+      for (let y = 25; y < D; y += 25) { const a = P(0, y), b = P(W, y); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+    }
+    const [ox, oy] = P(0, 0);
+    ctx.fillStyle = "rgba(79,179,255,0.95)"; ctx.font = `${14 * s}px system-ui`; ctx.fillText("0,0", ox + 6 * s, oy - 6 * s);
+  } else if (S.corners.length) {
+    ctx.fillStyle = "#4fb3ff";
+    S.corners.forEach(([x, y], i) => { ctx.beginPath(); ctx.arc(x, y, 7 * s, 0, 7); ctx.fill(); ctx.fillText(i + 1, x + 10 * s, y); });
+  }
+  if (S.area.length === 2 && currentSession()) {               // where movement is measured
+    const [x, y, aw, ah] = areaBox(w, h);
+    ctx.setLineDash([10 * s, 8 * s]); ctx.strokeStyle = "rgba(255,213,79,0.8)"; ctx.lineWidth = 2 * s;
+    ctx.strokeRect(x, y, aw, ah); ctx.setLineDash([]);
+  } else if (S.area.length === 1) {
+    ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(S.area[0][0], S.area[0][1], 7 * s, 0, 7); ctx.fill();
+  }
+  if (mask && res) {                                           // which pixels matched
+    ctx.fillStyle = "rgba(255,255,0,0.7)";
+    const k = 1 / (res.scale || WORK_W / w);
+    for (let i = 0; i < mask.length; i += 2) ctx.fillRect(mask[i] * k, mask[i + 1] * k, k, k);
+  }
+  if (trail.length > 1) {                                      // the path walked
+    ctx.strokeStyle = "rgba(95,211,141,0.9)"; ctx.lineWidth = 4 * s;
+    ctx.beginPath(); trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  }
+  if (res && !res.lost) {                                      // the robot
+    const [mx, my] = res.mid, d = Math.hypot(res.F[0] - res.B[0], res.F[1] - res.B[1]);
+    ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 3 * s;
+    ctx.beginPath(); ctx.arc(mx, my, Math.max(28 * s, d * 1.6), 0, 7); ctx.stroke();
+    const a = Math.atan2(res.F[1] - res.B[1], res.F[0] - res.B[0]), L = Math.max(60 * s, d * 3);
+    const tx = mx + Math.cos(a) * L, ty = my + Math.sin(a) * L;
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(tx, ty);
+    ctx.lineTo(tx - Math.cos(a - 0.4) * 14 * s, ty - Math.sin(a - 0.4) * 14 * s);
+    ctx.lineTo(tx - Math.cos(a + 0.4) * 14 * s, ty - Math.sin(a + 0.4) * 14 * s); ctx.closePath();
+    ctx.fillStyle = "#ffd54f"; ctx.fill();
+    const label = $("robot").value || "robot";
+    const pos = res.x != null ? `${res.x.toFixed(0)}, ${res.y.toFixed(0)} cm  ${res.th.toFixed(0)}°` : `${res.th.toFixed(0)}°`;
+    tag(`${label}  ${pos}`, mx + Math.max(32 * s, d * 1.8), my - Math.max(32 * s, d * 1.8), s, "#ffd54f");
+  } else if (res && res.lost) {
+    tag("robot not found", 20 * s, h - 60 * s, s, "#ff8a80");
+  }
+  // title bar
+  const t = new Date(), rec = recorder && recorder.state === "recording";
+  const line1 = `${$("robot").value}  ·  stage ${$("stageNo").value}  ·  take ${$("take").value}`;
+  const line2 = $("caption").value;
+  ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, w, (line2 ? 62 : 38) * s);
+  ctx.fillStyle = "#fff"; ctx.font = `600 ${20 * s}px system-ui`; ctx.fillText(line1, 14 * s, 26 * s);
+  if (line2) { ctx.font = `${17 * s}px system-ui`; ctx.fillText(line2, 14 * s, 52 * s); }
+  ctx.font = `${16 * s}px ui-monospace, monospace`; ctx.textAlign = "right";
+  const clock = rec ? fmt((performance.now() - recStart) / 1000) : t.toLocaleTimeString();
+  ctx.fillStyle = rec ? "#ff4d4d" : "#fff"; ctx.fillText((rec ? "● REC " : "") + clock, w - 14 * s, 26 * s);
+  ctx.restore();
+}
+function tag(text, x, y, s, col) {
+  ctx.font = `600 ${16 * s}px system-ui`;
+  const w = ctx.measureText(text).width + 16 * s;
+  ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(x, y - 20 * s, w, 28 * s);
+  ctx.fillStyle = col; ctx.fillText(text, x + 8 * s, y);
+}
+const fmt = sec => `${String(Math.floor(sec / 60)).padStart(2, "0")}:${(sec % 60).toFixed(1).padStart(4, "0")}`;
+
+// ------------------------------------------------------------------ motion (for the breakdown)
+// Ten times a second: how much the picture changed inside the robot's area (or the whole
+// picture), as the mean grey-level difference from the last sample, on a small copy.
+const mo = document.createElement("canvas"), moctx = mo.getContext("2d", { willReadFrequently: true });
+let motion = [], prevGray = null, lastMo = -1;
+function resetMotion() { motion = []; prevGray = null; lastMo = -1; $("breakdown").disabled = true; }
+function areaBox(sw, sh) {
+  if (S.area.length !== 2) return [0, 0, sw, sh];
+  const [[x0, y0], [x1, y1]] = S.area;
+  const x = Math.max(0, Math.min(x0, x1)), y = Math.max(0, Math.min(y0, y1));
+  return [x, y, Math.max(8, Math.min(sw - x, Math.abs(x1 - x0))), Math.max(8, Math.min(sh - y, Math.abs(y1 - y0)))];
+}
+function sampleMotion(el, sw, sh, t) {
+  if (t >= lastMo && t - lastMo < 0.095) return;
+  lastMo = t;
+  const [x, y, w, h] = areaBox(sw, sh), W = 96, Hh = Math.max(8, Math.round(W * h / w));
+  if (mo.width !== W || mo.height !== Hh) { mo.width = W; mo.height = Hh; prevGray = null; }
+  moctx.drawImage(el, x, y, w, h, 0, 0, W, Hh);
+  const d = moctx.getImageData(0, 0, W, Hh).data, g = new Float32Array(W * Hh);
+  for (let i = 0; i < g.length; i++) g[i] = 0.3 * d[4 * i] + 0.59 * d[4 * i + 1] + 0.11 * d[4 * i + 2];
+  if (prevGray && prevGray.length === g.length) {
+    let sum = 0;
+    for (let i = 0; i < g.length; i++) sum += Math.abs(g[i] - prevGray[i]);
+    motion.push({ t, m: sum / g.length });
+    if (motion.length > 72000) motion.shift();          // two hours
+    if (motion.length > 30 && currentSession()) $("breakdown").disabled = false;
+  }
+  prevGray = g;
+}
+function motionTime() {
+  if (source.kind === "file") return vid.currentTime;
+  const now = performance.now();
+  return ((recorder && recorder.state === "recording") ? now - recStart : now - sessionStart) / 1000;
+}
+
+// ------------------------------------------------------------------ sessions (a robot's filmed runs, each of one stage)
+// Each robot's sessions-built.json (named in its robot.json "paths": "sessions_built", made by
+// Software/Filming/make_sessions.py; js/robotlist.js finds it): its pre-map stages, their
+// steps and expected timelines.
+let sessions = [], lastResult = null;
+async function loadSessions() {
+  try {
+    const { robotEntries } = await import("../js/robotlist.js");
+    const files = await robotEntries("../../Mapping/");
+    for (const entry of files.filter(f => f.robot && f.sessions_built)) {
+      try {
+        const built = await (await fetch("../../Mapping/robots/" + entry.sessions_built)).json();
+        for (const s of built.sessions) sessions.push(Object.assign({ robotName: entry.name, folder: entry.robot }, s));
+      } catch (e) {}
+    }
+  } catch (e) {}
+  const sel = $("sessionSel");
+  if (!sessions.length) {
+    $("sessionInfo").textContent = "No sessions found: they load when the page is served (Software/Control-Room/serve.py), not opened as a file.";
+    return;
+  }
+  const byRobot = {};
+  sessions.forEach((s, i) => (byRobot[s.robotName] = byRobot[s.robotName] || []).push([s, i]));
+  for (const [name, list] of Object.entries(byRobot)) {
+    const og = document.createElement("optgroup"); og.label = name;
+    for (const [s, i] of list) og.appendChild(new Option(`${s.stage}. ${s.title}`, String(i)));
+    sel.appendChild(og);
+  }
+  if (savedSession && sessions[+savedSession]) sel.value = savedSession;
+  // opened from a step on a robot's project page (proposal 0047): ?robot=<folder>&stage=<n> picks that
+  // stage's first session; a stage with none is free filming, never the session picked last time
+  const want = new URLSearchParams(location.search);
+  let none = "";
+  if (want.get("robot")) {
+    const i = sessions.findIndex(s => s.folder === want.get("robot") && String(s.stage) === want.get("stage"));
+    sel.value = i >= 0 ? String(i) : "";
+    if (i < 0) none = `${want.get("name") || want.get("robot")} has no session for stage ${want.get("stage")}${want.get("step") ? ` (${want.get("step")})` : ""}, ` +
+      "so there are no steps to break it down into: film it freely, and the labels say which stage it is.";
+  }
+  showSession();
+  if (none) $("sessionInfo").textContent = none;
+}
+
+/** Opened from a step: say which robot, variant and stage this is filming, above everything, and put
+ *  them in the labels on the video (the robot's name, the stage's number, its name as the caption). */
+function showStep() {
+  const q = new URLSearchParams(location.search);
+  if (!q.get("robot") || !q.get("stage")) return;
+  const name = q.get("name") || q.get("robot"), variant = q.get("variant"), step = q.get("step") || "";
+  const el = $("forStep");
+  el.hidden = false;
+  el.innerHTML = `Filming <b>${esc(name)}</b>${variant ? ` (${esc(variant)})` : ""}: <b>stage ${esc(q.get("stage"))}${step ? `, ${esc(step)}` : ""}</b>`;
+  $("robot").value = name; $("stageNo").value = q.get("stage"); if (step) $("caption").value = step;
+}
+function currentSession() { const v = $("sessionSel").value; return v === "" ? null : sessions[+v]; }
+function showSession() {
+  const s = currentSession();
+  $("demoFallLbl").hidden = !s;
+  lastResult = null; renderSteps();
+  if (!s) { $("sessionInfo").textContent = "Free filming: no steps to break down."; saveSettings(); return; }
+  $("stageNo").value = s.stage; $("caption").value = s.title;
+  $("sessionInfo").textContent = `${s.robotName}, stage ${s.stage}: ${s.title}. Program: ${s.program}.bas (guide: ${s.folder}/${s.guide}). ` +
+    `Film: ${s.film} ${s.steps.length} steps; press the remote's key at each pause, as the robot asks.`;
+  saveSettings();
+}
+function renderSteps() {
+  const s = currentSession(), tb = $("steps").tBodies[0];
+  tb.innerHTML = "";
+  $("steps").hidden = !s; $("bdFiles").hidden = !lastResult;
+  $("bdSummary").textContent = lastResult ? `Breakdown: ${lastResult.summary}.` : "";
+  if (!s) return;
+  const res = lastResult ? Object.fromEntries(lastResult.steps.map(x => [x.n, x])) : {};
+  for (const st of s.steps) {
+    const r = res[st.n], tr = tb.insertRow();
+    tr.insertCell().textContent = st.n;
+    tr.insertCell().textContent = st.what;
+    tr.insertCell().textContent = r && r.start != null ? fmt(r.start) : "";
+    const v = tr.insertCell();
+    v.textContent = r ? r.verdict : "";
+    v.className = !r ? "" : r.verdict === "ok" ? "v-ok" : (r.verdict === "not seen" || r.verdict.startsWith("still")) ? "v-none" : "v-bad";
+    if (r && r.start != null && source && source.kind === "file") {
+      tr.className = "go"; tr.title = "Play from here";
+      tr.onclick = () => { vid.currentTime = Math.max(0, r.start - 1); vid.play(); };
+    }
+  }
+}
+function runBreakdown() {
+  const s = currentSession();
+  if (!s) { status("Pick the session you filmed first."); return null; }
+  if (motion.length < 30) { status("Nothing filmed yet to break down."); return null; }
+  lastResult = Breakdown.analyse(motion, s);
+  renderSteps();
+  status(`Broken down: ${lastResult.summary}.`);
+  return lastResult;
+}
+function startDemoPlan() {                               // the demo robot acts out the chosen session
+  if (!demo) return;
+  const s = currentSession();
+  if (!s) { demo.plan = null; return; }
+  const fall = $("demoFall").checked ? +$("demoFallStep").value : null;
+  const sim = Breakdown.simulate(s, { fallAt: fall, seed: 1 + Math.floor(Math.random() * 1e6), lead: 2 });
+  demo.plan = { moving: sim.moving, length: sim.samples.length * Breakdown.DEFAULTS.dt };
+  demo.t0 = performance.now();
+}
+
+// ------------------------------------------------------------------ main loop
+let recorder = null, chunks = [], recStart = 0, sessionStart = performance.now(), lastTrail = 0;
+function frame() {
+  if (!running) return;
+  let el, sw, sh;
+  if (source.kind === "demo") { el = drawDemo(demo); sw = el.width; sh = el.height; }
+  else { el = source.el; sw = el.videoWidth; sh = el.videoHeight; }
+  if (sw && sh) {
+    if (view.width !== sw || view.height !== sh) { view.width = sw; view.height = sh; }
+    ctx.drawImage(el, 0, 0, sw, sh);
+    sampleMotion(el, sw, sh, motionTime());
+    const res = trackFrame(el, sw, sh);
+    if (res && !res.lost) {
+      const now = performance.now();
+      if (now - lastTrail > 100) { trail.push(res.mid); if (trail.length > 3000) trail.shift(); lastTrail = now; }
+      const t = ((recorder && recorder.state === "recording") ? now - recStart : now - sessionStart) / 1000;
+      track.push({ t, px: res.mid[0], py: res.mid[1], x: res.x, y: res.y, th: res.th, n: res.n,
+                   tx: demo?.truth?.x, ty: demo?.truth?.y, tth: demo?.truth?.th != null ? demo.truth.th * 180 / Math.PI : undefined });
+      if (track.length > 20000) track.shift();
+    }
+    drawOverlay(res, sw, sh);
+    showReadout(res);
+  }
+  requestAnimationFrame(frame);
+}
+function showReadout(res) {
+  if (!res) { $("readout").textContent = S.front && S.back ? "tracking off" : "pick the two sticker colours to track the robot"; return; }
+  if (res.lost) { $("readout").textContent = "robot not found: check the colours and the tolerance"; return; }
+  let s = res.x != null ? `x ${res.x.toFixed(1)} cm  y ${res.y.toFixed(1)} cm  heading ${res.th.toFixed(1)}°`
+                        : `pixel ${res.mid[0].toFixed(0)}, ${res.mid[1].toFixed(0)}  heading ${res.th.toFixed(1)}° (mark the corners for cm)`;
+  if (demo?.truth && res.x != null) {
+    const e = Math.hypot(res.x - demo.truth.x, res.y - demo.truth.y);
+    s += `   | demo truth error ${e.toFixed(1)} cm`;
+  }
+  $("readout").textContent = s;
+}
+
+// ------------------------------------------------------------------ recording and files
+function baseName() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const safe = v => String(v).trim().replace(/[^\w-]+/g, "-") || "x";
+  const ses = currentSession() ? `_${currentSession().id}` : "";
+  return `${safe($("robot").value)}_stage${safe($("stageNo").value)}${ses}_take${safe($("take").value)}_` +
+         `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+function download(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function trackCsv(rows) {
+  const head = "t_s,pixel_x,pixel_y,x_cm,y_cm,heading_deg,pixels" + (demo ? ",truth_x_cm,truth_y_cm,truth_heading_deg" : "");
+  return [head, ...rows.map(r => [r.t.toFixed(2), r.px.toFixed(1), r.py.toFixed(1), r.x?.toFixed(1) ?? "", r.y?.toFixed(1) ?? "",
+          r.th.toFixed(1), r.n, ...(demo ? [r.tx?.toFixed(1), r.ty?.toFixed(1), r.tth?.toFixed(1)] : [])].join(","))].join("\n") + "\n";
+}
+function fixesLog(rows) {
+  // one position fix per second, in the mapper's format: L <x cm> <y cm> <sigma cm> <deg> <sigma deg>
+  const out = ["# Robot Camera position fixes: floor frame from the 4 marked corners (origin = corner 1)"];
+  let next = 0;
+  for (const r of rows) if (r.x != null && r.t >= next) { out.push(`L ${r.x.toFixed(1)} ${r.y.toFixed(1)} 2.0 ${r.th.toFixed(1)} 3.0`); next = r.t + 1; }
+  return out.join("\n") + "\n";
+}
+function pickMime() {
+  const opts = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+  return opts.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+}
+async function startRec() {
+  if (!running) { status("Start a source first."); return; }
+  if (!window.MediaRecorder) { status("This browser can't record video."); return; }
+  let out;
+  if ($("recOverlay").checked || source.kind !== "camera") out = view.captureStream(30);
+  else out = new MediaStream(stream.getVideoTracks());
+  if ($("recSound").checked) {
+    try { const mic = await navigator.mediaDevices.getUserMedia({ audio: true }); mic.getAudioTracks().forEach(t => out.addTrack(t)); }
+    catch (e) { status("No microphone: recording without sound."); }
+  }
+  const mime = pickMime();
+  recorder = new MediaRecorder(out, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {});
+  chunks = []; track = []; recStart = performance.now(); resetMotion();
+  if (demo && currentSession()) startDemoPlan();         // act the session out from the start
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    const ext = (recorder.mimeType || mime).includes("mp4") ? "mp4" : "webm", name = baseName();
+    download(new Blob(chunks, { type: recorder.mimeType || mime }), `${name}.${ext}`);
+    if (track.length) {
+      download(new Blob([trackCsv(track)], { type: "text/csv" }), `${name}_track.csv`);
+      if (Hinv) download(new Blob([fixesLog(track)], { type: "text/plain" }), `${name}_fixes.log`);
+    }
+    out.getAudioTracks().forEach(t => t.stop());
+    $("take").value = (+$("take").value || 0) + 1;
+    status(`Saved ${name}.${ext}` + (track.length ? " with its track" : ""));
+    const s = currentSession(), r = s && motion.length >= 30 ? runBreakdown() : null;
+    if (r) {                                             // a session: its steps and chapters too
+      download(new Blob([Breakdown.chapters(r, `${s.title} (stage ${s.stage})`)], { type: "text/plain" }), `${name}_chapters.txt`);
+      download(new Blob([Breakdown.csv(r)], { type: "text/csv" }), `${name}_steps.csv`);
+      status(`Saved ${name}.${ext}, its steps and chapters. Breakdown: ${r.summary}.`);
+    }
+  };
+  recorder.start(1000);
+  $("rec").textContent = "■ Stop"; $("rec").classList.add("on");
+  status(`Recording (${recorder.mimeType || mime || "default format"})`);
+}
+function stopRec() {
+  if (recorder && recorder.state === "recording") recorder.stop();
+  $("rec").textContent = "● Record"; $("rec").classList.remove("on");
+}
+
+// ------------------------------------------------------------------ taps on the picture
+let tapMode = null;
+function hint(t) { $("hint").textContent = t; $("hint").style.display = t ? "block" : "none"; }
+function status(t) { $("status").textContent = t; }
+view.addEventListener("pointerdown", ev => {
+  if (!tapMode || !running) return;
+  const r = view.getBoundingClientRect();
+  // the canvas keeps its aspect ratio inside its box (object-fit: contain)
+  const k = Math.min(r.width / view.width, r.height / view.height);
+  const ox = (r.width - view.width * k) / 2, oy = (r.height - view.height * k) / 2;
+  const x = (ev.clientX - r.left - ox) / k, y = (ev.clientY - r.top - oy) / k;
+  if (x < 0 || y < 0 || x > view.width || y > view.height) return;
+  if (tapMode === "front" || tapMode === "back") {
+    const d = ctx.getImageData(Math.max(0, x - 3), Math.max(0, y - 3), 7, 7).data;
+    let r0 = 0, g0 = 0, b0 = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r0 += d[i]; g0 += d[i + 1]; b0 += d[i + 2]; n++; }
+    const c = rgb2hsv(r0 / n, g0 / n, b0 / n);
+    if (c.s < 0.25) { status("That spot isn't a strong colour: tap the middle of the sticker."); return; }
+    S[tapMode] = c; $(tapMode === "front" ? "swFront" : "swBack").style.background = hsvCss(c);
+    last = { front: null, back: null };
+    status(`${tapMode === "front" ? "Front" : "Back"} colour set.`); tapMode = null; hint(""); saveSettings();
+  } else if (tapMode === "area") {
+    S.area.push([x, y]);
+    if (S.area.length === 2) { tapMode = null; hint(""); resetMotion(); saveSettings(); status("Robot's area marked: movement is measured only there."); }
+    else hint("Tap the opposite corner");
+  } else if (tapMode === "corners") {
+    S.corners.push([x, y]);
+    if (S.corners.length === 4) { tapMode = null; hint(""); updateFloor(); trail = []; status(H ? "Floor marked: positions are now in cm." : "Those corners don't make a usable shape: mark them again."); }
+    else hint(`Tap corner ${S.corners.length + 1} of 4`);
+  }
+});
+
+// ------------------------------------------------------------------ buttons
+$("start").onclick = async () => {
+  try {
+    if (running) { stopRec(); stopSource(); running = false; $("start").textContent = "Start"; status("Stopped."); return; }
+    const kind = $("source").value;
+    if (kind === "camera") source = await startCamera();
+    else if (kind === "demo") {
+      demo = makeDemo(); source = { kind: "demo" };
+      if (currentSession()) startDemoPlan();
+      if (!S.front || !S.back || S.front.h < 100 || S.front.h > 160) {     // the demo's stickers
+        S.front = rgb2hsv(0x22, 0xe0, 0x5a); S.back = rgb2hsv(0xe0, 0x22, 0xc8);
+        $("swFront").style.background = hsvCss(S.front); $("swBack").style.background = hsvCss(S.back);
+      }
+      if (S.corners.length !== 4) { S.corners = demo.demoCorners.map(p => p.slice()); $("floorW").value = 150; $("floorD").value = 150; updateFloor(); }
+    } else { $("fileIn").click(); return; }
+    running = true; trail = []; track = []; sessionStart = performance.now(); last = { front: null, back: null }; resetMotion();
+    $("start").textContent = "Stop";
+    status(kind !== "demo" ? "Camera on." : demo.plan
+      ? `Demo robot acting out "${currentSession().title}" (about ${Math.round(demo.plan.length)} s). Press Record to film it from the start.`
+      : "Demo robot walking. Try Record.");
+    requestAnimationFrame(frame);
+  } catch (e) { status("Couldn't start: " + e.message); }
+};
+$("fileIn").onchange = () => {
+  const f = $("fileIn").files[0]; if (!f) return;
+  source = startFile(f); running = true; trail = []; track = []; sessionStart = performance.now();
+  resetMotion(); lastResult = null; renderSteps();
+  $("start").textContent = "Stop";
+  status(currentSession() ? `Playing ${f.name}: it's broken down when it ends (keep this tab in front)` : `Playing ${f.name}`);
+  requestAnimationFrame(frame);
+};
+$("rec").onclick = () => (recorder && recorder.state === "recording") ? stopRec() : startRec();
+$("snap").onclick = () => view.toBlob(b => b && download(b, baseName() + ".jpg"), "image/jpeg", 0.9);
+$("pickFront").onclick = () => { tapMode = "front"; hint("Tap the FRONT sticker"); };
+$("pickBack").onclick = () => { tapMode = "back"; hint("Tap the BACK sticker"); };
+$("corners").onclick = () => { S.corners = []; H = Hinv = null; tapMode = "corners"; hint("Tap corner 1 of 4 (the start corner)"); };
+$("floorW").onchange = $("floorD").onchange = updateFloor;
+$("clearTrail").onclick = () => { trail = []; };
+$("sessionSel").onchange = () => { showSession(); if (demo) startDemoPlan(); };
+$("demoFall").onchange = $("demoFallStep").onchange = () => { if (demo) startDemoPlan(); };
+$("watchArea").onclick = () => { S.area = []; tapMode = "area"; hint("Tap one corner of the robot's area"); };
+$("breakdown").onclick = runBreakdown;
+$("saveChapters").onclick = () => { const s = currentSession(); if (lastResult && s) download(new Blob([Breakdown.chapters(lastResult, `${s.title} (stage ${s.stage})`)], { type: "text/plain" }), baseName() + "_chapters.txt"); };
+$("saveSteps").onclick = () => { if (lastResult) download(new Blob([Breakdown.csv(lastResult)], { type: "text/csv" }), baseName() + "_steps.csv"); };
+vid.addEventListener("ended", () => { if (source && source.kind === "file" && currentSession()) runBreakdown(); });
+$("saveTrack").onclick = () => track.length ? download(new Blob([trackCsv(track)], { type: "text/csv" }), baseName() + "_track.csv") : status("No track yet.");
+$("saveFixes").onclick = () => (track.length && Hinv) ? download(new Blob([fixesLog(track)], { type: "text/plain" }), baseName() + "_fixes.log") : status("Needs a track and the 4 corners.");
+["robot", "stageNo", "tol"].forEach(id => $(id).addEventListener("change", saveSettings));
+
+loadSettings(); showStep(); updateFloor();
+if (S.front) $("swFront").style.background = hsvCss(S.front);
+if (S.back) $("swBack").style.background = hsvCss(S.back);
+listCameras();
+loadSessions();
+</script>
+</body>
+</html>

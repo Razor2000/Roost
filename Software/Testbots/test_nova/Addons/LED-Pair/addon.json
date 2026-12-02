@@ -1,0 +1,38 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Mass and current: the old bundle's guesses (5 g, 9 mA), ESTIMATES until weighed and measured.
+{
+  "id": "led-pair",
+  "name": "The LED pair (a homemade IR distance sensor)",
+  "type": "distance",
+  "part": "the previous owner's homemade LED pair: an infrared LED and its receiver",
+  "about": "Split out of the as-found bundle (proposal 0094). Found on AD1, a short-range distance sensor",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "analog_in": 1
+    }
+  },
+  "settings": {
+    "pin": {
+      "default": "AD1",
+      "choices": ["AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7"],
+      "about": "the AD port it's plugged into"
+    }
+  },
+  "impact": {
+    "pins_from": "pin",
+    "mass_g": 5,
+    "power_ma": 9,
+    "ports": {
+      "analog_in": 1
+    },
+    "mounts": {"shoulder_l": 1},
+    "gives": [
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": "led-pair"},
+  "note": "simulated as a short-range IR ray (Software/sensors.json led-pair), numbers guessed from the Sharp GP2Y0A41's until measured; on the taped strip on the left shoulder, next to the head, with the light sensor (the maintainer, 2026-12-01)"
+}

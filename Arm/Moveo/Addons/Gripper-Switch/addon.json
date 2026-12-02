@@ -1,0 +1,29 @@
+// One of Arm/Moveo's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "gripper-switch",
+  "name": "A microswitch on the gripper",
+  "type": "touch",
+  "part": "Omron SS-5GL lever microswitch",
+  "fits": {
+    "kinds": [
+      "arm"
+    ],
+    "needs": {
+      "digital_in": 1
+    }
+  },
+  "settings": {},
+  "simulate": {"sensor": "bump-switch"},
+  "impact": {
+    "mounts": {"wrist": 1},
+    "mass_g": 3,
+    "ports": {
+      "digital_in": 1
+    },
+    "gives": [
+      "touch"
+    ]
+  },
+  "note": "on an end-stop input: it feels the table"
+}

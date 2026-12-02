@@ -1,0 +1,22 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "compass",
+  "name": "A heading sensor (a compass or an IMU)",
+  "type": "heading",
+  "part": "generic",
+  "settings": {},
+  "impact": {
+    "mounts": {"humanoid": {"inside": 1}, "car": {"inside": 1}, "arm": {"wrist": 1}, "hexapod": {"inside": 1}, "quadcopter": {"stack": 1}},
+    "mass_g": 5,
+    "power_ma": 20,
+    "ports": {
+      "i2c": 1
+    },
+    "gives": [
+      "heading"
+    ],
+    "new_program": true
+  },
+  "simulate": {"heading": "compass"}
+}

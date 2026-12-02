@@ -1,0 +1,25 @@
+// One of Arm/Thor's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "closed-loop-steppers",
+  "name": "Closed-loop steppers",
+  "type": "stronger",
+  "part": "NEMA 17 closed-loop steppers with encoders (e.g. StepperOnline 17HS19 + CL57T)",
+  "fits": {
+    "kinds": [
+      "arm"
+    ]
+  },
+  "settings": {
+    "axes": {
+      "default": 3,
+      "min": 1,
+      "max": 6
+    }
+  },
+  "impact": {
+    "mass_g": 150,
+    "power_ma": 500
+  },
+  "note": "they can't lose steps"
+}

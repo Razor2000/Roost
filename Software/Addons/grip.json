@@ -1,0 +1,27 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "grip",
+  "name": "A gripper",
+  "type": "grip",
+  "part": "generic",
+  "parts": [{"name": "grip", "type": "servo", "axis": "grips"}],
+  "settings": {
+    "hands": {
+      "default": 1,
+      "min": 1,
+      "max": 2
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"hand_r": 1}, "car": {"bumper_front": 1}, "arm": {"tool": 1}, "hexapod": {"front": 1}, "quadcopter": {"underneath": 1}},
+    "mass_g": 60,
+    "power_ma": 300,
+    "ports": {
+      "servo": 1
+    },
+    "gives": [
+      "grip"
+    ]
+  }
+}

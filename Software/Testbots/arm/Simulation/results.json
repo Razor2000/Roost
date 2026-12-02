@@ -1,0 +1,743 @@
+{
+ "about": "physics.py on every move and robot variant (matrix.py)",
+ "moves": {
+  "zero": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  },
+  "ready": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  },
+  "reach_forward": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  },
+  "turn_left": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  },
+  "turn_right": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  },
+  "wave": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  },
+  "pick_place": {
+   "stock": "carries 100 g",
+   "ok": "carries 100 g",
+   "good": "carries 100 g"
+  },
+  "gripper_open": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  },
+  "gripper_close": {
+   "stock": "holds",
+   "ok": "holds",
+   "good": "holds"
+  }
+ },
+ "cells": {
+  "zero": {
+   "stock": "dcfa64091bb7b628",
+   "ok": "f92ff1c49fdbab6f",
+   "good": "596324c5166ec74a"
+  },
+  "ready": {
+   "stock": "5ef07f35f109f638",
+   "ok": "1dfb1d415a3652e2",
+   "good": "b5bf8012cd86d93c"
+  },
+  "reach_forward": {
+   "stock": "3350d325f993f1e1",
+   "ok": "a5458df61c014bb7",
+   "good": "55af2d9e14176795"
+  },
+  "turn_left": {
+   "stock": "e1ae5134bed83848",
+   "ok": "3c434bc8313e8726",
+   "good": "285979acd057ec2f"
+  },
+  "turn_right": {
+   "stock": "a73a9d22ef2a17e9",
+   "ok": "3ca80ac2b5eeac55",
+   "good": "61758c455b0427d0"
+  },
+  "wave": {
+   "stock": "34deacc7193a689c",
+   "ok": "b7a0e6f5b61e1262",
+   "good": "4fc32fa6a96db925"
+  },
+  "pick_place": {
+   "stock": "21d19c5ff9fb0e04",
+   "ok": "39b337dcd90ee580",
+   "good": "f3faf0edb59b851e"
+  },
+  "gripper_open": {
+   "stock": "63292e986d3fe602",
+   "ok": "dd7f276def61f460",
+   "good": "497d8efc7fb01a99"
+  },
+  "gripper_close": {
+   "stock": "22f37d4e86ca6762",
+   "ok": "dbc0bd6faae462ef",
+   "good": "4ffe3c51de1582f9"
+  }
+ },
+ "kind": "arm",
+ "details": {
+  "zero": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.0,
+       "elbow": 0.0,
+       "wrist_pitch": 0.0,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.003,
+       "elbow": 0.003,
+       "wrist_pitch": 0.013,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.003,
+       "elbow": 0.003,
+       "wrist_pitch": 0.013,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "ready": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.264,
+       "elbow": 0.147,
+       "wrist_pitch": 0.142,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.295,
+       "elbow": 0.167,
+       "wrist_pitch": 0.141,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.295,
+       "elbow": 0.167,
+       "wrist_pitch": 0.141,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "reach_forward": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.333,
+       "elbow": 0.126,
+       "wrist_pitch": 0.107,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.367,
+       "elbow": 0.143,
+       "wrist_pitch": 0.106,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.367,
+       "elbow": 0.143,
+       "wrist_pitch": 0.106,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "turn_left": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.055,
+       "shoulder": 0.214,
+       "elbow": 0.112,
+       "wrist_pitch": 0.084,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.059,
+       "shoulder": 0.241,
+       "elbow": 0.129,
+       "wrist_pitch": 0.083,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.059,
+       "shoulder": 0.241,
+       "elbow": 0.129,
+       "wrist_pitch": 0.083,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "turn_right": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.055,
+       "shoulder": 0.214,
+       "elbow": 0.112,
+       "wrist_pitch": 0.084,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.059,
+       "shoulder": 0.241,
+       "elbow": 0.129,
+       "wrist_pitch": 0.083,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.059,
+       "shoulder": 0.241,
+       "elbow": 0.129,
+       "wrist_pitch": 0.083,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "wave": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.273,
+       "elbow": 0.15,
+       "wrist_pitch": 0.21,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.304,
+       "elbow": 0.169,
+       "wrist_pitch": 0.227,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.304,
+       "elbow": 0.169,
+       "wrist_pitch": 0.227,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "pick_place": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.055,
+       "shoulder": 0.328,
+       "elbow": 0.119,
+       "wrist_pitch": 0.106,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     },
+     "50": {
+      "load": {
+       "base_yaw": 0.085,
+       "shoulder": 0.481,
+       "elbow": 0.231,
+       "wrist_pitch": 0.315,
+       "wrist_roll": 0.0,
+       "gripper": 0.024
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.577,
+      "grip_n": 5.0
+     },
+     "100": {
+      "load": {
+       "base_yaw": 0.111,
+       "shoulder": 0.63,
+       "elbow": 0.358,
+       "wrist_pitch": 0.561,
+       "wrist_roll": 0.0,
+       "gripper": 0.045
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 1.141,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.059,
+       "shoulder": 0.362,
+       "elbow": 0.136,
+       "wrist_pitch": 0.105,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     },
+     "50": {
+      "load": {
+       "base_yaw": 0.088,
+       "shoulder": 0.515,
+       "elbow": 0.248,
+       "wrist_pitch": 0.313,
+       "wrist_roll": 0.0,
+       "gripper": 0.024
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.577,
+      "grip_n": 5.0
+     },
+     "100": {
+      "load": {
+       "base_yaw": 0.114,
+       "shoulder": 0.663,
+       "elbow": 0.375,
+       "wrist_pitch": 0.558,
+       "wrist_roll": 0.0,
+       "gripper": 0.045
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 1.14,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.059,
+       "shoulder": 0.362,
+       "elbow": 0.136,
+       "wrist_pitch": 0.105,
+       "wrist_roll": 0.0,
+       "gripper": 0.003
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     },
+     "50": {
+      "load": {
+       "base_yaw": 0.088,
+       "shoulder": 0.515,
+       "elbow": 0.248,
+       "wrist_pitch": 0.313,
+       "wrist_roll": 0.0,
+       "gripper": 0.024
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.577,
+      "grip_n": 5.0
+     },
+     "100": {
+      "load": {
+       "base_yaw": 0.114,
+       "shoulder": 0.663,
+       "elbow": 0.375,
+       "wrist_pitch": 0.558,
+       "wrist_roll": 0.0,
+       "gripper": 0.045
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 1.14,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "gripper_open": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.0,
+       "elbow": 0.0,
+       "wrist_pitch": 0.0,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.003,
+       "elbow": 0.003,
+       "wrist_pitch": 0.013,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.003,
+       "elbow": 0.003,
+       "wrist_pitch": 0.013,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  },
+  "gripper_close": {
+   "stock": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.0,
+       "elbow": 0.0,
+       "wrist_pitch": 0.0,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "ok": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.003,
+       "elbow": 0.003,
+       "wrist_pitch": 0.013,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   },
+   "good": {
+    "why": [],
+    "runs": {
+     "0": {
+      "load": {
+       "base_yaw": 0.0,
+       "shoulder": 0.003,
+       "elbow": 0.003,
+       "wrist_pitch": 0.013,
+       "wrist_roll": 0.0,
+       "gripper": 0.0
+      },
+      "touched": [],
+      "held": true,
+      "need_n": 0.0,
+      "grip_n": 5.0
+     }
+    }
+   }
+  }
+ },
+ "measured": {},
+ "variants": {
+  "stock": "Stock",
+  "ok": "OK",
+  "good": "Good"
+ },
+ "made_from": {
+  "Software/Simulation/physics/arm_physics.py": "fb44bfdb6b0e5cea",
+  "Software/Arm/arm_moves.py": "b65e3eaa39df65ec",
+  "Arm/Example-Arm/Simulation/example-arm.urdf": "c1a1c7f6da7edca4",
+  "Arm/Example-Arm/body.json": "d83d192095f9fde1",
+  "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
+  "Arm/Example-Arm/arm-example.json": "e140f2e98f39e3cf",
+  "Arm/Example-Arm/robot.json#arm": "0f1a29d64af04f07",
+  "Arm/Example-Arm/robot.json#physics": "0fdf9d68e7cbdb67",
+  "Arm/Example-Arm/variants.json#variants.stock.addons": "cb42c82377ceba33",
+  "Arm/Example-Arm/variants.json#variants.ok.addons": "6e3595ee132c41ed",
+  "Arm/Example-Arm/variants.json#variants.good.addons": "82f20fdfab119e44"
+ },
+ "written": "2026-12-01 14:19",
+ "settings": {
+  "torque_margin": 0.8,
+  "payloads_g": [
+   0,
+   50,
+   100
+  ]
+ }
+}

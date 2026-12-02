@@ -1,0 +1,2 @@
+# arduino-cli reads this (Development/VS-Code.md, "Arduino firmware"); the Arduino IDE uses the board picked in its menu
+default_fqbn: esp32:esp32:esp32

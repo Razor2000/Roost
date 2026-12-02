@@ -1,0 +1,26 @@
+{
+  "name": "Example quadcopter (indoor, prop guards)",
+  "kind": "quadcopter",
+  "about": "An EXAMPLE profile for a small indoor quadcopter about 20 cm across with prop guards (a Crazyflie-class or 3-inch build), flying in short steps and hovering between them, to show the software isn't tied to walkers. It maps a flat slice of the room at its flying height: anything lower than that (low boxes, a rug) is invisible to it, and it can fly over it. It takes off before the first scan and lands when it's done (the runners send both). ALL OFF sends 'X', which its firmware must treat as LAND, never motors off: cutting the motors drops it. Flight time is short (5-8 minutes): watch the simulator's minutes. Numbers are typical guesses: measure yours.",
+  "radius_m": 0.10,
+  "height_m": 0.08,
+  "flight_m": 0.20,
+  "sensor_height_m": 0.03,
+  "commands": {"scan": "R", "stop": "X", "header": "?"},
+  "moves": {
+    "takeoff":     {"physics": [{"height_cm": 20, "s": 3}], "role": "takeoff",  "code": "T", "time_s": 3.0, "explore": false, "source": "climb to about 0.3 m and hover"},
+    "fly_forward": {"physics": [{"y_cm": 25, "s": 1.5}], "role": "forward",  "code": "W", "dx": 0.25,  "sx": 0.02, "sth": 2.0, "time_s": 1.5},
+    "fly_back":    {"physics": [{"y_cm": -20, "s": 1.5}], "role": "backward", "code": "S", "dx": -0.20, "sx": 0.02, "sth": 2.0, "time_s": 1.5},
+    "yaw_left":    {"physics": [{"heading": 30, "s": 1}], "role": "turn",     "code": "A", "dth": 30,   "sx": 0.01, "sth": 2.0, "time_s": 1.0},
+    "yaw_right":   {"physics": [{"heading": -30, "s": 1}], "role": "turn",     "code": "D", "dth": -30,  "sx": 0.01, "sth": 2.0, "time_s": 1.0},
+    "slide_left":  {"physics": [{"x_cm": -20, "s": 1.5}], "role": "strafe",   "code": "Q", "dy": 0.20,  "sx": 0.02, "sth": 2.0, "time_s": 1.5},
+    "slide_right": {"physics": [{"x_cm": 20, "s": 1.5}], "role": "strafe",   "code": "E", "dy": -0.20, "sx": 0.02, "sth": 2.0, "time_s": 1.5},
+    "hover":       {"physics": [{"hold_s": 1}], "role": "rest",     "code": "H", "time_s": 1.0},
+    "land":        {"physics": [{"height_cm": 0, "s": 3}], "role": "land",     "code": "L", "time_s": 3.0, "explore": false, "source": "descend and stop the motors on the ground"}
+  },
+  "variants": {
+    "flow": {"description": "With an optical-flow and height sensor (e.g. a flow deck): it holds position, so steps are steady", "walk_spread": 0.05, "turn_spread": 0.03, "sag": 0.02, "curve_deg": 0.5},
+    "imu_only": {"description": "Gyro and accelerometer only: it drifts on every step, like a stock walker with slipping turns", "walk_spread": 0.35, "turn_spread": 0.10, "sag": 0.05, "curve_deg": 4.0}
+  },
+  "default_variant": "flow"
+}

@@ -1,0 +1,34 @@
+// One of the RoboZak's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Found in photos 119 and 123: a light-dependent resistor (CdS) in the chest's lower right, and one in the bottom of
+// each foot (the maintainer, 2026-12-01: photo 123 is the soles). The CDs' sole-light program reads AD1 (a walk
+// stops over 128: the robot lifted off the floor, light reaching its soles), the port the touch sensor uses in the
+// others. 2 g and 1 mA each: estimates.
+{
+  "id": "zak-light-sensors",
+  "name": "Light sensors (CdS), in the soles and the chest",
+  "type": "other",
+  "part": "the RoboZak partwork's light sensors (light-dependent resistors)",
+  "about": "How bright it is where each one points: in the soles, whether a foot is on the floor or lifted; one AD reading each",
+  "fits": {"kinds": ["humanoid"], "needs": {"analog_in": 1}},
+  "settings": {
+    "sensors": {
+      "list": true, "min": 1, "max": 3,
+      "about": "each light sensor fitted: where, and its AD port",
+      "default": [{"where": "left sole", "pin": "AD1"}],
+      "each": {
+        "where": {"default": "left sole", "choices": ["left sole", "right sole", "chest"]},
+        "pin": {"default": "AD1", "choices": ["AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7"], "about": "the AD port it's plugged into"}
+      }
+    }
+  },
+  "impact": {
+    "per": "sensors",
+    "pins_from": "pin",
+    "mass_g": 2,
+    "power_ma": 1,
+    "ports": {"analog_in": 1},
+    "gives": ["light"]
+  },
+  "simulate": null,
+  "note": "not on a variant until their ports are found (the probe): the CDs read the soles on AD1 only, so both soles may share it (wired together), and the chest one isn't read at all"
+}

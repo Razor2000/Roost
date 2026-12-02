@@ -1,0 +1,216 @@
+// @ts-check
+// The Robot Control Room: a robot's Control page (proposal 0055, layout C), in place of Connect, Probe and Direct
+// control. Down the left, always in view: the link, what the robot runs, its readings and the last 5 lines in. On the
+// right, the work area: Probe | Drive | Terminal. It opens on the part that fits what the robot runs (Mapping-Robot.bas
+// or any program speaking letters: Drive; Probe.bas, an SSC-32 or a Maestro: Probe; nothing known: Terminal). The part
+// that doesn't fit is dimmed, saying what it needs; when the robot turns out to run another program, the left column
+// OFFERS the part that fits (one click), and never switches by itself (the maintainer, 2026-12-01). Only the part
+// shown takes keys; Esc is ALL OFF everywhere (js/link.js).
+import { $, $$, esc } from "./util.js";
+import { state } from "./state.js";
+import { showProbe, openTab } from "./tabs.js";
+import { robotSummary } from "./project.js";   // called, never at load
+import { newState, read, knownPad, buttonName } from "./gamepad.js";
+import { padDriver, defaults, padWhy, armed } from "./paddrive.js";
+import { command, allOff, link } from "./link.js";
+import { session } from "./python.js";
+import { openPadDialog } from "./paddialog.js";
+import { canSave } from "./store.js";
+
+/** @typedef {"probe" | "drive" | "terminal"} Part */
+/** What the robot runs, as Identify (or the first exchange) found it: "letters" (Mapping-Robot.bas), "probe"
+ *  (Probe.bas), "unknown" (it answered something else), "" (not asked, or not connected). */
+let runs = "";
+/** The part shown. @type {Part} */
+let shown = "drive";
+/** Has the person picked a part themselves since connecting? Then the page only offers. */
+let picked = false;
+
+const NAMES = { probe: "Probe", drive: "Drive", terminal: "Terminal" };
+/** The controllers the probe drives that aren't the robot's own program (robot.json's "probe" driver). */
+const PROBE_BOARDS = ["ssc32", "maestro"];
+
+/** The part that fits what the robot runs now. @returns {Part} */
+export function fits() {
+  if (state.get().link === "demo") return runs === "probe" ? "probe" : "drive";      // the demo robot speaks letters
+  if (runs === "letters") return "drive";
+  if (runs === "probe") return "probe";
+  const pr = state.get().robot.probe || {};
+  if (PROBE_BOARDS.includes(pr.driver)) return "probe";
+  return state.get().connected ? "terminal" : "drive";
+}
+/** What a part needs that the robot isn't running (on Real, connected), or "". @param {Part} part */
+function needs(part) {
+  if (state.get().link === "demo" || !state.get().connected || !runs) return "";
+  if (part === "drive" && runs !== "letters") return "Mapping-Robot.bas (or another program that speaks letters)";
+  if (part === "probe" && runs !== "probe" && !PROBE_BOARDS.includes((state.get().robot.probe || {}).driver)) return "Probe.bas";
+  return "";
+}
+
+/** Show one part. @param {Part} part @param {boolean} [byHand] the person chose it */
+export function showPart(part, byHand = false) {
+  shown = part;
+  if (byHand) picked = true;
+  $$("#ctlParts button").forEach(b => {
+    const p = /** @type {Part} */ (b.dataset.part), need = needs(p);
+    b.classList.toggle("on", p === part);
+    b.classList.toggle("dim", !!need);
+    b.textContent = NAMES[p] + (need ? ` (needs ${need.split(" (")[0]})` : "");
+    b.setAttribute("aria-pressed", String(p === part));
+  });
+  $$(".ctlpart").forEach(d => d.classList.toggle("on", d.id === "part" + NAMES[part]));
+  const need = needs(part), box = $("ctlNeeds");
+  box.hidden = !need;
+  if (need) box.innerHTML = `This part needs <b>${esc(need)}</b> on the robot, which runs something else now.
+    <a href="#" id="ctlUpload">Upload it (Program ›)</a>. The page never uploads by itself.`;
+  const up = document.getElementById("ctlUpload");
+  if (up) up.onclick = e => { e.preventDefault(); openTab("program"); };
+  if (part === "probe") showProbe();
+  offer();
+}
+/** Is Drive the part shown on an open Control page? (its move keys work only then) */
+export const driveShown = () => shown === "drive" && $("control").classList.contains("on");
+
+/** The page opened: the part asked for (an old address: ?show=), else the one shown, else the one that fits.
+ *  @param {string} [part] */
+export function showControl(part) {
+  robotSummary().then(linkWays, () => {});          // its ports, for the link column (once per robot and variant)
+  showPart(part === "probe" || part === "drive" || part === "terminal" ? part : picked ? shown : fits());
+}
+
+/** Offer the part that fits, when it isn't the one shown (one click; never switched by itself). */
+function offer() {
+  const want = fits(), box = $("ctlOffer");
+  const show = want !== shown && !!runs && state.get().connected;
+  box.hidden = !show;
+  if (!show) return;
+  const what = runs === "letters" ? "a program that speaks letters" : runs === "probe" ? "Probe.bas" : "a program the Control Room doesn't know";
+  box.innerHTML = `The robot runs ${esc(what)}: <button id="ctlOfferBtn">Show ${NAMES[want]}</button>`;
+  $("ctlOfferBtn").onclick = () => showPart(want, true);
+}
+
+/** What the robot runs, found by Identify or the first exchange (js/link.js). @param {string} kind "letters" | "probe" | "unknown" | "" */
+export function ranProgram(kind) {
+  runs = kind;
+  if (!kind) picked = false;                          // disconnected: the next connection opens on what fits again
+  if ($("control").classList.contains("on")) {
+    if (!picked && kind && fits() !== shown) showPart(fits()); else showPart(shown);   // first answer: open on what fits; later: offer
+  }
+}
+
+// ---- the last 5 lines in, from any part: the robot's bytes, split into lines
+const last = /** @type {string[]} */ ([]);
+let partial = "";
+const dec = new TextDecoder();
+/** Bytes the robot sent (js/link.js raw()). @param {Uint8Array} bytes */
+export function bytesIn(bytes) {
+  partial += dec.decode(bytes, { stream: true });
+  const lines = partial.split("\n");
+  partial = /** @type {string} */ (lines.pop());
+  for (const l of lines) { const s = l.trim(); if (s) last.push(s); }
+  while (last.length > 5) last.shift();
+  if (lines.length) $("lastIn").textContent = last.join("\n");
+}
+
+// ---- the terminal: the bytes as they came, or the lines as the Control Room read them
+$$('input[name="termView"]').forEach(r => r.addEventListener("change", () => {
+  const read = /** @type {HTMLInputElement | null} */ (document.querySelector('input[name="termView"]:checked'))?.value === "read";
+  $("raw").style.display = read ? "none" : "";
+  $("log").style.display = read ? "" : "none";
+  $("log").style.height = "300px"; $("log").style.overflow = "auto";
+}));
+
+$$("#ctlParts button").forEach(b => b.addEventListener("click", () => showPart(/** @type {Part} */ (b.dataset.part), true)));
+state.on("link", () => { runs = ""; picked = false; if ($("control").classList.contains("on")) showPart(fits()); });
+state.on("connected", on => { if (!on) ranProgram(""); else if ($("control").classList.contains("on")) showPart(shown); });
+state.on("robot", () => { picked = false; last.length = 0; $("lastIn").innerHTML = '<span class="muted">nothing yet</span>'; });
+
+// ---- the link column: the variant's live ports by name, or how it shows its steps when it has none (proposal 0080, D5)
+const SIGN_WORDS = /** @type {Record<string, string>} */ ({ beeps: "it beeps its steps (Listen, with the PC's microphone)", lcd: "it shows its steps on the LCD (Watch, with the camera)" });
+/** @param {any} s the robot's summary for its variant */
+function linkWays(s) {
+  const el = $("linkWays"), t = s && s.talks;
+  if (!t || !t.how || s.robot !== state.get().robot.folder) { el.textContent = ""; return; }
+  const live = (s.ports || []).filter((/** @type {any} */ r) => r.pc && t.transports.includes(r.pc) && r.used > 0 || r.from && r.pc && t.transports.includes(r.pc));
+  if (t.how === "live") {
+    el.innerHTML = "On Real it's reached by " + live.map((/** @type {any} */ r) => `<b>${esc(r.by[0] || r.from || r.label)}</b> (${esc(r.label)}, ${esc(r.pc)}${r.baud ? `, ${esc(String(r.baud))} baud` : ""})`).join(" or ")
+      + (live.length ? "" : esc(t.transports.join(", ")));
+    const baud = live.map((/** @type {any} */ r) => r.baud).find(Boolean);
+    if (baud && !state.get().connected) { const b = /** @type {HTMLSelectElement} */ ($("baudSel")); if ([...b.options].some(o => o.value === String(baud))) b.value = String(baud); }
+  } else if (t.how === "signs") {
+    el.innerHTML = `No live port on this variant: on Real ${esc(t.sign ? SIGN_WORDS[t.sign] || t.sign : "it has two signs: pick one on its project page's What it can do card")}.
+      Following it here is proposal 0080's group F (not built yet): until then, tick what it shows.`;
+  } else el.textContent = t.how === "nothing" ? "It says nothing while it runs: only Sim here, until it has a link, a buzzer or a display." : "";
+}
+state.on("summary", s => linkWays(s));
+
+// ---- a gamepad on Drive (proposal 0100, step 3; the rules are js/paddrive.js's, Hazard Log M5 and M11)
+const pad = { st: /** @type {any} */ (null), id: "", allOffSeen: false, binding: /** @type {any} */ (null), known: /** @type {any[]} */ ([]),
+  saved: /** @type {Record<string, any>} */ ({}), saving: false, gp: /** @type {any} */ (null) };
+canSave().then(s => { pad.saving = s; });
+/** The robot's saved choices for its pads (its gamepad file, proposal 0100 step 4; the browser's on the hosted copy). */
+async function loadPadChoices() {
+  pad.saved = {}; pad.binding = null;
+  const folder = state.get().robot.folder;
+  if (!folder) return;
+  try { const r = await fetch(`/api/gamepad?robot=${encodeURIComponent(folder)}`); if (r.ok) pad.saved = (await r.json()).pads || {}; } catch (e) {}
+}
+state.on("robot", () => { loadPadChoices(); });
+loadPadChoices();
+/** A pad's saved choices: its own, else "any", else this browser's (the hosted copy), else none. @param {string} id */
+function savedBinding(id) {
+  if (pad.saved[id] || pad.saved.any) return pad.saved[id] || pad.saved.any;
+  try { const v = localStorage.getItem("rcr.gamepad." + state.get().robot.folder + "." + id); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+}
+$("padBar").addEventListener("click", e => {                  // the Gamepad… dialog (js/paddialog.js)
+  const t = /** @type {HTMLElement} */ (e.target);
+  if (t.id !== "padDlgBtn" || !pad.gp || !session) return;
+  openPadDialog({ pad: pad.gp, st: pad.st, known: knownPad(pad.gp.id, pad.known), moves: JSON.parse(session.moves_json()).moves, binding: pad.binding,
+    robot: state.get().robot.folder, saving: pad.saving, onSaved: (b, allOffChanged) => {
+      pad.binding = b; pad.saved[pad.gp.id] = b;
+      if (allOffChanged) {                                       // a new ALL OFF button must be seen pressed before it drives
+        try { localStorage.setItem("rcr.padsArmed", JSON.stringify(armedPads().filter(x => x !== pad.gp.id))); } catch (e) {}
+        pad.allOffSeen = false;
+      }
+    } });
+});
+const driver = padDriver({ send: letter => command(letter), stop: () => allOff() });
+fetch("gamepads.json").then(r => r.ok ? r.json() : { pads: [] }).then(j => { pad.known = j.pads || []; }, () => {});
+/** The pads armed in this browser (seen to press their four directions and ALL OFF), by the name the browser gives them. */
+const armedPads = () => { try { return /** @type {string[]} */ (JSON.parse(localStorage.getItem("rcr.padsArmed") || "[]")); } catch (e) { return []; } };
+function keepArmed(/** @type {string} */ id) { try { localStorage.setItem("rcr.padsArmed", JSON.stringify([...new Set([...armedPads(), id])])); } catch (e) {} }
+let shownText = "";
+/** @param {string} html */
+const say = html => { if (html !== shownText) { $("padBar").innerHTML = html; shownText = html; } };
+function padFrame() {
+  requestAnimationFrame(padFrame);
+  const gp = /** @type {any} */ ([...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean));
+  if (!gp) { if (pad.id) { driver.lost(); say("The gamepad has gone: nothing more is sent (the move in progress finishes)."); pad.id = ""; } return; }
+  if (gp.id !== pad.id) { pad.id = gp.id; pad.st = newState(gp); pad.allOffSeen = false; pad.binding = null; driver.back(); }
+  const r = read(gp, pad.st), k = knownPad(gp.id, pad.known), name = esc(k ? k.name : gp.id);
+  if (!driveShown()) return;                           // only the part shown takes the pad, as with keys
+  const s = session ? JSON.parse(session.moves_json()) : null;
+  if (!s) { say(`${name} found. The robot's moves come with Python…`); return; }
+  pad.gp = gp;
+  if (!pad.binding) pad.binding = savedBinding(gp.id) || defaults(s.moves, gp.buttons.length);
+  const b = pad.binding, offName = esc(buttonName(b.allOff, k));
+  if (r.pressed.includes(b.allOff)) pad.allOffSeen = true;
+  const isArmed = armedPads().includes(gp.id) || armed(pad.st.seen, pad.allOffSeen);
+  if (isArmed && !armedPads().includes(gp.id)) keepArmed(gp.id);
+  const why = padWhy(s.kind, !!(state.get().robot.rb && state.get().robot.rb.example));
+  if (why) { say(`${name} found, but ${esc(why)}.`); return; }
+  if (!isArmed) {
+    const left = ["Up", "Down", "Left", "Right"].filter(n => !pad.st.seen.has(n));
+    say(`${name} found. Before it drives: press ${left.length ? esc(left.join(", ")) : "no more directions"}${pad.allOffSeen ? "" : `${left.length ? " and " : ""}button <b>${offName}</b>, its ALL OFF`}
+      once each, so we know they reach the computer. <a href="#" id="padTest">Test it first ›</a> <button id="padDlgBtn">Gamepad…</button>`);
+    const t = document.getElementById("padTest"); if (t) t.onclick = e => { e.preventDefault(); openTab("gamepad"); };
+    return;
+  }
+  if (!link) { say(`${name} is ready: connect to drive with it. Button <b>${offName}</b> is ALL OFF. <button id="padDlgBtn">Gamepad…</button>`); return; }
+  const did = driver.step(b, r);
+  say(`${name} drives: the stick walks and turns, its buttons are moves, button <b>${offName}</b> is ALL OFF.
+    A held direction goes again only when the robot has answered.${did === "all off" ? " <b>ALL OFF sent.</b>" : ""} <button id="padDlgBtn">Gamepad…</button>`);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) driver.lost(); else driver.back(); });
+addEventListener("gamepaddisconnected", () => driver.lost());
+requestAnimationFrame(padFrame);

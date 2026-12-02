@@ -1,0 +1,33 @@
+name: Safety
+description: Something that could hurt someone or damage a robot (power, movement, the dart launcher).
+labels: ["safety"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If a robot is doing it now: ALL OFF (or Esc in the Control Room), or the power switch.**
+        Each known hazard and what prevents it is in `Development/Hazard-Log.md`; this report adds to it.
+  - type: input
+    id: robot
+    attributes:
+      label: Robot and build
+      description: Its name and what was fitted (Humanoid/RoboNova1, build 12 + dart launcher)
+    validations:
+      required: true
+  - type: textarea
+    id: hazard
+    attributes:
+      label: What could go wrong
+      description: What happened or nearly happened, and what it could hurt or break
+    validations:
+      required: true
+  - type: textarea
+    id: cause
+    attributes:
+      label: What led to it
+      description: The move, program, tab or command; the battery; anything fitted or changed
+  - type: input
+    id: hazard-log
+    attributes:
+      label: Hazard Log entry
+      description: The entry it belongs to, if one already covers it (e.g. G1), or "new"

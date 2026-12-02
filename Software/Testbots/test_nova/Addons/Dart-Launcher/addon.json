@@ -1,0 +1,44 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+{
+  "id": "dart-launcher",
+  "name": "Dart launcher (right hand, the owner's build)",
+  "type": "grip",
+  "part": "owner-built: aim servo, launcher, Futaba S3115 trigger, Sharp sensor",
+  "parts": [{"name": "dart launcher aim", "type": "servo", "axis": "-grips", "length_mm": 62}],
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "servo": 2
+    }
+  },
+  "settings": {},
+  "impact": {
+    "mounts": {"hand_r": 1},
+    "mass_g": 106,
+    "power_ma": 400,
+    "ports": {
+      "servo": 2,
+      "analog_in": 1
+    },
+    "channels": [
+      15,
+      16
+    ],
+    "at": {
+      "link": "R_dart"
+    },
+    "own_link": true,
+    "blocks": [
+      "hands",
+      "roll"
+    ],
+    "gives": [
+      "grip",
+      "launches"
+    ]
+  },
+  "note": "hazard G1: only dart_load and dart_fire move its trigger (ch 16). Hand-stands, push-ups and rolls would land on it"
+}

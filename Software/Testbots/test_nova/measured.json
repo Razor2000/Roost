@@ -1,0 +1,126 @@
+{
+ "about": "The test RoboNova's measured mapper moves (hand-written for the tests, never simulated: each the RoboNova profile's own numbers, every one passing), for every variant; testbots.py writes them into its physics results, stamped current.",
+ "measured": {
+  "forward_walk": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.07,
+   "dy": 0.0,
+   "dth": 0.0,
+   "time_s": 3.3,
+   "sx": 0.01,
+   "sth": 2.0
+  },
+  "backward_walk": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": -0.056,
+   "dy": 0.0,
+   "dth": 0.0,
+   "time_s": 3.1,
+   "sx": 0.01,
+   "sth": 2.0
+  },
+  "left_shift": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": 0.018,
+   "dth": 0.0,
+   "time_s": 2.5,
+   "sx": 0.01,
+   "sth": 2.0
+  },
+  "right_shift": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": -0.018,
+   "dth": 0.0,
+   "time_s": 2.4,
+   "sx": 0.01,
+   "sth": 2.0
+  },
+  "left_turn": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": 0.0,
+   "dth": 15,
+   "time_s": 2.5,
+   "sx": 0.005,
+   "sth": 4.0
+  },
+  "right_turn": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": 0.0,
+   "dth": -15,
+   "time_s": 2.5,
+   "sx": 0.005,
+   "sth": 4.0
+  },
+  "yaw_left": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": 0.0,
+   "dth": 20,
+   "time_s": 3.4,
+   "sx": 0.005,
+   "sth": 2.0
+  },
+  "yaw_right": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": 0.0,
+   "dth": -20,
+   "time_s": 3.4,
+   "sx": 0.005,
+   "sth": 2.0
+  },
+  "standard_pose": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": 0.0,
+   "dth": 0.0,
+   "time_s": 0.6,
+   "sx": 0.002,
+   "sth": 0.5
+  },
+  "get_up": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.0,
+   "dy": 0.0,
+   "dth": 0.0,
+   "time_s": 8.0,
+   "sx": 0.05,
+   "sth": 15.0
+  },
+  "jump_forward": {
+   "passes": true,
+   "passed": 10,
+   "runs": 10,
+   "dx": 0.1,
+   "dy": 0.0,
+   "dth": 0.0,
+   "time_s": 3.0,
+   "sx": 0.04,
+   "sth": 8.0
+  }
+ }
+}

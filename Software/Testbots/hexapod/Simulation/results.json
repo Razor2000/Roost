@@ -1,0 +1,340 @@
+{
+ "about": "physics.py on every move and robot variant (matrix.py)",
+ "moves": {
+  "standard_pose": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "sit": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "forward_walk": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "backward_walk": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "left_turn": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "right_turn": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "wave_walk": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  }
+ },
+ "cells": {
+  "standard_pose": {
+   "stock": "4cefe0b9b4baf7c3",
+   "ok": "275e84edd4b47120",
+   "good": "bb6543a5f17d497a"
+  },
+  "sit": {
+   "stock": "62b62158b8670eaf",
+   "ok": "6a59a7180af7c201",
+   "good": "9d4447c6302655ae"
+  },
+  "forward_walk": {
+   "stock": "ca5a1c28c8092161",
+   "ok": "5b1377fdd5848a9d",
+   "good": "aea094301429ae3e"
+  },
+  "backward_walk": {
+   "stock": "b91b04ca27ae2721",
+   "ok": "1e63215ff7067634",
+   "good": "05c4cfc416121b1e"
+  },
+  "left_turn": {
+   "stock": "68fdf734d7314ad1",
+   "ok": "2f9f5438bb05b21b",
+   "good": "0b7fb425b9bb430a"
+  },
+  "right_turn": {
+   "stock": "f86ecd23cb850111",
+   "ok": "9d87c2397425c4f0",
+   "good": "d987be7c02bb6a13"
+  },
+  "wave_walk": {
+   "stock": "4196edcea30eb53a",
+   "ok": "5dcc1f8b015f36c9",
+   "good": "c5598c1fdd36d188"
+  }
+ },
+ "measured": {
+  "walk_forward": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.052,
+    "dy": 0.0,
+    "dth": -0.3,
+    "time_s": 1.15,
+    "sx": 0.0007,
+    "sth": 0.15,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "ab6f8f097ea0c8ad"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0535,
+    "dy": 0.0,
+    "dth": -0.35,
+    "time_s": 1.18,
+    "sx": 0.0007,
+    "sth": 0.07,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "ab6f8f097ea0c8ad"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.055,
+    "dy": 0.0,
+    "dth": -0.3,
+    "time_s": 1.18,
+    "sx": 0.0007,
+    "sth": 0.0,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "ab6f8f097ea0c8ad"
+   }
+  },
+  "walk_back": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.053,
+    "dy": 0.0,
+    "dth": -0.2,
+    "time_s": 1.21,
+    "sx": 0.0015,
+    "sth": 0.0,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "b46fd20910606770"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.054,
+    "dy": 0.0,
+    "dth": -0.2,
+    "time_s": 1.25,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "b46fd20910606770"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.055,
+    "dy": 0.0,
+    "dth": -0.3,
+    "time_s": 1.19,
+    "sx": 0.0007,
+    "sth": 0.0,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "b46fd20910606770"
+   }
+  },
+  "rotate_left": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": 0.001,
+    "dth": 22.3,
+    "time_s": 1.13,
+    "sx": 0.0,
+    "sth": 0.44,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "d23f7f509c4f3b6a"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": 0.001,
+    "dth": 22.4,
+    "time_s": 1.15,
+    "sx": 0.0,
+    "sth": 0.3,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "d23f7f509c4f3b6a"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": 0.001,
+    "dth": 22.8,
+    "time_s": 1.12,
+    "sx": 0.0,
+    "sth": 0.15,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "d23f7f509c4f3b6a"
+   }
+  },
+  "rotate_right": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": -0.001,
+    "dth": -22.1,
+    "time_s": 1.11,
+    "sx": 0.0,
+    "sth": 0.44,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "e5fcdf9db6bf5ec4"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": -0.001,
+    "dth": -22.35,
+    "time_s": 1.12,
+    "sx": 0.0,
+    "sth": 0.15,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "e5fcdf9db6bf5ec4"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.001,
+    "dy": -0.002,
+    "dth": -23.0,
+    "time_s": 1.15,
+    "sx": 0.0,
+    "sth": 0.3,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "e5fcdf9db6bf5ec4"
+   }
+  },
+  "stand": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": -0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "dc48047983c79cb1"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "dc48047983c79cb1"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "dc48047983c79cb1"
+   }
+  }
+ },
+ "variants": {
+  "stock": "Stock",
+  "ok": "OK",
+  "good": "Good"
+ },
+ "made_from": {
+  "Software/Simulation/physics/physics.py": "45abc4b6a3a50ee0",
+  "Hexapod/Example-Spider/Simulation/example-spider.urdf": "9f97df43c1079e79",
+  "Hexapod/Example-Spider/Simulation/joint_map.csv": "e4f8bc66bb8dfef0",
+  "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
+  "Hexapod/Example-Spider/hexapod-example.json": "f2ee69d6762f08ae",
+  "Hexapod/Example-Spider/robot.json#standard_pose": "b0d23a4564a69a4f",
+  "Hexapod/Example-Spider/robot.json#servo": "6f13aa120551ee3f",
+  "Hexapod/Example-Spider/robot.json#physics": "bae4daefecfbded7",
+  "Hexapod/Example-Spider/robot.json#electrics": "053599af2dd6510b",
+  "Hexapod/Example-Spider/variants.json#variants.stock.addons": "4f53cda18c2baa0c",
+  "Hexapod/Example-Spider/variants.json#variants.ok.addons": "df68134babb84b82",
+  "Hexapod/Example-Spider/variants.json#variants.good.addons": "b124e4b4cf9180b8"
+ },
+ "written": "2026-12-01 14:17",
+ "settings": {
+  "servo_torque_Nm": 0.2,
+  "servo_kp": 3.0,
+  "loaded_speed": 0.6666666666666666,
+  "friction": 0.5
+ }
+}

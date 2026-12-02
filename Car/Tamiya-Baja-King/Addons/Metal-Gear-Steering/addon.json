@@ -1,0 +1,18 @@
+// One of Car/Tamiya-Baja-King's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses are typical figures for the part: ESTIMATES until weighed.
+{
+  "id": "metal-gear-steering",
+  "name": "A metal-gear steering servo",
+  "type": "stronger",
+  "part": "Savöx SC-1258TG",
+  "fits": {
+    "kinds": [
+      "car"
+    ]
+  },
+  "settings": {},
+  "impact": {
+    "mass_g": 20,
+    "power_ma": 300
+  }
+}

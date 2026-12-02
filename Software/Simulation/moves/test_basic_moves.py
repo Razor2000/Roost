@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Tests of the block URDF maker, the shared balance check and the basic move designer (proposal 0086):
+
+    .venv/Scripts/python.exe -I Software/Simulation/moves/test_basic_moves.py
+
+Part of Development/check_all.py. The physics parts need MuJoCo (`uv sync --group sim`) and are
+skipped without it. What the moves do on each variant is a result, not a test: the move check
+(matrix.py), scheduled for the maintainer's Start.
+"""
+
+import json
+import os
+import sys
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOFTWARE = os.path.normpath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+sys.path.insert(0, SOFTWARE)
+sys.path.insert(0, os.path.join(SOFTWARE, "Simulation", "urdf"))
+sys.path.insert(0, os.path.join(SOFTWARE, "Simulation", "physics"))
+import balance        # noqa: E402
+import basic_moves    # noqa: E402
+import block_urdf     # noqa: E402
+import body           # noqa: E402
+import jsonc          # noqa: E402
+import robots         # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 3, "Software", "Mapping"))
+import testbots   # noqa: E402  (the test robots: never a robot the app can change, proposal 0099)
+testbots.register()
+
+EXAMPLES = [testbots.KINDS["humanoid"], testbots.KINDS["humanoid"]]
+TABLE = ["standard_pose", "forward_walk", "backward_walk", "left_shift", "right_shift", "left_turn", "right_turn",
+         "backward_standup", "forward_standup"]
+
+
+def check(name, ok, detail=""):
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  ({detail})" if detail and not ok else ""))
+    return ok
+
+
+def main():
+    r = []
+    for n in EXAMPLES:
+        rb = robots.robot(n)
+        b = body.load(rb)
+        servos = [p for p in body.parts(b).values() if p.get("type") == "servo"]
+        root = ET.parse(rb.path("urdf")).getroot()
+        joints = root.findall("joint")
+        mass = sum(float(link.find("inertial/mass").get("value")) for link in root.findall("link"))
+        want = jsonc.load(rb.path("variants"))["mass_g"] / 1000
+        r.append(check(f"{n}: its block URDF has a revolute joint for each of its {len(servos)} servos, each with its channel",
+                       len(joints) == len(servos) and all(j.get("type") == "revolute" for j in joints)
+                       and len(balance.Robot(rb.path("urdf"), rb.path("joint_map")).channel) == len(servos)))
+        r.append(check(f"{n}: its block URDF weighs what its variants.json says ({want:g} kg)", abs(mass - want) < 0.002, f"{mass:.3f} kg"))
+        r.append(check(f"{n}: its block URDF is what its drawing makes now", open(rb.path("urdf"), encoding="utf-8").read() == block_urdf.make(rb)))
+        robot = balance.Robot(rb.path("urdf"), rb.path("joint_map"))
+        std = robot.check(rb.data["standard_pose"])
+        r.append(check(f"{n}: two feet with box soles, and the standing pose well inside them",
+                       robot.feet == ["left_foot", "right_foot"] and std["stance"] == "both" and std["margin_mm"] > 20,
+                       f"{robot.feet}, {std['stance']}, {std['margin_mm']} mm"))
+        lean = list(rb.data["standard_pose"])
+        h = basic_moves.Humanoid(rb)
+        for s in basic_moves.SIDES:                     # every ankle tipped 30 degrees: the weight over the toes and past
+            ch, v = h.value(f"{s} ankle pitch", h.leg(s)["ankle pitch"] - 30)
+            lean[ch] = v
+        r.append(check(f"{n}: the balance check sees a lean past the toes", robot.check(lean)["margin_mm"] < std["margin_mm"]))
+        lib = json.load(open(rb.path("library"), encoding="utf-8"))
+        names = [m["name"] for m in lib["moves"]]
+        yaw = ["yaw_left", "yaw_right"] if h.has_yaw else []
+        r.append(check(f"{n}: its library is the basic table ({'with' if yaw else 'no'} hip yaw turns)",
+                       sorted(names) == sorted(TABLE + yaw), ", ".join(names)))
+        r.append(check(f"{n}: its library is what the designer makes now (step {lib.get('step_mm')} mm)",
+                       h.library(lib.get("step_mm")) == lib))
+        rep = balance.moves_report(robot, [m for m in lib["moves"] if not m["floor"]], rb.data["standard_pose"])
+        bad = {k: v for k, v in rep.items() if v[0] not in ("OK", "marginal")}
+        r.append(check(f"{n}: every standing move passes the balance check on the stock variant", not bad, str(bad)))
+        r.append(check(f"{n}: each move's frames are 24 servo values inside the servo's range",
+                       all(len(f["servos"]) == 24 and all(10 <= v <= 190 for v in f["servos"] if v is not None)
+                           for m in lib["moves"] for f in m["frames"])))
+    try:
+        import physics as P
+    except ImportError:
+        print("SKIP  the physics (needs MuJoCo: uv sync --group sim)")
+        P = None
+    if P is not None:
+        for n in EXAMPLES:
+            P.use_robot(n)
+            e = P.run("standard_pose", after=1.0)["end"]
+            r.append(check(f"{n}: stands in the physics in its standing pose", e["standing"] and abs(e["dx_mm"]) < 10, str(e)))
+            e = P.run("forward_walk", after=1.0)["end"]
+            r.append(check(f"{n}: its forward walk stays up and goes forward in the physics", e["standing"] and e["dx_mm"] > 0, str(e)))
+    print(f"\n{sum(r)} of {len(r)} passed")
+    return 0 if all(r) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

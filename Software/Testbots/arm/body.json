@@ -1,0 +1,13 @@
+{
+  "about": "The body diagram of this arm (Software/body.py, proposal 0049): each part on the arm outline (Software/Control-Room/Robot-Probe/outlines.js), what it hangs from, how it turns and how far. An EXAMPLE, the template a new arm starts from: every value is a guess (none measured), ranges narrow (half a servo's travel) until its limits are found, inside robot.json's arm joint limits (the elbow's -30). Its model (proposal 0085) stands upright at zero, every part straight up from its parent, whatever pose it's drawn in. Its channels and ports are its wiring.json's. Typed; the Control Room will save it.",
+  "views": {"main": {"outline": "arm", "from": "side"}},
+  "parts": {
+    "base": {"type": "body", "at": {"main": [200, 390]}},
+    "base yaw": {"type": "servo", "mass_g": 60, "channel": 0, "parent": "base", "axis": "yaw", "range_deg": [-45, 45], "length_mm": 40, "at": {"main": [200, 375]}},
+    "shoulder": {"type": "servo", "mass_g": 60, "channel": 1, "parent": "base yaw", "axis": "pitch", "range_deg": [-45, 45], "length_mm": 60, "at": {"main": [200, 345]}},
+    "elbow": {"type": "servo", "mass_g": 60, "channel": 2, "parent": "shoulder", "axis": "pitch", "range_deg": [-30, 45], "length_mm": 150, "at": {"main": [170, 230]}},
+    "wrist pitch": {"type": "servo", "mass_g": 15, "channel": 3, "parent": "elbow", "axis": "pitch", "range_deg": [-45, 45], "length_mm": 130, "at": {"main": [290, 170]}},
+    "wrist roll": {"type": "servo", "mass_g": 15, "channel": 4, "parent": "wrist pitch", "axis": "roll", "range_deg": [-45, 45], "length_mm": 30, "at": {"main": [315, 180]}},
+    "gripper": {"type": "servo", "mass_g": 15, "addon": "grip", "channel": 5, "parent": "wrist roll", "axis": "grips", "range_deg": [-45, 45], "length_mm": 50, "at": {"main": [345, 192]}}
+  }
+}

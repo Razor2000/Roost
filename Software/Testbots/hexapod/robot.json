@@ -1,0 +1,41 @@
+// An EXAMPLE robot: no real robot, only a profile the mapper and the simulator can use, and the
+// probe's demo robot. Every kind of robot has one (proposal 0001), so a real robot of this kind is
+// added by copying this folder (proposal 0002). Software/robots.py reads this file.
+{
+  "name": "Test hexapod (frozen from Example hexapod (spider), 2026-12-01)",
+  "kind": "hexapod",
+  "test_profile": "test-hexapod",
+  "summary": "a six-legged walker",
+  "example": true,
+  "talks_back": true,
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  "controller": {
+    "name": "a 32-channel servo controller",
+    "about": "typical: change it to your board's",
+    "channels": [0, 31],
+    "ports": {
+      "uart": {"label": "TX/RX", "way": "both", "carries": ["commands", "readings", "status"], "pc": "serial", "baud": 9600, "bauds": [9600, 115200]},
+      "analog_in": {"count": 8, "names": ["AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7"], "way": "in", "carries": ["readings"]},
+      "i2c": {"way": "both", "carries": ["readings"]},
+      "buzzer": {"way": "out", "carries": ["status"], "built_in": true, "pc": "microphone"},
+      "program": {"way": "in", "carries": ["programs"], "built_in": true, "pc": "native tool"}
+    }
+  },
+  "power": {"pack": "7.4 V LiPo, 2 cells", "supply_ma": 5000},
+  "about": "An example hexapod: a six-legged walker. Its numbers are typical guesses, not measured. It stands in for series 3's spider, until it's built (../Spider/).",
+  "standard_pose": [90.6, 139.5, 58.9, 109.4, 139.5, 58.9, 66.7, 140.8, 62.2, 133.3, 140.8, 62.2, 55.0, 142.4, 76.0, 145.0, 142.4, 76.0],
+  "servo": {"values": [10, 190], "centre": 100, "top_deg_s": 500.0, "torque_nm": 0.2, "velocity_rad_s": 8.727, "note": "A micro metal-gear servo (about 2 kg.cm, 0.2 N.m, at 5 V, 0.12 s / 60 deg: proposal 0082, the maintainer), a desktop kit hexapod's: a GUESS until its servos are named (Bring-up). Values 10-190, 100 = centre, a degree a value."},
+  "physics": {"torque_nm": 0.2, "kp": 3.0, "armature": 0.002, "damping": 0.05, "loaded": 1.5, "feet": ["front_right_foot", "front_left_foot", "middle_right_foot", "middle_left_foot", "back_right_foot", "back_left_foot"], "friction": 0.5, "stands_mm": 30, "note": "GUESSES for a small desktop hexapod (proposal 0082): torque_nm the micro servos' strength; kp N.m per radian; armature and damping smaller than a standard servo's; feet the links its six balls are on; friction a desk top (wood or laminate); stands_mm how high its body must stay to count as up."},
+  "electrics": {"servo": {"stall_a_at_6v": 0.8, "stall_a_at_7v4": 1.0, "idle_a": 0.01, "running_a": 0.15}, "electronics_a": 0.08, "batteries": {"lipo2s": {"name": "LiPo, 2 cells", "volts": 7.4, "ohms": 0.03, "mah": 1300, "warn_v": 7.0, "stop_v": 6.6}}, "default_battery": "lipo2s", "note": "A micro servo's draw and a 2S pack, for the physics HUD: GUESSES until Power measures them (proposal 0082)."},
+  "mounts_at": {"top": {"link": "body", "point": [0, 0, 0.03]}, "front": {"link": "body", "point": [0, 0.06, 0]}, "rear": {"link": "body", "point": [0, -0.06, 0]}, "underneath": {"link": "body", "point": [0, 0, -0.02]}, "feet": {"link": "body"}, "inside": {"link": "body"}, "battery": {"link": "body", "point": [0, 0, -0.01]}},
+  "paths": {
+    "variants": "variants.json",
+    "profile": "hexapod-example.json",
+    "wiring": "wiring.json",
+    "body": "body.json",
+    "urdf": "Simulation/example-spider.urdf",
+    "joint_map": "Simulation/joint_map.csv",
+    "library": "Simulation/moves.json",
+    "physics_results": "Simulation"
+  }
+}

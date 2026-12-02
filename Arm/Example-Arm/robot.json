@@ -1,0 +1,69 @@
+// An EXAMPLE robot: no real robot, only a profile the Control Room can list, a move library the arm
+// engine can check, and the probe's demo robot. Every kind of robot has one (proposal 0001), so a real
+// robot of this kind is added by copying this folder (proposal 0002). Software/robots.py reads this file.
+{
+  "name": "Example arm (a small desktop arm)",
+  "kind": "arm",
+  "summary": "a 5-joint desktop arm with a gripper",
+  "example": true,
+  "talks_back": true,
+  // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
+  "controller": {
+    "name": "a 3D-printer board running G-code firmware",
+    "about": "typical: change it to your board's",
+    "channels": [0, 5],
+    "ports": {
+      "usb": {"way": "both", "carries": ["programs", "commands", "readings", "status"], "built_in": true, "pc": "serial", "baud": 115200},
+      "uart": {"way": "both"},
+      "digital_in": {"count": 6, "way": "in", "carries": ["readings"]},
+      "analog_in": {"count": 4, "names": ["AD0", "AD1", "AD2", "AD3"], "way": "in", "carries": ["readings"]},
+      "i2c": {"way": "both"}
+    }
+  },
+  "power": {"pack": "6 V supply for the servos", "supply_ma": 5000},
+  "about": "An example arm: a small desktop arm, five joints and a gripper on hobby servos, about 35 cm of reach, driven by a controller that takes G-code in degrees. Its numbers are typical guesses, not measured. It stands in for a new arm, until one has a folder of its own.",
+  // Its servos in the physics (Software/Simulation/physics/arm_physics.py, proposal 0085): each joint's servo, the
+  // most torque it gives and how fast it turns; the gripper's squeeze (its servo's torque over its jaws' length) and
+  // the friction of what it holds; the desk it's clamped to; the payloads its carrying moves are checked with.
+  "physics": {"friction": 0.5, "torque_margin": 0.8,
+              "joints": {"base_yaw": {"torque_nm": 1.0, "deg_s": 300}, "shoulder": {"torque_nm": 1.0, "deg_s": 300},
+                         "elbow": {"torque_nm": 1.0, "deg_s": 300}, "wrist_pitch": {"torque_nm": 0.2, "deg_s": 400},
+                         "wrist_roll": {"torque_nm": 0.2, "deg_s": 400}, "gripper": {"torque_nm": 0.2, "deg_s": 400}},
+              "jaw_mm": 40, "grip_friction": 0.5, "payloads_g": [0, 50, 100],
+              "note": "GUESSES for a desktop arm (proposal 0085): standard servos (about 10 kg.cm, 1 N.m) at the base, shoulder and elbow, micro ones (about 2 kg.cm) at the wrist and gripper; torque_margin: a joint over this share of its servo's torque fails the check; a desk top's friction; a 50 g block to pick up"},
+  "electrics": {"servo": {"stall_a_at_6v": 1.5, "stall_a_at_7v4": 1.8, "idle_a": 0.01, "running_a": 0.25}, "electronics_a": 0.1,
+                "batteries": {"supply6v": {"name": "6 V bench supply", "volts": 6.0, "ohms": 0.02, "mah": 0, "warn_v": 5.5, "stop_v": 5.0}},
+                "default_battery": "supply6v", "note": "Standard servos on a 6 V supply: GUESSES until Power measures them (proposal 0085)."},
+  // Where each mount is on its model (Software/Simulation/physics/weights.py), metres from each link's joint: x right,
+  // y forward, z up the arm (upright at zero).
+  "mounts_at": {"base": {"link": "base", "point": [0, 0.04, 0]}, "inside": {"link": "base", "point": [0, 0, 0]},
+                "wrist": {"link": "wrist_pitch", "point": [0, 0.02, 0.02]}, "tool": {"link": "gripper", "point": [0, 0, 0.03]}},
+  // The add-ons its model (its drawing) already weighs: the gripper, which every variant has.
+  "model_includes": ["grip"],
+  "paths": {
+    "urdf": "Simulation/example-arm.urdf",
+    "physics_results": "Simulation",
+    "gamepad": "gamepad.json",
+    "variants": "variants.json",
+    "profile": "arm-example.json",
+    "wiring": "wiring.json",
+    "body": "body.json",
+    "arm_moves": "moves.json"
+  },
+
+  "arm": {
+    "note": "For the shared arm engine (../../Software/Arm/arm_moves.py). EXAMPLE values: typical ranges for a hobby-servo desktop arm, guesses, not measured. The controller is imagined as one that takes G-code with each joint as an axis in degrees (units_per_deg 1), so the engine can show its G-code; a real arm sets its own letters and units. margin_deg: every move stays this far inside the limits.",
+    "margin_deg": 5,
+    "joints": [
+      {"name": "base_yaw",    "about": "base turn",   "axes": ["X"], "units_per_deg": 1, "min_deg": -90, "max_deg": 90},
+      {"name": "shoulder",    "about": "shoulder",    "axes": ["Y"], "units_per_deg": 1, "min_deg": -60, "max_deg": 90},
+      {"name": "elbow",       "about": "elbow",       "axes": ["Z"], "units_per_deg": 1, "min_deg": -30, "max_deg": 120},
+      {"name": "wrist_pitch", "about": "wrist pitch", "axes": ["A"], "units_per_deg": 1, "min_deg": -90, "max_deg": 90},
+      {"name": "wrist_roll",  "about": "wrist roll",  "axes": ["B"], "units_per_deg": 1, "min_deg": -90, "max_deg": 90}
+    ],
+    "gripper": {"command": "M280 P0 S{}", "closed": 10, "open": 80,
+                "note": "a hobby servo on the gripper; 10-80 deg is a typical safe range for a small claw"},
+    "gcode": {"ready": true, "feed_deg_min": 1800, "start": ["G90"], "home": null,
+              "note": "EXAMPLE: G90 absolute moves, no homing (it starts from its zero pose). feed_deg_min is a guess for small servos (30 deg/s). A demo robot is never Real, so this G-code is only ever shown, never sent."}
+  }
+}

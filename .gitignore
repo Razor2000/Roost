@@ -1,0 +1,76 @@
+# D:\Robots holds more than this project (other people's downloads, OS images, tools, private
+# folders), so this is an ALLOW-LIST: everything at the top is out of git unless it's named
+# below. A new top-level folder stays private until it's added here.
+/*
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/.github/
+!/.claude/
+!/.vscode/
+!/README.md
+!/CHANGELOG.md
+!/NEXT-STEPS.md
+!/CLAUDE.md
+!/CONTRIBUTING.md
+!/THIRD-PARTY.md
+!/LICENSE
+!/LICENSE-DOCS.md
+!/pyproject.toml
+!/uv.lock
+!/package.json
+!/package-lock.json
+!/jsconfig.json
+!/roost.json
+!/Software/
+!/Development/
+!/Mission/
+!/Media/
+!/Product/
+# the robots, by kind: <Kind>/<Name>/ holds everything about one robot (Decision 0026)
+!/Humanoid/
+!/Arm/
+!/Car/
+!/Flying/
+!/Hexapod/
+# (out, by not being listed: _Not-In-Repo/, which holds everything at the top that isn't the project)
+
+# ---- What isn't published: two folders, anywhere ------------------------------------------
+# Third-Party/: other people's work the project needs (manuals, CDs, downloads, their models,
+#   photos and programs), kept on this PC but not theirs to publish. THIRD-PARTY.md lists each
+#   item and where to get it; the folder's README.md (published) says what goes in it.
+# Private/: the maintainer's own, not published (raw clips with their sound, papers).
+**/Third-Party/*
+!**/Third-Party/README.md
+**/Private/*
+!**/Private/README.md
+
+# ---- Everywhere --------------------------------------------------------------------------
+# A safety net: manuals, datasheets, executables, archives and firmware images belong in
+# Third-Party/, but one left elsewhere still stays out
+*.pdf
+*.exe
+*.zip
+*.hex
+*.bin
+*.obj
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+Thumbs.db
+desktop.ini
+.DS_Store
+/.venv/
+/node_modules/
+/.claude/scheduled_tasks.lock
+/.claude/settings.local.json
+
+# ---- Large, or generated (rebuilt from what's in git) ---------------------------------------
+# Filmed episodes and the overview video's working files are large (Mission/Filming.md)
+/Media/Video/
+# The overview trailer's folder too, for now: kept on the PC, not published yet (the maintainer, 2026-12-01)
+/Mission/Overview-Video/
+/Software/Mapping/out/
+# The RoboNova's simulations (rebuild in seconds: check_moves.py, export_sim.py)
+/Humanoid/RoboNova1/Simulation/moves/out/
+/Humanoid/RoboNova1/Simulation/player/data/

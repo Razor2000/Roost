@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="620" viewBox="0 0 760 620" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>The Remocon's IR sensor on the RoboNova's AD7 port</title>
+<desc>The Hitec IR sensor, taped on top of the robot's head, with its three-wire lead running down the back to AD7, the right-most column of the MR-C3024's top-right AD header. The dark grey wire (ground) goes to the bottom row. A drawing, not to scale, from the manual's pages 52 and 53; wire colours other than the dark grey are a guess.</desc>
+<rect width="760" height="620" fill="#FFFFFF"/>
+
+<text x="30" y="34" font-size="16" font-weight="600" fill="#2C2C2A">IR remote: the Remocon's IR sensor on AD7</text>
+<text x="30" y="54" font-size="12" fill="#5F5E5A">A drawing, not to scale. From the manual's pp. 52-53 (seen from behind the robot). Only the dark grey wire's colour is from the manual.</text>
+
+<!-- the head, from behind -->
+<text x="200" y="96" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">The head, from behind</text>
+<path d="M140 210 Q140 120 200 120 Q260 120 260 210 Z" fill="#C9C7BE" stroke="#7D7B73" stroke-width="1"/>
+<rect x="182" y="128" width="36" height="14" rx="3" fill="#2C2C2A"/>
+<rect x="194" y="131" width="12" height="8" rx="2" fill="#6B6A64"/>
+<rect x="180" y="142" width="40" height="5" fill="#E8C547" stroke="#8A7420" stroke-width="0.5"/>
+<text x="272" y="128" font-size="11" fill="#2C2C2A">IR sensor, its window</text>
+<text x="272" y="142" font-size="11" fill="#2C2C2A">facing up and forward</text>
+<text x="300" y="168" font-size="11" fill="#5F5E5A">15 x 8 mm double-sided tape</text>
+<path d="M270 132 L220 134" stroke="#5F5E5A" stroke-width="0.8" fill="none"/>
+<path d="M298 164 L222 146" stroke="#5F5E5A" stroke-width="0.8" fill="none"/>
+<rect x="110" y="210" width="180" height="40" rx="4" fill="#9A988F" stroke="#7D7B73"/>
+<text x="122" y="235" font-size="11" fill="#FFFFFF">shoulders</text>
+
+<!-- the lead -->
+<g fill="none" stroke-width="4" stroke-linecap="round">
+<path d="M194 147 C190 200 170 270 300 330 L560 380 Q578 384 578 404 L578 454" stroke="#5A5A5A"/>
+<path d="M200 147 C196 200 176 266 306 324 L566 374 Q586 378 586 398 L586 454" stroke="#C0392B"/>
+<path d="M206 147 C202 200 182 262 312 318 L572 368 Q594 372 594 392 L594 454" stroke="#E8E6DE"/>
+</g>
+<path d="M206 147 C202 200 182 262 312 318 L572 368 Q594 372 594 392 L594 454" fill="none" stroke="#9A988F" stroke-width="0.6"/>
+<text x="330" y="304" font-size="11" fill="#5F5E5A" transform="rotate(16 330 304)">down the back, under the pin cover</text>
+
+<!-- the controller's AD header -->
+<rect x="30" y="420" width="700" height="150" rx="8" fill="#DCE8D2" stroke="#7A9A6A" stroke-width="1"/>
+<text x="46" y="442" font-size="12" font-weight="600" fill="#2C2C2A">MR-C3024, top-right AD header (back cover off)</text>
+<rect x="196" y="452" width="420" height="78" rx="3" fill="#2C2C2A"/>
+<g font-size="11" text-anchor="middle" font-weight="600" fill="#2C2C2A">
+<text x="222" y="548">AD0</text><text x="274" y="548">AD1</text><text x="326" y="548">AD2</text><text x="378" y="548">AD3</text>
+<text x="430" y="548">AD4</text><text x="482" y="548">AD5</text><text x="534" y="548">AD6</text><text x="586" y="548" fill="#1F4E8C">AD7</text>
+</g>
+<g fill="#5F5E5A" stroke="#2C2C2A" stroke-width="0.5">
+<rect x="217" y="462" width="10" height="10"/><rect x="217" y="486" width="10" height="10"/><rect x="217" y="510" width="10" height="10"/>
+<rect x="269" y="462" width="10" height="10"/><rect x="269" y="486" width="10" height="10"/><rect x="269" y="510" width="10" height="10"/>
+<rect x="321" y="462" width="10" height="10"/><rect x="321" y="486" width="10" height="10"/><rect x="321" y="510" width="10" height="10"/>
+<rect x="373" y="462" width="10" height="10"/><rect x="373" y="486" width="10" height="10"/><rect x="373" y="510" width="10" height="10"/>
+<rect x="425" y="462" width="10" height="10"/><rect x="425" y="486" width="10" height="10"/><rect x="425" y="510" width="10" height="10"/>
+<rect x="477" y="462" width="10" height="10"/><rect x="477" y="486" width="10" height="10"/><rect x="477" y="510" width="10" height="10"/>
+<rect x="529" y="462" width="10" height="10"/><rect x="529" y="486" width="10" height="10"/><rect x="529" y="510" width="10" height="10"/>
+</g>
+<!-- the plug on AD7 -->
+<rect x="572" y="456" width="28" height="70" rx="3" fill="#1F4E8C" stroke="#163A69"/>
+<rect x="581" y="462" width="10" height="10" fill="#E8E6DE"/>
+<rect x="581" y="486" width="10" height="10" fill="#C0392B"/>
+<rect x="581" y="510" width="10" height="10" fill="#5A5A5A"/>
+<g font-size="11" fill="#2C2C2A">
+<text x="626" y="471">top: signal</text>
+<text x="626" y="495">middle: 5 V</text>
+<text x="626" y="519">bottom: ground</text>
+</g>
+<text x="46" y="471" font-size="11" fill="#5F5E5A">Cut away part of the</text>
+<text x="46" y="485" font-size="11" fill="#5F5E5A">pin cover first, then</text>
+<text x="46" y="499" font-size="11" fill="#5F5E5A">put it back over the</text>
+<text x="46" y="513" font-size="11" fill="#5F5E5A">plug (manual p. 52)</text>
+
+<!-- key -->
+<g class="diagram-key" font-size="11" fill="#2C2C2A">
+<text x="30" y="596" font-weight="600">Key</text>
+<line x1="70" y1="592" x2="96" y2="592" stroke="#5A5A5A" stroke-width="4"/><text x="102" y="596">ground (dark grey: at the bottom)</text>
+<line x1="296" y1="592" x2="322" y2="592" stroke="#C0392B" stroke-width="4"/><text x="328" y="596">5 V (colour a guess)</text>
+<line x1="456" y1="592" x2="482" y2="592" stroke="#E8E6DE" stroke-width="4"/><text x="488" y="596">signal (colour a guess)</text>
+<rect x="632" y="584" width="14" height="14" fill="#1F4E8C"/><text x="652" y="596">the plug</text>
+</g>
+</svg>

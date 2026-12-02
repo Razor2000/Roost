@@ -1,0 +1,12 @@
+{
+  "about": "Which channel and AD port each part of this arm is on (the outline parts in Software/Control-Room/Robot-Probe/outlines.js). An EXAMPLE: the probe's demo robot is wired this way; for a real one, set it in the Control Room (the robot's ✎, or Probe).",
+  "servos": {
+    "base yaw": 0,
+    "shoulder": 1,
+    "elbow": 2,
+    "wrist pitch": 3,
+    "wrist roll": 4,
+    "gripper": 5
+  },
+  "sensors": {}
+}

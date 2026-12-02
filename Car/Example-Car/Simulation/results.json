@@ -1,0 +1,567 @@
+{
+ "about": "physics.py on every move and robot variant (matrix.py)",
+ "moves": {
+  "forward_back": {
+   "stock": "drives",
+   "ok": "drives",
+   "good": "drives"
+  },
+  "full_lock_left": {
+   "stock": "drives",
+   "ok": "drives",
+   "good": "drives"
+  },
+  "full_lock_right": {
+   "stock": "drives",
+   "ok": "drives",
+   "good": "drives"
+  },
+  "stop_from_top": {
+   "stock": "drives",
+   "ok": "drives",
+   "good": "PROFILE OFF"
+  }
+ },
+ "cells": {
+  "forward_back": {
+   "stock": "0c1dc0d0fc4c3451",
+   "ok": "e4a41c7180ab7e9e",
+   "good": "b20d8408df460f1a"
+  },
+  "full_lock_left": {
+   "stock": "19a391afd9775744",
+   "ok": "c239af0bdfec1e84",
+   "good": "1b703e56e5159059"
+  },
+  "full_lock_right": {
+   "stock": "c04367952616709a",
+   "ok": "72f636ea6639622e",
+   "good": "9868712324b7de12"
+  },
+  "stop_from_top": {
+   "stock": "845c13872ff52b2b",
+   "ok": "10c868ff3d7738b7",
+   "good": "06b4feea1cbead93"
+  }
+ },
+ "kind": "drives",
+ "details": {
+  "forward_back": {
+   "stock": {
+    "why": [
+     "stops in 2.4 cm (the profile's stop_m: 17.0 cm)",
+     "stops in 1.9 cm (the profile's stop_m: 17.0 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 30.0,
+      "turned": 0.2
+     },
+     {
+      "cm": 2.4,
+      "turned": -0.2,
+      "stop_cm": 2.4
+     },
+     {
+      "cm": 30.0,
+      "turned": -0.1
+     },
+     {
+      "cm": 1.9,
+      "turned": 0.1,
+      "stop_cm": 1.9
+     }
+    ]
+   },
+   "ok": {
+    "why": [
+     "stops in 2.5 cm (the profile's stop_m: 17.0 cm)",
+     "stops in 1.9 cm (the profile's stop_m: 17.0 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 30.0,
+      "turned": 0.1
+     },
+     {
+      "cm": 2.5,
+      "turned": -0.2,
+      "stop_cm": 2.5
+     },
+     {
+      "cm": 30.0,
+      "turned": -0.1
+     },
+     {
+      "cm": 1.9,
+      "turned": 0.1,
+      "stop_cm": 1.9
+     }
+    ]
+   },
+   "good": {
+    "why": [
+     "stops in 2.8 cm (the profile's stop_m: 17.0 cm)",
+     "stops in 2.0 cm (the profile's stop_m: 17.0 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 30.0,
+      "turned": 0.1
+     },
+     {
+      "cm": 2.8,
+      "turned": -0.2,
+      "stop_cm": 2.8
+     },
+     {
+      "cm": 30.0,
+      "turned": -0.1
+     },
+     {
+      "cm": 2.0,
+      "turned": 0.1,
+      "stop_cm": 2.0
+     }
+    ]
+   }
+  },
+  "full_lock_left": {
+   "stock": {
+    "why": [
+     "a circle of 26.3 cm (the profile's turns: 23.7 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 176.6,
+      "turned": 396.6,
+      "circle_cm": 26.3
+     }
+    ]
+   },
+   "ok": {
+    "why": [
+     "a circle of 26.3 cm (the profile's turns: 23.7 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 176.3,
+      "turned": 395.0,
+      "circle_cm": 26.3
+     }
+    ]
+   },
+   "good": {
+    "why": [
+     "a circle of 26.5 cm (the profile's turns: 23.7 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 174.6,
+      "turned": 389.5,
+      "circle_cm": 26.5
+     }
+    ]
+   }
+  },
+  "full_lock_right": {
+   "stock": {
+    "why": [
+     "a circle of 26.3 cm (the profile's turns: 23.7 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 176.1,
+      "turned": -395.9,
+      "circle_cm": 26.3
+     }
+    ]
+   },
+   "ok": {
+    "why": [
+     "a circle of 26.3 cm (the profile's turns: 23.7 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 176.1,
+      "turned": -394.7,
+      "circle_cm": 26.3
+     }
+    ]
+   },
+   "good": {
+    "why": [
+     "a circle of 26.4 cm (the profile's turns: 23.7 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 174.4,
+      "turned": -389.1,
+      "circle_cm": 26.4
+     }
+    ]
+   }
+  },
+  "stop_from_top": {
+   "stock": {
+    "why": [
+     "stops in 16.4 cm (the profile's stop_m: 17.0 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 106.7,
+      "turned": 1.4
+     },
+     {
+      "cm": 16.4,
+      "turned": -1.7,
+      "stop_cm": 16.4
+     }
+    ]
+   },
+   "ok": {
+    "why": [
+     "stops in 16.6 cm (the profile's stop_m: 17.0 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 107.2,
+      "turned": 1.1
+     },
+     {
+      "cm": 16.6,
+      "turned": -1.5,
+      "stop_cm": 16.6
+     }
+    ]
+   },
+   "good": {
+    "why": [
+     "stops in 19.2 cm (the profile's stop_m: 17.0 cm)"
+    ],
+    "measures": [
+     {
+      "cm": 106.6,
+      "turned": 0.9
+     },
+     {
+      "cm": 19.2,
+      "turned": -1.3,
+      "stop_cm": 19.2
+     }
+    ]
+   }
+  }
+ },
+ "measured": {
+  "forward": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.1365,
+    "dy": 0.0001,
+    "dth": 0.1,
+    "time_s": 0.6,
+    "sx": 0.0015,
+    "sth": 0.02,
+    "checks": null,
+    "checks_hash": null
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.1352,
+    "dy": 0.0001,
+    "dth": 0.1,
+    "time_s": 0.6,
+    "sx": 0.0015,
+    "sth": 0.01,
+    "checks": null,
+    "checks_hash": null
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.1361,
+    "dy": 0.0001,
+    "dth": 0.07,
+    "time_s": 0.6,
+    "sx": 0.0014,
+    "sth": 0.01,
+    "checks": null,
+    "checks_hash": null
+   }
+  },
+  "reverse": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0933,
+    "dy": 0.0001,
+    "dth": -0.05,
+    "time_s": 0.6,
+    "sx": 0.0012,
+    "sth": 0.01,
+    "checks": null,
+    "checks_hash": null
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0932,
+    "dy": 0.0001,
+    "dth": -0.04,
+    "time_s": 0.6,
+    "sx": 0.0012,
+    "sth": 0.01,
+    "checks": null,
+    "checks_hash": null
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0921,
+    "dy": 0.0001,
+    "dth": -0.03,
+    "time_s": 0.6,
+    "sx": 0.0008,
+    "sth": 0.01,
+    "checks": null,
+    "checks_hash": null
+   }
+  },
+  "forward_left": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0886,
+    "dy": 0.0344,
+    "dth": 17.58,
+    "time_s": 0.6,
+    "sx": 0.0008,
+    "sth": 0.25,
+    "checks": null,
+    "checks_hash": null
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0883,
+    "dy": 0.0343,
+    "dth": 17.5,
+    "time_s": 0.6,
+    "sx": 0.0009,
+    "sth": 0.21,
+    "checks": null,
+    "checks_hash": null
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0856,
+    "dy": 0.0336,
+    "dth": 17.15,
+    "time_s": 0.6,
+    "sx": 0.0015,
+    "sth": 0.27,
+    "checks": null,
+    "checks_hash": null
+   }
+  },
+  "forward_right": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0861,
+    "dy": -0.0336,
+    "dth": -16.75,
+    "time_s": 0.6,
+    "sx": 0.0013,
+    "sth": 0.32,
+    "checks": null,
+    "checks_hash": null
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0855,
+    "dy": -0.0333,
+    "dth": -16.66,
+    "time_s": 0.6,
+    "sx": 0.001,
+    "sth": 0.45,
+    "checks": null,
+    "checks_hash": null
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0843,
+    "dy": -0.0328,
+    "dth": -16.74,
+    "time_s": 0.6,
+    "sx": 0.0012,
+    "sth": 0.29,
+    "checks": null,
+    "checks_hash": null
+   }
+  },
+  "reverse_left": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0741,
+    "dy": -0.0082,
+    "dth": -17.21,
+    "time_s": 0.6,
+    "sx": 0.0009,
+    "sth": 0.06,
+    "checks": null,
+    "checks_hash": null
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0744,
+    "dy": -0.0083,
+    "dth": -17.2,
+    "time_s": 0.6,
+    "sx": 0.0008,
+    "sth": 0.16,
+    "checks": null,
+    "checks_hash": null
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0729,
+    "dy": -0.0082,
+    "dth": -17.06,
+    "time_s": 0.6,
+    "sx": 0.0024,
+    "sth": 0.4,
+    "checks": null,
+    "checks_hash": null
+   }
+  },
+  "reverse_right": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0757,
+    "dy": 0.0095,
+    "dth": 16.82,
+    "time_s": 0.6,
+    "sx": 0.002,
+    "sth": 0.35,
+    "checks": null,
+    "checks_hash": null
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0759,
+    "dy": 0.0095,
+    "dth": 16.8,
+    "time_s": 0.6,
+    "sx": 0.0009,
+    "sth": 0.32,
+    "checks": null,
+    "checks_hash": null
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0736,
+    "dy": 0.009,
+    "dth": 16.65,
+    "time_s": 0.6,
+    "sx": 0.001,
+    "sth": 0.18,
+    "checks": null,
+    "checks_hash": null
+   }
+  },
+  "stop": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": -0.0,
+    "time_s": 0.2,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": null,
+    "checks_hash": null
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": -0.0,
+    "time_s": 0.2,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": null,
+    "checks_hash": null
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": -0.0,
+    "time_s": 0.2,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": null,
+    "checks_hash": null
+   }
+  }
+ },
+ "variants": {
+  "stock": "Stock",
+  "ok": "OK",
+  "good": "Good"
+ },
+ "made_from": {
+  "Software/Simulation/physics/drive.py": "3f9fe2e8afbcc412",
+  "Car/Example-Car/Simulation/example-car.urdf": "e34ab941ffb88cd7",
+  "Car/Example-Car/body.json": "21246240b7d6ffc1",
+  "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
+  "Car/Example-Car/car-example.json": "3fe165304940952f",
+  "Car/Example-Car/robot.json#drive": "b9f6b49023a0ba80",
+  "Car/Example-Car/robot.json#physics": "af4c49554ba80ecd",
+  "Car/Example-Car/variants.json#variants.stock.addons": "4f53cda18c2baa0c",
+  "Car/Example-Car/variants.json#variants.ok.addons": "df68134babb84b82",
+  "Car/Example-Car/variants.json#variants.good.addons": "b124e4b4cf9180b8"
+ },
+ "written": "2026-12-02 13:55",
+ "settings": {
+  "upright": 0.7,
+  "profile_share": 0.25
+ }
+}

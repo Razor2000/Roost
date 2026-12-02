@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="736" viewBox="0 0 980 736" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Waist yaw from spare brackets (estimate)</title>
+<desc>Front view of the body, now and with a waist joint. Now: one front frame holds the hip-roll servos at the bottom and the shoulder servos at the top. With waist yaw: the spare front and back frames are cut in two; the lower halves hold the hip-roll servos and, in the middle, a new servo standing shaft up in a spare HR1B-0009/0010 mount; an HR1B-0002 is screwed by its base to its horn, and its ears are bolted to the upper halves, which carry the chest. The chest sits about 15 mm higher. Sizes from the block model; an estimate.</desc>
+<rect width="980" height="736" fill="#FFFFFF"/>
+<text x="490" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#2C2C2A">Waist yaw: front view of the body, now and with a turning waist</text>
+<text x="490" y="50" text-anchor="middle" font-size="12" fill="#5F5E5A">Sizes from the block model (2.5 px per mm): an estimate until test-fitted. Front cover cut away.</text>
+<text x="220" y="90" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2A">Now</text>
+<text x="640" y="90" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2A">With waist yaw</text>
+<line x1="440" y1="75" x2="440" y2="640" stroke="#D3D1C7" stroke-width="1"/>
+
+<!-- ============ NOW (x = 220 + 2.5*mm, y = 580 - 2.5*mm) ============ -->
+<!-- legs (stubs) -->
+<rect x="93.75" y="527.5" width="117.5" height="95" fill="#F1EFE8" stroke="#B4B2A9" stroke-dasharray="4 3"/>
+<rect x="228.75" y="527.5" width="117.5" height="95" fill="#F1EFE8" stroke="#B4B2A9" stroke-dasharray="4 3"/>
+<text x="220" y="600" text-anchor="middle" font-size="12" fill="#888780">legs</text>
+<!-- one front frame, pelvis to chest -->
+<rect x="127.5" y="287.5" width="185" height="240" rx="6" fill="#C9A227" fill-opacity="0.28" stroke="#8A6D12" stroke-width="1"/>
+<!-- shoulders -->
+<rect x="97.5" y="253.75" width="90" height="100" fill="#2C2C2A"/>
+<rect x="252.5" y="253.75" width="90" height="100" fill="#2C2C2A"/>
+<text x="142.5" y="308" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 6</text>
+<text x="297.5" y="308" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 12</text>
+<!-- head -->
+<rect x="176.25" y="190" width="87.5" height="80" rx="10" fill="#C9A227" stroke="#8A6D12" stroke-width="0.8"/>
+<circle cx="220" cy="222" r="8" fill="#378ADD"/>
+<!-- hip-roll horns -->
+<circle cx="152.5" cy="480" r="28" fill="#444441"/>
+<circle cx="287.5" cy="480" r="28" fill="#444441"/>
+<text x="152.5" y="484" text-anchor="middle" font-size="11" fill="#FFFFFF">ch 4</text>
+<text x="287.5" y="484" text-anchor="middle" font-size="11" fill="#FFFFFF">ch 22</text>
+<!-- battery -->
+<rect x="185" y="482" width="70" height="45" rx="4" fill="#D3D1C7" stroke="#888780"/>
+<text x="220" y="509" text-anchor="middle" font-size="11" fill="#2C2C2A">battery</text>
+<!-- cut line -->
+<line x1="110" y1="396.25" x2="330" y2="396.25" stroke="#D85A30" stroke-width="1.6" stroke-dasharray="7 4"/>
+<g font-size="12" fill="#2C2C2A">
+  <text x="352" y="392" fill="#D85A30" font-weight="600">cut the spare</text>
+  <text x="352" y="407" fill="#D85A30" font-weight="600">frames here</text>
+  <text x="352" y="300">One front frame</text>
+  <text x="352" y="315">(0006) holds the</text>
+  <text x="352" y="330">shoulders and the</text>
+  <text x="352" y="345">hip-roll servos</text>
+  <text x="352" y="470">Battery slides up</text>
+  <text x="352" y="485">into the bottom</text>
+  <text x="352" y="500">(manual p.50)</text>
+</g>
+
+<!-- ============ WITH WAIST YAW (x = 640 + 2.5*mm, chest +15 mm) ============ -->
+<rect x="513.75" y="527.5" width="117.5" height="95" fill="#F1EFE8" stroke="#B4B2A9" stroke-dasharray="4 3"/>
+<rect x="648.75" y="527.5" width="117.5" height="95" fill="#F1EFE8" stroke="#B4B2A9" stroke-dasharray="4 3"/>
+<text x="640" y="600" text-anchor="middle" font-size="12" fill="#888780">legs</text>
+<!-- pelvis halves (spare frames, lower) -->
+<rect x="547.5" y="396.25" width="185" height="131.25" rx="6" fill="#E0C873" fill-opacity="0.45" stroke="#8A6D12" stroke-width="1"/>
+<!-- chest halves (spare frames, upper), 15 mm higher -->
+<rect x="547.5" y="250" width="185" height="108.75" rx="6" fill="#E0C873" fill-opacity="0.45" stroke="#8A6D12" stroke-width="1"/>
+<!-- shoulders and head, raised -->
+<rect x="517.5" y="216.25" width="90" height="100" fill="#2C2C2A"/>
+<rect x="672.5" y="216.25" width="90" height="100" fill="#2C2C2A"/>
+<text x="562.5" y="270" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 6</text>
+<text x="717.5" y="270" text-anchor="middle" font-size="12" fill="#FFFFFF">ch 12</text>
+<rect x="596.25" y="152.5" width="87.5" height="80" rx="10" fill="#C9A227" stroke="#8A6D12" stroke-width="0.8"/>
+<circle cx="640" cy="184.5" r="8" fill="#378ADD"/>
+<!-- hip-roll horns -->
+<circle cx="572.5" cy="480" r="28" fill="#444441"/>
+<circle cx="707.5" cy="480" r="28" fill="#444441"/>
+<text x="572.5" y="484" text-anchor="middle" font-size="11" fill="#FFFFFF">ch 4</text>
+<text x="707.5" y="484" text-anchor="middle" font-size="11" fill="#FFFFFF">ch 22</text>
+<!-- battery, less room -->
+<rect x="605" y="492" width="70" height="35.5" rx="4" fill="#D3D1C7" stroke="#888780"/>
+<text x="640" y="514" text-anchor="middle" font-size="11" fill="#2C2C2A">battery?</text>
+<!-- waist servo, shaft up, in the spare mount -->
+<rect x="615" y="397.5" width="50" height="90" fill="#2C2C2A"/>
+<rect x="611" y="393.75" width="58" height="3.75" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="611" y="487.5" width="58" height="3.75" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="611" y="397.5" width="58" height="14" fill="#E0C873" fill-opacity="0.55" stroke="#8A6D12" stroke-width="0.6"/>
+<rect x="611" y="473.5" width="58" height="14" fill="#E0C873" fill-opacity="0.55" stroke="#8A6D12" stroke-width="0.6"/>
+<circle cx="620" cy="404.5" r="2" fill="#5F5E5A"/><circle cx="660" cy="404.5" r="2" fill="#5F5E5A"/>
+<circle cx="620" cy="480.5" r="2" fill="#5F5E5A"/><circle cx="660" cy="480.5" r="2" fill="#5F5E5A"/>
+<text x="640" y="440" text-anchor="middle" font-size="12" fill="#FFFFFF">waist</text>
+<text x="640" y="456" text-anchor="middle" font-size="12" font-weight="600" fill="#FFFFFF">ch 17</text>
+<!-- horn -->
+<rect x="610" y="380" width="60" height="13.75" rx="3" fill="#444441"/>
+<!-- 0002: base on the horn, front ear up to the chest halves -->
+<rect x="610" y="376.25" width="60" height="3.75" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/>
+<path d="M610 376.25 L610 330 A30 14 0 0 1 670 330 L670 376.25 Z" fill="#E0C873" stroke="#8A6D12" stroke-width="0.8"/>
+<circle cx="625" cy="336" r="2.2" fill="#5F5E5A"/><circle cx="655" cy="336" r="2.2" fill="#5F5E5A"/>
+<circle cx="625" cy="350" r="2.2" fill="#5F5E5A"/><circle cx="655" cy="350" r="2.2" fill="#5F5E5A"/>
+<!-- yaw arrow -->
+<path d="M575 372 A70 12 0 0 0 705 372" fill="none" stroke="#D85A30" stroke-width="2"/>
+<path d="M705 372 l-11 -5 l2 12 z" fill="#D85A30"/>
+<text x="712" y="372" font-size="13" font-weight="600" fill="#D85A30">the chest turns</text>
+<!-- cable loop -->
+<path d="M552 450 C 505 440, 505 390, 530 375 C 552 362, 520 340, 552 335" fill="none" stroke="#5F5E5A" stroke-width="3"/>
+<line x1="512" y1="430" x2="490" y2="560" stroke="#888780" stroke-width="0.8"/>
+<!-- 15 mm -->
+<line x1="740" y1="396.25" x2="760" y2="396.25" stroke="#2C2C2A"/>
+<line x1="740" y1="358.75" x2="760" y2="358.75" stroke="#2C2C2A"/>
+<line x1="750" y1="358.75" x2="750" y2="396.25" stroke="#2C2C2A"/>
+
+<g font-size="12" fill="#2C2C2A">
+  <text x="766" y="415">chest about 15 mm</text>
+  <text x="766" y="430">higher (estimate)</text>
+  <line x1="732" y1="300" x2="790" y2="262" stroke="#888780" stroke-width="0.8"/>
+  <text x="794" y="250">Chest: the upper</text>
+  <text x="794" y="265">halves of the spare</text>
+  <text x="794" y="280">0005 and 0006</text>
+  <line x1="670" y1="342" x2="790" y2="318" stroke="#888780" stroke-width="0.8"/>
+  <text x="794" y="312">Spare 0002: base on</text>
+  <text x="794" y="327">the horn, ears bolted</text>
+  <text x="794" y="342">to the chest halves</text>
+  <line x1="669" y1="440" x2="790" y2="452" stroke="#888780" stroke-width="0.8"/>
+  <text x="794" y="430">Waist servo, shaft up,</text>
+  <text x="794" y="445">in a spare 0009 + 0010</text>
+  <text x="794" y="460">mount bolted to the</text>
+  <text x="794" y="475">pelvis halves</text>
+  <line x1="732" y1="515" x2="790" y2="530" stroke="#888780" stroke-width="0.8"/>
+  <text x="794" y="520">Pelvis: the lower</text>
+  <text x="794" y="535">halves, with the</text>
+  <text x="794" y="550">hip-roll servos as now</text>
+  <text x="452" y="575">Slack loop for the leg</text>
+  <text x="452" y="590">cables and battery lead</text>
+</g>
+
+<g font-size="13" fill="#2C2C2A">
+  <text x="490" y="660" text-anchor="middle">The battery under the waist servo, and the U's ears against a head-pan servo above it, are the fits to check first.</text>
+</g>
+<g class="diagram-key" font-size="12" fill="#2C2C2A">
+  <rect x="190" y="682" width="16" height="12" fill="#C9A227" fill-opacity="0.6" stroke="#8A6D12" stroke-width="0.6"/><text x="212" y="693">Robot's own part</text>
+  <rect x="345" y="682" width="16" height="12" fill="#E0C873" stroke="#8A6D12" stroke-width="0.6"/><text x="367" y="693">Spare part (cut or drilled)</text>
+  <rect x="565" y="682" width="16" height="12" fill="#2C2C2A"/><text x="587" y="693">Servo</text>
+  <rect x="655" y="682" width="16" height="12" fill="#444441"/><text x="677" y="693">Horn</text>
+<path d="M190 712 h24" stroke="#D85A30" stroke-width="2"/><path d="M218 712 l-7 -4 l0 8 z" fill="#D85A30"/><text x="224" y="717">The new joint's movement</text>
+  <line x1="400" y1="712" x2="424" y2="712" stroke="#D85A30" stroke-width="1.6" stroke-dasharray="7 4"/><text x="430" y="717">Where to cut</text>
+  <rect x="565" y="706" width="16" height="12" fill="#D3D1C7" stroke="#888780"/><text x="587" y="717">The battery</text>
+  <rect x="700" y="706" width="16" height="12" fill="#F1EFE8" stroke="#B4B2A9" stroke-dasharray="4 3"/><text x="722" y="717">The legs, outlined</text>
+</g>
+</svg>

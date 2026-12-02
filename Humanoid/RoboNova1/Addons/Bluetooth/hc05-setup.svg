@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="560" viewBox="0 0 680 560" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>Setting the HC-05 to 4800 baud from the CH340G stick (estimate)</title>
+<desc>On the bench, away from the robot: the CH340G stick with its jumper across 3.3V and VCC, so it sends at 3.3 V. Four jumper wires go to the HC-05: red from the stick's 5.0V pin to VCC, black GND to GND, yellow from the stick's TXD to the HC-05's RXD, blue from the HC-05's TXD to the stick's RXD. STATE and EN stay empty. Hold the HC-05's button while plugging the stick in. A drawing of a likely build, not to scale.</desc>
+<rect width="680" height="560" fill="#FFFFFF"/>
+<text x="340" y="34" text-anchor="middle" font-size="15" font-weight="600" fill="#2C2C2A">On the bench: setting the HC-05 to 4800 baud</text>
+<!-- USB-A plug -->
+<rect x="40" y="138" width="92" height="74" rx="2" fill="#D3D1C7" stroke="#888780" stroke-width="1"/>
+<rect x="56" y="160" width="12" height="10" fill="#888780"/><rect x="56" y="180" width="12" height="10" fill="#888780"/>
+<text x="86" y="126" text-anchor="middle" font-size="12" fill="#5F5E5A">into the laptop</text>
+<!-- the stick -->
+<rect x="130" y="98" width="150" height="158" rx="6" fill="#1F5FA8"/>
+<rect x="152" y="150" width="44" height="30" rx="2" fill="#2C2C2A"/>
+<text x="174" y="200" text-anchor="middle" font-size="10" fill="#FFFFFF">CH340G</text>
+<text x="268" y="119" text-anchor="end" font-size="11" fill="#FFFFFF">GND</text>
+<text x="268" y="144" text-anchor="end" font-size="11" fill="#FFFFFF">RXD</text>
+<text x="268" y="169" text-anchor="end" font-size="11" fill="#FFFFFF">TXD</text>
+<text x="268" y="194" text-anchor="end" font-size="11" fill="#FFFFFF">3.3V</text>
+<text x="268" y="219" text-anchor="end" font-size="11" fill="#FFFFFF">VCC</text>
+<text x="268" y="244" text-anchor="end" font-size="11" fill="#FFFFFF">5.0V</text>
+<!-- HC-05, pins on its left edge -->
+<rect x="500" y="98" width="150" height="158" rx="6" fill="#1F5FA8"/>
+<rect x="560" y="106" width="82" height="142" rx="3" fill="#14467F"/>
+<path d="M630 116 L630 156 L622 156 L622 116 L614 116 L614 156" fill="none" stroke="#D4A90A" stroke-width="2"/>
+<text x="600" y="215" text-anchor="middle" font-size="12" fill="#FFFFFF" transform="rotate(-90 600 215)">HC-05</text>
+<text x="512" y="119" font-size="11" fill="#FFFFFF">STATE</text>
+<text x="512" y="144" font-size="11" fill="#FFFFFF">RXD</text>
+<text x="512" y="169" font-size="11" fill="#FFFFFF">TXD</text>
+<text x="512" y="194" font-size="11" fill="#FFFFFF">GND</text>
+<text x="512" y="219" font-size="11" fill="#FFFFFF">VCC</text>
+<text x="512" y="244" font-size="11" fill="#FFFFFF">EN</text>
+<rect x="540" y="226" width="14" height="14" rx="2" fill="#D3D1C7" stroke="#2C2C2A" stroke-width="1"/>
+<circle cx="547" cy="233" r="3.5" fill="#2C2C2A"/>
+<text x="575" y="282" text-anchor="middle" font-size="12" fill="#2C2C2A">button: hold while</text>
+<text x="575" y="298" text-anchor="middle" font-size="12" fill="#2C2C2A">plugging the stick in</text>
+<line x1="547" y1="242" x2="560" y2="268" stroke="#888780" stroke-width="1"/>
+<!-- black first, so the signal wires pass over it -->
+<path d="M280 115 L440 115 L440 190 L500 190" fill="none" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- red: 5.0V to VCC -->
+<path d="M280 240 L450 240 L470 215 L500 215" fill="none" stroke="#E24B4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- blue: HC-05 TXD to stick RXD -->
+<path d="M280 140 L360 140 L380 165 L500 165" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M280 140 L360 140 L380 165 L500 165" fill="none" stroke="#378ADD" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- yellow: stick TXD to HC-05 RXD -->
+<path d="M280 165 L360 165 L380 140 L500 140" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round"/>
+<path d="M280 165 L360 165 L380 140 L500 140" fill="none" stroke="#D4A90A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- stick pins -->
+<circle cx="280" cy="115" r="4" fill="#B4B2A9"/>
+<circle cx="280" cy="140" r="4" fill="#B4B2A9"/>
+<circle cx="280" cy="165" r="4" fill="#B4B2A9"/>
+<circle cx="280" cy="190" r="4" fill="#5F5E5A"/>
+<circle cx="280" cy="215" r="4" fill="#5F5E5A"/>
+<circle cx="280" cy="240" r="4" fill="#B4B2A9"/>
+<rect x="273" y="180" width="16" height="45" rx="3" fill="#EF9F27" stroke="#854F0B" stroke-width="0.5"/>
+<text x="296" y="208" font-size="11" fill="#5F5E5A">jumper</text>
+<!-- HC-05 pins -->
+<circle cx="500" cy="115" r="4" fill="#5F5E5A"/>
+<circle cx="500" cy="140" r="4" fill="#B4B2A9"/>
+<circle cx="500" cy="165" r="4" fill="#B4B2A9"/>
+<circle cx="500" cy="190" r="4" fill="#B4B2A9"/>
+<circle cx="500" cy="215" r="4" fill="#B4B2A9"/>
+<circle cx="500" cy="240" r="4" fill="#5F5E5A"/>
+<text x="170" y="286" text-anchor="middle" font-size="14" font-weight="500" fill="#2C2C2A">CH340G USB-TTL stick</text>
+<text x="170" y="304" text-anchor="middle" font-size="12" fill="#5F5E5A">jumper across 3.3V and VCC</text>
+<text x="20" y="338" font-size="12" fill="#2C2C2A">1. Wire it as drawn, unplugged. No resistors here: the jumper on 3.3V makes the stick send at 3.3 V.</text>
+<text x="20" y="356" font-size="12" fill="#2C2C2A">2. Hold the HC-05's button, plug the stick in, then let go: its light blinks slowly (AT mode).</text>
+<text x="20" y="374" font-size="12" fill="#2C2C2A">3. Serial terminal at 38400 baud, ending lines with CR+LF: send AT (answers OK), then AT+UART=4800,0,0.</text>
+<text x="20" y="392" font-size="12" fill="#2C2C2A">4. Unplug, move the jumper back to 5.0V for the robot lead, and fit the HC-05 with its divider.</text>
+<g class="diagram-key" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <line x1="20" y1="412" x2="660" y2="412" stroke="#ccc"/>
+  <text x="20" y="432" font-weight="bold" fill="#333">Key</text>
+  <g transform="translate(20 452)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#E24B4A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">red wire: stick 5.0V to HC-05 VCC</text></g>
+  <g transform="translate(340 452)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#2C2C2A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">black wire: ground</text></g>
+  <g transform="translate(20 474)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#D4A90A" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">yellow wire: stick TXD to HC-05 RXD</text></g>
+  <g transform="translate(340 474)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#378ADD" stroke-width="4" stroke-linecap="round"/><text x="36" y="0" fill="#444">blue wire: HC-05 TXD to stick RXD</text></g>
+  <g transform="translate(20 496)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#B4B2A9"/><text x="36" y="0" fill="#444">a pin: a light pin is used</text></g>
+  <g transform="translate(340 496)"><rect x="2" y="-12" width="24" height="16" rx="3" fill="#2C2C2A"/><circle cx="14" cy="-4" r="4" fill="#5F5E5A"/><text x="36" y="0" fill="#444">a pin: a dark pin has no wire</text></g>
+  <g transform="translate(20 518)"><rect x="6" y="-14" width="16" height="20" rx="3" fill="#EF9F27" stroke="#854F0B" stroke-width="0.5"/><text x="36" y="0" fill="#444">orange jumper: 3.3V to VCC, so it sends at 3.3 V</text></g>
+  <g transform="translate(340 518)"><rect x="2" y="-12" width="24" height="16" rx="2" fill="#D3D1C7" stroke="#888780"/><text x="36" y="0" fill="#444">the stick's USB-A plug</text></g>
+  <g transform="translate(20 540)"><line x1="0" y1="2" x2="28" y2="-10" stroke="#2C2C2A" stroke-width="4"/><line x1="0" y1="-10" x2="28" y2="2" stroke="#FFFFFF" stroke-width="9"/><line x1="0" y1="-10" x2="28" y2="2" stroke="#D4A90A" stroke-width="4"/><text x="36" y="0" fill="#444">one wire passing over another: not joined</text></g>
+  <g transform="translate(340 540)"><rect x="2" y="-12" width="14" height="14" rx="2" fill="#D3D1C7" stroke="#2C2C2A"/><circle cx="9" cy="-5" r="3.5" fill="#2C2C2A"/><text x="36" y="0" fill="#444">the HC-05's push button</text></g>
+</g>
+</svg>

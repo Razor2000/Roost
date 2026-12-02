@@ -1,0 +1,31 @@
+// The Tamiya Baja King's variants (proposal 0048, Decision 0033): stock first, each other one made "from" another
+// with some add-ons (its "addons": [{"addon": id, "settings": {...}}]: the generic ones in
+// ../../Software/Addons/, its own real parts in Addons/*/addon.json). Each variant has its notes on the
+// shared stages (../../Software/stages.json): how it does it, its status in the project's words
+// (PC-tested, simulated, robot-tested with a date) and a note. A variant keeps the one it was made from's
+// notes on every stage its add-ons don't make it redo (Software/robots.py).
+// Named in robot.json "paths": "variants". Typed by hand, or edited in the Control Room. May carry // comments.
+{
+  "about": "The Baja King's variants: real parts its ESP32 can take.",
+  "mass_g": 3200,
+  "main": "stock",
+  "variants": {
+    "stock": {
+      "name": "Stock",
+      "about": "The Baja King with its ESP32 in place of the receiver",
+      "addons": [],
+      "notes": {
+        "bringup": {"how": "Its pack in, switched on, on its stand; its overall size and weight measured"},
+        "language": {"how": "The ESP32 sketch (Arduino) uploaded; the ESP32 answers, and the servo and motor move on the stand", "note": "It doesn't talk back until the ESP32 is built (its controller is the RC receiver today)"},
+        "power": {"how": "Battery under load"},
+        "zero": {"how": "Steering centre and throttle neutral"},
+        "calibrate": {"how": "Distance and turn per press, measured"},
+        "moves": {"how": "Drive commands at each speed"},
+        "limits": {"how": "Finds its limits: top speed, sharpest turn, braking distance (on the stand, then a clear floor)"},
+        "advmoves": {"how": "Tighter, quicker manoeuvres (on the stand first)"},
+        "route": {"how": "Drive a pattern"},
+        "map": {"how": "Bump switch: it feels what it hits"}
+      }
+    }
+  }
+}

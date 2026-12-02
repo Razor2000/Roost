@@ -1,0 +1,26 @@
+{
+  "about": "Which channel and AD port each part of RoboZak is on, from its body diagram (body.json: body.wiring); a part whose channel isn't known yet is left out: find it with the probe.",
+  "servos": {
+    "right hip yaw": 23,
+    "right hip roll": 22,
+    "right hip pitch": 21,
+    "right knee": 20,
+    "right ankle pitch": 19,
+    "right ankle roll": 18,
+    "right shoulder pitch": 12,
+    "right shoulder roll": 13,
+    "right elbow": 14,
+    "right pincer": 15,
+    "left hip yaw": 5,
+    "left hip roll": 4,
+    "left hip pitch": 3,
+    "left knee": 2,
+    "left ankle pitch": 1,
+    "left ankle roll": 0,
+    "left shoulder pitch": 6,
+    "left shoulder roll": 7,
+    "left elbow": 8,
+    "left pincer": 9
+  },
+  "sensors": {}
+}

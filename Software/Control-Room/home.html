@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roost Home</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* the Roost: every robot a nest box, in rows that wrap to the width (proposal 0047) */
+  .roost { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; }
+  .box { display:flex; flex-direction:column; gap:4px; text-align:left; padding:12px; min-height:150px;
+         border:1px solid var(--line); border-radius:12px 12px 6px 6px; background:var(--raised); cursor:pointer;
+         font:inherit; color:inherit; position:relative; }
+  .box:hover, .box:focus-visible { border-color:var(--accent); }
+  .box img { width:44px; height:44px; object-fit:contain; }
+  .box h3 { margin:0; font-size:15px; }
+  .box .meta { color:var(--muted); font-size:12px; }
+  .box .now { font-size:13px; }
+  .box .chk { position:absolute; top:6px; right:30px; font-size:12px; font-weight:bold; padding:1px 6px; border-radius:6px;
+    background:var(--bad-bg); color:var(--bad); border:1px solid var(--bad); cursor:pointer; }
+  .box .dot { position:absolute; top:12px; right:12px; width:10px; height:10px; border-radius:50%; background:var(--line); }
+  .box .dot.tested { background:var(--ok); } .box .dot.sim { background:var(--accent); } .box .dot.pc { background:var(--pc); }
+  .key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:0 0 10px; }
+  .key span { display:inline-flex; align-items:center; gap:6px; }
+  .key .dot { position:static; display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--line); }
+  .key .dot.tested { background:var(--ok); } .key .dot.sim { background:var(--accent); } .key .dot.pc { background:var(--pc); }
+  .box.empty { align-items:center; justify-content:center; border-style:dashed; color:var(--muted); text-decoration:none; }
+  .box.empty b { font-size:32px; line-height:1; }
+  /* the ＋ box's panel: what's here and not in the Roost yet (proposal 0052) */
+  .addpanel { margin-top:10px; border:1px dashed var(--line); border-radius:10px; padding:10px 12px; }
+  .addpanel h3 { margin:8px 0 4px; font-size:14px; }
+  .addpanel ul { margin:0; padding-left:18px; } .addpanel li { margin:4px 0; }
+  .addpanel li img { width:18px; height:18px; vertical-align:middle; margin-right:4px; }
+  .addpanel button { padding:3px 9px; font-size:13px; margin-left:6px; }
+  .perch { margin-top:16px; padding-top:10px; border-top:2px solid var(--line); }
+  .perch > h3 { margin:0 0 8px; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .perch .roost { grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
+  .perch .box { min-height:110px; }
+  .legend { color:var(--muted); font-size:12px; }
+  /* where everything is */
+  .path { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+  .step { border:1px solid var(--line); border-radius:8px; padding:10px; background:var(--raised); }
+  .step h3 { margin:0 0 2px; font-size:14px; }
+  .step p { margin:0 0 6px; color:var(--muted); font-size:13px; }
+  .step a { display:inline-block; margin:2px 6px 2px 0; }
+  .off { color:var(--muted); }
+</style>
+</head>
+<body class="page">
+
+<div class="card" id="roostCard">
+  <h1 style="margin-top:0">The Roost</h1>
+  <p class="legend">Every robot, a box each: where its main variant is now (its first stage not robot-tested, of the 15
+    every robot goes through) and how many variants it has. Open one for its project page: where it is, its next steps
+    and what to do for each, real or simulated. The demo robots, at the bottom, are ready to use straight away: every
+    stage is marked robot-tested (Decision 0035), though they're never run on a real robot.</p>
+  <p class="legend key" aria-label="What the dot on each box means: the furthest any of its stages has got">
+    <span><i class="dot tested"></i>robot-tested</span><span><i class="dot sim"></i>simulated</span>
+    <span><i class="dot pc"></i>PC-tested</span><span><i class="dot"></i>not started</span></p>
+  <div class="roost" id="roost"><p class="muted">Reading the robots…</p></div>
+  <div class="addpanel" id="addPanel" hidden></div>
+  <div class="perch"><h3>Demo robots (ready to use)</h3><div class="roost" id="demos"></div></div>
+</div>
+
+<div class="card" id="where">
+  <h2>Where everything is, in the order you use it</h2>
+  <p class="muted">The docs for each part of a robot's life; a robot's own pages are under its box above. The
+    <a href="sitemap.html" data-tab="sitemap">Site map</a> lists every page and dialog.</p>
+  <div class="path" id="path"></div>
+</div>
+
+<script type="module" src="home.js"></script>
+</body>
+</html>

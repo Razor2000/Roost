@@ -1,0 +1,27 @@
+{
+  "about": "The Moveo's controller and its firmware (information only; Software/Programming/firmware.py checks it). Paths are relative to this folder; the build pack is out of git.",
+  "policy": "Flashing an Arduino Mega is routine and recoverable (a bad bootloader can be reloaded with an ISP programmer). Check the steps-per-unit and limits before moving the arm.",
+  "controllers": [
+    {
+      "id": "mega-ramps",
+      "name": "Arduino Mega + RAMPS 1.4",
+      "role": "Drives the arm's stepper motors from G-code",
+      "flashing": "routine",
+      "on_robot": {"version": null, "certainty": "not built", "how": "The arm isn't built yet."},
+      "tool": "Arduino IDE (board: Arduino Mega 2560), over USB",
+      "readme": "README.md",
+      "builds": [
+        {
+          "id": "marlin-bcn3d",
+          "speaks": "gcode",
+          "name": "BCN3D's Marlin for the Moveo",
+          "by": "BCN3D",
+          "official": true,
+          "adds": "Marlin (3D-printer firmware) configured for the Moveo's axes",
+          "file": "Third-Party/BCN3D-Moveo-master/04_Firmware/Marlin_BCN3D_Moveo"
+        }
+      ]
+    }
+  ],
+  "addons": []
+}

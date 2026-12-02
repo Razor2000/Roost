@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamepad Test</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1d2330; --muted:#6b7385; --line:#d8dce4; --on:#1f9d55; --accent:#2563eb; --warn:#b45309; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171d; --card:#1d222b; --fg:#e6e9ef; --muted:#9aa3b5; --line:#323947; --on:#34c374; --accent:#6ea0ff; --warn:#f0a050; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 10px; }
+  .muted { color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:14px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+  .stick { position:relative; width:180px; height:180px; border:2px solid var(--line); border-radius:50%; margin:6px auto; }
+  .stick .dot { position:absolute; width:26px; height:26px; border-radius:50%; background:var(--accent); left:77px; top:77px; transition:left .04s, top .04s; }
+  .dir { text-align:center; font-size:22px; font-weight:600; min-height:30px; }
+  .seen { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+  .chip { padding:3px 8px; border:1px solid var(--line); border-radius:12px; font-size:13px; color:var(--muted); }
+  .chip.ok { border-color:var(--on); color:var(--on); }
+  .buttons { display:grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap:8px; }
+  .btn { border:2px solid var(--line); border-radius:8px; padding:8px 4px; text-align:center; }
+  .btn b { display:block; font-size:18px; } .btn span { font-size:12px; color:var(--muted); }
+  .btn.down { background:var(--on); border-color:var(--on); color:#fff; } .btn.down span { color:#fff; }
+  .btn.tested { border-color:var(--on); }
+  .axis { display:grid; grid-template-columns: 60px 1fr 60px; gap:8px; align-items:center; margin:4px 0; font-size:13px; }
+  .bar { position:relative; height:12px; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+  .bar i { position:absolute; top:0; bottom:0; background:var(--accent); }
+  #log { font:12px/1.5 ui-monospace, Consolas, monospace; max-height:220px; overflow:auto; white-space:pre-wrap; }
+  .warn { color:var(--warn); }
+</style>
+</head>
+<body>
+<!-- The gamepad test (proposal 0100): any USB gamepad, read by the browser's Gamepad API, shown live,
+     so its stick and buttons can be checked before it drives a robot. Needs no server and sends nothing. -->
+<h1>Gamepad test</h1>
+<div class="muted">Plug the pad in, then <b>press any button on it</b>: browsers only show a gamepad after one of its buttons is pressed while the page is open.</div>
+<details class="card"><summary>? How does this work</summary>
+  <p>The browser reads every gamepad plugged into this computer (the Gamepad API: no driver, no download) about 60 times a second, and this page draws what it reads. Nothing is sent to a robot.</p>
+  <ul>
+    <li><b>Stick:</b> the dot moves to where it points; each of the eight directions turns green once seen. Underneath, where the direction came from: the d-pad buttons, the first two axes, or a hat on one axis (as some pads report on Windows).</li>
+    <li><b>Buttons:</b> by the number the browser gives each one, lit while held, with how many times it's been pressed. A button that never lights isn't reaching the computer.</li>
+    <li><b>Axes:</b> the raw values, -1 to 1.</li>
+  </ul>
+  <p>Browsers stop reading pads while the page is in a background tab. Works in Chrome, Edge, Firefox and Safari, served by the Control Room (as every page is: Decision 0022). A pad in <code>gamepads.json</code> (the Picade Player X) shows its buttons' names once they're given.</p>
+</details>
+<div id="status" class="card">No gamepad yet. Press a button on it.</div>
+
+<div id="pads"></div>
+
+<div class="card"><h2>What happened</h2><div id="log" class="muted"></div></div>
+
+<script type="module">
+// The page's own part: the reading and drawing are js/gamepad.js (shared with Control's Drive part, proposal 0100)
+import { newState, read, cardHTML, drawCard, knownPad } from "./js/gamepad.js";
+const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const state = /** @type {Record<number, any>} */ ({});        // per pad slot: what js/gamepad.js keeps between readings
+let known = /** @type {any[]} */ ([]);                        // gamepads.json: known pads' button names
+fetch("gamepads.json").then(r => r.ok ? r.json() : { pads: [] }).then(j => { known = j.pads || []; }, () => {});
+
+function log(/** @type {string} */ text) {
+  const t = new Date().toLocaleTimeString();
+  $("log").textContent = `${t}  ${text}
+` + ($("log").textContent || "").slice(0, 6000);
+}
+function frame() {
+  const pads = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(Boolean);
+  $("status").innerHTML = pads.length
+    ? `${pads.length} gamepad${pads.length > 1 ? "s" : ""} found. Try each direction (all eight) and each button; each turns green once seen.`
+    : `No gamepad yet. Press a button on it.`;
+  for (const gp of /** @type {any[]} */ (pads)) {
+    if (!document.getElementById("pad" + gp.index)) {
+      const el = document.createElement("div");
+      el.className = "card"; el.id = "pad" + gp.index; el.innerHTML = cardHTML(gp, knownPad(gp.id, known));
+      $("pads").appendChild(el); state[gp.index] = newState(gp);
+    }
+    const st = state[gp.index], r = read(gp, st);
+    r.pressed.forEach(i => log(`button ${i} pressed`)); r.released.forEach(i => log(`button ${i} released`));
+    if (r.turned && r.dir.name) log(`stick ${r.dir.name}  (${r.dir.src})`);
+    drawCard($("pad" + gp.index), gp, st, r);
+  }
+  requestAnimationFrame(frame);
+}
+addEventListener("gamepadconnected", e => log(`connected: ${e.gamepad.id} (slot ${e.gamepad.index}, ${e.gamepad.buttons.length} buttons, ${e.gamepad.axes.length} axes, mapping "${e.gamepad.mapping}")`));
+addEventListener("gamepaddisconnected", e => { log(`disconnected: ${e.gamepad.id}`); document.getElementById("pad" + e.gamepad.index)?.remove(); delete state[e.gamepad.index]; });
+if (!navigator.getGamepads) $("status").innerHTML = `<span class="warn">This browser has no Gamepad API.</span>`;
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

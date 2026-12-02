@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>This PC</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px; margin-top:12px; }
+  .tile { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; min-width:0; }
+  .tile h3 { margin:0; font-size:13px; font-weight:600; color:var(--muted); }
+  .tile .big { font-size:28px; font-weight:600; font-variant-numeric:tabular-nums; margin:2px 0; }
+  .tile .big small { font-size:14px; font-weight:400; color:var(--muted); }
+  .tile .sub { font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
+  .meter { height:8px; background:var(--sunken); border-radius:4px; overflow:hidden; margin:6px 0 4px; }
+  .meter > div { height:100%; background:var(--accent); border-radius:4px; width:0; transition:width .6s; }
+  .meter.warn > div { background:var(--warn); }
+  .head { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; align-items:baseline; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; }
+  .links a { text-decoration:none; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+  .state { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; background:var(--chip); }
+  .state.on { background:var(--ok-bg); color:var(--ok); }
+  .wrap { overflow-x:auto; }
+  body.inapp .links { display:none; }
+</style>
+</head>
+<body class="page">
+<div class="head">
+  <div>
+    <h1>This PC</h1>
+    <div class="muted" id="sys">Asking <code>serve.py</code>…</div>
+  </div>
+  <nav class="links" aria-label="Open">
+    <a href="index.html">Control Room</a>
+    <a href="index.html#experiments">Experiments</a>
+    <a href="index.html#map">Map</a>
+    <a href="index.html#library">Move library</a>
+    <a href="index.html#timeline">Timeline</a>
+  </nav>
+</div>
+
+<div id="down" class="card" hidden>
+  <b>No answer from <code>serve.py</code>.</b>
+  <div class="muted">This page needs the Control Room's server on this PC: start it with
+    <code>Start-Control-Room.bat</code> (or <code>.command</code>, <code>.sh</code>). It tries again every few seconds.</div>
+</div>
+
+<div class="tiles">
+  <div class="tile"><h3>Cores</h3><div class="big" id="cores">–</div><div class="sub" id="coresSub"></div></div>
+  <div class="tile"><h3>Processor</h3><div class="big" id="cpu">–</div><div class="meter" id="cpuM"><div></div></div><div class="sub">all cores together</div></div>
+  <div class="tile"><h3>Memory</h3><div class="big" id="mem">–</div><div class="meter" id="memM"><div></div></div><div class="sub" id="memSub"></div></div>
+  <div id="gpuTiles" style="display:contents"></div>
+</div>
+
+<div class="card">
+  <div class="head"><h2>Simulation experiments <span class="state" id="simState">–</span></h2>
+    <a href="index.html#experiments" class="muted" id="simLink">Experiments tab</a></div>
+  <div id="simNow"></div>
+  <h2 style="margin-top:14px">Speed of the last results written</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Experiment</th><th>Written</th><th class="num">Runs computed</th><th class="num">Time</th><th class="num">Runs a minute</th></tr></thead>
+    <tbody id="recent"></tbody>
+  </table></div>
+  <div class="muted" style="margin-top:6px">Runs taken from the cache aren't counted. The speed depends on the arenas, robots and stages, so
+    experiments only compare with themselves.</div>
+</div>
+
+<script type="module" src="js/howto.js?page=machine"></script>
+<script>
+// @ts-check
+// The Machine page: this PC (GET /api/machine, machine.py), asked every 2 s. Works in the Control
+// Room's Machine tab and on its own (a browser start page: http://127.0.0.1:8770/Software/Control-Room/machine.html).
+const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
+const esc = (/** @type {any} */ s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] || c);
+const inApp = window.top !== window;
+if (inApp) document.body.classList.add("inapp");      // in the tab, the app's own tab bar does the linking
+/** @param {string} id @param {number|null} pct */
+function meter(id, pct) {
+  const m = $(id);
+  /** @type {HTMLElement} */ (m.firstElementChild).style.width = (pct == null ? 0 : Math.min(100, pct)) + "%";
+  m.classList.toggle("warn", pct != null && pct >= 90);
+}
+/** @param {number} s */
+function dur(s) {
+  if (s < 90) return Math.round(s) + " s";
+  if (s < 5400) return Math.round(s / 60) + " min";
+  return (s / 3600).toFixed(1) + " h";
+}
+const n = (/** @type {number} */ x) => x.toLocaleString();
+
+/** @param {any} d */
+function draw(d) {
+  $("sys").textContent = `${d.system} · Python ${d.python} · ${d.time}`;
+  $("cores").textContent = d.cores ?? "?";
+  $("coresSub").textContent = `logical; the experiments use up to ${d.simulation.workers} at once`;
+  $("cpu").innerHTML = d.cpu == null ? "?" : `${d.cpu.toFixed(0)}<small> %</small>`;
+  meter("cpuM", d.cpu);
+  const m = d.memory;
+  $("mem").innerHTML = m.used_gb == null ? (m.total_gb == null ? "?" : `${m.total_gb}<small> GB</small>`) : `${m.used_gb}<small> / ${m.total_gb} GB</small>`;
+  meter("memM", m.used_gb == null ? null : 100 * m.used_gb / m.total_gb);
+  $("memSub").textContent = m.used_gb == null ? "total (in use: not known here)" : `${Math.round(100 * m.used_gb / m.total_gb)} % in use`;
+
+  $("gpuTiles").innerHTML = d.gpus.length ? d.gpus.map((/** @type {any} */ g, /** @type {number} */ i) => {
+    const mem = g.mem_used_mb != null && g.mem_total_mb ? `${(g.mem_used_mb / 1024).toFixed(1)} / ${(g.mem_total_mb / 1024).toFixed(1)} GB memory` : "";
+    const extra = [g.temp_c != null ? `${g.temp_c} °C` : "", g.power_w != null ? `${g.power_w.toFixed(0)} W` : ""].filter(Boolean).join(" · ");
+    return `<div class="tile"><h3>Graphics card${d.gpus.length > 1 ? " " + (i + 1) : ""}</h3>
+      <div class="big">${g.use == null ? "?" : g.use.toFixed(0) + "<small> %</small>"}</div>
+      <div class="meter${g.use >= 90 ? " warn" : ""}"><div style="width:${g.use ?? 0}%"></div></div>
+      <div class="sub">${esc(g.name)}<br>${esc(mem)}${mem && extra ? " · " : ""}${esc(extra)}</div></div>`;
+  }).join("") : `<div class="tile"><h3>Graphics card</h3><div class="big">–</div>
+      <div class="sub">No NVIDIA card found (<code>nvidia-smi</code>). The simulations run on the processor.</div></div>`;
+
+  const s = d.simulation;
+  $("simState").textContent = s.running ? "running" : "idle";
+  $("simState").classList.toggle("on", s.running);
+  if (s.running) {
+    const pct = s.total ? 100 * s.done / s.total : 0;
+    $("simNow").innerHTML = `<div><b>${esc(s.experiment)}</b>: ${n(s.done)} of ${n(s.total)} runs${s.cached ? ` (${n(s.cached)} from the cache)` : ""}</div>
+      <div class="meter"><div style="width:${pct}%"></div></div>
+      <div class="muted">${s.per_minute != null ? `${n(s.per_minute)} runs a minute` : "measuring the speed…"}${s.eta_s != null ? ` · about ${dur(s.eta_s)} left in this experiment` : ""}${s.queued ? ` · ${s.queued} more in the queue` : ""}</div>`;
+  } else {
+    $("simNow").innerHTML = `<div class="muted">Nothing running.${s.queued ? ` ${s.queued} in the queue: press Start in the Experiments tab.` : " The queue is empty."}${s.last ? ` Last: ${esc(s.last)}${s.finished ? `, finished ${esc(s.finished)}` : ""}.` : ""}</div>`;
+  }
+  $("recent").innerHTML = s.recent.length ? s.recent.map((/** @type {any} */ r) =>
+    `<tr><td>${esc(r.name)}</td><td>${esc(r.written)}</td><td class="num">${n(r.runs)}</td><td class="num">${dur(r.seconds)}</td><td class="num">${n(r.per_minute)}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted">No results written yet.</td></tr>`;
+}
+
+let timer = 0;
+async function tick() {
+  clearTimeout(timer);
+  try {
+    const r = await fetch("/api/machine", { cache: "no-store" });
+    if (!r.ok) throw new Error(String(r.status));
+    draw(await r.json());
+    $("down").hidden = true;
+    timer = setTimeout(tick, document.hidden ? 10000 : 2000);
+  } catch (e) {
+    $("down").hidden = false;
+    timer = setTimeout(tick, 5000);
+  }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+tick();
+</script>
+</body>
+</html>

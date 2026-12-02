@@ -1,0 +1,12 @@
+{
+ "about": "The test robot's saved physics results (hand-written for Software/Mapping/test_physics_ready.py, never simulated): its mapper moves as measured on Stock. made_from is empty, so as saved they're out of date; the test stamps them as made from the robot as it is, in a copy, for the cases that need them current.",
+ "kind": "moves",
+ "made_from": {},
+ "measured": {
+  "forward_walk": {"stock": {"passes": true, "passed": 10, "runs": 10, "dx": 0.064, "dy": 0.012, "dth": 1.5, "time_s": 5.1, "sx": 0.003, "sth": 0.6}},
+  "left_turn": {"stock": {"passes": true, "passed": 10, "runs": 10, "dx": 0.004, "dy": 0.005, "dth": 8.6, "time_s": 3.4, "sx": 0.003, "sth": 1.5}},
+  "right_turn": {"stock": {"passes": true, "passed": 9, "runs": 10, "dx": 0.004, "dy": -0.005, "dth": -8.4, "time_s": 3.4, "sx": 0.003, "sth": 1.5}},
+  "get_up": {"stock": {"passes": true, "passed": 10, "runs": 10, "dx": 0.0, "dy": 0.0, "dth": 0.0, "time_s": 9.0, "sx": 0.0, "sth": 0.0}},
+  "jump_forward": {"stock": {"passes": false, "passed": 2, "runs": 10, "dx": 0.0, "dy": 0.0, "dth": 0.0, "time_s": 3.2, "sx": 0.0, "sth": 0.0}}
+ }
+}

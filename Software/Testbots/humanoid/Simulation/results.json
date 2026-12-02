@@ -1,0 +1,505 @@
+{
+ "about": "physics.py on every move and robot build (matrix.py)",
+ "moves": {
+  "standard_pose": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "forward_walk": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "backward_walk": {
+   "stock": "up",
+   "ok": "up",
+   "good": "FALLS"
+  },
+  "left_shift": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "right_shift": {
+   "stock": "up",
+   "ok": "up",
+   "good": "up"
+  },
+  "left_turn": {
+   "stock": "up",
+   "ok": "up",
+   "good": "FALLS"
+  },
+  "right_turn": {
+   "stock": "up",
+   "ok": "up",
+   "good": "FALLS"
+  },
+  "backward_standup": {
+   "stock": "stands",
+   "ok": "stands",
+   "good": "fails"
+  },
+  "forward_standup": {
+   "stock": "stands",
+   "ok": "stands",
+   "good": "fails"
+  }
+ },
+ "cells": {
+  "standard_pose": {
+   "stock": "e1f894246518dcb8",
+   "ok": "ae43521c3432f036",
+   "good": "2a51f5d5fe9ce68e"
+  },
+  "forward_walk": {
+   "stock": "8c96dfde0830a866",
+   "ok": "24e4d3f1718114bf",
+   "good": "fc5fc0bd5077080e"
+  },
+  "backward_walk": {
+   "stock": "aabbb43de1e2d57b",
+   "ok": "3af16b831c3f9296",
+   "good": "b2eadfffcca18819"
+  },
+  "left_shift": {
+   "stock": "5296695d5ede24b0",
+   "ok": "1e3bb1a7bbe164c0",
+   "good": "aafdd11a0fd86d66"
+  },
+  "right_shift": {
+   "stock": "6f3d153e307db1f7",
+   "ok": "76e263bbdbc4d1f7",
+   "good": "765fce2b86511023"
+  },
+  "left_turn": {
+   "stock": "787961244d663137",
+   "ok": "c1cb9504e17cd6b2",
+   "good": "7d532cb94b40e744"
+  },
+  "right_turn": {
+   "stock": "d7a209c065eb8bbd",
+   "ok": "7450b188669cd719",
+   "good": "4edcfa5a3437854d"
+  },
+  "backward_standup": {
+   "stock": "3e6f234dec55b474",
+   "ok": "69112bdbc250d35e",
+   "good": "59a2aaf214e68ca7"
+  },
+  "forward_standup": {
+   "stock": "62ab1136ba12c35d",
+   "ok": "6cd1a53db3b41453",
+   "good": "255e4ff35375ad0d"
+  }
+ },
+ "made_from": {
+  "Software/Simulation/physics/physics.py": "45abc4b6a3a50ee0",
+  "Humanoid/Example-Humanoid/Simulation/example-humanoid.urdf": "c6652f61701a8f77",
+  "Humanoid/Example-Humanoid/Simulation/joint_map.csv": "4aa120ea2ce7be5b",
+  "Software/Simulation/moves/balance.py": "ad339beb192524d1",
+  "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
+  "Humanoid/Example-Humanoid/humanoid-example.json": "b99760edad157a52",
+  "Humanoid/Example-Humanoid/robot.json#standard_pose": "4ebd9e6d3f9333fb",
+  "Humanoid/Example-Humanoid/robot.json#servo": "204f7ebee80fd204",
+  "Humanoid/Example-Humanoid/robot.json#physics": "34186bc097cf7498",
+  "Humanoid/Example-Humanoid/robot.json#electrics": "a91d79c60f727626",
+  "Humanoid/Example-Humanoid/variants.json#variants.stock.addons": "4f53cda18c2baa0c",
+  "Humanoid/Example-Humanoid/variants.json#variants.ok.addons": "df68134babb84b82",
+  "Humanoid/Example-Humanoid/variants.json#variants.good.addons": "b124e4b4cf9180b8"
+ },
+ "written": "2026-12-01 14:18",
+ "settings": {
+  "servo_torque_Nm": 0.98,
+  "servo_kp": 6.0,
+  "loaded_speed": 0.6666666666666666,
+  "friction": 0.8
+ },
+ "measured": {
+  "forward_walk": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0155,
+    "dy": -0.004,
+    "dth": -0.15,
+    "time_s": 3.93,
+    "sx": 0.0022,
+    "sth": 0.52,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "2fa21e58bedacdbb"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.017,
+    "dy": -0.0035,
+    "dth": -0.9,
+    "time_s": 4.11,
+    "sx": 0.0007,
+    "sth": 0.37,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "2fa21e58bedacdbb"
+   },
+   "good": {
+    "passes": true,
+    "passed": 9,
+    "runs": 10,
+    "dx": 0.016,
+    "dy": -0.001,
+    "dth": -0.3,
+    "time_s": 4.13,
+    "sx": 0.0007,
+    "sth": 0.59,
+    "checks": [
+     "forward_walk"
+    ],
+    "checks_hash": "2fa21e58bedacdbb"
+   }
+  },
+  "backward_walk": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.005,
+    "dy": -0.003,
+    "dth": -0.5,
+    "time_s": 4.07,
+    "sx": 0.0022,
+    "sth": 0.37,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "70a92c05940e4c09"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": -0.0025,
+    "dy": -0.003,
+    "dth": -0.8,
+    "time_s": 4.06,
+    "sx": 0.0044,
+    "sth": 0.15,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "70a92c05940e4c09"
+   },
+   "good": {
+    "passes": false,
+    "passed": 0,
+    "runs": 10,
+    "dx": -0.0745,
+    "dy": 0.142,
+    "dth": -12.8,
+    "time_s": 3.92,
+    "sx": 0.2365,
+    "sth": 12.68,
+    "checks": [
+     "backward_walk"
+    ],
+    "checks_hash": "70a92c05940e4c09"
+   }
+  },
+  "left_shift": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0055,
+    "dy": 0.015,
+    "dth": -0.2,
+    "time_s": 4.09,
+    "sx": 0.0015,
+    "sth": 0.15,
+    "checks": [
+     "left_shift"
+    ],
+    "checks_hash": "cabae0a1f790a1c2"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0055,
+    "dy": 0.014,
+    "dth": 0.05,
+    "time_s": 4.2,
+    "sx": 0.0007,
+    "sth": 0.37,
+    "checks": [
+     "left_shift"
+    ],
+    "checks_hash": "cabae0a1f790a1c2"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.005,
+    "dy": 0.013,
+    "dth": 2.0,
+    "time_s": 4.09,
+    "sx": 0.0007,
+    "sth": 0.52,
+    "checks": [
+     "left_shift"
+    ],
+    "checks_hash": "cabae0a1f790a1c2"
+   }
+  },
+  "right_shift": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.006,
+    "dy": -0.014,
+    "dth": 0.15,
+    "time_s": 4.07,
+    "sx": 0.0015,
+    "sth": 0.22,
+    "checks": [
+     "right_shift"
+    ],
+    "checks_hash": "87cae9a34d16fae7"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.004,
+    "dy": -0.0135,
+    "dth": -0.3,
+    "time_s": 4.28,
+    "sx": 0.0022,
+    "sth": 0.82,
+    "checks": [
+     "right_shift"
+    ],
+    "checks_hash": "87cae9a34d16fae7"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.005,
+    "dy": -0.009,
+    "dth": -2.4,
+    "time_s": 4.22,
+    "sx": 0.0015,
+    "sth": 0.59,
+    "checks": [
+     "right_shift"
+    ],
+    "checks_hash": "87cae9a34d16fae7"
+   }
+  },
+  "left_turn": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.03,
+    "dy": 0.0125,
+    "dth": 19.75,
+    "time_s": 2.97,
+    "sx": 0.003,
+    "sth": 0.82,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "0f89427d871672a4"
+   },
+   "ok": {
+    "passes": false,
+    "passed": 7,
+    "runs": 10,
+    "dx": 0.031,
+    "dy": 0.0175,
+    "dth": 25.0,
+    "time_s": 2.95,
+    "sx": 0.0044,
+    "sth": 3.26,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "0f89427d871672a4"
+   },
+   "good": {
+    "passes": false,
+    "passed": 0,
+    "runs": 10,
+    "dx": -0.2525,
+    "dy": -0.115,
+    "dth": -153.35,
+    "time_s": 2.95,
+    "sx": 0.0074,
+    "sth": 1.56,
+    "checks": [
+     "left_turn"
+    ],
+    "checks_hash": "0f89427d871672a4"
+   }
+  },
+  "right_turn": {
+   "stock": {
+    "passes": true,
+    "passed": 9,
+    "runs": 10,
+    "dx": 0.03,
+    "dy": -0.0125,
+    "dth": -19.7,
+    "time_s": 2.94,
+    "sx": 0.0022,
+    "sth": 0.37,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "e46a7089828330ba"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.031,
+    "dy": -0.019,
+    "dth": -25.85,
+    "time_s": 2.94,
+    "sx": 0.003,
+    "sth": 2.74,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "e46a7089828330ba"
+   },
+   "good": {
+    "passes": false,
+    "passed": 0,
+    "runs": 10,
+    "dx": -0.2485,
+    "dy": 0.121,
+    "dth": 152.75,
+    "time_s": 3.1,
+    "sx": 0.0074,
+    "sth": 1.48,
+    "checks": [
+     "right_turn"
+    ],
+    "checks_hash": "e46a7089828330ba"
+   }
+  },
+  "standard_pose": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "24f632c215c992e6"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": 0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "24f632c215c992e6"
+   },
+   "good": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.0,
+    "dth": -0.0,
+    "time_s": 0.03,
+    "sx": 0.0,
+    "sth": 0.0,
+    "checks": [
+     "standard_pose"
+    ],
+    "checks_hash": "24f632c215c992e6"
+   }
+  },
+  "get_up": {
+   "stock": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.255,
+    "dth": 0.0,
+    "time_s": 11.75,
+    "sx": 0.0052,
+    "sth": 0.0,
+    "checks": [
+     "forward_standup",
+     "backward_standup"
+    ],
+    "checks_hash": "5b82210455821cd6"
+   },
+   "ok": {
+    "passes": true,
+    "passed": 10,
+    "runs": 10,
+    "dx": 0.0,
+    "dy": 0.25,
+    "dth": -0.0,
+    "time_s": 12.64,
+    "sx": 0.0074,
+    "sth": 0.0,
+    "checks": [
+     "forward_standup",
+     "backward_standup"
+    ],
+    "checks_hash": "5b82210455821cd6"
+   },
+   "good": {
+    "passes": false,
+    "passed": 0,
+    "runs": 10,
+    "dx": -0.002,
+    "dy": 0.0385,
+    "dth": 173.55,
+    "time_s": 12.72,
+    "sx": 0.0082,
+    "sth": 0.82,
+    "checks": [
+     "forward_standup",
+     "backward_standup"
+    ],
+    "checks_hash": "5b82210455821cd6"
+   }
+  }
+ },
+ "variants": {
+  "stock": "Stock",
+  "ok": "OK",
+  "good": "Good"
+ }
+}

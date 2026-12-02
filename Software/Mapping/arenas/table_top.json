@@ -1,0 +1,38 @@
+{
+  "name": "Table top: 1.2 x 0.6 m, for the early checks and the arms (no mapping)",
+  "about": "The table top where the early stages happen before anything maps: stages 1-4 (bring-up, its language, power, zero) for a robot that walks, which only stands or is held here (its walks, from stage 6's calibration on, are on the floor: Development/Hazard-Log.md M3), and the arms' workspace (they never map). Metres; origin at the front-left corner of the top, x along the front edge, y away from you. The edges are drops, not walls (\"drops\", proposal 0084): a simulated robot that reaches one falls (its run ends there), no distance sensor sees one, and the explorer keeps a car its stopping distance (its profile's stop_m) from them; on the real table a walking robot stays inside the keep-clear margin and doesn't walk. Not used by experiments (\"maps\": false); the Control Room can still show it and run a robot in it.",
+  "estimated": "a typical workbench size, not yet measured: measure the real top and the places and update this file",
+  "maps": false,
+  "walls": [],
+  "drops": [
+    [0.0, 0.0, 1.2, 0.0],
+    [1.2, 0.0, 1.2, 0.6],
+    [1.2, 0.6, 0.0, 0.6],
+    [0.0, 0.6, 0.0, 0.0]
+  ],
+  "boxes": [],
+  "zones": [
+    {
+      "kind": "keep_clear",
+      "rect": [0.0, 0.0, 1.2, 0.6],
+      "margin_m": 0.15,
+      "about": "a walking robot stays at least 15 cm from every edge (a fall from a table breaks servos); the simulator ignores this zone"
+    },
+    {
+      "kind": "place",
+      "name": "walking robot",
+      "rect": [0.15, 0.15, 0.4, 0.3],
+      "about": "where a humanoid stands (or is held) for stages 1-4: bring-up, its first program, power (Power-Test.bas) and zero (Zero-Check.bas)"
+    },
+    {
+      "kind": "place",
+      "name": "arm base",
+      "rect": [0.8, 0.2, 0.2, 0.2],
+      "about": "where an arm's base is clamped (the Thor or the Moveo, one at a time); its reach and the touch-this-point targets are measured from here (Mission/Arms.md)"
+    }
+  ],
+  "start": [0.3, 0.3, 0],
+  "interior": [0.0, 0.0, 1.2, 0.6],
+  "map_bounds": [-0.2, -0.2, 1.4, 0.8],
+  "explore_bounds": [0.15, 0.15, 1.05, 0.45]
+}

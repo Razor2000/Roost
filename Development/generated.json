@@ -1,0 +1,19 @@
+{
+  "about": "Every shared generated file (each robot lists its own in its robot.json \"generated\", paths from its folder: Development/ai_guard.py entries()): made by a program, never edited by hand (CLAUDE.md). One list, read by the AI assistant's guard (Development/ai_guard.py: an edit to one is refused, naming the program to run instead) and checked by Development/check_all.py (each pattern matches a file, and its maker exists; local, true for files kept out of git, made on the PC that uses them, so a fresh clone has none yet). Paths are from the top of the repository with forward slashes; * matches across folders; \"except\" leaves files out. Proposal 0090.",
+  "generated": [
+    {"path": "Software/Mapping/results/*", "made_by": "Software/Mapping/batch.py"},
+    {"path": "Software/Mapping/robots/index.json", "made_by": "Software/Mapping/profiles.py"},
+    {"path": "Humanoid/*/Simulation/*.urdf", "made_by": "Software/Simulation/urdf/block_urdf.py"},
+    {"path": "Hexapod/*/Simulation/*.urdf", "made_by": "Software/Simulation/urdf/block_urdf.py"},
+    {"path": "Flying/*/Simulation/*.urdf", "made_by": "Software/Simulation/urdf/block_urdf.py"},
+    {"path": "Car/*/Simulation/*.urdf", "made_by": "Software/Simulation/urdf/block_urdf.py"},
+    {"path": "Arm/*/Simulation/*.urdf", "made_by": "Software/Simulation/urdf/block_urdf.py"},
+    {"path": "Humanoid/*/Simulation/moves.json", "made_by": "Software/Simulation/moves/basic_moves.py"},
+    {"path": "*/*/Simulation/results.*", "made_by": "Software/Simulation/physics/matrix.py"},
+    {"path": "Development/Timeline/Timeline.md", "made_by": "Development/Timeline/make_timeline.py"},
+    {"path": "Development/Timeline/timeline-built.json", "made_by": "Development/Timeline/make_timeline.py"},
+    {"path": "Software/Links/links.json", "made_by": "Software/Links/make_links.py"},
+    {"path": "Software/Control-Room/maker-files.json", "made_by": "Software/Programming/maker_files.py"},
+    {"path": "Software/Mapping/fits.json", "made_by": "Software/Mapping/make_fits.py"}
+  ]
+}

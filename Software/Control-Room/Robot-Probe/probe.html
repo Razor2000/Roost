@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Probe</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  :root { --ink:var(--text); --chip:#232a33; }     /* the probe's own names, on the shared colours */
+  body { margin:0; font:14px/1.4 system-ui, Segoe UI, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--panel);
+           border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:17px; margin:0 12px 0 0; }
+  main { display:grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.2fr); gap:12px; padding:12px 16px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  h2 { font-size:14px; margin:0 0 8px; }
+  button, select, input { font:inherit; color:inherit; background:var(--chip); border:1px solid var(--line);
+                          border-radius:6px; padding:4px 8px; }
+  button { cursor:pointer; } button:disabled { opacity:.45; cursor:default; }
+  button.primary { background:#1d4f7a; border-color:#2b6ea5; }
+  button.stop { background:#5a1d1d; border-color:var(--bad); font-weight:600; }
+  .muted { color:var(--muted); } .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  #video-box { position:relative; background:#000; border-radius:6px; aspect-ratio:4/3; overflow:hidden; }
+  #video, #ipcam, #demo-canvas { width:100%; height:100%; object-fit:contain; display:none; }
+  #overlay { position:absolute; left:8px; top:8px; background:rgba(0,0,0,.6); color:#fff; padding:2px 8px;
+             border-radius:4px; font:13px monospace; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:4px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  tr.found td:first-child { font-weight:600; color:var(--ok); }
+  tr.sel { background:var(--chip); }
+  td input[type=text] { width:100%; min-width:70px; }
+  td input[type=number] { width:58px; }
+  #log { height:150px; overflow:auto; font:12px monospace; background:var(--chip); border-radius:6px; padding:6px;
+         white-space:pre-wrap; }
+  #gallery { display:flex; flex-wrap:wrap; gap:6px; }
+  #gallery figure { margin:0; width:120px; font-size:11px; }
+  #gallery img { width:120px; border-radius:4px; display:block; }
+  .jog button { min-width:42px; }
+  #ad td:nth-child(2) { font-family:monospace; }
+  .note { font-size:12px; }
+  tr.moving td { background:#14532d55; }
+  details summary { cursor:pointer; font-weight:600; margin:4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Robot Probe</h1>
+  <select id="driver" title="What the PC talks to">
+    <option value="demo">Demo robot (no hardware)</option>
+    <option value="probe">RoboNova: Probe.bas (MR-C3024)</option>
+    <option value="ssc32">Lynxmotion SSC-32 / SSC-32U</option>
+    <option value="maestro">Pololu Maestro (compact protocol)</option>
+  </select>
+  <label class="muted">baud <input id="baud" type="number" value="4800" style="width:80px"></label>
+  <button id="connect" class="primary">Connect</button>
+  <button id="disconnect" disabled>Disconnect</button>
+  <span id="status" class="muted">Not connected</span>
+  <span style="flex:1"></span>
+  <button id="alloff" class="stop" disabled title="Every servo off (also the IR remote's Power key on the RoboNova)">ALL OFF</button>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h2>Live view</h2>
+      <div class="row">
+        <select id="camera"><option value="">Camera…</option></select>
+        <button id="cam-start">Start camera</button>
+        <input id="ipcam-url" type="text" placeholder="or a phone's stream URL (http://…/video)" style="flex:1;min-width:160px">
+        <button id="ipcam-start">Show</button>
+      </div>
+      <div id="video-box">
+        <video id="video" autoplay playsinline muted></video>
+        <img id="ipcam" alt="">
+        <canvas id="demo-canvas" width="640" height="480"></canvas>
+        <div id="overlay">—</div>
+      </div>
+      <div id="demo-key"></div>
+      <div class="row">
+        <button id="snap" disabled>Snapshot (S)</button>
+        <input id="snap-note" type="text" placeholder="note for the snapshot" style="flex:1">
+      </div>
+      <p class="note muted">Point the camera at the robot beside a ruler. The overlay shows the channel and value, so every
+        snapshot (and any screen recording) says what was being moved. Snapshots stay in this page until you save them.</p>
+      <div id="gallery"></div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Everything this robot has: its servos and motors, and its sensors</h2>
+      <div class="row">
+        <span id="outline-from" class="muted" style="display:none"></span>
+        <label class="muted" id="outline-pick">Kind <select id="outline">
+          <option value="humanoid">humanoid</option>
+          <option value="arm">robot arm</option>
+          <option value="car">car</option>
+          <option value="hexapod">hexapod / spider</option>
+          <option value="quadcopter">quadcopter: PROPELLERS OFF before jogging anything</option>
+          <option value="free">none: channels only</option></select></label>
+      </div>
+      <div class="row">
+        <button id="find" disabled>Find servos</button>
+        <button id="read-ad" disabled>Read the sensors</button>
+        <label class="muted"><input id="poll-ad" type="checkbox"> every second</label>
+        <label class="muted">step <select id="step"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label>
+        <span id="units" class="muted"></span>
+      </div>
+      <div class="row jog" id="jog">
+        <strong id="sel-label">Pick a channel</strong>
+        <button data-d="-10" disabled>−−</button><button data-d="-1" disabled>−</button>
+        <input id="slider" type="range" min="10" max="190" value="100" disabled style="flex:1;min-width:120px">
+        <button data-d="1" disabled>+</button><button data-d="10" disabled>++</button>
+        <button id="hold" disabled>Hold here</button><button id="center" disabled>Centre</button>
+        <button id="off" disabled>Off</button>
+      </div>
+      <p class="note muted">Click a row to pick its channel. Safe way to learn a joint: <b>Hold here</b> first (switches it on
+        where it is, no jump), then small steps. Keys: ←/→ step, Shift = ×5, H hold, O off, S snapshot, Esc ALL OFF. Moves stay
+        inside each channel's min/max.</p>
+      <div id="parts"></div>
+      <p class="note muted">Every part a robot of this kind has, on the channel or AD port its wiring says (change it here, or
+        in the Control Room's robot ✎, where the robot is drawn). Found = the controller reports a position there; read = a
+        sensor reading that isn't 0 or 255. Channels and inputs no part is on are under <i>Other channels</i> and
+        <i>Other sensor inputs</i>.</p>
+      <div class="row">
+        <input id="robot-name" type="text" placeholder="robot name" value="">
+        <button id="save">Save findings</button>
+        <button id="load-btn">Load…</button><input id="load" type="file" accept=".json" hidden>
+      </div>
+    </section>
+    <section style="margin-top:12px">
+      <h2>Log</h2>
+      <div id="log"></div>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="../js/howto.js?page=probe"></script>
+<script src="outlines.js"></script>
+<script src="../key.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const logBox = $("log");
+function log(s, cls) {
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = `${new Date().toLocaleTimeString()}  ${s}`;
+  logBox.appendChild(line); logBox.scrollTop = logBox.scrollHeight;
+  while (logBox.childNodes.length > 400) logBox.removeChild(logBox.firstChild);
+}
+
+// ------------------------------------------------------------------ the Control Room's link (proposal 0055)
+// Inside the Control Room on Real (?link=app), the probe has no port of its own: it sends and reads through the
+// app's one link (js/probelink.js), so the app's ALL OFF reaches its controller too. Same shape as Serial below,
+// so the drivers don't know the difference. Opened on its own, the probe uses Serial.
+const IN_APP = window.parent !== window && new URLSearchParams(location.search).get("link") === "app";
+class AppSerial {
+  constructor(controller) { this.controller = controller; this.bytes = []; this.waiters = []; }
+  async open() {
+    const answer = new Promise(ok => { this.answered = ok; });
+    window.parent.postMessage({ probeLink: { open: this.controller } }, location.origin);
+    const a = await Promise.race([answer, sleep(3000).then(() => ({ ok: false, why: "the Control Room didn't answer" }))]);
+    if (!a.ok) throw new Error(a.why);
+  }
+  onMessage(d) {
+    if (d.probeLink && typeof d.probeLink === "object") {
+      if (this.answered) { const f = this.answered; this.answered = null; f(d.probeLink); }
+      else if (!d.probeLink.ok) { log("the Control Room's link: " + d.probeLink.why, "warn"); $("disconnect").click(); }
+    }
+    if (Array.isArray(d.probeReply)) { for (const b of d.probeReply) this.bytes.push(b); this.waiters.splice(0).forEach(w => w()); }
+    if (d.probeAllOff) { busy = false; log("ALL OFF (the Control Room)", "bad"); }
+  }
+  async write(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new TextEncoder().encode(bytes);
+    window.parent.postMessage({ probeSend: [...b] }, location.origin);
+  }
+  async close() { window.parent.postMessage({ probeLink: "close" }, location.origin); }
+}
+window.addEventListener("message", e => {
+  if (e.origin === location.origin && e.source === window.parent && serial instanceof AppSerial && e.data) serial.onMessage(e.data);
+});
+
+// ------------------------------------------------------------------ serial transport
+class Serial {
+  async open(baud) {
+    if (!("serial" in navigator)) throw new Error("This browser has no Web Serial: use Chrome or Edge on a PC.");
+    this.port = await navigator.serial.requestPort();
+    await this.port.open({ baudRate: baud });
+    this.bytes = []; this.waiters = [];
+    this.reading = true;
+    this.reader = this.port.readable.getReader();
+    (async () => {
+      try {
+        while (this.reading) {
+          const { value, done } = await this.reader.read();
+          if (done) break;
+          for (const b of value) this.bytes.push(b);
+          this.waiters.splice(0).forEach(w => w());
+        }
+      } catch (e) { log("serial read stopped: " + e.message, "warn"); }
+    })();
+  }
+  async write(bytes) {
+    const w = this.port.writable.getWriter();
+    await w.write(bytes instanceof Uint8Array ? bytes : new TextEncoder().encode(bytes));
+    w.releaseLock();
+  }
+  async waitBytes(n, ms) {
+    const end = Date.now() + ms;
+    while (this.bytes.length < n) {
+      const left = end - Date.now();
+      if (left <= 0) return null;
+      await Promise.race([new Promise(r => this.waiters.push(r)), sleep(left)]);
+    }
+    return this.bytes.splice(0, n);
+  }
+  async readLine(ms) {
+    const end = Date.now() + ms;
+    for (;;) {
+      const i = this.bytes.indexOf(10);
+      if (i >= 0) return String.fromCharCode(...this.bytes.splice(0, i + 1)).trim();
+      const left = end - Date.now();
+      if (left <= 0) return null;
+      await Promise.race([new Promise(r => this.waiters.push(r)), sleep(left)]);
+    }
+  }
+  async close() {
+    this.reading = false;
+    try { await this.reader.cancel(); this.reader.releaseLock(); } catch (e) {}
+    try { await this.port.close(); } catch (e) {}
+  }
+}
+
+// AppSerial reads the same way (the same bytes and waiters): Serial's waitBytes and readLine
+AppSerial.prototype.waitBytes = Serial.prototype.waitBytes;
+AppSerial.prototype.readLine = Serial.prototype.readLine;
+
+// ------------------------------------------------------------------ commands (proposal 0078)
+// Every command's bytes come from Software/Links/commands.py, asked of serve.py (POST /api/command) for the
+// robot's variant (?folder and ?variant, from the Control Room). The probe may reach any channel: stage 2
+// is how they're found, so a channel the variant isn't known to have is said in the log, not refused.
+// Nothing here builds a command. Without serve.py (the hosted copy) there is no robot to reach: the
+// page offers only the demo robot, as the Control Room's Real does (the maintainer, 2026-11-28).
+const probeTimings = [];                 // each trip to serve.py and back, in ms: how long a jog waits for its bytes
+/** @type {any} */ (window).probeTimings = probeTimings;
+/** Is serve.py behind this page? (as the Control Room asks: /api/info) */
+const served = fetch("/api/info", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(i => !!(i && i.save), () => false);
+/** A command's bytes, from serve.py. Refused there: thrown with its reason.
+ *  @param {string} controller @param {any} body {do, channel, value, what} */
+async function built(controller, body) {
+  if (!(await served)) throw new Error("no serve.py here: run Roost on your PC to reach a robot (the demo works anywhere)");
+  const t0 = performance.now();
+  const r = await fetch("/api/command", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ robot: Q.get("folder") || "", variant: Q.get("variant") || "", controller, probe: true, ...body }) });
+  const out = await r.json();
+  if (!r.ok) throw new Error(out.error || r.statusText);
+  probeTimings.push(Math.round(performance.now() - t0));
+  if (probeTimings.length > 200) probeTimings.shift();
+  if (body.do !== "ask" && body.channel != null && out.channels.length && !out.channels.includes(body.channel))
+    log(`ch ${body.channel} isn't one of ${Q.get("variant") || "this variant"}'s channels: the probe may still try it (stage 2 finds them)`, "warn");
+  return new Uint8Array(out.bytes);
+}
+
+// ------------------------------------------------------------------ drivers
+// Every driver: channels, range {min,max,centre,unit}, caps {list, ad, readback, measures (its replies are
+// the servo's measured position, not the pulse it was sent)},
+// list() -> [{ch,pos}], ad() -> [{port,raw}], hold(ch) -> pos, jog(ch,val) -> pos|null, off(ch), allOff()
+class ProbeDriver {          // Software/Robot-Probe/Probe.bas on a RoboNova MR-C3024
+  constructor(s) { this.s = s; this.channels = 32; this.range = { min:10, max:190, centre:100, unit:"roboBASIC units (≈1°)" };
+                   this.caps = { list:true, ad:true, readback:true, measures:true }; }
+  async cmd(bytes, ms = 4000) {
+    this.s.bytes.length = 0;
+    await this.s.write(new Uint8Array(bytes));
+    const lines = [];
+    for (;;) {
+      const l = await this.s.readLine(ms);
+      if (l === null) throw new Error("no reply (is Probe.bas running?)");
+      log("< " + l);
+      if (l === "D") return lines;
+      lines.push(l);
+    }
+  }
+  // "?" -> "I PROBE MR-C3024 1" (make_probe.py): anything else is another program on the robot, so
+  // the probe stops here rather than send it bytes it would read as something else
+  b(body) { return built("probe", body); }
+  async who() {
+    const l = (await this.cmd(await this.b({ do: "ask", what: "who" })))[0] || "";
+    if (!/^I PROBE\b/.test(l)) throw new Error(`the robot answered "${l || "(nothing)"}", not Probe.bas: upload Probe.bas (the Program tab), then Connect again`);
+    return l.slice(2);
+  }
+  async list() { return (await this.cmd(await this.b({ do: "ask", what: "list" }), 8000)).filter(l => l[0] === "C").map(l => { const p = l.split(" "); return { ch:+p[1], pos:+p[2] }; }); }
+  async ad() { return (await this.cmd(await this.b({ do: "ask", what: "ad" }))).filter(l => l[0] === "G").map(l => { const p = l.split(" "); return { port:+p[1], raw:+p[2] }; }); }
+  async hold(ch) { const l = (await this.cmd(await this.b({ do: "ask", what: "hold", channel: ch })))[0] || ""; return +l.split(" ")[2] || 0; }
+  async jog(ch, v) { const l = (await this.cmd(await this.b({ do: "jog", channel: ch, value: v })))[0] || ""; return +l.split(" ")[3] || null; }
+  async off(ch) { await this.cmd(await this.b({ do: "off", channel: ch })); }
+  async allOff() { await this.cmd(await this.b({ do: "all_off" })); }
+}
+
+class SSC32Driver {          // Lynxmotion SSC-32 / SSC-32U: "#<ch>P<us>T<ms>\r", "QP <ch>\r" -> 1 byte (us/10)
+  constructor(s) { this.s = s; this.channels = 32; this.range = { min:600, max:2400, centre:1500, unit:"µs" };
+                   this.caps = { list:false, ad:false, readback:true }; }
+  b(body) { return built("ssc32", body); }
+  async who() { await this.s.write(await this.b({ do: "ask", what: "who" })); return (await this.s.readLine(800)) || "SSC-32 (no version reply)"; }
+  async list() { return []; }
+  async ad() { return []; }
+  async hold(ch) { return this.range.centre; }   // can't read a real position: start at centre
+  async jog(ch, v) {
+    this.s.bytes.length = 0;
+    await this.s.write(await this.b({ do: "jog", channel: ch, value: v })); await sleep(350);
+    await this.s.write(await this.b({ do: "ask", what: "position", channel: ch }));
+    const b = await this.s.waitBytes(1, 500);
+    return b ? b[0] * 10 : null;                  // the command it holds, not a sensed position
+  }
+  async off(ch) { await this.s.write(await this.b({ do: "off", channel: ch })); }
+  async allOff() { await this.s.write(await this.b({ do: "all_off" })); }
+}
+
+class MaestroDriver {        // Pololu Maestro, compact protocol: targets in quarter-µs
+  constructor(s) { this.s = s; this.channels = 24; this.range = { min:600, max:2400, centre:1500, unit:"µs" };
+                   this.caps = { list:false, ad:false, readback:true }; }
+  b(body) { return built("maestro", body); }
+  async who() { return "Pololu Maestro"; }
+  async list() { return []; }
+  async ad() { return []; }
+  async hold(ch) { return (await this.read(ch)) || this.range.centre; }
+  async read(ch) {
+    this.s.bytes.length = 0;
+    await this.s.write(await this.b({ do: "ask", what: "position", channel: ch }));
+    const b = await this.s.waitBytes(2, 500);
+    return b ? Math.round((b[0] + 256 * b[1]) / 4) : null;
+  }
+  async jog(ch, v) {
+    await this.s.write(await this.b({ do: "jog", channel: ch, value: v }));
+    await sleep(300);
+    return this.read(ch);
+  }
+  async off(ch) { await this.s.write(await this.b({ do: "off", channel: ch })); }
+  async allOff() { await this.s.write(await this.b({ do: "all_off" })); }
+}
+
+// The outlines (each kind of robot's parts) and wiring rules: outlines.js, shared with the Control Room
+const { OUTLINES, partKind, defaultWiring } = globalThis.RobotOutlines;
+// A humanoid's standing pose, by joint (the RoboNova's: a demo robot wired anyhow still stands)
+const STAND = { "ankle pitch": 76, "knee": 145, "hip pitch": 93, "shoulder roll": 30, "elbow": 80 };
+
+class DemoDriver {           // a pretend robot of the kind chosen, wired as its wiring says: servos and sensors, drawn moving
+  constructor(kind, wiring) {
+    this.kind = kind in OUTLINES ? kind : "free";
+    this.channels = 32; this.adPorts = 8; this.range = { min:10, max:190, centre:100, unit:"roboBASIC units (≈1°)" };
+    this.caps = { list:true, ad:true, readback:true, measures:true };
+    this.on = {}; this.roll = 0; this.spin = {};
+    this.rewire(wiring);
+  }
+  /** Put its parts on the channels and ports a wiring says (each in order from 0 if none). */
+  rewire(wiring) {
+    let w = wiring && (Object.keys(wiring.servos || {}).length || Object.keys(wiring.sensors || {}).length) ? wiring : defaultWiring(this.kind, STAGE);
+    if (this.kind !== "free") {    // only the parts it has (a stage's sensors stand in for the outline's own)
+      const p = RobotOutlines.parts(this.kind, STAGE), keep = (m, names) => Object.fromEntries(Object.entries(m || {}).filter(([n]) => names.includes(n)));
+      w = { servos: keep(w.servos, p.servos), sensors: keep(w.sensors, p.sensors) };
+    }
+    const old = this.pos || {}, oldOf = this.chOf || {};
+    this.chOf = { ...w.servos }; this.portOf = { ...w.sensors }; this.pos = {};
+    if (this.kind === "free") for (let c = 0; c < 8; c++) this.chOf["servo " + c] = c;
+    for (const [n, c] of Object.entries(this.chOf)) {
+      const stand = this.kind === "humanoid" ? Object.entries(STAND).find(([j]) => n.endsWith(j)) : null;
+      this.pos[c] = n in oldOf ? old[oldOf[n]] : stand ? stand[1] : this.kind === "quadcopter" ? 10 : 100;   // motors start stopped
+    }
+  }
+  async who() { return `DEMO ${this.kind === "free" ? "robot" : this.kind} (no hardware)`; }
+  async list() { await sleep(200); return [...Array(32).keys()].map(ch => ({ ch, pos: this.pos[ch] || 0 })); }
+  async ad() { const t = Date.now() / 1000, used = new Set(Object.values(this.portOf));
+    return [...Array(8).keys()].map(p => ({ port:p, raw: used.has(p) ? Math.round(70 + 40 * Math.sin(t / 2 + p)) : 0 })); }
+  /** the value on a named part's channel (centre if it has none) */
+  val(name) { const c = this.chOf[name]; return c == null ? 100 : this.pos[c]; }
+  lit(name) { return this.on[this.chOf[name]] ? "#60a5fa" : "#9aa3b2"; }
+  /** The key to the drawing below (every diagram has a key: Coding-Standards.md), in its colours. */
+  key() {
+    const items = [{ square: "#c9a227", says: "the robot's body" },
+      { line: "#60a5fa", width: 5, says: "blue: a servo holding (switched on)" }, { line: "#9aa3b2", width: 5, says: "grey: a servo off" }];
+    if (this.kind === "car") items.push({ square: "#111", says: "a wheel" });
+    if (this.kind === "hexapod") items.push({ dot: "#111", says: "a foot" });
+    if (this.kind === "quadcopter") items.push({ ring: "rgba(154,163,178,.6)", says: "a propeller's disc, spinning at its speed" });
+    if (Object.values(this.portOf || {}).some(p => p != null))
+      items.push({ svg: `<rect x="2" y="5" width="10" height="10" fill="#fbbf24"/><line x1="12" y1="10" x2="25" y2="10" stroke="rgba(251,191,36,.8)" stroke-width="2" stroke-dasharray="3 3"/>`,
+        says: "a sensor, its beam as long as its reading" });
+    items.push({ svg: `<text x="13" y="14" text-anchor="middle" style="font:10px monospace;fill:#e5e7eb">ch3</text>`, says: "the channel (ch) or AD port it's on" });
+    return items;
+  }
+  draw(ctx, w, h) {
+    if (this.kind === "humanoid") return this.drawHumanoid(ctx, w, h);
+    ctx.fillStyle = "#1b2433"; ctx.fillRect(0, 0, w, h);
+    const o = OUTLINES[this.kind], s = Math.min(w / 400, h / 420), ox = (w - 400 * s) / 2, oy = (h - 420 * s) / 2;
+    const P = n => { const [x, y] = o.slots[n]; return [ox + x * s, oy + y * s]; };
+    const rad = d => d * Math.PI / 180, deg = n => this.val(n) - 100;
+    const line = (x1, y1, x2, y2, col, wd) => { ctx.strokeStyle = col; ctx.lineWidth = wd * s; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    const box = (x, y, bw, bh, a, col) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col;
+      ctx.fillRect(-bw * s / 2, -bh * s / 2, bw * s, bh * s); ctx.restore(); };
+    const label = (n, x, y) => { const c = this.chOf[n], p = this.portOf[n];
+      ctx.fillStyle = "#e5e7eb"; ctx.font = `${Math.round(11 * s)}px monospace`;
+      ctx.fillText(c != null ? `ch${c}` : p != null ? `AD${p}` : "", x + 8 * s, y - 8 * s); };
+    // a sensor's beam: its reading (AD) as the length, in the direction it faces
+    const t = Date.now() / 1000;
+    const beam = (n, ang) => { if (!(n in o.slots) || this.portOf[n] == null) return;
+      const [x, y] = P(n), len = (40 + 30 * Math.sin(t / 2 + this.portOf[n])) * s;
+      ctx.strokeStyle = "rgba(251,191,36,.55)"; ctx.lineWidth = 2 * s; ctx.setLineDash([4 * s, 4 * s]);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(ang) * len, y - Math.cos(ang) * len); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#fbbf24"; ctx.fillRect(x - 5 * s, y - 5 * s, 10 * s, 10 * s); label(n, x, y); };
+    const gold = "#c9a227";
+    if (this.kind === "car") {             // from above, front up: steering turns the front wheels, the motor rolls them
+      ctx.fillStyle = gold; ctx.fillRect(ox + 150 * s, oy + 110 * s, 100 * s, 220 * s);
+      const steer = rad(Math.max(-40, Math.min(40, deg("steering"))));
+      const speed = this.on[this.chOf["drive motor"]] ? deg("drive motor") / 90 : 0;
+      this.roll = (this.roll + speed * 4 + 60) % 20;
+      for (const [n, front] of [["front left wheel", 1], ["front right wheel", 1], ["back left wheel", 0], ["back right wheel", 0]]) {
+        const [x, y] = P(n), a = front ? steer : 0;
+        box(x, y, 24, 60, a, "#111");
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.strokeStyle = "#555"; ctx.lineWidth = 2 * s;
+        for (let k = -30; k < 30; k += 20) { const yy = (k + this.roll) * s; ctx.beginPath(); ctx.moveTo(-12 * s, yy); ctx.lineTo(12 * s, yy); ctx.stroke(); }
+        ctx.restore();
+      }
+      const [sx, sy] = P("steering"); line(P("front left wheel")[0], sy, P("front right wheel")[0], sy, this.lit("steering"), 5); label("steering", sx, sy);
+      const [mx, my] = P("drive motor"); ctx.fillStyle = this.lit("drive motor"); ctx.beginPath(); ctx.arc(mx, my, 12 * s, 0, 7); ctx.fill(); label("drive motor", mx, my);
+      const [px, py] = P("sensor pan servo"); ctx.fillStyle = this.lit("sensor pan servo"); ctx.beginPath(); ctx.arc(px, py, 7 * s, 0, 7); ctx.fill(); label("sensor pan servo", px, py);
+      beam("front distance sensor", rad(-deg("sensor pan servo"))); beam("back distance sensor", Math.PI);
+      beam("left distance sensor", -Math.PI / 2); beam("right distance sensor", Math.PI / 2);
+    } else if (this.kind === "hexapod") {  // from above: each hip swings its leg, each knee lifts it (a shorter reach seen from above)
+      ctx.fillStyle = gold; ctx.fillRect(ox + 160 * s, oy + 120 * s, 80 * s, 180 * s);
+      for (const n of ["front", "middle", "back"]) for (const side of ["right", "left"]) {
+        const hip = `${n} ${side} hip`, knee = `${n} ${side} knee`, out = side === "right" ? -1 : 1;
+        const [x, y] = P(hip), a = rad(deg(hip)) * -out, lift = Math.cos(rad(Math.max(-80, Math.min(80, deg(knee)))));
+        const kx = x + out * Math.cos(a) * 62 * s, ky = y + Math.sin(a) * 62 * s;
+        const fx = kx + out * Math.cos(a + out * 0.6) * 55 * s * lift, fy = ky + Math.sin(a + out * 0.6) * 55 * s * lift;
+        line(x, y, kx, ky, this.lit(hip), 9); line(kx, ky, fx, fy, this.lit(knee), 7);
+        ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(fx, fy, 6 * s, 0, 7); ctx.fill();
+        label(hip, x, y); label(knee, kx, ky);
+      }
+    } else if (this.kind === "quadcopter") {   // from above: each motor spins its propeller at its speed
+      const [cx, cy] = [ox + 200 * s, oy + 210 * s];
+      for (const n of ["front left motor", "front right motor", "back left motor", "back right motor"]) {
+        const [x, y] = P(n); line(cx, cy, x, y, "#555", 10);
+        const speed = this.on[this.chOf[n]] ? (this.val(n) - 10) / 180 : 0;
+        this.spin[n] = ((this.spin[n] || 0) + speed * 1.2) % (2 * Math.PI);
+        ctx.strokeStyle = "rgba(154,163,178,.25)"; ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.arc(x, y, 45 * s, 0, 7); ctx.stroke();
+        const b = this.spin[n]; line(x - Math.cos(b) * 42 * s, y - Math.sin(b) * 42 * s, x + Math.cos(b) * 42 * s, y + Math.sin(b) * 42 * s, this.lit(n), 6);
+        ctx.fillStyle = this.lit(n); ctx.beginPath(); ctx.arc(x, y, 9 * s, 0, 7); ctx.fill(); label(n, x, y);
+      }
+      ctx.fillStyle = gold; ctx.fillRect(ox + 150 * s, oy + 160 * s, 100 * s, 100 * s);
+      beam("front distance sensor", 0); beam("back distance sensor", Math.PI);
+      beam("left distance sensor", -Math.PI / 2); beam("right distance sensor", Math.PI / 2);
+      beam("camera", 0); beam("flow sensor (underneath)", Math.PI / 4);
+      ctx.fillStyle = "#fca5a5"; ctx.font = `${Math.round(12 * s)}px system-ui`; ctx.fillText("PROPELLERS OFF on a real one", ox + 120 * s, oy + 405 * s);
+    } else if (this.kind === "arm") {      // from the side: shoulder, elbow, wrist bend the arm; the gripper opens
+      const [bx, by] = P("base yaw"); ctx.fillStyle = gold; ctx.fillRect(ox + 120 * s, by + 8 * s, 160 * s, 10 * s);
+      ctx.strokeStyle = this.lit("base yaw"); ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.ellipse(bx, by, 26 * s, 8 * s, 0, 0, 7); ctx.stroke();
+      const yaw = rad(deg("base yaw")); line(bx, by, bx + Math.sin(yaw) * 26 * s, by + Math.cos(yaw) * 8 * s, this.lit("base yaw"), 3); label("base yaw", bx, by);
+      const [sx, sy] = P("shoulder"); line(bx, by, sx, sy, "#555", 12);
+      let a = rad(-15 + deg("shoulder"));                 // from straight up, + leans forward
+      const ex = sx + Math.sin(a) * 125 * s, ey = sy - Math.cos(a) * 125 * s; line(sx, sy, ex, ey, this.lit("shoulder"), 11); label("shoulder", sx, sy);
+      a += rad(80 + deg("elbow"));
+      const wx = ex + Math.sin(a) * 130 * s, wy = ey - Math.cos(a) * 130 * s; line(ex, ey, wx, wy, this.lit("elbow"), 9); label("elbow", ex, ey);
+      a += rad(deg("wrist pitch"));
+      const gx = wx + Math.sin(a) * 35 * s, gy = wy - Math.cos(a) * 35 * s; line(wx, wy, gx, gy, this.lit("wrist pitch"), 7); label("wrist pitch", wx, wy);
+      const open = rad(10 + Math.max(0, deg("gripper")) * 0.4);
+      for (const k of [-1, 1]) line(gx, gy, gx + Math.sin(a + k * open) * 22 * s, gy - Math.cos(a + k * open) * 22 * s, this.lit("gripper"), 4);
+      label("gripper", gx, gy);
+      ctx.fillStyle = this.lit("wrist roll"); ctx.beginPath(); ctx.arc(wx, wy, 5 * s, 0, 7); ctx.fill();
+    } else {                               // no outline: a dial per channel
+      for (let c = 0; c < 8; c++) {
+        const x = ox + (60 + (c % 4) * 93) * s, y = oy + (140 + Math.floor(c / 4) * 150) * s, a = rad((this.pos[c] - 100) * 1.3);
+        ctx.strokeStyle = "#555"; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.arc(x, y, 34 * s, 0, 7); ctx.stroke();
+        line(x, y, x + Math.sin(a) * 30 * s, y - Math.cos(a) * 30 * s, this.on[c] ? "#60a5fa" : "#9aa3b2", 5);
+        ctx.fillStyle = "#e5e7eb"; ctx.font = `${Math.round(12 * s)}px monospace`; ctx.fillText(`ch${c}`, x - 12 * s, y + 52 * s);
+      }
+    }
+  }
+  async hold(ch) { if (!(ch in this.pos)) return 0; this.on[ch] = true; return this.pos[ch]; }
+  async jog(ch, v) { if (!(ch in this.pos)) return null; this.on[ch] = true; this.pos[ch] = v; await sleep(120); return v; }
+  async off(ch) { this.on[ch] = false; }
+  async allOff() { this.on = {}; }
+  drawHumanoid(ctx, w, h) {  // front view, joints from the RoboNova mapping (Humanoid/RoboNova1/Simulation/moves)
+    ctx.fillStyle = "#1b2433"; ctx.fillRect(0, 0, w, h);
+    const rad = d => d * Math.PI / 180, cx = w / 2, hip = h * 0.52, s = h / 330;
+    // a line from (x, y) at `out` radians from straight down, swung towards `side` (-1 left, +1 right on screen)
+    const seg = (x, y, out, len, side, col) => {
+      const x2 = x + side * Math.sin(out) * len * s, y2 = y + Math.cos(out) * len * s;
+      ctx.strokeStyle = col; ctx.lineWidth = 10 * s; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke(); return [x2, y2]; };
+    ctx.fillStyle = "#c9a227"; ctx.fillRect(cx - 47 * s, hip - 117 * s, 94 * s, 100 * s);   // chest
+    ctx.fillRect(cx - 17 * s, hip - 151 * s, 34 * s, 30 * s);                               // head
+    for (const side of [-1, 1]) {        // screen left = the robot's right (we face it)
+      const lr = side < 0 ? "right " : "left ", v = j => this.val(lr + j), lit = j => this.lit(lr + j);
+      const roll = rad(90 + (v("shoulder roll") - 100));   // shoulder roll: 0 = arm down, + = out
+      const elbow = rad(-(v("elbow") - 100));             // elbow: + = forearm in
+      const [ex, ey] = seg(cx + side * 72 * s, hip - 103 * s, roll, 46, side, lit("shoulder roll"));
+      seg(ex, ey, roll - elbow, 70, side, lit("elbow"));
+      const hipRoll = rad(v("hip roll") - 100);           // hip roll: + = leg out
+      const knee = rad(Math.max(0, Math.min(170, 85 - (v("knee") - 100))));   // knee bend
+      const shorten = Math.cos(knee / 2);                  // a bent leg looks shorter from the front
+      const [kx, ky] = seg(cx + side * 27 * s, hip, hipRoll, 56 * shorten, side, lit("hip pitch"));
+      const [ax, ay] = seg(kx, ky, hipRoll, 46 * shorten, side, lit("knee"));
+      ctx.fillStyle = lit("ankle roll") === "#60a5fa" ? "#60a5fa" : "#111"; ctx.fillRect(ax - 32 * s, ay, 63 * s, 13 * s);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ state and UI
+let serial = null, drv = null, sel = null, busy = false;
+const chans = {};           // ch -> {pos, name, min, max, plus, notes, found}
+const adInfo = {};          // port -> {raw, name}
+const shots = [];           // {dataUrl, ch, value, note, time}
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+function setStatus(t, cls) { $("status").textContent = t; $("status").className = cls || "muted"; }
+function connected(on) {
+  ["disconnect", "alloff", "find", "read-ad", "snap"].forEach(id => $(id).disabled = !on);
+  $("connect").disabled = on; $("driver").disabled = on || !!$("driver").dataset.locked;
+  if (on && !drv.caps.list) $("find").disabled = true;
+  if (on && !drv.caps.ad) $("read-ad").disabled = true;
+  enableJog();
+}
+function enableJog() {
+  const on = !!drv && sel !== null;
+  document.querySelectorAll("#jog button").forEach(b => b.disabled = !on);
+  $("slider").disabled = !on;
+}
+function chan(ch) {
+  if (!chans[ch]) chans[ch] = { pos: null, name: "", min: null, max: null, plus: "", notes: "", found: false };
+  return chans[ch];
+}
+function limits(ch) {
+  const c = chan(ch), r = drv.range;
+  const span = r.max - r.min;
+  return { lo: c.min ?? Math.round(r.centre - span * 0.3), hi: c.max ?? Math.round(r.centre + span * 0.3) };
+}
+// The wiring: which channel each servo or motor part is on, and which AD port each sensor.
+// From the Control Room (its robot's wiring) or kept in this page; the demo robot follows it.
+let wiring = { servos: {}, sensors: {} };
+let moving = null;
+let othersOpen = { ch: false, ad: false };
+/** The part on a channel or port, if any. */
+const partOn = (key, n) => (Object.entries(wiring[key]).find(([, v]) => v === n) || [])[0] || "";
+/** What a channel is called: its part, else the name typed for it. */
+const nameOf = ch => partOn("servos", ch) || chan(ch).name;
+
+/** Put a part on a channel or port (or none): one part per channel. Tells the Control Room. */
+function wire(key, part, num) {
+  const w = { servos: { ...wiring.servos }, sensors: { ...wiring.sensors } };
+  if (num == null) delete w[key][part];
+  else {
+    for (const [other, v] of Object.entries(w[key])) if (v === num && other !== part) delete w[key][other];
+    w[key][part] = num;
+  }
+  setWiring(w, true);
+  log(`${part}: ${num == null ? "not wired" : (key === "servos" ? "ch " : "AD") + num}`, "ok");
+}
+function setWiring(w, tell) {
+  wiring = withStage({ servos: { ...(w.servos || {}) }, sensors: { ...(w.sensors || {}) } });
+  if (drv instanceof DemoDriver) drv.rewire(wiring);
+  if (tell && window.parent !== window) window.parent.postMessage({ probeWiring: wiring, robot: Q.get("robot") }, location.origin);
+  save(); render();
+}
+
+/** Everything this robot has, in one place: its parts (each on its channel or port, with what's
+ *  been found), then the channels and inputs no part is on. */
+function render() {
+  const box = $("parts"); if (!box) return;
+  const { servos, sensors } = RobotOutlines.parts($("outline").value, STAGE);
+  const nCh = drv ? drv.channels : 32, hasAd = !drv || drv.caps.ad, nAd = drv && drv.adPorts || 8;
+  const pick = (key, part, v, n) => `<select data-wire="${esc(part)}" data-key="${key}"><option value="">—</option>${[...Array(n).keys()].map(i =>
+    `<option value="${i}" ${i === v ? "selected" : ""}>${key === "servos" ? "ch " : "AD"}${i}</option>`).join("")}</select>`;
+  const lim = ch => drv ? limits(ch) : { lo: chan(ch).min ?? "", hi: chan(ch).max ?? "" };
+  const cells = ch => { const c = chan(ch), l = lim(ch);
+    return `<td>${c.pos ?? "–"}</td>
+      <td><input type="number" data-ch="${ch}" data-k="min" value="${l.lo}"></td><td><input type="number" data-ch="${ch}" data-k="max" value="${l.hi}"></td>
+      <td><input type="text" data-ch="${ch}" data-k="plus" value="${esc(c.plus)}" placeholder="e.g. knee bends"></td>
+      <td><input type="text" data-ch="${ch}" data-k="notes" value="${esc(c.notes)}"></td>`; };
+  const cls = ch => [ch != null && chan(ch).found ? "found" : "", ch === sel ? "sel" : "", ch === moving ? "moving" : ""].join(" ");
+  const state = ch => ch == null ? '<span class="muted">not wired</span>' : chan(ch).found ? '<span class="ok">found</span>' : '<span class="muted">not found yet</span>';
+  const reading = p => { const r = (adInfo[p] || {}).raw;
+    return r == null ? '<span class="muted">–</span>' : r === 0 || r === 255 ? `${r} <span class="warn">nothing?</span>` : `<span class="ok">${r}</span>`; };
+  const head = '<tr><th>Ch</th><th>Pos</th><th>Min</th><th>Max</th><th>+ means</th><th>Notes</th>';
+  let html = "";
+  if (servos.length) html += `<table><thead><tr><th>Servo or motor</th>${head.slice(4)}<th></th></tr></thead><tbody>${servos.map(n => {
+      const ch = wiring.servos[n];
+      return `<tr data-row="${ch ?? ""}" class="${cls(ch)}"><td><b>${esc(n)}</b></td><td>${pick("servos", n, ch, nCh)}</td>${ch == null
+        ? '<td colspan="5" class="muted">put it on a channel to find and jog it</td>' : cells(ch)}<td>${state(ch)}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  // a channel or port counts as taken only by a part listed here (not one of another stage's, kept in the wiring)
+  const wired = new Set(servos.map(n => wiring.servos[n]).filter(v => v != null)), others = [...Array(nCh).keys()].filter(ch => !wired.has(ch));
+  const foundOthers = others.filter(ch => chan(ch).found).length;
+  html += `<details id="othersCh" ${othersOpen.ch || !servos.length ? "open" : ""} style="margin:8px 0"><summary>${servos.length ? "Other channels" : "Channels"}
+      <span class="muted">(${others.length}${foundOthers ? `, <span class="ok">${foundOthers} found</span>` : ""})</span></summary>
+    <div style="max-height:360px;overflow:auto"><table><thead>${head}<th>Name</th>${servos.length ? "<th>Is the…</th>" : ""}</tr></thead><tbody>${others.map(ch =>
+      `<tr data-row="${ch}" class="${cls(ch)}"><td>${ch}</td>${cells(ch)}<td><input type="text" data-ch="${ch}" data-k="name" value="${esc(chan(ch).name)}"></td>
+       ${servos.length ? `<td><select data-other="${ch}" data-key="servos"><option value="">—</option>${servos.filter(n => wiring.servos[n] == null)
+         .map(n => `<option>${esc(n)}</option>`).join("")}</select></td>` : ""}</tr>`).join("")}</tbody></table></div></details>`;
+  if (!hasAd) html += '<p class="muted note">This board has no sensor inputs: wire the sensors to another board.</p>';
+  else {
+    if (sensors.length) html += `<table><thead><tr><th>Sensor</th><th>Port</th><th>Reading</th></tr></thead><tbody>${sensors.map(n => {
+        const p = wiring.sensors[n];
+        return `<tr><td><b>${esc(n)}</b></td><td>${pick("sensors", n, p, nAd)}</td><td>${p == null ? '<span class="muted">not wired</span>' : reading(p)}</td></tr>`;
+      }).join("")}</tbody></table>`;
+    const used = new Set(sensors.map(n => wiring.sensors[n]).filter(v => v != null)), free = [...Array(nAd).keys()].filter(p => !used.has(p));
+    html += `<details id="othersAd" ${othersOpen.ad || !sensors.length ? "open" : ""} style="margin:8px 0"><summary>${sensors.length ? "Other sensor inputs" : "Sensor inputs"}
+        <span class="muted">(${free.length})</span></summary><table><thead><tr><th>Port</th><th>Reading</th><th>Name</th>${sensors.length ? "<th>Is the…</th>" : ""}</tr></thead><tbody>${free.map(p =>
+        `<tr><td>AD${p}</td><td>${reading(p)}</td><td><input type="text" data-ad="${p}" value="${esc((adInfo[p] || {}).name)}" placeholder="e.g. chest sonar"></td>
+         ${sensors.length ? `<td><select data-other="${p}" data-key="sensors"><option value="">—</option>${sensors.filter(n => wiring.sensors[n] == null)
+           .map(n => `<option>${esc(n)}</option>`).join("")}</select></td>` : ""}</tr>`).join("")}</tbody></table></details>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("details").forEach(d => d.ontoggle = () => { othersOpen[d.id === "othersAd" ? "ad" : "ch"] = d.open; });
+  box.querySelectorAll("select[data-wire]").forEach(s => s.onchange = () => wire(s.dataset.key, s.dataset.wire, s.value === "" ? null : +s.value));
+  box.querySelectorAll("select[data-other]").forEach(s => s.onchange = () => { if (s.value) wire(s.dataset.key, s.value, +s.dataset.other); });
+  box.querySelectorAll("input[data-ch]").forEach(inp => inp.onchange = () => {
+    const c = chan(+inp.dataset.ch), k = inp.dataset.k;
+    c[k] = (k === "min" || k === "max") ? (inp.value === "" ? null : +inp.value) : inp.value;
+    save(); if (+inp.dataset.ch === sel) select(sel);
+  });
+  box.querySelectorAll("input[data-ad]").forEach(inp => inp.onchange = () => { (adInfo[+inp.dataset.ad] = adInfo[+inp.dataset.ad] || { raw: null }).name = inp.value; save(); });
+  box.querySelectorAll("tr[data-row]").forEach(tr => tr.addEventListener("click", e => {
+    if (["INPUT", "SELECT", "OPTION"].includes(e.target.tagName) || tr.dataset.row === "" || !drv) return;
+    select(+tr.dataset.row);
+  }));
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m])); }
+function select(ch) {
+  sel = ch; const c = chan(ch), lim = limits(ch);
+  $("sel-label").textContent = `Ch ${ch}${nameOf(ch) ? " · " + nameOf(ch) : ""}`;
+  $("slider").min = lim.lo; $("slider").max = lim.hi; $("slider").value = c.pos ?? drv.range.centre;
+  overlay(); enableJog(); render();
+}
+function overlay() {
+  const c = sel === null ? null : chan(sel);
+  $("overlay").textContent = sel === null ? (drv ? "connected" : "—")
+    : `ch ${sel}${nameOf(sel) ? " " + nameOf(sel) : ""}  =  ${c.pos ?? "?"}  (${drv.range.unit})`;
+}
+async function run(fn, what) {  // one command at a time; a spinner by the status if it takes a moment
+  if (busy) return; busy = true;
+  const before = $("status").innerHTML, wait = what && setTimeout(() => { $("status").innerHTML = `<span class="spinner"></span> ${esc(what)}…`; }, 200);
+  let failed = false;
+  try { await fn(); } catch (e) { failed = true; log(e.message, "bad"); setStatus(e.message, "bad"); }
+  if (wait) { clearTimeout(wait); if (!failed && $("status").querySelector(".spinner")) $("status").innerHTML = before; }
+  busy = false;
+}
+// The Control Room's Model tab draws what the robot is told and reads (proposal 0054): each servo
+// set, read or switched off is posted to it, in this driver's units. Nothing comes back.
+function tellApp(what, channel, value) {
+  if (window.parent === window || !drv) return;
+  window.parent.postMessage({ probe: what, channel, value, centre: drv.range.centre,
+    perDeg: (drv.range.max - drv.range.min) / 180, robot: Q.get("robot") }, location.origin);
+}
+async function moveTo(v) {
+  if (sel === null) return;
+  const lim = limits(sel); v = Math.max(lim.lo, Math.min(lim.hi, Math.round(v)));
+  await run(async () => {
+    log(`> jog ch ${sel} to ${v}`);
+    moving = sel; render();
+    tellApp("told", sel, v);
+    const back = await drv.jog(sel, v);
+    if (back !== null && back !== undefined && drv.caps.measures) tellApp("read", sel, back);
+    setTimeout(() => { moving = null; render(); }, 400);
+    chan(sel).pos = v; if (back !== null && back !== undefined) chan(sel).found = true;
+    $("slider").value = v; overlay();
+    if (back !== null && Math.abs(back - v) > 8 && drv.range.max === 190) log(`ch ${sel}: asked for ${v}, reads ${back} (straining or blocked?)`, "warn");
+  });
+}
+
+// ------------------------------------------------------------------ buttons
+$("connect").onclick = () => run(async () => {
+  const kind = $("driver").value;
+  if (kind === "demo") { drv = new DemoDriver($("outline").value, wiring); startDemoView(); }
+  else {
+    serial = IN_APP ? new AppSerial(kind) : new Serial(); await serial.open(+$("baud").value);
+    drv = kind === "probe" ? new ProbeDriver(serial) : kind === "ssc32" ? new SSC32Driver(serial) : new MaestroDriver(serial);
+  }
+  const who = await drv.who();
+  setStatus("Connected: " + who, "ok"); log("connected: " + who, "ok");
+  $("units").textContent = "Units: " + drv.range.unit;
+  connected(true); overlay(); render();
+}, "Connecting");
+$("disconnect").onclick = async () => {
+  try { if (drv) { await drv.allOff(); tellApp("off"); } } catch (e) {}
+  if (serial) await serial.close();
+  $("poll-ad").checked = false;
+  if (demoTimer) { clearInterval(demoTimer); demoTimer = null; if ($("demo-canvas").style.display === "block") show(""); }
+  serial = null; drv = null; sel = null; connected(false); setStatus("Not connected"); overlay(); render();
+};
+$("alloff").onclick = async () => {
+  busy = false;
+  await run(async () => { await drv.allOff(); tellApp("off"); log("ALL OFF", "bad"); });
+};
+$("find").onclick = () => run(async () => {
+  const res = await drv.list();
+  let n = 0;
+  for (const { ch, pos } of res) { const c = chan(ch); c.pos = pos || null; c.found = pos > 0; if (pos > 0) n++;
+    if (pos > 0 && drv.caps.measures) tellApp("read", ch, pos); }
+  log(`found ${n} servos that report a position: ${res.filter(r => r.pos > 0).map(r => r.ch).join(", ")}`, "ok");
+  log("0 = nothing there, or a servo that can't report (e.g. the dart launcher's Futaba trigger on ch 16)", "muted");
+  save(); render();
+}, "Finding the servos");
+$("read-ad").onclick = () => run(readAD, "Reading the sensors");
+async function readAD() {
+  const res = await drv.ad();
+  for (const { port, raw } of res) adInfo[port] = Object.assign(adInfo[port] || { name: "" }, { raw });
+  render();
+}
+setInterval(() => { if ($("poll-ad").checked && drv && drv.caps.ad && !busy) run(readAD); }, 1000);
+document.querySelectorAll("#jog button[data-d]").forEach(b => b.onclick = () => {
+  const step = +$("step").value, d = +b.dataset.d;
+  const v = (chan(sel).pos ?? drv.range.centre) + d * step * (drv.range.max > 300 ? 10 : 1);
+  moveTo(v);
+});
+let sliderTimer = null;
+$("slider").oninput = () => { clearTimeout(sliderTimer); sliderTimer = setTimeout(() => moveTo(+$("slider").value), 150); };
+$("hold").onclick = () => run(async () => {
+  const pos = await drv.hold(sel); const c = chan(sel);
+  if (pos > 0 && drv.caps.measures) { tellApp("told", sel, pos); tellApp("read", sel, pos); }   // held where it reads
+  c.pos = pos || null; c.found = pos > 0 || c.found;
+  log(pos > 0 ? `ch ${sel} held at ${pos}` : `ch ${sel}: no position to read, not switched on`, pos > 0 ? "ok" : "warn");
+  select(sel);
+});
+$("center").onclick = () => moveTo(drv.range.centre);
+$("off").onclick = () => run(async () => { await drv.off(sel); tellApp("off", sel); log(`ch ${sel} off`); });
+
+// keyboard
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
+  if (e.key === "Escape" && drv) { $("alloff").click(); return; }
+  if (!drv || sel === null) return;
+  const step = +$("step").value * (e.shiftKey ? 5 : 1) * (drv.range.max > 300 ? 10 : 1);
+  if (e.key === "ArrowRight") { moveTo((chan(sel).pos ?? drv.range.centre) + step); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { moveTo((chan(sel).pos ?? drv.range.centre) - step); e.preventDefault(); }
+  if (e.key === "h" || e.key === "H") $("hold").click();
+  if (e.key === "o" || e.key === "O") $("off").click();
+  if (e.key === "s" || e.key === "S") $("snap").click();
+});
+
+// ------------------------------------------------------------------ video
+async function listCameras() {
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    const s = $("camera"); s.innerHTML = '<option value="">Camera…</option>';
+    devs.forEach((d, i) => s.add(new Option(d.label || `Camera ${i + 1}`, d.deviceId)));
+  } catch (e) { log("no camera access: " + e.message, "warn"); }
+}
+let camStream = null;
+$("cam-start").onclick = async () => {
+  if (camStream) {                                   // Stop camera
+    camStream.getTracks().forEach(t => t.stop()); camStream = null; $("video").srcObject = null;
+    $("cam-start").textContent = "Start camera"; show(drv instanceof DemoDriver ? "demo-canvas" : ""); return;
+  }
+  try {
+    const id = $("camera").value;
+    camStream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id } } : true });
+    show("video"); $("video").srcObject = camStream; listCameras(); $("cam-start").textContent = "Stop camera";
+  } catch (e) { log("camera: " + e.message, "bad"); }
+};
+$("ipcam-start").onclick = () => {
+  if ($("ipcam").style.display === "block") {        // Stop the stream
+    $("ipcam").removeAttribute("src"); $("ipcam-start").textContent = "Show"; show(drv instanceof DemoDriver ? "demo-canvas" : ""); return;
+  }
+  const u = $("ipcam-url").value.trim(); if (u) { $("ipcam").src = u; show("ipcam"); $("ipcam-start").textContent = "Stop"; }
+};
+function show(which) {
+  ["video", "ipcam", "demo-canvas"].forEach(id => $(id).style.display = id === which ? "block" : "none");
+  // the demo robot's drawing gets its key (key.js); video and photos don't need one
+  $("demo-key").innerHTML = which === "demo-canvas" && drv instanceof DemoDriver ? DiagramKey.html(drv.key(), "the demo robot") : "";
+}
+let demoTimer = null;
+function startDemoView() {
+  if (demoTimer) return;
+  show("demo-canvas");
+  const cv = $("demo-canvas"), ctx = cv.getContext("2d");
+  demoTimer = setInterval(() => { if (drv instanceof DemoDriver) drv.draw(ctx, cv.width, cv.height); }, 100);
+  }
+$("snap").onclick = () => {
+  const v = $("video"), ip = $("ipcam"), demo = $("demo-canvas");
+  const src = v.style.display === "block" ? v : ip.style.display === "block" ? ip : demo;
+  const w = src.videoWidth || src.naturalWidth || src.width || 640, h = src.videoHeight || src.naturalHeight || src.height || 480;
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d");
+  try { ctx.drawImage(src, 0, 0, w, h); } catch (e) { log("can't capture this view (a stream from another site blocks it)", "warn"); }
+  ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(0, h - 28, w, 28);
+  ctx.fillStyle = "#fff"; ctx.font = "16px monospace";
+  const label = $("overlay").textContent + ($("snap-note").value ? "  ·  " + $("snap-note").value : "");
+  ctx.fillText(label, 8, h - 9);
+  let url; try { url = cv.toDataURL("image/jpeg", 0.85); } catch (e) { log("snapshot blocked by the stream's site", "warn"); return; }
+  const shot = { dataUrl: url, ch: sel, value: sel === null ? null : chan(sel).pos, note: $("snap-note").value, time: new Date().toISOString() };
+  shots.push(shot);
+  const fig = document.createElement("figure");
+  fig.innerHTML = `<img src="${url}"><figcaption>${esc(label)}</figcaption>`;
+  $("gallery").prepend(fig);
+  log("snapshot " + shots.length + ": " + label);
+};
+
+
+$("outline").onchange = () => {   // another kind of robot: its parts, each in order from 0 (the probe on its own)
+  setWiring(defaultWiring($("outline").value), false);
+  if (drv instanceof DemoDriver) drv = new DemoDriver($("outline").value, wiring);
+};
+
+// ------------------------------------------------------------------ save / load
+function findings() {
+  return {
+    about: "Robot Probe findings (Software/Control-Room/Robot-Probe/probe.html). Positions in the controller's units.",
+    robot: $("robot-name").value, controller: drv ? $("driver").value : null, kind: $("outline").value,
+    units: drv ? drv.range.unit : null, saved: new Date().toISOString(),
+    wiring,
+    channels: Object.entries(chans).map(([ch, c]) => ({ ch: +ch, found: c.found, pos: c.pos, name: nameOf(+ch),
+      min: c.min, max: c.max, plus_means: c.plus, notes: c.notes })).filter(c => c.found || c.name || c.notes),
+    ad: Object.entries(adInfo).map(([port, a]) => ({ port: +port, last: a.raw, name: partOn("sensors", +port) || a.name })),
+    snapshots: shots.map((s, i) => ({ file: `snap_${String(i + 1).padStart(3, "0")}_ch${s.ch ?? "x"}_${s.value ?? "x"}.jpg`, ch: s.ch, value: s.value, note: s.note, time: s.time })),
+  };
+}
+/** Wiring from findings saved before it had one: the markers dropped on the drawing's spots. */
+function wiringFromMarkers(markers) {
+  const w = { servos: {}, sensors: {} };
+  for (const m of markers || []) if (m.slot) w[m.id[0] === "s" ? "servos" : "sensors"][m.slot] = +m.id.slice(1);
+  return w;
+}
+function download(name, data, type) {
+  const a = document.createElement("a");
+  a.href = typeof data === "string" && data.startsWith("data:") ? data : URL.createObjectURL(new Blob([data], { type }));
+  a.download = name; a.click();
+}
+$("save").onclick = async () => {
+  const f = findings(), base = ($("robot-name").value || "robot").replace(/[^\w-]+/g, "_");
+  download(`${base}-findings.json`, JSON.stringify(f, null, 1), "application/json");
+  const csv = ["ch,found,pos,name,min,max,plus_means,notes", ...f.channels.map(c =>
+    [c.ch, c.found, c.pos ?? "", c.name, c.min ?? "", c.max ?? "", c.plus_means, c.notes].map(x => `"${String(x).replace(/"/g, '""')}"`).join(","))].join("\n");
+  download(`${base}-channels.csv`, csv, "text/csv");
+  for (let i = 0; i < shots.length; i++) { download(f.snapshots[i].file, shots[i].dataUrl); await sleep(250); }
+  log(`saved findings, channel table and ${shots.length} snapshots to your Downloads`, "ok");
+};
+$("load-btn").onclick = () => $("load").click();
+$("load").onchange = async e => {
+  const f = JSON.parse(await e.target.files[0].text());
+  $("robot-name").value = Q.get("robot") || f.robot || "";
+  for (const c of f.channels || []) Object.assign(chan(c.ch), { found: c.found, pos: c.pos, name: c.name, min: c.min, max: c.max, plus: c.plus_means, notes: c.notes });
+  for (const a of f.ad || []) adInfo[a.port] = { raw: a.last, name: a.name };
+  const kind = f.kind || (f.diagram && f.diagram.outline);
+  if (kind && !Q.get("outline")) $("outline").value = kind;
+  const w = f.wiring || (f.diagram ? wiringFromMarkers(f.diagram.markers) : null);
+  if (w) setWiring(w, true); else { save(); render(); }
+  log("loaded " + e.target.files[0].name, "ok");
+};
+// Opened from the Robot Control Room's Probe tab, the robot chosen there sets it up:
+// ?robot=<name>&outline=<its kind>&driver=<demo, or its own>&connect=1&baud=4800; then it sends
+// the robot's wiring ({wiring}), and this page tells it when a part is put on another channel
+// ({probeWiring}). Each robot's findings are kept apart (the page alone keeps one set, as before).
+const Q = new URLSearchParams(location.search);
+// With the demo robot, the Control Room also sends its stage (the simulator's: Software/Mapping/rnmap/sim.py):
+// &stage=6&kit=pan_ir&heading=compass&body=power_yaw&stageLabel=...; its sensors are the ones listed here,
+// and any part of it not wired yet goes on the first free channel or port (the demo has to have it somewhere).
+const STAGE = Q.get("stage") ? { key: Q.get("stage"), label: Q.get("stageLabel") || "", sensors: (Q.get("kit") || "").split(",").filter(Boolean),
+                                 heading: Q.get("heading") || "none", body: Q.get("body") || "" } : null;
+/** The wiring, with the stage's parts put somewhere if they aren't yet. */
+function withStage(w) {
+  if (!STAGE) return w;
+  return RobotOutlines.fillWiring(w, RobotOutlines.parts($("outline").value, STAGE), 32, drv ? drv.adPorts || 8 : 8);
+}
+const KEY = Q.get("robot") ? "robot-probe:" + Q.get("robot") : "robot-probe";
+function save() { store.set(KEY, { robot: $("robot-name").value, chans, adInfo, wiring, outline: $("outline").value }); }
+// inside the Control Room, the app sends this robot's wiring (its js/bridge.js: {roost: {robot, wiring}}) once told
+// it's ready, and again when it changes; opened on its own, the probe keeps what it saved
+window.addEventListener("message", e => {
+  const r = e.origin === location.origin && e.source === window.parent && e.data && e.data.roost;
+  if (!r || typeof r !== "object" || !r.wiring) return;
+  if (Q.get("robot") && r.robot !== Q.get("robot")) return;   // the app has moved to another robot: this page is about to go
+  setWiring(r.wiring, false);
+});
+(function restore() {
+  let s = store.get(KEY);
+  if (!s && Q.get("robot")) {                          // saved before the app named its robots
+    const old = store.get("robot-probe");
+    if (old && old.robot === Q.get("robot")) s = old;
+  }
+  if (s) { $("robot-name").value = s.robot || ""; Object.assign(chans, s.chans || {}); Object.assign(adInfo, s.adInfo || {});
+           if (s.outline && $("outline").querySelector(`option[value="${s.outline}"]`)) $("outline").value = s.outline; }
+  const q = Q;
+  if (q.get("robot")) $("robot-name").value = q.get("robot");
+  const outline = q.get("outline");
+  if (outline) {                                       // the robot's kind decides its parts
+    $("outline").value = OUTLINES[outline] ? outline : "free";
+    $("outline-pick").style.display = "none";
+    $("outline-from").style.display = "";
+    $("outline-from").textContent = `A ${$("outline").selectedOptions[0].textContent}` +
+      (OUTLINES[outline] ? "" : ` (no parts list for a ${outline} yet)`) + ", from the robot chosen in the Control Room" +
+      (STAGE ? `; the demo robot at stage ${STAGE.key}${STAGE.label ? ` (${STAGE.label})` : ""}, so its sensors are that stage's` : "");
+  }
+  // the wiring: as kept here (or the markers of an older save), else each part in order from 0, until the Control Room sends its own
+  wiring = s && s.wiring ? s.wiring : s && s.layout ? wiringFromMarkers(Object.entries(s.layout).map(([id, m]) => ({ id, slot: m.slot })))
+    : defaultWiring($("outline").value, STAGE);
+  wiring = withStage({ servos: { ...(wiring.servos || {}) }, sensors: { ...(wiring.sensors || {}) } });
+  $("robot-name").onchange = save;
+  render();
+  if (navigator.mediaDevices) listCameras();
+  if (!("serial" in navigator)) log("No Web Serial in this browser: the demo works; for a real robot use Chrome or Edge on a PC.", "warn");
+  if (q.get("driver")) {                               // chosen in the Control Room: the demo, or the robot's own
+    $("driver").value = q.get("driver");
+    if (q.get("robot")) { $("driver").disabled = true; $("driver").dataset.locked = "1"; $("driver").title = "Chosen in the Control Room (the link and robot above)"; }
+  }
+  if (q.get("baud")) $("baud").value = q.get("baud");
+  served.then(ok => {                                  // no serve.py: no robot to reach, only the demo (proposal 0078)
+    if (ok) return;
+    for (const o of $("driver").options) if (o.value !== "demo") { o.disabled = true; o.title = "Run Roost on your PC (serve.py) to reach a robot"; }
+    if ($("driver").value !== "demo") { $("driver").value = "demo"; log("No serve.py here (the hosted copy): only the demo robot. Run Roost on your PC to reach a robot.", "warn"); }
+  });
+  if (window.parent !== window) window.parent.postMessage({ roost: "ready" }, location.origin);   // the app's bridge sends its wiring
+  if (q.get("connect") && $("driver").value === "demo") $("connect").click();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed (40 g and 60 mA in
+// all, split here into the LCD and four sensors so a variant can leave sensors out).
+{
+  "id": "as-found-electronics",
+  "name": "The LCD and sensors as found, inside the torso",
+  "type": "other",
+  "part": "the previous owner's 2009 fit: LCD, tilt, MaxSonar, LED pair, light sensor (AD6 has no voltage monitor)",
+  "parts": [{"name": "chest sensor", "type": "sensor", "port": 3, "points": "forward", "when": {"which": "maxsonar"}}],
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ]
+  },
+  "settings": {
+    "sensors": {
+      "list": true,
+      "min": 1,
+      "max": 4,
+      "about": "the sensors fitted, one AD port each (as found: tilt AD0, LED pair AD1, light AD2, MaxSonar AD3)",
+      "default": [{"which": "tilt"}, {"which": "led-pair"}, {"which": "light"}, {"which": "maxsonar"}],
+      "each": {
+        "which": {"default": "tilt", "choices": ["tilt", "led-pair", "light", "maxsonar"]}
+      }
+    }
+  },
+  "simulate": {"sensor": {"setting": "which", "choose": {"maxsonar": "maxsonar-ez1", "tilt": null, "led-pair": null, "light": null}}, "per": "sensors"},
+  "impact": {
+    "mounts_each": {"which": {"maxsonar": {"chest": 1}}},
+    "per": "sensors",
+    "mass_g": 5,
+    "power_ma": 9,
+    "ports": {
+      "analog_in": 1
+    },
+    "once": {
+      "mounts": {"inside": 1},
+      "mass_g": 20,
+      "power_ma": 24,
+      "ports": {
+        "display": 1
+      }
+    },
+    "at": {
+      "link": "torso"
+    },
+    "gives": [
+      "distance",
+      "tilt",
+      "display"
+    ]
+  },
+  "note": "Docs/Previous-Owner-Robot.md; in the URDF model's own weight"
+}

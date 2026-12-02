@@ -1,0 +1,30 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "link",
+  "name": "A wireless link (Bluetooth or Wi-Fi)",
+  "type": "link",
+  "part": "generic",
+  "settings": {
+    "kind": {
+      "default": "bluetooth",
+      "choices": [
+        "bluetooth",
+        "wifi"
+      ]
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"inside": 1}, "car": {"inside": 1}, "arm": {"inside": 1}, "hexapod": {"inside": 1}, "quadcopter": {"stack": 1}},
+    "mass_g": 5,
+    "power_ma": 40,
+    "ports": {
+      "uart": 1
+    },
+    "gives": [
+      "wireless"
+    ],
+    "drives": true,
+    "talks_back": true
+  }
+}

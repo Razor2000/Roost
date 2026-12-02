@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Model Viewer</title>
+<link rel="stylesheet" href="../../Control-Room/shared.css">
+<style>
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.4 system-ui, sans-serif; }
+  .wrap { display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(280px, 1fr); gap:12px; padding:12px 16px; }
+  @media (max-width:820px) { .wrap { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  h2 { font-size:14px; margin:0 0 8px; color:var(--muted); font-weight:600; }
+  canvas { width:100%; aspect-ratio:1 / 1; max-height:78vh; background:#0b0e12; border-radius:8px; display:block; touch-action:none; cursor:grab; }
+  button, select, input { font:inherit; color:var(--text); background:#232a33; border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
+  button { cursor:pointer; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; }
+  .muted { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  td { padding:2px 4px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tr.grp td { color:var(--muted); font-weight:600; padding-top:8px; }
+  tr.j { cursor:pointer; } tr.j.sel td { background:#1d2a36; }
+  td input[type=range] { width:100%; }
+  td.v { font-family:ui-monospace, monospace; white-space:nowrap; text-align:right; }
+  #joints { max-height:62vh; overflow:auto; }
+  .hudgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:8px; margin-top:8px; }
+  .hudp { background:#0b0e12; border-radius:8px; padding:8px 10px; }
+  .hudp td { border:0; padding:1px 2px; color:var(--muted); white-space:nowrap; }
+  .hudp td.v { text-align:right; color:var(--text); font-family:inherit; font-variant-numeric:tabular-nums; white-space:normal; }
+  .bar { display:inline-block; width:60px; height:9px; background:#26313b; border-radius:3px; vertical-align:middle; overflow:hidden; }
+  .bar > span { display:block; height:100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="row">
+      <button data-view="front">Front</button><button data-view="side">Side</button>
+      <button data-view="back">Back</button><button data-view="top">Above</button>
+      <label class="muted"><input type="checkbox" id="spin"> turn slowly</label>
+      <label class="muted" id="dartBox" style="display:none" title="The blue dart in the dart launcher (sizes estimated from the videos)"><input type="checkbox" id="dartLoaded"> dart loaded</label>
+      <span class="muted" id="info"><span class="spinner"></span> Loading the model…</span>
+    </div>
+    <canvas id="c" width="900" height="900"></canvas>
+    <div id="viewKey"></div>
+    <div id="hudBox" class="hudgrid" style="display:none">
+      <div class="hudp"><h2>Readings</h2><table id="hudRead"></table></div>
+      <div class="hudp" id="hudPowerBox"><h2>Power (estimated)</h2><table id="hudPower"></table>
+        <canvas id="ampGraph" width="360" height="80" style="width:100%;height:auto;aspect-ratio:auto;cursor:default"></canvas></div>
+      <div class="hudp" id="hudBalBox"><h2>Balance: the check and the physics</h2>
+        <canvas id="balFig" width="360" height="150" style="width:100%;height:auto;aspect-ratio:auto;cursor:default"></canvas>
+        <p class="muted" style="margin:2px 0 6px">The balance check's pose now, as it sees it: standing on its sole,
+          the centre of mass (dot) and straight below it; from above, the soles, the area they stand on and where
+          the weight is. Green inside the feet, red outside, grey for a floor move.</p>
+        <canvas id="balGraph" width="360" height="130" style="width:100%;height:auto;aspect-ratio:auto;cursor:default"></canvas>
+        <p class="muted" style="margin:4px 0 0">How far the centre of mass is inside the feet (mm; below 0 = outside).
+          <span style="color:var(--accent)">Blue</span>: the balance check, the pose the servos are told to be in,
+          standing still on the variant's weight. <span style="color:var(--ok)">Green</span>: the physics, where the weight
+          really is over where the feet really touch (gaps: not on its feet). The dotted line is the end of the move.</p></div>
+    </div>
+    <details id="colourBox" style="margin-top:8px"><summary class="muted" style="cursor:pointer">Colours</summary>
+      <div class="row" id="colourGroups"></div>
+      <div class="row"><span class="muted">One part:</span> <select id="colourPart"></select> <input type="color" id="colourPartPick">
+        <button id="colourPartClear" title="Back to its group's colour">↺</button>
+        <button id="colourReset">Reset all</button></div>
+      <p class="muted" style="margin:0">Kept in this browser. The model's own colours are in robot.json (<code>urdf.colours</code>).</p>
+    </details>
+    <p class="muted">Drag to turn it, wheel or pinch to zoom. The model is the robot's URDF (its robot.json's
+      <code>urdf</code>, made from its block model or its body drawing): the same one the balance check and the
+      simulation use, and the one ROS 2 will use (Described in ROS 2).</p>
+  </div>
+  <div class="card">
+    <div id="physBox" style="display:none">
+      <h2>Physics simulation</h2>
+      <p id="physTitle" style="margin:0 0 6px"></p>
+      <div class="row"><label class="muted">Variant <select id="pBuild"></select></label></div>
+      <p id="balText" style="margin:0 0 6px"></p>
+      <div id="pCtrls">
+      <div class="row"><button id="pPlay">▶ Play</button><button id="pStop" disabled>■ Stop</button>
+        <select id="pSpeed" title="Playback speed"><option value="0.25">¼×</option><option value="0.5">½×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option></select>
+        <label class="muted" title="Play it again from the start when it ends (after a second on how it ended)"><input type="checkbox" id="pLoopBox" checked> loop</label>
+        <label class="muted"><input type="checkbox" id="pFollow" checked> follow it</label>
+        <label class="muted" title="Centre of mass, the area it stands on, forces on the floor, servo effort"><input type="checkbox" id="pHud" checked> HUD</label>
+        <label class="muted" title="Each part coloured by how hard the servo that moves it is working: red = all it has"><input type="checkbox" id="pLoad"> colour by servo effort</label></div>
+      <div class="row"><input id="pTime" type="range" min="0" max="0" value="0" style="flex:1">
+        <span class="muted" id="pInfo"></span></div>
+      </div>
+      <p class="muted" id="physEnd"></p>
+      <p class="muted"><b>HUD:</b> the big dot is the whole robot's centre of mass, the small one straight below it on the
+        floor; green = over the area its feet stand on (the green shape: where they touch), red = outside it, so
+        it's tipping unless something else holds it. <b>Power</b> is estimated from each servo's torque and speed
+        and the variant's battery (<code>robot.json</code> "electrics": its note says which figures are guesses), until
+        the watt meter measures the real robot. Forces are the floor's push on each part (standing still they add
+        up to its weight). A servo's effort is the share of its strength it's using: 100 % (red) means it can't
+        push any harder.</p>
+      <p class="muted">MuJoCo: gravity, momentum, the floor (friction 0.8), the servos' strength and speed; the masses
+        are estimates. It's played as the test ladder ran it (<code>Software/Simulation/physics/matrix.py</code>), from
+        standing (a get-up from lying down) to a second after the move. The variant's added weights are in the
+        simulation but not drawn. Evidence, not proof: try it on the robot, held.</p>
+      <p class="muted">The <b>balance check</b> is the move library's: static, so it ignores momentum and can't follow a
+        move on the floor. A fast move can pass it and still fall here, and one can dip outside the feet in it for a
+        moment too short to tip. Without the physics (no MuJoCo, or the page not opened from <code>serve.py</code>)
+        the move's poses are shown instead, frame by frame.</p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:10px 0">
+    </div>
+    <h2 id="poseHead">Pose</h2>
+    <div class="row" id="poseRow">
+      <select id="poseSel"><option value="zero">zero pose (every joint 0°)</option></select>
+      <button id="play">▶ Play</button><button id="stop" disabled>■ Stop</button>
+      <label class="muted" title="Play it again from the start when it ends"><input type="checkbox" id="loopBox" checked> loop</label>
+    </div>
+    <div class="row"><input id="frame" type="range" min="0" max="0" value="0" style="flex:1" disabled>
+      <span class="muted" id="frameInfo"></span></div>
+    <h2 style="margin-top:10px">Joints (click one to light it up)</h2>
+    <div id="joints"></div>
+    <p class="muted">Each joint shows its servo channel and the servo value for that angle (100 = the servo's
+      centre), from <code>joint_map.csv</code>. Angles are the model's; check them against the robot with
+      <i>Probe</i> before trusting one.</p>
+  </div>
+</div>
+<script type="module" src="../../Control-Room/js/howto.js?page=model"></script>
+<script src="../../Control-Room/key.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const ROBOT_NAME = params.get("robot") || (() => {   // none named: roost.json's "default" (never typed here), then again
+  fetch("../../../roost.json").then(r => r.json()).then(d => {
+    if (d.default) { params.set("robot", d.default); location.replace("?" + params + location.hash); }
+  });
+  throw new Error("no robot named in the address: opening roost.json's default robot");
+})();
+// the robot (?robot=<folder>, default roost.json's): its robot.json says where its URDF and moves are
+const ROBOT = new URL("../../../" + ROBOT_NAME + "/", location.href).href;
+let BASE = "", URDF_FILE = "", MOVES = "";                  // the URDF's folder (meshes/ in it), its file, the moves folder
+let RB = null;                                              // robot.json
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+async function robotPaths() {
+  const rb = RB = await (await import("../../Control-Room/js/jsonc.js")).fetchJsonc(ROBOT + "robot.json");   // robot.json may have // comments
+  const urdf = new URL(rb.paths.urdf, ROBOT).href;
+  BASE = urdf.replace(/[^/]*$/, ""); URDF_FILE = urdf.slice(BASE.length);
+  MOVES = new URL(rb.paths.moves + "/", ROBOT).href;
+}
+
+// ---------------------------------------------------------------- 4x4 maths (column vectors, row-major arrays)
+const I4 = () => [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+function mul(a, b) {
+  const o = new Array(16);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++)
+    o[r * 4 + c] = a[r * 4] * b[c] + a[r * 4 + 1] * b[4 + c] + a[r * 4 + 2] * b[8 + c] + a[r * 4 + 3] * b[12 + c];
+  return o;
+}
+function fromXyzRpy(xyz, rpy) {         // URDF: R = Rz(yaw) Ry(pitch) Rx(roll)
+  const [r, p, y] = rpy, [cr, sr, cp, sp, cy, sy] = [Math.cos(r), Math.sin(r), Math.cos(p), Math.sin(p), Math.cos(y), Math.sin(y)];
+  return [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr, xyz[0],
+          sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr, xyz[1],
+          -sp,     cp * sr,                cp * cr,                xyz[2],
+          0, 0, 0, 1];
+}
+function axisAngle(ax, t) {             // rotation about a unit axis
+  const [x, y, z] = ax, c = Math.cos(t), s = Math.sin(t), C = 1 - c;
+  return [c + x * x * C, x * y * C - z * s, x * z * C + y * s, 0,
+          y * x * C + z * s, c + y * y * C, y * z * C - x * s, 0,
+          z * x * C - y * s, z * y * C + x * s, c + z * z * C, 0, 0, 0, 0, 1];
+}
+
+// ---------------------------------------------------------------- the model
+let links = {}, joints = [], jmap = {}, angles = {}, lib = null, selJoint = null;
+const nums = s => (s || "0 0 0").trim().split(/\s+/).map(Number);
+function parseStl(text, scale) {       // ASCII STL -> Float32Array of triangle corners (metres)
+  const v = [], re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; let m;
+  while ((m = re.exec(text))) v.push(+m[1] * scale, +m[2] * scale, +m[3] * scale);
+  return new Float32Array(v);
+}
+async function load() {
+  await robotPaths();
+  const xml = new DOMParser().parseFromString(await (await fetch(BASE + URDF_FILE)).text(), "text/xml");
+  const colours = {};
+  for (const m of xml.querySelectorAll("robot > material")) {
+    const c = m.querySelector("color"); if (c) colours[m.getAttribute("name")] = nums(c.getAttribute("rgba"));
+  }
+  // a link can have several visuals: its brackets and the rest of it, each in its own colour
+  for (const l of xml.querySelectorAll("link")) {
+    const name = l.getAttribute("name"), visuals = [];
+    for (const vis of l.querySelectorAll(":scope > visual")) {
+      const mesh = vis.querySelector("mesh"), o = vis.querySelector("origin"), mat = vis.querySelector("material");
+      if (!mesh) continue;
+      const file = mesh.getAttribute("filename"), key = file.replace(/^.*\//, "").replace(/\.stl$/, "");
+      visuals.push({ key, mesh: file, scale: nums(mesh.getAttribute("scale") || "1 1 1")[0],
+        origin: fromXyzRpy(nums(o && o.getAttribute("xyz")), nums(o && o.getAttribute("rpy"))),
+        colour: (mat && colours[mat.getAttribute("name")]) || [0.75, 0.62, 0.25, 1], tris: null,
+        mat: (mat && mat.getAttribute("name")) || "default" });
+    }
+    links[name] = { name, visuals };
+  }
+  const allVisuals = () => Object.values(links).flatMap(l => l.visuals);
+  for (const j of xml.querySelectorAll("joint")) {
+    const o = j.querySelector("origin"), ax = j.querySelector("axis"), lim = j.querySelector("limit");
+    const comment = [...j.childNodes].find(n => n.nodeType === 8);
+    const ch = comment && /channel\s+(\d+)/.exec(comment.textContent);
+    joints.push({ name: j.getAttribute("name"), type: j.getAttribute("type"),
+      parent: j.querySelector("parent").getAttribute("link"), child: j.querySelector("child").getAttribute("link"),
+      origin: fromXyzRpy(nums(o && o.getAttribute("xyz")), nums(o && o.getAttribute("rpy"))),
+      axis: nums(ax ? ax.getAttribute("xyz") : "1 0 0"), ch: ch ? +ch[1] : null,
+      lo: lim ? +lim.getAttribute("lower") : -Math.PI / 2, hi: lim ? +lim.getAttribute("upper") : Math.PI / 2 });
+  }
+  try {
+    const csv = await (await fetch(MOVES + "joint_map.csv")).text();
+    for (const line of csv.split("\n").slice(1)) {
+      const c = line.split(","); if (c.length > 3) jmap[c[1]] = { ch: +c[0], zero: +c[2], dir: +c[3] };
+    }
+  } catch (e) {}
+  joints.forEach(j => angles[j.name] = 0);
+  let done = 0;
+  const total = allVisuals().length;
+  await Promise.all(allVisuals().map(async l => {
+    l.tris = parseStl(await (await fetch(BASE + l.mesh)).text(), l.scale);
+    $("info").innerHTML = `<span class="spinner"></span> Loading meshes ${++done} / ${total}`;
+  }));
+  // the dart launcher: the model carries it empty; meshes/R_dart_loaded.stl has a dart in it
+  const dl = allVisuals().find(v => /_dart(_body)?\.stl$/.test(v.mesh) && v.tris);
+  if (dl) try {
+    const loaded = await fetch(BASE + "meshes/R_dart_loaded.stl");
+    if (loaded.ok) {
+      dl.emptyTris = dl.tris; dl.loadedTris = parseStl(await loaded.text(), dl.scale);
+      $("dartBox").style.display = "";
+      $("dartLoaded").checked = params.get("dart") === "loaded";
+      $("dartLoaded").onchange = () => { dl.tris = $("dartLoaded").checked ? dl.loadedTris : dl.emptyTris; draw(); };
+      $("dartLoaded").onchange();
+    }
+  } catch (e) {}
+  const ntri = allVisuals().reduce((n, l) => n + (l.tris ? l.tris.length / 9 : 0), 0);
+  $("info").textContent = `${Object.keys(links).length} parts, ${joints.length} joints, ${ntri} triangles`;
+  buildJointTable();
+  colourUi();
+  try {
+    lib = await (await fetch(MOVES + "library/moves.json")).json();
+    $("poseSel").innerHTML += lib.moves.map(m => `<option value="${m.name}">${m.name}${m.floor ? " (floor)" : ""}</option>`).join("");
+  } catch (e) {}
+  if (params.get("ch")) selJoint = (joints.find(j => j.ch === +params.get("ch")) || {}).name || null;
+  if (params.get("physics")) { buildJointTable(); await loadPhysics(); return; }
+  if (params.get("move") && lib) { $("poseSel").value = params.get("move"); choosePose(); }
+  else if (lib) { $("poseSel").value = "standard_pose"; choosePose(); }
+  buildJointTable(); draw();
+  modelReady = true;
+  if (livePose) showLivePose(livePose);
+}
+
+// ---------------------------------------------------------------- posed by the Control Room's Model tab
+// {pose: {channel: value}} (roboBASIC values, as a library frame's): what the robot is told, drawn as it
+// arrives (proposal 0054, js/model.js; "?live=1"). Kept until the model has loaded, then shown.
+let livePose = null, modelReady = false;
+function showLivePose(pose) {
+  stopPlay();
+  for (const [c, v] of Object.entries(pose)) if (+c < raw.length) raw[+c] = v;
+  joints.forEach(j => { if (j.ch !== null && jmap[j.name]) angles[j.name] = toDeg(j, raw[j.ch]) * Math.PI / 180; });
+  $("frameInfo").textContent = "as told (the Model tab)";
+  buildJointTable(); draw();
+}
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || e.source !== window.parent || !e.data || !e.data.pose) return;
+  livePose = e.data.pose;
+  if (modelReady) showLivePose(livePose);
+});
+
+// servo value <-> model angle (degrees), from joint_map.csv
+const toDeg = (j, raw) => jmap[j.name] ? jmap[j.name].zero + jmap[j.name].dir * (raw - 100) : 0;
+const toRaw = (j, deg) => jmap[j.name] ? Math.round(100 + (deg - jmap[j.name].zero) / jmap[j.name].dir) : null;
+
+function buildJointTable() {
+  const groups = [["Left leg", /^L_(hip|knee|ankle)/], ["Right leg", /^R_(hip|knee|ankle)/],
+                  ["Left arm", /^L_/], ["Right arm", /^R_/], ["Other", /./]];
+  const used = new Set();
+  let html = "<table>";
+  for (const [g, re] of groups) {
+    const js = joints.filter(j => j.type !== "fixed" && !used.has(j.name) && re.test(j.name));
+    if (!js.length) continue;
+    html += `<tr class="grp"><td colspan="3">${g}</td></tr>`;
+    for (const j of js) {
+      used.add(j.name);
+      const deg = angles[j.name] * 180 / Math.PI, raw = toRaw(j, deg);
+      html += `<tr class="j${j.name === selJoint ? " sel" : ""}" data-j="${j.name}"><td>${j.name.replace(/^[LR]_/, "").replace(/_/g, " ")}
+        <span class="muted">ch ${j.ch ?? "–"}</span></td>
+        <td><input type="range" min="${Math.round(j.lo * 180 / Math.PI)}" max="${Math.round(j.hi * 180 / Math.PI)}" step="1" value="${deg.toFixed(0)}"></td>
+        <td class="v">${deg.toFixed(0)}°${raw !== null ? ` · ${raw}` : ""}</td></tr>`;
+    }
+  }
+  $("joints").innerHTML = html + "</table>";
+  $("joints").querySelectorAll("tr.j").forEach(tr => {
+    const j = joints.find(x => x.name === tr.dataset.j), inp = tr.querySelector("input");
+    tr.onclick = e => { if (e.target !== inp) { selJoint = selJoint === j.name ? null : j.name; buildJointTable(); draw(); } };
+    inp.oninput = () => {
+      angles[j.name] = +inp.value * Math.PI / 180;
+      const raw = toRaw(j, +inp.value);
+      tr.querySelector(".v").textContent = `${(+inp.value).toFixed(0)}°${raw !== null ? ` · ${raw}` : ""}`;
+      selJoint = j.name; draw();
+    };
+  });
+}
+
+// ---------------------------------------------------------------- poses from the move library
+let raw = new Array(24).fill(100), playing = null;
+function setFrame(k) {
+  const m = lib && lib.moves.find(x => x.name === $("poseSel").value);
+  if (!m) return;
+  raw = new Array(24).fill(100);
+  const std = lib.moves.find(x => x.name === "standard_pose");
+  if (std && m.start !== "any") std.frames.forEach(f => f.servos.forEach((v, c) => { if (v !== null) raw[c] = v; }));
+  for (let i = 0; i <= k; i++) m.frames[i].servos.forEach((v, c) => { if (v !== null) raw[c] = v; });
+  joints.forEach(j => { if (j.ch !== null && jmap[j.name]) angles[j.name] = toDeg(j, raw[j.ch]) * Math.PI / 180; });
+  $("frame").value = k;
+  $("frameInfo").textContent = `frame ${k + 1} / ${m.frames.length}`;
+  buildJointTable(); draw();
+}
+function choosePose() {
+  stopPlay();
+  const m = lib && lib.moves.find(x => x.name === $("poseSel").value);
+  if (!m) { joints.forEach(j => angles[j.name] = 0); $("frame").disabled = true; $("frameInfo").textContent = "";
+            buildJointTable(); draw(); return; }
+  $("frame").max = m.frames.length - 1; $("frame").disabled = m.frames.length < 2;
+  setFrame(m.frames.length - 1);
+}
+function stopPlay() { if (playing) clearInterval(playing); playing = null; $("stop").disabled = true; $("play").disabled = false; }
+$("poseSel").onchange = choosePose;
+$("frame").oninput = () => { stopPlay(); setFrame(+$("frame").value); };
+$("play").onclick = () => {
+  const m = lib && lib.moves.find(x => x.name === $("poseSel").value);
+  if (!m) return;
+  let k = 0; setFrame(0);
+  $("play").disabled = true; $("stop").disabled = false;
+  playing = setInterval(() => {
+    k++;
+    if (k >= m.frames.length) {
+      if (!$("loopBox").checked) { stopPlay(); return; }
+      if (k < m.frames.length + 2) return;                    // a moment on the last frame, then again
+      k = 0;
+    }
+    setFrame(k);
+  }, 400);
+};
+$("stop").onclick = stopPlay;
+
+// ---------------------------------------------------------------- drawing (canvas 2D, flat shading, far to near)
+const cam = { yaw: 0.5, pitch: 0.25, dist: 0.6 }, cv = $("c"), g = cv.getContext("2d");
+const VIEWS = { front: [0, 0.05], side: [Math.PI / 2, 0.05], back: [Math.PI, 0.05], top: [0, 1.45] };
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => { [cam.yaw, cam.pitch] = VIEWS[b.dataset.view]; draw(); });
+function worldTransforms() {
+  const T = {}, kids = {};
+  joints.forEach(j => (kids[j.parent] = kids[j.parent] || []).push(j));
+  const root = Object.keys(links).find(n => !joints.some(j => j.child === n)) || "torso";
+  const walk = (name, M) => {
+    T[name] = M;
+    for (const j of kids[name] || []) {
+      let J = mul(M, j.origin);
+      if (j.type === "revolute" || j.type === "continuous") J = mul(J, axisAngle(j.axis, angles[j.name] || 0));
+      walk(j.child, J);
+    }
+  };
+  walk(root, rootM || I4());
+  return T;
+}
+function subtree(jointName) {          // the links a joint moves, to light them up
+  const out = new Set(), j = joints.find(x => x.name === jointName);
+  if (!j) return out;
+  const add = n => { out.add(n); joints.filter(x => x.parent === n).forEach(x => add(x.child)); };
+  add(j.child);
+  return out;
+}
+function draw() {
+  const W = cv.width, H = cv.height, T = worldTransforms(), lit = subtree(selJoint);
+  // camera: z up; looks at the middle of the robot
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const target = [0, 0, -0.02], f = W * 1.1;
+  const tris = [];
+  for (const l of Object.values(links)) for (const vis of l.visuals) {
+    if (!vis.tris) continue;
+    const M = mul(T[l.name] || I4(), vis.origin), v = vis.tris;
+    const col = lit.has(l.name) ? [1, 0.84, 0.31] : effortColour(l, colourOf(vis));
+    for (let i = 0; i < v.length; i += 9) {
+      const p = [];
+      for (let k = 0; k < 9; k += 3) {
+        const x = v[i + k], y = v[i + k + 1], z = v[i + k + 2];
+        const wx = M[0] * x + M[1] * y + M[2] * z + M[3] - target[0];
+        const wy = M[4] * x + M[5] * y + M[6] * z + M[7] - target[1];
+        const wz = M[8] * x + M[9] * y + M[10] * z + M[11] - target[2];
+        // turn the world so the camera looks along +y, from in front (-y) of the robot
+        const rx = cy * wx + sy * wy, ry = -sy * wx + cy * wy;
+        const vy = cp * ry + sp * wz, vz = -sp * ry + cp * wz;
+        p.push(rx, vy, vz);
+      }
+      // normal (camera space) for shading and to skip faces turned away
+      const ax = p[3] - p[0], ay = p[4] - p[1], az = p[5] - p[2], bx = p[6] - p[0], by = p[7] - p[1], bz = p[8] - p[2];
+      let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+      const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      const depth = (p[1] + p[4] + p[7]) / 3 + cam.dist;
+      if (depth <= 0.02) continue;
+      const shade = 0.35 + 0.65 * Math.max(0, -ny * 0.75 + nz * 0.45 + nx * 0.2);
+      tris.push([depth, p, shade, col]);
+    }
+  }
+  tris.sort((a, b) => b[0] - a[0]);
+  g.fillStyle = "#0b0e12"; g.fillRect(0, 0, W, H);
+  // floor grid at the soles' height (z about -0.16 m below the hips)
+  g.strokeStyle = "rgba(79,179,255,0.12)"; g.lineWidth = 1;
+  const proj = (x, y, z) => { x -= target[0]; y -= target[1]; z -= target[2];
+    const rx = cy * x + sy * y, ry = -sy * x + cy * y, vy = cp * ry + sp * z, vz = -sp * ry + cp * z, d = vy + cam.dist;
+    return d > 0.02 ? [W / 2 + rx / d * f, H / 2 - vz / d * f] : null; };
+  const ox = gridShift[0], oy = gridShift[1];          // a moving robot: the floor's lines move under it
+  for (let k = -3; k <= 3; k++) for (const [a, b] of [[[k * 0.05 + ox, -0.15], [k * 0.05 + ox, 0.15]], [[-0.15, k * 0.05 + oy], [0.15, k * 0.05 + oy]]]) {
+    const A = proj(a[0], a[1], -0.165), B = proj(b[0], b[1], -0.165);
+    if (A && B) { g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.stroke(); }
+  }
+  if (hudFloor) hudFloor(proj);                        // under the robot: the area it stands on
+  for (const [d, p, s, c] of tris) {
+    g.fillStyle = `rgb(${c[0] * 255 * s | 0},${c[1] * 255 * s | 0},${c[2] * 255 * s | 0})`;
+    g.beginPath();
+    g.moveTo(W / 2 + p[0] / (p[1] + cam.dist) * f, H / 2 - p[2] / (p[1] + cam.dist) * f);
+    g.lineTo(W / 2 + p[3] / (p[4] + cam.dist) * f, H / 2 - p[5] / (p[4] + cam.dist) * f);
+    g.lineTo(W / 2 + p[6] / (p[7] + cam.dist) * f, H / 2 - p[8] / (p[7] + cam.dist) * f);
+    g.closePath(); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 0.6; g.stroke();
+  }
+  if (hudTop) hudTop(proj);                            // over it: the centre of mass and the readings
+  viewKey();
+  if (selJoint) {
+    const j = joints.find(x => x.name === selJoint);
+    g.fillStyle = "#ffd54f"; g.font = "600 22px system-ui";
+    g.fillText(`${selJoint.replace(/_/g, " ")}  ·  channel ${j.ch ?? "–"}  ·  ${(angles[selJoint] * 180 / Math.PI).toFixed(0)}°`, 16, 32);
+  }
+}
+
+// ---------------------------------------------------------------- colours (kept in this browser, per robot)
+const COLOUR_KEY = "urdf.colours." + ROBOT_NAME;
+let picked = { groups: {}, parts: {} };
+try { picked = { groups: {}, parts: {}, ...JSON.parse(localStorage.getItem(COLOUR_KEY) || "{}") }; } catch (e) {}
+const hex = c => "#" + c.slice(0, 3).map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).concat(1);
+// a visual's colour: picked for it (a part), else for its group (material), else the model's
+function colourOf(v) { return picked.parts[v.key] ? rgb(picked.parts[v.key]) : picked.groups[v.mat] ? rgb(picked.groups[v.mat]) : v.colour; }
+const pieceLabel = v => v.key.replace(/_(body|brackets)$/, " ($1)").replace(/_/g, " ");
+function saveColours() { try { localStorage.setItem(COLOUR_KEY, JSON.stringify(picked)); } catch (e) {} draw(); }
+// The key under the view (every diagram has a key: Coding-Standards.md, principle 7): each colour
+// group as it's drawn now, and the marks shown now; written again only when it changes.
+let keyShown = "";
+function viewKey() {
+  const ls = Object.values(links).flatMap(l => l.visuals).filter(v => v.tris), groups = {};
+  ls.forEach(v => { if (!(v.mat in groups)) groups[v.mat] = hex(colourOf({ ...v, key: "" })); });
+  const items = [{ line: "rgba(79,179,255,0.5)", width: 1, says: "the floor, a 5 cm grid" },
+    // each colour's meaning from robot.json (urdf.colour_meanings), else its name
+    ...Object.entries(groups).map(([m, c]) => ({ square: c, says: (((RB || {}).urdf || {}).colour_meanings || {})[m] || String(m || "a part").replace(/_/g, " ") }))];
+  if (ls.some(v => picked.parts[v.key])) items.push({ square: "#888", dash: true, says: "a part in a colour of its own (Colours)" });
+  if (selJoint) items.push({ square: "#ffd54f", says: "yellow: what the chosen joint moves" });
+  if (phys && phys.recording.hud && $("pLoad").checked) items.push({ svg: `<defs><linearGradient id="kld"><stop offset="0" stop-color="#9aa3b2"/><stop offset="1" stop-color="#ff2619"/></linearGradient></defs><rect x="2" y="4" width="22" height="12" rx="2" fill="url(#kld)"/>`, says: "toward red: its servo working harder (red: all it has)" });
+  if (hudFloor) items.push({ square: "rgba(95,211,141,0.45)", says: "the area its feet stand on (dots: where they touch)" },
+    { svg: `<circle cx="13" cy="6" r="4.5" fill="#5fd38d" stroke="#000"/><line x1="13" y1="10" x2="13" y2="18" stroke="#5fd38d" stroke-width="2" stroke-dasharray="3 2"/>`, says: "the centre of mass, dashed to the floor: green inside the feet, red outside, yellow not on its feet" });
+  const html = DiagramKey.html(items, "the robot model");
+  if (html !== keyShown) { $("viewKey").innerHTML = html; keyShown = html; }
+}
+function colourUi() {
+  const ls = Object.values(links).flatMap(l => l.visuals).filter(v => v.tris), groups = {};
+  ls.forEach(l => (groups[l.mat] = groups[l.mat] || l.colour));
+  $("colourGroups").innerHTML = Object.entries(groups).map(([m, c]) =>
+    `<label class="muted" title="Every part that is ${m}">${m} <input type="color" data-cg="${m}" value="${picked.groups[m] || hex(c)}"></label>`).join("");
+  $("colourGroups").querySelectorAll("[data-cg]").forEach(i => i.oninput = () => { picked.groups[i.dataset.cg] = i.value; saveColours(); });
+  $("colourPart").innerHTML = ls.map(v => `<option value="${v.key}">${pieceLabel(v)}</option>`).join("");
+  const showPart = () => { const v = ls.find(x => x.key === $("colourPart").value); $("colourPartPick").value = hex(colourOf(v)); selJoint = null; draw(); };
+  $("colourPart").onchange = showPart;
+  $("colourPartPick").oninput = () => { picked.parts[$("colourPart").value] = $("colourPartPick").value; saveColours(); };
+  $("colourPartClear").onclick = () => { delete picked.parts[$("colourPart").value]; saveColours(); showPart(); };
+  $("colourReset").onclick = () => { picked = { groups: {}, parts: {} }; saveColours(); colourUi(); };
+  showPart();
+}
+
+// ---------------------------------------------------------------- a physics run (?physics=<move>&variant=<variant>)
+// Recorded by physics.py --record (the server runs it: GET /api/physics/run): the torso's place
+// and turn and every joint's angle, about 30 times a second. Floor at z = 0 there; here the
+// soles stand at -0.165 with the torso at the origin, so the world is moved down by that.
+let rootM = null, gridShift = [0, 0], phys = null, pPlaying = 0, pT = 0, pLast = 0;
+let hudFloor = null, hudTop = null, pK = 0, shift = [0, 0];   // the HUD's drawing, the sample shown, the camera's follow
+const STAND_Z = 0.165;
+function quatMatrix(px, py, pz, w, x, y, z) {
+  return [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y), px,
+          2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x), py,
+          2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y), pz, 0, 0, 0, 1];
+}
+function physFrame(k) {
+  const R = phys.recording, s = R.samples[Math.max(0, Math.min(R.samples.length - 1, k))];
+  const s0 = R.samples[0], follow = $("pFollow").checked;
+  const cx = follow ? s[0] : s0[0], cy = follow ? s[1] : s0[1];
+  pK = Math.max(0, Math.min(R.samples.length - 1, k)); shift = [cx, cy];
+  rootM = quatMatrix(s[0] - cx, s[1] - cy, s[2] - STAND_Z, s[3], s[4], s[5], s[6]);
+  gridShift = [(-cx % 0.05 + 0.05) % 0.05 - 0.025, (-cy % 0.05 + 0.05) % 0.05 - 0.025];
+  R.joints.forEach((n, i) => { angles[n] = s[7 + i]; });
+  const t = k / R.fps, moveFrame = R.times.filter(x => x <= t).length;   // recording starts with the move
+  $("pTime").value = k;
+  $("pInfo").textContent = `${t.toFixed(2)} s · ` + (moveFrame >= R.times.length ? "after the move" : `move frame ${moveFrame + 1} of ${R.times.length}`);
+  draw();
+}
+// A part's colour by the effort of the servo that moves it (its joint's), from the part's own colour to red
+function effortColour(l, base) {
+  if (!phys || !phys.recording.hud || !$("pLoad").checked) return base;
+  const R = phys.recording, j = joints.find(x => x.child === l.name), i = j ? R.joints.indexOf(j.name) : -1;
+  if (i < 0) return base;
+  const t = Math.min(1, Math.abs(R.hud[pK].load[i]));
+  return [base[0] + (1 - base[0]) * t, base[1] * (1 - t) + 0.15 * t, base[2] * (1 - t) + 0.1 * t, 1];
+}
+function hull(pts) {                                   // convex hull (monotone chain), counter-clockwise
+  const p = pts.map(q => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const q of p) { while (lo.length > 1 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (hi.length > 1 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
+function margin(poly, x, y) {                          // + inside the area it stands on, - outside (metres)
+  if (poly.length < 3) return null;
+  let d = Infinity, inside = true;
+  for (let i = 0; i < poly.length; i++) {
+    const [ax, ay] = poly[i], [bx, by] = poly[(i + 1) % poly.length], ex = bx - ax, ey = by - ay;
+    if (ex * (y - ay) - ey * (x - ax) < 0) inside = false;
+    const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
+    d = Math.min(d, Math.hypot(x - ax - t * ex, y - ay - t * ey));
+  }
+  return inside ? d : -d;
+}
+function setHud() {
+  const on = !!(phys && phys.recording.hud && $("pHud").checked);
+  $("hudBox").style.display = on ? "" : "none";
+  if (!on) { hudFloor = hudTop = null; return; }
+  const V = (x, y, z) => [x - shift[0], y - shift[1], z - STAND_Z];      // physics world -> this view
+  hudFloor = proj => {
+    const h = phys.recording.hud[pK], poly = hull(h.pts);
+    if (poly.length >= 3) {
+      g.fillStyle = "rgba(95,211,141,0.22)"; g.strokeStyle = "rgba(95,211,141,0.8)"; g.lineWidth = 2; g.beginPath();
+      poly.forEach((q, i) => { const P = proj(...V(q[0], q[1], 0)); if (P) (i ? g.lineTo(...P) : g.moveTo(...P)); });
+      g.closePath(); g.fill(); g.stroke();
+    }
+    for (const q of h.pts) { const P = proj(...V(q[0], q[1], 0)); if (P) { g.fillStyle = "#5fd38d"; g.fillRect(P[0] - 2, P[1] - 2, 4, 4); } }
+  };
+  hudTop = proj => {
+    const R = phys.recording, h = R.hud[pK], s = R.samples[pK], poly = hull(h.pts);
+    const feetOnly = Object.keys(h.touch).every(b => /foot/.test(b));
+    const m = feetOnly ? margin(poly, h.com[0], h.com[1]) : null, ok = m === null ? null : m > 0;
+    const col = ok === null ? "#ffd54f" : ok ? "#5fd38d" : "#ff6b6b";
+    const C = proj(...V(...h.com)), F = proj(...V(h.com[0], h.com[1], 0));
+    if (C && F) {
+      g.setLineDash([6, 5]); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(...C); g.lineTo(...F); g.stroke(); g.setLineDash([]);
+      g.fillStyle = col; g.beginPath(); g.arc(...C, 9, 0, 7); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.arc(...F, 5, 0, 7); g.fill();
+    }
+    hudPanels(R, h, s, touchInfo(h, m, feetOnly), col);
+  };
+}
+function touchInfo(h, m, feetOnly) {
+  if (!Object.keys(h.touch).length) return "–";
+  if (!feetOnly) return "not on its feet";
+  if (m === null) return "on a foot's edge";
+  return `${m > 0 ? "inside" : "OUTSIDE"} by ${Math.abs(m * 1000).toFixed(0)} mm`;
+}
+// The readings and the power, as two panels under the model (not over it)
+const row = (k, v, c) => `<tr><td>${k}</td><td class="v"${c ? ` style="color:${c}"` : ""}>${v}</td></tr>`;
+function hudPanels(R, h, s, over, col) {
+  const touch = Object.entries(h.touch).sort((a, b) => b[1] - a[1]);
+  const order = R.joints.map((n, i) => [Math.abs(h.load[i]), n, i]).sort((a, b) => b[0] - a[0]).slice(0, 4);
+  $("hudRead").innerHTML =
+    row("time", `${(pK / R.fps).toFixed(2)} s`) +
+    row("body tilt", `${h.tilt.toFixed(0)}°`, h.tilt > 60 ? "var(--bad)" : h.tilt > 25 ? "var(--warn)" : "") +
+    row("hips up", `${Math.round(s[2] * 1000)} mm`) +
+    row("centre of mass", `${Math.round(h.com[2] * 1000)} mm up`) +
+    row("over its feet", over, col) +
+    staticRow(R) +
+    row("on the floor", touch.length ? touch.map(([b, n]) => `<span${/foot/.test(b) ? "" : ' style="color:var(--warn)"'}>${b.replace(/_/g, " ")} ${n.toFixed(1)} N</span>`).join("<br>")
+      : "nothing (in the air)") +
+    row("", `<span class="muted">weight ${(R.mass_kg * 9.81).toFixed(1)} N</span>`) +
+    `<tr><td colspan="2" style="padding-top:6px">hardest-working servos</td></tr>` +
+    order.map(([f, n, i]) => `<tr><td>&nbsp; ${n.replace(/_/g, " ")}</td><td class="v"><span class="bar"><span style="width:${Math.min(100, f * 100)}%;background:${f > 0.95 ? "var(--bad)" : f > 0.7 ? "var(--warn)" : "var(--accent)"}"></span></span>
+      ${Math.round(f * 100)} %${h.power ? ` · ${h.power.each[i].toFixed(2)} A` : ""}</td></tr>`).join("");
+  $("hudPowerBox").style.display = h.power ? "" : "none";
+  if (h.power) powerPanel(R, h.power);
+  $("hudBalBox").style.display = R.static ? "" : "none";
+  if (R.static) balancePanel(R);
+}
+// The balance check (static) of the pose the servos are told to be in now, on this variant's weight
+function staticRow(R) {
+  const st = R.static && R.static[pK];
+  if (!st) return "";
+  if (phys.floor) return row("balance check", "a floor move: doesn't apply", "var(--muted)");
+  const m = st.margin, stance = st.stance;
+  return row("balance check (pose only)", `${m >= 0 ? "inside" : "OUTSIDE"} by ${Math.abs(m).toFixed(0)} mm` +
+    `<span class="muted"> · ${stance === "both" ? "both feet" : /^l/i.test(stance) ? "left foot" : "right foot"}</span>`,   // "L", "L_foot" or "left_foot"
+    m >= 0 ? "var(--accent)" : "var(--bad)");
+}
+// Both margins over the whole run: the check's (blue) and the physics' (green), and where we are
+function balancePanel(R) {
+  const cvB = /** @type {HTMLCanvasElement} */ ($("balGraph")), a = cvB.getContext("2d"), gw = cvB.width, gh = cvB.height;
+  const n = R.samples.length, top = 16, mmMax = 60;
+  const X = i => i / Math.max(1, n - 1) * gw, Y = m => top + (gh - top) / 2 - Math.max(-mmMax, Math.min(mmMax, m)) / mmMax * (gh - top - 4) / 2;
+  a.fillStyle = "#151a20"; a.fillRect(0, 0, gw, gh);
+  a.strokeStyle = "#ff6b6b"; a.lineWidth = 1; a.beginPath(); a.moveTo(0, Y(0)); a.lineTo(gw, Y(0)); a.stroke();
+  const endK = Math.round(R.times[R.times.length - 1] * R.fps);
+  a.strokeStyle = "#9aa4ae"; a.setLineDash([3, 4]); a.beginPath(); a.moveTo(X(endK), top); a.lineTo(X(endK), gh); a.stroke(); a.setLineDash([]);
+  const line = (vals, colour) => {
+    a.strokeStyle = colour; a.lineWidth = 2; a.beginPath(); let on = false;
+    vals.forEach((v, i) => { if (v == null) { on = false; return; } on ? a.lineTo(X(i), Y(v)) : a.moveTo(X(i), Y(v)); on = true; });
+    a.stroke();
+  };
+  if (!phys.floor) line(R.static.map(s => s.margin), "#4fb3ff");
+  line(R.dyn, "#5fd38d");
+  a.strokeStyle = "#ffd54f"; a.beginPath(); a.moveTo(X(pK), 0); a.lineTo(X(pK), gh); a.stroke();
+  a.font = "12px system-ui"; a.fillStyle = "#9aa4ae";
+  a.fillText(phys.floor ? "physics only (a floor move: the check doesn't apply)" : "mm inside the feet (±60 shown)", 4, 12);
+  a.fillText("0", gw - 10, Y(0) - 3);
+  balanceFigure(R.static[pK], phys.floor);
+}
+// The balance check's own view of the pose (as the simulation player draws it): front, side, from above (mm)
+function balanceFigure(st, floor) {
+  const c = /** @type {HTMLCanvasElement} */ ($("balFig")), a = c.getContext("2d"), W = c.width, H = c.height, pw = W / 3;
+  a.fillStyle = "#151a20"; a.fillRect(0, 0, W, H);
+  if (!st) return;
+  const col = floor ? "#9aa4ae" : st.margin >= 0 ? "#5fd38d" : "#ff6b6b";
+  const poly = (pts, T) => { a.beginPath(); pts.forEach((q, i) => i ? a.lineTo(...T(q)) : a.moveTo(...T(q))); a.closePath(); };
+  const comDot = (C, F) => {
+    a.strokeStyle = col; a.lineWidth = 1.5; a.setLineDash([4, 4]); a.beginPath(); a.moveTo(...C); a.lineTo(...F); a.stroke(); a.setLineDash([]);
+    a.fillStyle = col; a.beginPath(); a.arc(...C, 5, 0, 7); a.fill();
+  };
+  a.font = "12px system-ui";
+  [["Front", 0], ["Side", 1]].forEach(([title, ax], i) => {
+    const x0 = i * pw, cx = x0 + pw / 2, base = H - 12, sc = (H - 34) / 330;
+    const P = p => [cx + p[ax] * sc * (ax === 0 ? -1 : 1), base - p[2] * sc];
+    a.fillStyle = "#9aa4ae"; a.fillText(title + (ax ? "  (front →)" : ""), x0 + 6, 13);
+    a.save(); a.beginPath(); a.rect(x0, 16, pw, H - 16); a.clip();
+    a.strokeStyle = "#2c343d"; a.lineWidth = 2; a.beginPath(); a.moveTo(x0 + 8, base); a.lineTo(x0 + pw - 8, base); a.stroke();
+    a.strokeStyle = "#d6dbe1"; a.lineWidth = 2.5; a.lineCap = "round";
+    for (const [p, q] of st.bones) { a.beginPath(); a.moveTo(...P(p)); a.lineTo(...P(q)); a.stroke(); }
+    for (const f in st.soles) {
+      const xs = st.soles[f].map(q => P(q)[0]), zs = st.soles[f].map(q => P(q)[1]);
+      a.fillStyle = f === "L_foot" ? "#7fb2ff" : "#ffb37f";
+      a.fillRect(Math.min(...xs), Math.min(...zs) - 2, Math.max(...xs) - Math.min(...xs), 4);
+    }
+    comDot(P(st.com), P([st.com[0], st.com[1], 0]));
+    a.restore();
+  });
+  const x0 = 2 * pw, cx = x0 + pw / 2, cy = 16 + (H - 16) / 2, sc = 0.55;    // robot's left on the left, front up
+  const T = p => [cx + p[0] * sc, cy - p[1] * sc];
+  a.fillStyle = "#9aa4ae"; a.fillText("From above  (front ↑)", x0 + 6, 13);
+  a.save(); a.beginPath(); a.rect(x0, 16, pw, H - 16); a.clip();
+  for (const f in st.soles) { a.fillStyle = f === "L_foot" ? "rgba(127,178,255,0.35)" : "rgba(255,179,127,0.35)"; poly(st.soles[f], T); a.fill(); }
+  if (st.support.length > 2) {
+    a.fillStyle = floor ? "rgba(154,164,174,0.2)" : st.margin >= 0 ? "rgba(95,211,141,0.25)" : "rgba(255,107,107,0.25)";
+    a.strokeStyle = col; a.lineWidth = 2; poly(st.support, T); a.fill(); a.stroke();
+  }
+  a.fillStyle = col; a.beginPath(); a.arc(...T(st.com), 6, 0, 7); a.fill(); a.strokeStyle = "#000"; a.lineWidth = 1.5; a.stroke();
+  a.restore();
+  a.fillStyle = col; a.font = "600 12px system-ui"; a.textAlign = "right";
+  a.fillText(floor ? "floor move" : `${st.margin >= 0 ? "+" : ""}${st.margin.toFixed(0)} mm`, W - 6, H - 6); a.textAlign = "left";
+  a.strokeStyle = "#2c343d"; a.lineWidth = 1;
+  for (const x of [pw, 2 * pw]) { a.beginPath(); a.moveTo(x, 0); a.lineTo(x, H); a.stroke(); }
+}
+// Power, estimated from each servo's torque and speed (physics.py electrics; robot.json "electrics")
+function powerPanel(R, p) {
+  const B = R.battery, low = B.volts * 0.85;
+  $("hudPower").innerHTML =
+    row("battery", `<span class="muted">${B.name}</span>`) +
+    row("volts", `${p.V.toFixed(2)} V <span class="muted">(${B.volts} V resting)</span>`, p.V < 5.0 ? "var(--bad)" : p.V < low ? "var(--warn)" : "") +
+    row("amps", `${p.A.toFixed(2)} A`, p.A > 8 ? "var(--bad)" : "") +
+    row("watts", `${p.W.toFixed(1)} W`) +
+    row("servos moving", `${p.moving} of ${p.each.length}`) +
+    row("working hard (over 50 %)", `${p.working}`, p.working ? "var(--warn)" : "") +
+    row("peak so far", `${R.peakA[pK].toFixed(2)} A · ${R.minV[pK].toFixed(2)} V`) +
+    row("used so far", `${R.mah[pK].toFixed(2)} mAh <span class="muted">(${(R.mah[pK] / B.mah * 100).toFixed(2)} % of ${B.mah})</span>`);
+  // amps over the whole run, and where we are
+  const cvA = /** @type {HTMLCanvasElement} */ ($("ampGraph")), a = cvA.getContext("2d"), gw = cvA.width, gh = cvA.height;
+  const all = R.hud.map(h => h.power.A), mx = Math.max(1, ...all);
+  a.fillStyle = "#151a20"; a.fillRect(0, 0, gw, gh);
+  a.strokeStyle = "#4fb3ff"; a.lineWidth = 2; a.beginPath();
+  all.forEach((v, i) => { const x = i / Math.max(1, all.length - 1) * gw, y = gh - v / mx * (gh - 18) - 2; i ? a.lineTo(x, y) : a.moveTo(x, y); });
+  a.stroke();
+  const cx = pK / Math.max(1, all.length - 1) * gw;
+  a.strokeStyle = "#ffd54f"; a.beginPath(); a.moveTo(cx, 0); a.lineTo(cx, gh); a.stroke();
+  a.font = "12px system-ui"; a.fillStyle = "#9aa4ae"; a.fillText(`amps over the run (top ${mx.toFixed(1)} A)`, 4, 12);
+}
+function pStop() { pPlaying = 0; $("pPlay").disabled = false; $("pStop").disabled = true; buildJointTable(); }
+function pLoop(now) {
+  if (!pPlaying) return;
+  const R = phys.recording;
+  pT += (now - pLast) / 1000 * +$("pSpeed").value; pLast = now;
+  const k = Math.floor(pT * R.fps);
+  physFrame(k);
+  if (k >= R.samples.length - 1) {
+    if (!$("pLoopBox").checked) { pStop(); return; }
+    if (pT * R.fps >= R.samples.length - 1 + R.fps) pT = 0;   // a second on how it ended, then again
+  }
+  requestAnimationFrame(pLoop);
+}
+// The variants to pick from (the robot's variants.json); one a move can't be done on is shown but not offered
+let VARIANTS = null, physReq = 0;
+async function fillBuilds(move, build) {
+  if (!VARIANTS) try { VARIANTS = (await (await import("../../Control-Room/js/jsonc.js")).fetchJsonc(String(new URL(RB.paths.variants, ROBOT)))).variants; } catch (e) { VARIANTS = {}; }
+  const m = lib && lib.moves.find(x => x.name === move);
+  $("pBuild").innerHTML = Object.entries(VARIANTS).map(([k, b]) => {
+    const ok = !(m && m.variants && m.variants[k]) || m.variants[k].valid;
+    return `<option value="${esc(k)}"${ok ? "" : " disabled"}>${esc(b.name)}${ok ? "" : " (not for this move)"}</option>`;
+  }).join("");
+  $("pBuild").value = build;
+  $("pBuild").onchange = () => {
+    params.set("variant", $("pBuild").value); history.replaceState(null, "", "?" + params);
+    loadPhysics(move, $("pBuild").value);
+  };
+}
+// What the move library's balance check says about this move on this variant
+function balanceText(move, build) {
+  const m = lib && lib.moves.find(x => x.name === move);
+  if (!m) { $("balText").innerHTML = ""; return; }
+  const b = m.variants && m.variants[build], res = b ? b.check : m.check.result, worst = b ? b.worst_margin_mm : m.check.worst_margin_mm;
+  const col = { OK: "var(--ok)", marginal: "var(--warn)", check: "var(--bad)", TIPS: "var(--bad)" }[res] || "var(--muted)";
+  const what = { OK: "passes", marginal: "passes, only just", check: "dips outside the feet between poses", TIPS: "tips over",
+                 floor: "a floor move, so it doesn't apply" }[res] || res;
+  $("balText").innerHTML = `Balance check <span class="muted">(static)</span>: <span style="color:${col};font-weight:700">${esc(res)}</span>, ${what}` +
+    (res === "floor" ? "" : `, worst ${worst >= 0 ? "+" : ""}${worst.toFixed(0)} mm`) +
+    (b && !b.valid ? `. <span style="color:var(--bad)">Not for this variant: ${esc(b.why.join("; "))}</span>` : "") +
+    (b && b.warn.length ? `. <span class="muted">${esc(b.warn.join("; "))}</span>` : "");
+}
+// No physics run (no MuJoCo, not from serve.py, not valid for the variant): the move's poses, frame by frame
+function physicsFailed(move, build, why) {
+  $("physTitle").innerHTML = `<b>${esc(move)}</b> on <b>${esc(build)}</b>: no physics run (${esc(why)}). Its poses instead:`;
+  $("pCtrls").style.display = "none"; $("physEnd").textContent = "";
+  $("poseHead").style.display = ""; $("poseRow").style.display = ""; $("frame").parentElement.style.display = "";
+  rootM = null; draw();
+  if (lib) { $("poseSel").value = move; choosePose(); }
+}
+async function loadPhysics(move = params.get("physics"), build = params.get("variant") || "") {
+  const req = ++physReq;
+  pStop(); phys = null; setHud();
+  $("physBox").style.display = ""; $("poseHead").style.display = "none"; $("poseRow").style.display = "none";
+  $("frame").parentElement.style.display = "none"; $("pCtrls").style.display = ""; $("physEnd").textContent = "";
+  $("physTitle").innerHTML = `<b>${esc(move)}</b> on <b>${esc(build || "the model as built")}</b>: simulating…`;
+  await fillBuilds(move, build);
+  balanceText(move, build);
+  const q = new URLSearchParams({ robot: ROBOT_NAME, move, variant: build });
+  let r = null, d = null;
+  try { r = await fetch("/api/physics/run?" + q); d = await r.json().catch(() => ({ error: "no reply" })); }
+  catch (e) { d = { error: "no server" }; }
+  if (req !== physReq) return;                           // another variant was picked meanwhile
+  if (!r || !r.ok) { physicsFailed(move, build, d.error || (r && r.statusText) || "no reply"); return; }
+  phys = d;
+  const lm = lib && lib.moves.find(x => x.name === move);
+  phys.floor = !!(lm && (lm.floor || lm.check.result === "floor"));
+  if (d.recording.hud) d.recording.dyn = d.recording.hud.map(h => {   // the physics' margin over the run (mm)
+    if (!Object.keys(h.touch).length || !Object.keys(h.touch).every(b => /foot/.test(b))) return null;
+    const m = margin(hull(h.pts), h.com[0], h.com[1]);
+    return m === null ? null : m * 1000;
+  });
+  if (d.recording.hud && d.recording.hud[0] && d.recording.hud[0].power) {   // running totals for the power panel
+    const R0 = d.recording, dt = 1 / R0.fps;
+    let mah = 0, pa = 0, mv = Infinity;
+    R0.mah = []; R0.peakA = []; R0.minV = [];
+    R0.hud.forEach(h => { mah += h.power.A * dt / 3.6; pa = Math.max(pa, h.power.A); mv = Math.min(mv, h.power.V);
+      R0.mah.push(mah); R0.peakA.push(pa); R0.minV.push(mv); });
+  }
+  const R = d.recording, e = d.end, bad = /^(FALLS|fails)/.test(d.verdict), good = /^(up|stands)/.test(d.verdict);
+  $("physTitle").innerHTML = `Physics: <b>${esc(move)}</b> on <b>${esc(build)}</b>: <span style="color:${bad ? "var(--bad)" : good ? "var(--ok)" : "var(--text)"};font-weight:700">${d.verdict}</span>`;
+  $("physEnd").textContent = `At the end: ${e.standing ? "standing" : "not standing"}, body ${Math.round(e.upright * 100)} % upright, hips ` +
+    `${e.height_mm} mm up, moved ${e.dx_mm} mm forward` + (e.rolled_over ? ", rolled over on the way" : "") +
+    (e.backpack_max_N ? `, ${e.backpack_max_N} N on the backpack at most` : "") + `. Starts ${d.start === "stand" ? "standing" : "lying on its " + d.start}.`;
+  $("pTime").max = R.samples.length - 1;
+  $("pTime").oninput = () => { pStop(); pT = +$("pTime").value / R.fps; physFrame(+$("pTime").value); };
+  $("pPlay").onclick = () => { if (pT >= (R.samples.length - 1) / R.fps) pT = 0; pPlaying = 1; pLast = performance.now();
+    $("pPlay").disabled = true; $("pStop").disabled = false; requestAnimationFrame(pLoop); };
+  $("pStop").onclick = pStop;
+  $("pFollow").onchange = () => physFrame(+$("pTime").value);
+  $("pHud").onchange = () => { setHud(); physFrame(pK); };
+  $("pLoad").onchange = () => physFrame(pK);
+  setHud();
+  [cam.yaw, cam.pitch] = [0.6, 0.25];
+  physFrame(0); buildJointTable();
+  if (params.get("autoplay")) $("pPlay").onclick();
+}
+
+// ---------------------------------------------------------------- turning and zooming
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY, cam.yaw, cam.pitch]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (!drag) return;
+  cam.yaw = drag[2] - (e.clientX - drag[0]) * 0.01;
+  cam.pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.01));
+  draw();
+});
+cv.addEventListener("pointerup", () => { drag = null; });
+cv.addEventListener("wheel", e => { e.preventDefault(); cam.dist = Math.max(0.3, Math.min(2.5, cam.dist * (e.deltaY > 0 ? 1.1 : 0.9))); draw(); }, { passive: false });
+setInterval(() => { if ($("spin").checked && !drag) { cam.yaw += 0.02; draw(); } }, 60);
+load().catch(e => { $("info").textContent = "Couldn't load the model: " + e.message + " (open this page from serve.py)"; });
+</script>
+</body>
+</html>

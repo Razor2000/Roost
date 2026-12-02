@@ -1,0 +1,26 @@
+// A generic add-on (Software/addons.py says the format): for the demo robots, and for planning a
+// real robot's variant before its part is chosen (marked "part not chosen", Sim only). Masses are typical.
+{
+  "id": "battery",
+  "name": "A better battery pack",
+  "type": "power",
+  "part": "generic",
+  "settings": {
+    "chemistry": {
+      "default": "lifepo4",
+      "choices": [
+        "lifepo4",
+        "lipo",
+        "nimh",
+        "liion"
+      ]
+    }
+  },
+  "impact": {
+    "mounts": {"humanoid": {"battery": 1}, "car": {"battery": 1}, "hexapod": {"battery": 1}, "quadcopter": {"battery": 1}},
+    "mass_g": 0,
+    "gives": [
+      "power"
+    ]
+  }
+}

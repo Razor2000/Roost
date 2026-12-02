@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="860" viewBox="0 0 760 860" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>A CMPS14 compass on the RoboNova's top-left header</title>
+<desc>Four jumper wires from the CMPS14 to the MR-C3024's top-left header: 5 V from PWM0's middle pin, ground from PWM1's edge pin, SDA to PWM0's signal pin (port 46) and SCL to PWM1's signal pin (port 47). Two 4.7 kilohm pull-ups join SDA and SCL to 5 V, spliced into the lead under heat-shrink. Mode and Factory stay empty for I2C. A drawing, not to scale, not yet built.</desc>
+<rect width="760" height="860" fill="#FFFFFF"/>
+
+<text x="30" y="34" font-size="16" font-weight="600" fill="#2C2C2A">Compass: a CMPS14 on the controller's top-left header (I2C)</text>
+<text x="30" y="54" font-size="12" fill="#5F5E5A">A drawing, not to scale, not yet built. Pins and rows from the 2007 I2C drawing that came with compass.bas.</text>
+
+<!-- the CMPS14 -->
+<text x="635" y="82" text-anchor="middle" font-size="14" font-weight="600" fill="#2C2C2A">CMPS14 (Devantech)</text>
+<text x="635" y="98" text-anchor="middle" font-size="11" fill="#5F5E5A">from above, flat and level</text>
+<rect x="560" y="108" width="150" height="214" rx="6" fill="#1F4E8C" stroke="#163A69" stroke-width="1"/>
+<circle cx="695" cy="124" r="6" fill="#FFFFFF" stroke="#163A69"/>
+<circle cx="695" cy="306" r="6" fill="#FFFFFF" stroke="#163A69"/>
+<rect x="648" y="170" width="34" height="34" rx="2" fill="#2C2C2A"/>
+<text x="665" y="222" text-anchor="middle" font-size="9" fill="#D3D1C7">BNO080</text>
+<g font-size="11" fill="#FFFFFF">
+<text x="572" y="134">3.3-5V</text>
+<text x="572" y="160">SDA/TX</text>
+<text x="572" y="186">SCL/RX</text>
+<text x="572" y="212">Mode</text>
+<text x="572" y="238">Factory</text>
+<text x="572" y="264">0V</text>
+</g>
+<g fill="#E8C547" stroke="#8A7420" stroke-width="0.5">
+<rect x="548" y="126" width="12" height="8"/><rect x="548" y="152" width="12" height="8"/><rect x="548" y="178" width="12" height="8"/>
+<rect x="548" y="204" width="12" height="8"/><rect x="548" y="230" width="12" height="8"/><rect x="548" y="256" width="12" height="8"/>
+</g>
+<path d="M690 292 L612 292" stroke="#FFFFFF" stroke-width="5" fill="none"/>
+<path d="M598 292 L616 282 L616 302 Z" fill="#FFFFFF"/>
+<text x="645" y="315" text-anchor="middle" font-size="10" fill="#FFFFFF">forward</text>
+<text x="545" y="216" text-anchor="end" font-size="11" fill="#5F5E5A">empty</text>
+<text x="545" y="230" text-anchor="end" font-size="11" fill="#5F5E5A">(I2C)</text>
+
+<!-- the controller -->
+<rect x="30" y="440" width="700" height="210" rx="8" fill="#DCE8D2" stroke="#7A9A6A" stroke-width="1"/>
+<rect x="56" y="456" width="448" height="76" rx="3" fill="#2C2C2A"/>
+<g font-size="11" text-anchor="middle" font-weight="600" fill="#2C2C2A">
+<text x="80" y="550">SCL</text><text x="136" y="550">SDA</text><text x="192" y="550">PWM2</text><text x="248" y="550">PWM1</text>
+<text x="304" y="550">PWM0</text><text x="360" y="550">LCD</text><text x="416" y="550">ERX</text><text x="472" y="550">ETX</text>
+</g>
+<g font-size="10" text-anchor="middle" fill="#5F5E5A">
+<text x="108" y="566">not used (crossed out)</text>
+<text x="248" y="566" fill="#2C2C2A">port 47</text><text x="304" y="566" fill="#2C2C2A">port 46</text>
+<text x="444" y="566">Bluetooth lead</text>
+</g>
+<g font-size="11" fill="#2C2C2A">
+<text x="514" y="474">edge row: 0 V (ground)</text>
+<text x="514" y="498">middle row: 5 V</text>
+<text x="514" y="522">inner row: signal</text>
+</g>
+<g fill="#5F5E5A" stroke="#2C2C2A" stroke-width="0.5">
+<rect x="75" y="465" width="10" height="10"/><rect x="75" y="489" width="10" height="10"/><rect x="75" y="513" width="10" height="10"/>
+<rect x="131" y="465" width="10" height="10"/><rect x="131" y="489" width="10" height="10"/><rect x="131" y="513" width="10" height="10"/>
+<rect x="187" y="465" width="10" height="10"/><rect x="187" y="489" width="10" height="10"/><rect x="187" y="513" width="10" height="10"/>
+<rect x="243" y="489" width="10" height="10"/>
+<rect x="299" y="465" width="10" height="10"/>
+<rect x="355" y="465" width="10" height="10"/><rect x="355" y="489" width="10" height="10"/><rect x="355" y="513" width="10" height="10"/>
+<rect x="411" y="465" width="10" height="10"/><rect x="411" y="489" width="10" height="10"/>
+<rect x="467" y="465" width="10" height="10"/><rect x="467" y="489" width="10" height="10"/>
+</g>
+<rect x="409" y="511" width="14" height="14" fill="none" stroke="#B4B2A9" stroke-width="2"/>
+<rect x="465" y="511" width="14" height="14" fill="none" stroke="#B4B2A9" stroke-width="2"/>
+<text x="46" y="596" font-size="12" fill="#3B5A2E">MR-C3024 on the robot's back, seen from behind: the header at its top left (manual p.42).</text>
+<text x="46" y="614" font-size="12" fill="#3B5A2E">Measure first, robot on: PWM0's middle pin to PWM1's edge pin should read about 5 V.</text>
+<text x="46" y="632" font-size="12" fill="#3B5A2E">If it doesn't, stop: the rows aren't as drawn here. Go by the meter, then the labels on the board.</text>
+
+<!-- wires: red, then the others over it with white halos -->
+<path d="M532 130 L332 130 L332 494 L311 494" fill="none" stroke="#E24B4A" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M532 156 L276 156 L276 518 L297 518" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round"/>
+<path d="M532 156 L276 156 L276 518 L297 518" fill="none" stroke="#2F6FD6" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M532 182 L220 182 L220 518 L241 518" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round"/>
+<path d="M532 182 L220 182 L220 518 L241 518" fill="none" stroke="#EFC62F" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M532 260 L248 260 L248 463" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linejoin="round"/>
+<path d="M532 260 L248 260 L248 463" fill="none" stroke="#2C2C2A" stroke-width="4.5" stroke-linejoin="round"/>
+
+<!-- plugs: at the compass and on the header -->
+<g fill="#2C2C2A">
+<rect x="532" y="123" width="16" height="14" rx="1"/><rect x="532" y="149" width="16" height="14" rx="1"/>
+<rect x="532" y="175" width="16" height="14" rx="1"/><rect x="532" y="253" width="16" height="14" rx="1"/>
+</g>
+<g fill="#D3D1C7" stroke="#2C2C2A" stroke-width="1.5">
+<rect x="241" y="463" width="14" height="14"/>
+<rect x="241" y="511" width="14" height="14"/>
+<rect x="297" y="487" width="14" height="14"/>
+<rect x="297" y="511" width="14" height="14"/>
+</g>
+
+<!-- pull-ups: SDA at y 350, SCL at y 395 -->
+<rect x="204" y="330" width="146" height="88" rx="6" fill="#9FC7E8" fill-opacity="0.35" stroke="#6E9CC4" stroke-width="1"/>
+<path d="M276 350 L290 350 M318 350 L332 350" stroke="#8C8A82" stroke-width="2" fill="none"/>
+<rect x="290" y="344" width="28" height="12" rx="5" fill="#E9D7B0" stroke="#8C8A82"/>
+<rect x="295" y="344" width="3" height="12" fill="#EFC62F"/><rect x="301" y="344" width="3" height="12" fill="#8A4FC2"/><rect x="307" y="344" width="3" height="12" fill="#E24B4A"/><rect x="313" y="344" width="2" height="12" fill="#C9A43A"/>
+<path d="M220 395 L290 395" stroke="#FFFFFF" stroke-width="6" fill="none"/>
+<path d="M220 395 L290 395 M318 395 L332 395" stroke="#8C8A82" stroke-width="2" fill="none"/>
+<rect x="290" y="389" width="28" height="12" rx="5" fill="#E9D7B0" stroke="#8C8A82"/>
+<rect x="295" y="389" width="3" height="12" fill="#EFC62F"/><rect x="301" y="389" width="3" height="12" fill="#8A4FC2"/><rect x="307" y="389" width="3" height="12" fill="#E24B4A"/><rect x="313" y="389" width="2" height="12" fill="#C9A43A"/>
+<g fill="#2C2C2A"><circle cx="276" cy="350" r="4"/><circle cx="332" cy="350" r="4"/><circle cx="220" cy="395" r="4"/><circle cx="332" cy="395" r="4"/></g>
+<text x="360" y="352" font-size="11" fill="#2C2C2A">4.7 kΩ: SDA to 5 V</text>
+<text x="360" y="397" font-size="11" fill="#2C2C2A">4.7 kΩ: SCL to 5 V</text>
+<text x="360" y="414" font-size="10" fill="#5F5E5A">spliced into the lead, heat-shrink over</text>
+
+<!-- key -->
+<g class="diagram-key">
+<text x="30" y="690" font-size="13" font-weight="600" fill="#2C2C2A">Key</text>
+<g font-size="11" fill="#2C2C2A">
+<path d="M30 708 L60 708" stroke="#E24B4A" stroke-width="4.5"/><text x="70" y="712">red wire: 5 V, PWM0's middle pin to 3.3-5V</text>
+<path d="M30 728 L60 728" stroke="#2C2C2A" stroke-width="4.5"/><text x="70" y="732">black wire: ground, PWM1's edge pin to 0V</text>
+<path d="M30 748 L60 748" stroke="#2F6FD6" stroke-width="4.5"/><text x="70" y="752">blue wire: SDA (data), PWM0's signal pin (port 46)</text>
+<path d="M30 768 L60 768" stroke="#EFC62F" stroke-width="4.5"/><text x="70" y="772">yellow wire: SCL (clock), PWM1's signal pin (port 47)</text>
+<rect x="31" y="783" width="28" height="12" rx="5" fill="#E9D7B0" stroke="#8C8A82"/><rect x="36" y="783" width="3" height="12" fill="#EFC62F"/><rect x="42" y="783" width="3" height="12" fill="#8A4FC2"/><rect x="48" y="783" width="3" height="12" fill="#E24B4A"/><rect x="54" y="783" width="2" height="12" fill="#C9A43A"/>
+<text x="70" y="793">4.7 kΩ resistor (yellow, violet, red, gold)*</text>
+<path d="M30 810 L60 810" stroke="#8C8A82" stroke-width="2"/><text x="70" y="814">thin grey: a resistor's leg</text>
+<circle cx="45" cy="830" r="4" fill="#2C2C2A"/><text x="70" y="834">a soldered joint</text>
+<rect x="30" y="844" width="30" height="12" rx="3" fill="#9FC7E8" fill-opacity="0.35" stroke="#6E9CC4"/><text x="70" y="854">clear heat-shrink over the joints</text>
+
+<rect x="400" y="701" width="14" height="14" fill="#D3D1C7" stroke="#2C2C2A" stroke-width="1.5"/><text x="424" y="712">a jumper wire's plug on a header pin</text>
+<rect x="398" y="722" width="18" height="12" rx="1" fill="#2C2C2A"/><text x="424" y="732">a jumper wire's plug on the compass</text>
+<rect x="402" y="743" width="10" height="10" fill="#5F5E5A" stroke="#2C2C2A" stroke-width="0.5"/><text x="424" y="752">an empty header pin</text>
+<rect x="400" y="761" width="14" height="14" fill="none" stroke="#B4B2A9" stroke-width="2"/><text x="424" y="772">another lead's plug, left as it is</text>
+<rect x="401" y="784" width="12" height="8" fill="#E8C547" stroke="#8A7420" stroke-width="0.5"/><text x="424" y="793">a pin on the compass</text>
+<path d="M398 810 L416 810" stroke="#2F6FD6" stroke-width="4.5"/><path d="M407 801 L407 819" stroke="#FFFFFF" stroke-width="9"/><path d="M407 801 L407 819" stroke="#EFC62F" stroke-width="4.5"/><text x="424" y="814">one wire passing over another: not joined</text>
+<path d="M416 830 L404 830" stroke="#1F4E8C" stroke-width="3"/><path d="M398 830 L406 825 L406 835 Z" fill="#1F4E8C"/><text x="424" y="834">the arrow printed on the board: the robot's front</text>
+<text x="400" y="854" font-size="10" fill="#5F5E5A">* 5-band (1%) resistors: yellow, violet, black, brown, brown.</text>
+</g>
+</g>
+</svg>
