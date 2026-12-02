@@ -1,0 +1,3 @@
+# Who reviews what (GitHub asks them on every pull request that touches it). The only maintainer
+# reviews everything; `main` takes changes only by a pull request (the ruleset "main locked down").
+* @Razor2000

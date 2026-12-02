@@ -2,5 +2,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: A feature or a big change
-    url: https://github.com/OWNER/REPO/blob/main/Development/Proposals/README.md
+    url: https://github.com/Razor2000/Roost/blob/main/Development/Proposals/README.md
     about: Bigger than an afternoon? Write a proposal in Development/Proposals/ before the work starts.
