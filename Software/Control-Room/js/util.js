@@ -48,9 +48,9 @@ export function mapsRobot(text) {
 export const noMapping = name => `${name} doesn't map (its profile says "maps": false): it has no moves for Drive (Control) `
   + "or the explorer yet, and it can't be connected here until its driver exists. Its folder's pages (Control's Probe part, Program's firmware record) work.";
 export const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
-/** The project on GitHub, for the header logo's link: "" until the repository is published
- * (the logo then shows without a link). */
-export const REPO_URL = "";
+/** The project on GitHub, for the header logo's link (published 2026-12-02; "" would show the logo
+ * without a link). */
+export const REPO_URL = "https://github.com/Razor2000/Roost";
 
 // ---------------------------------------------------------------- the keyboard
 /** Clickable rows or headers (not buttons) work from the keyboard too: Tab reaches each, Enter or
