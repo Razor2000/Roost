@@ -28,6 +28,7 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 - **The Hazard Log for the new stages** (proposals 0093 and 0095, the maintainer's OK): G1 names Launches things, M5 stage 8's first moves from the Control Room, M6 the link's dropouts recorded there. 0093 and 0095 Done.
 
 **Fixed**
+- **The RoboNova's `test_robot_program.py`** read its move library and profile from where they were before the folder move; it now takes both from `robot.json`. A scan of every path the code builds found no other wrong ones.
 - **The probe inside the Control Room follows the link** (proposal 0055): its own Connect and Disconnect worked apart from the side column's; now they're hidden there and the probe connects and disconnects with the app's link (Sim: its demo robot; Real: through the link), ALL OFF kept. Opened on its own, it keeps its own Connect. PC-tested on Sim.
 - **The simulation player's balance view** stopped with "D is not defined" (`sim-player.html`): its title read a name only the course views have.
 - **The RoboNova's simulation player data** failed on Start: its export script still read the profile from `Software/Mapping/` in the robot's folder; it now takes it from `robot.json` (`paths.profile`). Queued again for Start.

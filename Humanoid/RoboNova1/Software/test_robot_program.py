@@ -26,14 +26,16 @@ from rnmap.mapper import Mapper       # noqa: E402
 from rnmap.profile import Profile     # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "Software"))   # Software/: jsonc.py
 import jsonc   # noqa: E402  (JSON files with // comments, Decision 0029)
+import robots  # noqa: E402  (where robot.json says its files are: Software/robots.py)
+
+RB = robots.robot(os.path.relpath(REPO, robots.ROOT).replace(os.sep, "/"))
 
 BAS = os.path.join(PROGRAMS, "Mapping-Robot.bas")
 CAL = os.path.join(PROGRAMS, "Calibration.bas")
 PWR = os.path.join(PROGRAMS, "Power-Test.bas")
-ODO = Profile(jsonc.load(os.path.join(REPO, "robonova1.json")))
+ODO = Profile(jsonc.load(RB.path("profile")))
 # the moves as the library has them, so these tests follow the library (design_moves.py)
-LIB = {m["name"]: m for m in json.load(open(os.path.join(REPO, "Software", "Simulation", "moves", "library",
-                                                         "moves.json"), encoding="utf-8"))["moves"]}
+LIB = {m["name"]: m for m in json.load(open(RB.path("library"), encoding="utf-8"))["moves"]}
 
 
 def run(keys, ad, start="power_on", settings=None):
