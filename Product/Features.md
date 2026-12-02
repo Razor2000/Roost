@@ -113,6 +113,7 @@ with the same software for every robot ([`../Mission/`](../Mission/README.md)).
 | **Proposals** | All planned work, from features still being discussed to agreed tasks, one file each with its checklist and status: the software's in [Proposals](../Development/Proposals/README.md), put in order by [`NEXT-STEPS.md`](../NEXT-STEPS.md); each robot's in its folder's `Proposals/` | |
 | **The API** | Every route `serve.py` answers, described in OpenAPI 3.1 and drawn in the API tab with *Try it* ([`openapi.json`](../Software/Control-Room/openapi.json)) | PC-tested |
 | **One check script** | `check_all.py` runs every automatic check; CI runs it on GitHub ([Development](../Development/README.md)); its tests run on frozen test robots only ([`Software/Testbots/`](../Software/Testbots/README.md)), so a change made in the app never makes it fail (proposal 0099) | PC-tested |
+| **The hosted copy** | The Control Room as a static site on GitHub Pages (https://razor2000.github.io/Roost/), published from `main` with the simulation player's data made by the workflow; everything but saving to the project, running experiments and the robot links (proposal 0030) | PC-tested (under the site's `/Roost/` prefix) |
 | **Three systems** | Windows, macOS and Linux from one set of files ([Platforms](../Development/Platforms.md)) | PC-tested on Windows |
 | **Code that teaches** | Every file explained; *? How does this work* on every page (Decision 0029) | Under way |
 

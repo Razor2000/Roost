@@ -83,7 +83,8 @@ so a long session can be wrapped up and a new one started. `check_all.py` stays 
   `pyproject.toml` holds the dependencies and the ruff and mypy settings (Decision 0016).
 - **The pre-commit hook** (quick checks before each commit), once per clone:
   `git config core.hooksPath Development/hooks`. CI runs the full checks on GitHub
-  (`.github/workflows/checks.yml`).
+  (`.github/workflows/checks.yml`); each push to `main` also publishes the hosted copy on GitHub Pages
+  (`.github/workflows/pages.yml`, proposal 0030).
 - **roboBASIC v2.72** (`Humanoid/RoboNova1/Third-Party/Install/Software/`) to compile and upload programs
   (Windows only: `Platforms.md`).
 - **OpenSCAD 2021.01** for the 3D model and renders.
