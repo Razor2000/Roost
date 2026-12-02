@@ -50,9 +50,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 
 ## Waiting on the maintainer's word
 
-- **Press Start** whenever the Experiments tab's queue holds out-of-date results
-  ([0048](Development/Proposals/0048-variants-from-add-ons.md)'s last step, and
-  [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s)
+- **Press Start** whenever the Experiments tab's queue holds out-of-date results (none on 2026-12-02)
 - Discussing: [0101](Development/Proposals/0101-exploring-past-safety-zones-and-a-heading-to-map.md) exploring past safety zones,
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves

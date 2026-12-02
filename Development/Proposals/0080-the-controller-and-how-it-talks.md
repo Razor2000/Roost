@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (by the maintainer 2026-11-28; built with 0041 and 0087 as one piece of work: **The work** below) |
+| **Status** | In progress (accepted by the maintainer 2026-11-28; built with 0041 and 0087 as one piece of work: **The work** below; left: D6, E3, group F and G1) |
 | **Opened** | 2026-11-27 |
 | **Robots** | Any (the RoboNova first: [0081](../../Humanoid/RoboNova1/Proposals/0081-the-robonovas-ports.md) is its part) |
 | **Where** | On the PC |
@@ -831,20 +831,20 @@ settled-step agent one at a time once the steps before them are done.
   robot's checks check it (*Its commands list sound*).
 - [ ] **E3. The RoboNova's templates rewritten** to say what they mean (0081): live, beeps and LCD builds.
 
-- [ ] **E4. How a program reads each sensing add-on** (0080 3b): the add-on format's `"program"`
+- [x] **E4. How a program reads each sensing add-on** (0080 3b): the add-on format's `"program"`
   section (per language: the read routine, the conversion, the thresholds) and the RoboNova's sensing
   add-ons filled in from today's templates' settings. *Needs judgement* (the format's first draft).
   Done 2026-12-02: `Software/sensors.json`'s `"robobasic"` (read, samples, blocked) on the distance parts, an
   add-on's `"program"` for the rest (the tilt and light sensors, the IR receiver's `"hears"`); a measured
   threshold kept with the part in the variant's body drawing (the maintainer); kept out of the simulator's fits.
-- [ ] **E5. The `read_` routines made from the add-ons,** and the templates asking for readings by what
+- [x] **E5. The `read_` routines made from the add-ons,** and the templates asking for readings by what
   they give, never a port; the Program tab showing the worked-out settings read-only, and offering a
   program only for a variant that has what it needs. *Needs judgement.*
   Done 2026-12-02: `read_distance`, `read_tilt`, `read_light` made from the add-ons (the compass and the scan left
   out, said in the header: no way to read them written yet); a template's `' Needs:` line (Mapping-Robot's: live,
   distance); the Program tab shows what the variant's programs answer by, hear and read (read-only) and marks a
   program not for this variant. The RoboNova's templates aren't rewritten to use it yet (E3, its 0081).
-- [ ] **E6. Builds by variant,** shared where two variants' sensors and answers match; `compiled.json`
+- [x] **E6. Builds by variant,** shared where two variants' sensors and answers match; `compiled.json`
   records the variant. *Settled once E5 is done* (its files and test written then).
   Done 2026-12-02 with 0060 and E5: each variant's own folder (`Programs/<variant>/`, the same text where they
   match), a template using the maker made once per variant by `regenerate_all.py`, `compiled.json` by variant.
