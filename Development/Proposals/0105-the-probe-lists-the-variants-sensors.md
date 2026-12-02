@@ -69,6 +69,11 @@ app sends them with the robot's wiring (`js/bridge.js`, as the probe already get
 
 Opened on its own (no robot chosen), the probe keeps the outline's sensors as now.
 
+**The side column's Readings too.** Control's side column shows the mapping program's readings (raw
+distance, battery, tilt), and nothing while the probe program runs. It shows the variant's sensors
+by name instead, each with its last reading and what it means, from whichever program reports it
+(added from proposal [0106](0106-the-stage-in-control-the-stop-and-the-link-tested.md)'s discussion).
+
 ## Why it's worth it
 
 - Stage 8, *Talks to the Control Room* (`Software/stages.json`), asks on the probe that "every
@@ -89,6 +94,7 @@ Opened on its own (no robot chosen), the probe keeps the outline's sensors as no
   the same from Python in the page (as the maker's files are).
 - `js/wiring.js` and `js/bridge.js`: the sensors sent with the wiring; `js/tabs.js` stops sending
   `kit=`, `heading=` for the sensors (the demo still needs its stage for the servos it adds).
+- `index.html` and `js/remote.js` (or `js/control.js`): the side column's Readings by sensor name.
 - `Robot-Probe/probe.html`: the sensor rows, the readings by name and meaning, *not simulated* on
   the demo; `outlines.js`: a sensor placed by its add-on's mount.
 - `Software/body.py` and `check_all.py`: a sensor part's port taken from (or checked against) its
@@ -145,3 +151,5 @@ Added when it's Accepted.
   one sensor (the front sonar), where its add-ons have five.
 - 2026-12-02: the maintainer answered open questions 1 to 3 (above); 4 answered from the robots'
   drawings and wiring files.
+- 2026-12-02: the side column's Readings by name added (the maintainer, from the suggestions for
+  Control that became 0106).

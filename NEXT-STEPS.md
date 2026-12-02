@@ -69,6 +69,7 @@ until then: back up the folder before each piece.
 4. [0059](Development/Proposals/0059-measure-what-is-guessed.md) Measure what's guessed (built 2026-11-26; to try on the RoboNova)
 5. [0100](Development/Proposals/0100-a-gamepad-on-direct-control.md) A gamepad on Direct control (the Picade Player X first), after 0055 so it goes into Control's work area (built 2026-12-01, PC-tested; the Picade's button names, the real pad and the robot are the maintainer's)
 6. [0105](Development/Proposals/0105-the-probe-lists-the-variants-sensors.md) The probe lists the variant's sensors from its add-ons, each on its pin, and a sensor's port kept in one place (Discussing)
+7. [0106](Development/Proposals/0106-the-stage-in-control-the-stop-and-the-link-tested.md) The stage in Control: its to-do where the work is, the stop and the link tested and recorded, before stage 8 on the real robot (Discussing)
 
 ### 6. Programs
 

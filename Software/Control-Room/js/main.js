@@ -18,6 +18,25 @@ import { watchChecks } from "./checks.js";
 
 watchChecks();   // the open robot's checks, run again when a file in its folder changes (proposal 0099)
 
+// The top bar stays in view (index.html), so ALL OFF is always one click away: its height is --hdr, for what sticks
+// below it. A frame marked fitframe (the probe) is as tall as its page, so the page has one scrollbar, not one inside
+// another; its own sticky header then scrolls with it, and the top bar's ALL OFF (and Esc) stays.
+const topBar = document.querySelector("header");
+if (topBar) new ResizeObserver(() => document.documentElement.style.setProperty("--hdr", topBar.offsetHeight + "px")).observe(topBar);
+for (const fr of /** @type {NodeListOf<HTMLIFrameElement>} */ (document.querySelectorAll("iframe.fitframe"))) {
+  /** @type {ResizeObserver | null} */
+  let watch = null;
+  fr.addEventListener("load", () => {
+    if (watch) watch.disconnect();
+    const body = fr.contentDocument && fr.contentDocument.body;
+    if (!body) return;
+    const fit = () => { fr.style.height = Math.max(520, Math.ceil(body.getBoundingClientRect().height) + 2) + "px"; };
+    watch = new ResizeObserver(fit);
+    watch.observe(body);
+    fit();
+  });
+}
+
 // The top bar's and the Map tab's choices come back as they were (the robot and arena in
 // loadIndexes, the stage once Python lists them). Nothing connects or moves by itself.
 const KEPT = ["maxMoves"];                         // the rest are js/state.js's choices, shown in their pickers
