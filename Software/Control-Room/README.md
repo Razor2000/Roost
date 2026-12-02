@@ -278,7 +278,9 @@ the browser may store nothing: the dialog says so, and **Download** is the way t
 **Hosted (a static site, no `serve.py`):** everything works except saving to the project and
 running and watching experiments (the tables still show), and the simulation player's data
 for moves and the series videos (`player/data/` in the robot's folder, 21 MB, generated and kept
-out of git) isn't there unless it's published with the site; the player says which command makes it. To try it the hosted way:
+out of git) isn't there unless it's published with the site; the player says which command makes it. The project's
+hosted copy is https://razor2000.github.io/Roost/ (proposal 0030): `.github/workflows/pages.yml` publishes it on
+each push to `main`, with the player data made there. To try it the hosted way:
 `.venv/Scripts/python.exe -m http.server 8780 --bind 127.0.0.1` from the repository, then
 http://127.0.0.1:8780/Software/Control-Room/.
 

@@ -169,7 +169,7 @@ function drawBalance(t) {
   const floorAt = i => { const m = data.moves.find(m => i >= m.start && i < m.end); return m && m.floor; };
   S.forEach((q, i) => { if (q.margin < 0) { g.fillStyle = floorAt(i) ? COL.muted : COL.bad; g.fillRect(gx + i / S.length * gw - 1, Y(q.margin) - 1, 3, 3); } });
   const xc = gx + k / S.length * gw; g.strokeStyle = COL.warn; g.lineWidth = 2; g.beginPath(); g.moveTo(xc, gy - 4); g.lineTo(xc, gy + gh + 4); g.stroke();
-  text(`Simulation: model of ${D.robot || ROBOT_NAME.split("/").pop()} (URDF), static balance, momentum ignored`, W - 24, 40, 13, COL.muted, 400, "right");
+  text(`Simulation: model of ${data.robot || ROBOT_NAME.split("/").pop()} (URDF), static balance, momentum ignored`, W - 24, 40, 13, COL.muted, 400, "right");
   drawKey([{ line: COL.bone, says: "the body" }, { square: "#7fb2ff", says: "left foot" }, { square: "#ffb37f", says: "right foot" },
     { dot: COL.ok, says: "centre of mass, dashed to the floor (red: outside the feet)" }, { square: "rgba(95,211,141,0.45)", says: "the area it stands on" },
     { line: COL.ok, says: "the margin" }, { line: COL.warn, says: "now" }, { square: "rgba(79,179,255,0.25)", says: "one move" }], 24, 712);

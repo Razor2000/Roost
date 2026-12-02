@@ -38,6 +38,11 @@ step as it's done; when they all are, mark it **Done** (`README.md`, "How a prop
 - [ ] **A hosted copy** (GitHub Pages): the simulation player's data (`player/data/*.json`,
   21 MB, out of git) built when the site is published (a workflow running `export_sim.py`), or
   made in the browser. CI itself runs for the first time once the repository is on GitHub.
+  2026-12-02: built with the workflow: `.github/workflows/pages.yml` publishes the repository as it is in git, plus
+  each robot's player data made by its `player_export` script, on each push to `main` (and by hand); a page at the
+  top opens the Control Room. Pages switched on (published by Actions) at https://razor2000.github.io/Roost/.
+  PC-tested under a `/Roost/` prefix (the app, and all 11 of the player's sets; the player's balance view had an
+  undefined name, fixed). Left: the workflow's first run once it's merged to `main`, and a look at the live site.
 
 ## Discussion
 

@@ -51,6 +51,12 @@ def courses():
     return [(order[min(at + k, len(order) - 1)], seed) for k, seed in enumerate(SEEDS)]
 
 
+def profile_path():
+    """The robot's profile, where its robot.json says (paths.profile)."""
+    import robots
+    return robots.robot(os.path.relpath(REPO, ROOT).replace(os.sep, "/")).path("profile")
+
+
 def sample(robot, raw):
     return robot.figure(raw)                 # the balance check's pose, as the player draws it
 
@@ -126,7 +132,7 @@ def course(variant, seed, max_moves=400, arena_file="arena_e.json", mode=None):
     import simrun
     fit = simrun.fit_of({"robot": ROBOT, "variant": variant})
     arena_d = jsonc.load(os.path.join(ROOT, "Software", "Mapping", "arenas", arena_file))     # // comments allowed
-    prof = Profile(jsonc.load(os.path.join(REPO, "Software", "Mapping", "robonova1.json")))
+    prof = Profile(jsonc.load(profile_path()))
     arena = Arena(arena_d)
     robot = SimRobot(arena, prof, fit, seed, max_moves)
     m = Mapper(arena.map_bounds, arena.start, prof)
@@ -265,7 +271,7 @@ def write_sources():
     moves, urdf = os.path.join(SIM, "moves"), os.path.join(SIM, "urdf")
     files |= {os.path.join(moves, "library", "moves.json"), os.path.join(moves, "routines.json"),
               os.path.join(moves, "joint_map.csv"),
-              os.path.join(REPO, "Software", "Mapping", "robonova1.json"),
+              profile_path(),
               os.path.join(ROOT, "Software", "Mapping", "arenas", "arena_e.json"),
               os.path.join(ROOT, "Software", "Mapping", "arenas", "arena_a.json")}
     files |= set(glob.glob(os.path.join(urdf, "*.urdf"))) | set(glob.glob(os.path.join(urdf, "meshes", "*.stl")))
