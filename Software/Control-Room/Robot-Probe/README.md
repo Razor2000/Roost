@@ -25,7 +25,7 @@ snapshots. That's the raw material for its **robot profile**
      USB serial yet. Untested here: try it with a recent Chrome.
 2. **Try the demo first:** choose *Demo robot*, then *Connect*, *Find servos*, click a channel,
    *Hold here*, and use the arrow keys.
-3. **Camera:** pick a webcam and *Start camera*. Or use your phone as the camera:
+3. **Camera:** choose *Camera* above the live view, pick a webcam and *Start camera*. Or use your phone as the camera:
    - a webcam app on the phone shows up as a camera, or
    - an IP-camera app gives a stream URL to paste into the box.
 4. **Your robot:**
@@ -64,16 +64,20 @@ the robot's own, drawn in its ✎ dialog.
 channel 0 when there's none), and the live view draws it moving: the RoboNova (front view), a
 car (steering turns the front wheels, the drive motor rolls them), a spider (hips swing the
 legs, knees lift them), a quadcopter (each motor spins its propeller), an arm (side view), or a
-dial per channel with no kind. With a camera or a phone's stream, the live view shows that
-instead.
+dial per channel with no kind. **The live view shows Robot or Camera,** chosen above it and remembered in this
+browser: *Robot* draws the demo robot when it's connected, and otherwise (on a real robot, or before connecting) the
+robot as the probe last told it, each servo set, read or switched off moving the drawing, in the demo's units
+(no sensor beams: those would be made up); *Camera* shows a webcam or a phone's stream, and its controls only then.
 
 **From the Control Room:** Control's *Probe* part sets this page up from the robot and link
-chosen in its top bar: `probe.html?robot=<name>&outline=<kind>&driver=<driver>&connect=1&baud=4800`,
-then sends the robot's wiring (a message to the page). On Real it adds `link=app`: the page has no port of its own (its `AppSerial` driver) and sends and reads through the Control Room's one link, so there is nothing to disconnect first (proposal 0055); under Sim it connects to its own demo robot. Opened on its own, it keeps its own drivers and *Connect*. *See it in 3D ›* beside it opens the Model tab's Live view (the 3D model is no longer a second view here); putting a part on another channel here
+chosen in its top bar: `probe.html?robot=<name>&outline=<kind>&driver=<driver>&baud=4800`,
+then sends the robot's wiring and whether its link is open (a message to the page, `js/bridge.js`). Inside the
+app the page has no *Connect* or *Disconnect* of its own: it connects and disconnects with the link in Control's side
+column (its ALL OFF stays). On Real it adds `link=app`: the page has no port of its own (its `AppSerial` driver) and sends and reads through the Control Room's one link, so there is nothing to disconnect first (proposal 0055); under Sim it connects to its own demo robot. Opened on its own, it keeps its own drivers and *Connect*. *See it in 3D ›* beside it opens the Model tab's Live view (the 3D model is no longer a second view here); putting a part on another channel here
 sends it back. `outline` sets the kind and hides its menu; `robot` names the robot and keeps its
 findings apart from other robots'; `folder` and `variant` name the robot's folder and variant, for
 each command's bytes (below); `driver` (the demo, or the robot's own) is locked;
-`connect=1` connects the demo at once. With the demo robot it also sends the stage chosen
+`connect=1` connects the demo at once (opened on its own; inside the app it follows the link). With the demo robot it also sends the stage chosen
 there (`&stage=6&kit=pan_ir&heading=compass&body=power_yaw&stageLabel=…`, the simulator's
 stages in `../../Mapping/rnmap/sim.py`): the sensors listed are then that stage's (its sensor
 kits and heading sensor, in place of the outline's own), its servos gain the stage's (a pan

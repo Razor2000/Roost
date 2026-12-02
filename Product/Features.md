@@ -54,7 +54,7 @@ with the same software for every robot ([`../Mission/`](../Mission/README.md)).
 
 | Feature | What it does | Status |
 |---|---|---|
-| **The probe** | Connect to a controller (the RoboNova's `Probe.bas`, SSC-32, Maestro, a demo), find its servos and sensors, jog each joint beside live video, drag each onto a drawing of the robot ([Robot-Probe](../Software/Control-Room/Robot-Probe/README.md)) | PC-tested with the demo |
+| **The probe** | Connect to a controller (the RoboNova's `Probe.bas`, SSC-32, Maestro, a demo), find its servos and sensors, jog each joint beside a live view (the robot drawn moving, or a camera), drag each onto a drawing of the robot; inside the Control Room it connects with the link ([Robot-Probe](../Software/Control-Room/Robot-Probe/README.md)) | PC-tested with the demo |
 | **The 3D model** | The robot's URDF, a slider per joint, any library move as a pose ([Simulation](../Software/Simulation/README.md)) | RoboNova: simulated |
 | **Measure what's guessed** | From Sim readiness (the Model tab) or a stage's step, one page with every value the stages enter, in their order: the whole robot's overall size and weight, every joint's length, the power ramp's four figures and every joint's zero (proposal 0061), each row coloured by where its value came from (still a guess, measured, from a document) so all can be checked at once; a left and right pair is one row, taken as mirrors unless told the sides differ; the row picked says what to measure in words, from which shaft to which, ringed on the body drawing; a box for any new value and how it was got (a ruler, calipers, a scale, or a document); old and new side by side, written into the body drawings only on Accept (proposal 0059) | PC-tested |
 

@@ -68,6 +68,7 @@ until then: back up the folder before each piece.
 3. [0054](Development/Proposals/0054-a-model-page-for-every-robot.md) The Model tab under every robot and its Sim readiness (what isn't simulated listed since 0091, 2026-11-29; the PC side is done 2026-12-01, the check on the RoboNova on Real is the maintainer's)
 4. [0059](Development/Proposals/0059-measure-what-is-guessed.md) Measure what's guessed (built 2026-11-26; to try on the RoboNova)
 5. [0100](Development/Proposals/0100-a-gamepad-on-direct-control.md) A gamepad on Direct control (the Picade Player X first), after 0055 so it goes into Control's work area (built 2026-12-01, PC-tested; the Picade's button names, the real pad and the robot are the maintainer's)
+6. [0105](Development/Proposals/0105-the-probe-lists-the-variants-sensors.md) The probe lists the variant's sensors from its add-ons, each on its pin, and a sensor's port kept in one place (Discussing)
 
 ### 6. Programs
 

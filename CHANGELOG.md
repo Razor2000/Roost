@@ -9,6 +9,8 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 ## 2026-12-02
 
 **Added**
+- **The probe's live view: Robot or Camera,** chosen above it and remembered: Robot draws the demo robot, or on Real (and before connecting) the robot as the probe last told it; Camera shows a webcam or a phone's stream and its controls. PC-tested on Sim.
+- **Proposal 0105** (Discussing): the probe lists the variant's sensors from its add-ons (raised by the maintainer: the RoboNova's probe shows one sensor of its five).
 - **The hosted copy on GitHub Pages** (proposal 0030): `.github/workflows/pages.yml` publishes the repository from `main`, with the simulation player's data made there; Pages switched on at https://razor2000.github.io/Roost/. PC-tested under the site's prefix; the first publish is on the next merge to `main`.
 - **On GitHub, public** (proposal 0030): the repository made again and `main` pushed; CI passed on Windows, macOS and Linux the first time; `main` takes changes only by a pull request with the three checks passing (squash merges, no force-push or deletion); secret scanning, push protection, Dependabot alerts and private vulnerability reporting on; the logo's link (`REPO_URL`), the issue forms' link and their `idea` and `safety` labels; the social preview. The maintainer asked to review every pull request (`.github/CODEOWNERS`; `CONTRIBUTING.md` says how a change gets in).
 - **The first commit** (proposal 0003, Done): phase 0's structure in place, everything the allow-list keeps committed at once; then press Start once (the queue holds every out-of-date result).
@@ -23,6 +25,7 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 - **The Hazard Log for the new stages** (proposals 0093 and 0095, the maintainer's OK): G1 names Launches things, M5 stage 8's first moves from the Control Room, M6 the link's dropouts recorded there. 0093 and 0095 Done.
 
 **Fixed**
+- **The probe inside the Control Room follows the link** (proposal 0055): its own Connect and Disconnect worked apart from the side column's; now they're hidden there and the probe connects and disconnects with the app's link (Sim: its demo robot; Real: through the link), ALL OFF kept. Opened on its own, it keeps its own Connect. PC-tested on Sim.
 - **The simulation player's balance view** stopped with "D is not defined" (`sim-player.html`): its title read a name only the course views have.
 - **The RoboNova's simulation player data** failed on Start: its export script still read the profile from `Software/Mapping/` in the robot's folder; it now takes it from `robot.json` (`paths.profile`). Queued again for Start.
 

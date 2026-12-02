@@ -98,7 +98,6 @@ export function showProbe() {
   if (state.get().variant.id) q.set("variant", state.get().variant.id);
   const driver = demo ? "demo" : pr.driver || "";
   if (driver) q.set("driver", driver);
-  if (demo) q.set("connect", "1");
   // the demo robot's variant (its fit, from Python once it's loaded): the probe lists that variant's sensors
   const st = demo && variantCfg ? variantCfg.variants.find((/** @type {any} */ v) => v.id === state.get().stage) : null;
   if (st) for (const [k, v] of [["stage", st.id], ["stageLabel", st.name], ["kit", probeKits(st.sensors).join(",")], ["heading", st.heading || "none"]]) q.set(k, v);

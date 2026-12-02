@@ -34,8 +34,10 @@ export async function loadWiring(file, entry, kind) {
 
 /** The Probe tab's frame, to send it the wiring. */
 const probeWin = () => /** @type {HTMLIFrameElement} */ ($("probeFrame")).contentWindow;
-/** Tell the probe the chosen robot's wiring (js/bridge.js): when it opens, when the robot changes, and when asked. */
-bridge(probeWin, ["robot"], s => ({ robot: s.robot.name, wiring: s.robot.wiring }));
+/** Tell the probe the chosen robot's wiring and whether the link is open (js/bridge.js): when it opens, when either
+ *  changes, and when asked. Inside the app the probe has no Connect of its own: it connects and disconnects with the
+ *  link (Sim: its own demo robot; Real: through the link, js/probelink.js). */
+bridge(probeWin, ["robot", "connected"], s => ({ robot: s.robot.name, wiring: s.robot.wiring, connected: s.connected }));
 
 /** Change a robot's wiring: kept in this browser, and the probe told if it's the robot chosen above.
  * @param {string} file @param {any} wiring @param {boolean} [fromProbe] */
