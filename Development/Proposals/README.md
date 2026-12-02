@@ -150,19 +150,19 @@ The software's (each robot's are listed below):
 | [0059](0059-measure-what-is-guessed.md) | Measure what's guessed: a dialog from Sim readiness that shows what to measure (shaft to shaft, on the robot view) and takes the numbers, saved through an Accept | Any robot | 2026-11-26 | In progress |
 | [0060](0060-programs-one-folder-deep.md) | A robot's programs one folder deep (`Programs/` at the top of its folder: only what you download, what makes them stays under `Software/`), and its folder as simple as it can be | Any robot | 2026-11-26 | Accepted |
 | [0061](0061-get-it-working-step-by-step.md) | Get it working, step by step: each stage a to-do list and the Sim readiness it leaves (the RoboNova's show-me probe and power ramp handed to its 0076 and 0077) | Any robot | 2026-11-26 | Done 2026-12-01 |
-| [0062](0062-servo-load-and-heat.md) | Servo load and heat: how hard each servo works in a move, and whether a routine overheats it | Any robot | 2026-11-26 | Discussing |
-| [0063](0063-brown-out-and-run-time.md) | Brown-out and run time: the lowest voltage in a move against the controller's reset, and how long a charge lasts (on the physics' power estimate) | Any robot | 2026-11-26 | Discussing |
-| [0064](0064-sensor-noise-and-faults.md) | Sensor noise and faults: sonar slant misses, surfaces for IR and ToF, a compass thrown off by the motors, fault drills | Any robot | 2026-11-26 | Discussing |
-| [0065](0065-backlash-deadband-and-give.md) | Backlash, deadband and give: the slop of real joints in the physics, measured at Calibrate | Any robot | 2026-11-26 | Discussing |
-| [0066](0066-arm-reach-and-payload.md) | An arm's reach and payload: the space the hand can get to and what it can lift there; programs checked against both | Arms | 2026-11-26 | Discussing |
-| [0067](0067-stepper-missed-steps.md) | Stepper missed steps: each G-code move checked against the motors' torque at speed | Arms | 2026-11-26 | Discussing |
-| [0068](0068-printed-part-strength.md) | Printed-part strength: an FEA check of 3D-printed parts under their worst load (needs a download) | Any robot | 2026-11-26 | Discussing |
-| [0069](0069-falls-and-impacts.md) | Falls and impacts: what hits first and how hard; fall drills, padding, limp or brace | Any robot | 2026-11-26 | Discussing |
-| [0070](0070-car-handling.md) | Car handling: tyre slip, turning circle, roll-over, slopes and ground types | Cars | 2026-11-26 | Discussing |
-| [0071](0071-flying-thrust-hover-and-wind.md) | Flying: a quadcopter's thrust-to-weight, hover time and wind | Quadcopters | 2026-11-26 | Discussing |
-| [0072](0072-hexapod-gait-stability.md) | Hexapod gait stability: each gait's margin from tipping, and with a leg lost | Hexapods | 2026-11-26 | Discussing |
-| [0073](0073-the-link-latency-drop-outs-range.md) | The link in simulation: latency, drop-outs and range, and drills for the stop | Any robot | 2026-11-26 | Discussing |
-| [0074](0074-timing-on-the-controller.md) | Timing on the controller: whether a program runs fast enough on the robot's own board | Any robot | 2026-11-26 | Discussing |
+| [0062](0062-servo-load-and-heat.md) | Servo load and heat: how hard each servo works in a move, and whether a routine overheats it | Any robot | 2026-11-26 | Parked (2026-12-02) |
+| [0063](0063-brown-out-and-run-time.md) | Brown-out and run time: the lowest voltage in a move against the controller's reset, and how long a charge lasts (on the physics' power estimate) | Any robot | 2026-11-26 | Parked (2026-12-02) |
+| [0064](0064-sensor-noise-and-faults.md) | Sensor noise and faults: sonar slant misses, surfaces for IR and ToF, a compass thrown off by the motors, fault drills | Any robot | 2026-11-26 | Parked (2026-12-02) |
+| [0065](0065-backlash-deadband-and-give.md) | Backlash, deadband and give: the slop of real joints in the physics, measured at Calibrate | Any robot | 2026-11-26 | Parked (2026-12-02) |
+| [0066](0066-arm-reach-and-payload.md) | An arm's reach and payload: the space the hand can get to and what it can lift there; programs checked against both | Arms | 2026-11-26 | Parked (2026-12-02) |
+| [0067](0067-stepper-missed-steps.md) | Stepper missed steps: each G-code move checked against the motors' torque at speed | Arms | 2026-11-26 | Parked (2026-12-02) |
+| [0068](0068-printed-part-strength.md) | Printed-part strength: an FEA check of 3D-printed parts under their worst load (needs a download) | Any robot | 2026-11-26 | Parked (2026-12-02) |
+| [0069](0069-falls-and-impacts.md) | Falls and impacts: what hits first and how hard; fall drills, padding, limp or brace | Any robot | 2026-11-26 | Parked (2026-12-02) |
+| [0070](0070-car-handling.md) | Car handling: tyre slip, turning circle, roll-over, slopes and ground types | Cars | 2026-11-26 | Parked (2026-12-02) |
+| [0071](0071-flying-thrust-hover-and-wind.md) | Flying: a quadcopter's thrust-to-weight, hover time and wind | Quadcopters | 2026-11-26 | Parked (2026-12-02) |
+| [0072](0072-hexapod-gait-stability.md) | Hexapod gait stability: each gait's margin from tipping, and with a leg lost | Hexapods | 2026-11-26 | Parked (2026-12-02) |
+| [0073](0073-the-link-latency-drop-outs-range.md) | The link in simulation: latency, drop-outs and range, and drills for the stop | Any robot | 2026-11-26 | Parked (2026-12-02) |
+| [0074](0074-timing-on-the-controller.md) | Timing on the controller: whether a program runs fast enough on the robot's own board | Any robot | 2026-11-26 | Parked (2026-12-02) |
 | [0075](0075-one-place-for-the-control-rooms-choices.md) | One place for the Control Room's choices: a small shared state module (`js/state.js`) in place of hidden pickers, fake `change` events and hand-made events; no framework, no build step | On the PC | 2026-11-26 | Done 2026-12-01 |
 | [0078](0078-a-robot-is-its-moves.md) | A robot is its body and its moves: a change to the joints the moves drive makes a new robot, made from the old one (SwivelHips, 8 legs, 2 wheels); a variant only adds parts; every command only for the channels the variant has (no `MOTOR G6B`, ch 10 out of the RoboNova's moves) | Any robot | 2026-11-27 | Accepted |
 | [0079](0079-experiments-without-names.md) | Experiments without names, by variant: + New is the options (each robot's own variants), the queue names it by a summary, the saved experiments went, the results are one table per arena, in pages; the move check and every simulation page by variant too | On the PC | 2026-11-27 | Done |
