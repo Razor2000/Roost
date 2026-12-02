@@ -29,7 +29,7 @@ found but not yet placed. Its controller's chip is labelled v2.5, a factory labe
 |---|---|---|
 | [`robot.json`](robot.json) | The front door: what it is, and where its files are (`"paths"`; [`../../Software/robots.py`](../../Software/robots.py)) | typed |
 | [`robozak.json`](robozak.json) | Its profile: size, moves and command letters, for the mapper (`../../Software/Mapping/rnmap/profile.py`); scaled from the demo robot's, guesses | typed, or saved (✎ Robot) |
-| [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe: the drawing's | typed, or saved (✎ Robot, Probe) |
+| [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe: the drawing's | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
 | [`body.json`](body.json) | Its body diagram (`../../Software/body.py`, proposal 0049): each part, what it hangs from, how it turns and how far; narrow ranges, every value a guess | typed (later saved: the Add a robot page) |
 | [`variants.json`](variants.json) | Its variants (stock only to start, Decision 0040) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
 | [`Media/`](Media/README.md) | Its photos: opened up, 2026-12-01 (published without their location data) | the maintainer's |

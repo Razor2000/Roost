@@ -9,10 +9,6 @@
     "front right wheel": {"type": "wheel", "parent": "steering", "axis": "drives", "length_mm": 65, "at": {"main": [315, 150]}},
     "drive motor": {"type": "motor", "channel": 1, "parent": "chassis", "axis": "drives", "length_mm": 70, "at": {"main": [200, 290]}},
     "back left wheel": {"type": "wheel", "parent": "drive motor", "axis": "drives", "length_mm": 65, "at": {"main": [85, 290]}},
-    "back right wheel": {"type": "wheel", "parent": "drive motor", "axis": "drives", "length_mm": 65, "at": {"main": [315, 290]}},
-    "front distance sensor": {"mount": "bumper_front", "type": "sensor", "port": 0, "parent": "chassis", "length_mm": 115, "points": "forward", "at": {"main": [200, 100]}},
-    "back distance sensor": {"mount": "bumper_rear", "type": "sensor", "port": 1, "parent": "chassis", "length_mm": 110, "points": "back", "at": {"main": [200, 340]}},
-    "left distance sensor": {"mount": "side_l", "type": "sensor", "port": 2, "parent": "chassis", "length_mm": 50, "points": "left", "at": {"main": [150, 200]}},
-    "right distance sensor": {"mount": "side_r", "type": "sensor", "port": 3, "parent": "chassis", "length_mm": 50, "points": "right", "at": {"main": [250, 200]}}
+    "back right wheel": {"type": "wheel", "parent": "drive motor", "axis": "drives", "length_mm": 65, "at": {"main": [315, 290]}}
   }
 }

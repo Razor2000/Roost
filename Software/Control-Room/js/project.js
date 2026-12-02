@@ -19,6 +19,7 @@ import { canSave } from "./store.js";
 import { READINESS_STAGES, stepsFrom, STATES, gate, gateOpen } from "./readiness.js";
 import { MEASURE_STEPS, openMeasure } from "./measure.js";
 import { recordText } from "./stagetodo.js";
+import { sensorsInPage } from "./python.js";
 import { signoffItems, allTicked, left, tickKey, signoffSource, signoffChange, HOWS as SIGN_HOWS } from "./signoff.js";
 import { robotStages, mainNotes, byPhase, statusClass, STATUSES } from "./stages.js";
 import { state } from "./state.js";
@@ -108,6 +109,11 @@ export async function robotSummary(fresh = false) {
   if (!fresh && summary && summary.robot === robot.folder && (!variant.id || summary.variant === variant.id)) return summary;
   const s = await readRobot(robot.folder, variant.id || "");
   if (state.get().robot.folder === robot.folder) state.set({ summary: s });
+  // the hosted copy: its sensors from the page's Python once it's ready (proposal 0105 step 7), then told to who follows
+  if (s && s.hosted && !s.sensors) sensorsInPage(s.robot, s.variant).then(list => {
+    const now = state.get().summary;
+    if (now && now.robot === s.robot && now.variant === s.variant) state.set({ summary: { ...now, sensors: list } });
+  }, () => {});
   return state.get().summary;
 }
 

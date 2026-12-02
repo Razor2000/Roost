@@ -620,7 +620,7 @@ function render() {
           : reading(x.port) + meaning(x, (adInfo[x.port] || {}).raw);
         return `<tr><td><b>${esc(x.name)}</b> ${tag}${x.at ? "" : ' <span class="muted">(not on the drawing)</span>'}</td>
           <td title="Set in the variant's add-on settings">${port}</td><td>${val}</td></tr>`;
-      }).join("")}</tbody></table>`;
+      }).join("")}</tbody></table>${appSensors.length ? "" : '<p class="muted note">No sensors: none of this variant’s add-ons senses anything.</p>'}`;
     const mine = new Set(appSensors.map(x => x.port).filter(p => p != null)), free = [...Array(nAd).keys()].filter(p => !mine.has(p));
     html += `<details id="othersAd" ${othersOpen.ad ? "open" : ""} style="margin:8px 0"><summary>Other sensor inputs
         <span class="muted">(${free.length}: a reading on one is something no add-on says is there)</span></summary><table><thead><tr><th>Port</th><th>Reading</th><th>Name</th></tr></thead><tbody>${free.map(p =>
@@ -929,8 +929,8 @@ function withStage(w) {
 const KEY = Q.get("robot") ? "robot-probe:" + Q.get("robot") : "robot-probe";
 function save() { store.set(KEY, { robot: $("robot-name").value, chans, adInfo, wiring, outline: $("outline").value }); }
 // The variant's sensors and inputs from its add-ons (proposal 0105), sent by the Control Room with the wiring:
-// [{addon, name, pin, port, gives, input, simulated, read, at}], or null (opened on its own, or a robot whose sensors
-// aren't add-ons yet: then the outline's, or the stage's, as before). Each is on the port its add-on's pin setting
+// [{addon, name, pin, port, gives, input, simulated, read, at}] (empty: the variant has no sensors), or null (opened on
+// its own, or the list not worked out yet: then the outline's, or the stage's, as before). Each is on the port its add-on's pin setting
 // gives (changed in the variant's settings, not here); one with a spot on the drawing ("at") is drawn there, the
 // others are listed beside the drawing.
 let appSensors = null;
@@ -959,7 +959,7 @@ window.addEventListener("message", e => {
   const r = e.origin === location.origin && e.source === window.parent && e.data && e.data.roost;
   if (!r || typeof r !== "object") return;
   if (Q.get("robot") && r.robot !== Q.get("robot")) return;   // the app has moved to another robot: this page is about to go
-  if ("sensors" in r) { appSensors = Array.isArray(r.sensors) && r.sensors.length ? r.sensors : null; if (!r.wiring) setWiring(wiring, false); refreshView(); }
+  if ("sensors" in r) { appSensors = Array.isArray(r.sensors) ? r.sensors : null; if (!r.wiring) setWiring(wiring, false); refreshView(); }
   if (r.wiring) setWiring(r.wiring, false);
   if (FOLLOWS_APP && typeof r.connected === "boolean") followLink(r.connected);
 });

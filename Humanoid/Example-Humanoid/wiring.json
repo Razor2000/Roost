@@ -1,24 +1,22 @@
 {
-  "about": "Which channel and AD port each part of this humanoid is on (the humanoid outline in Software/Control-Room/Robot-Probe/outlines.js). An EXAMPLE: the stock RoboNova-1's 16 servos on its channels (the 18-servo example, ../Example-Humanoid-18/, adds hip yaw on 5 and 23); the probe's demo robot is wired this way. For a real robot, find yours with the probe.",
+  "about": "Made from body.json by Software/body.py (proposal 0105): which channel and AD port each part is on, for the probe. Never typed: change the drawing (the ✎ Robot dialog and the probe save into it), then run .venv/Scripts/python.exe Software/body.py --wiring.",
   "servos": {
-    "left ankle roll": 0,
-    "left ankle pitch": 1,
-    "left knee": 2,
-    "left hip pitch": 3,
-    "left hip roll": 4,
-    "left shoulder pitch": 6,
-    "left shoulder roll": 7,
-    "left elbow": 8,
+    "right hip roll": 22,
+    "right hip pitch": 21,
+    "right knee": 20,
+    "right ankle pitch": 19,
+    "right ankle roll": 18,
     "right shoulder pitch": 12,
     "right shoulder roll": 13,
     "right elbow": 14,
-    "right ankle roll": 18,
-    "right ankle pitch": 19,
-    "right knee": 20,
-    "right hip pitch": 21,
-    "right hip roll": 22
+    "left hip roll": 4,
+    "left hip pitch": 3,
+    "left knee": 2,
+    "left ankle pitch": 1,
+    "left ankle roll": 0,
+    "left shoulder pitch": 6,
+    "left shoulder roll": 7,
+    "left elbow": 8
   },
-  "sensors": {
-    "chest sensor": 3
-  }
+  "sensors": {}
 }

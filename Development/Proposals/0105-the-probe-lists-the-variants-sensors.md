@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress (accepted by the maintainer 2026-12-02; steps 1 to 4 built on `fix/probe`) |
+| **Status** | Done (accepted by the maintainer and built 2026-12-02, PC-tested; on the robot: the maintainer's) |
 | **Opened** | 2026-12-02 |
 | **Robots** | Any (the RoboNova first: its Current variant has five sensors on the AD header) |
 | **Area** | Control Room: `Robot-Probe/probe.html`, `Robot-Probe/outlines.js`, `js/tabs.js`, `serve.py`; `Software/addons.py`, `Software/body.py`; each robot's `wiring.json` |
@@ -162,12 +162,21 @@ Accepted by the maintainer on 2026-12-02 ("add them in", with 0106), built on `f
   sensor that names an add-on to that add-on's pin in the variant. *Settled.* Touches: `Software/robots.py`,
   `Software/test_robots.py`. Done when: a drawing whose sensor port differs from its add-on's pin is a problem,
   and every robot passes.
-- [ ] **5. `wiring.json` made from the drawing** (open question 2): a generator writing each robot's
+- [x] **5. `wiring.json` made from the drawing** (2026-12-02: `body.py --wiring`, checked exactly by `check_all.py`; the ✎ Robot
+  dialog's and the probe's save go into the drawing (`serve.py` `_wiring_into_drawing`), the drawing editor's makes it again;
+  listed as generated in each `robot.json`) (open question 2): a generator writing each robot's
   `wiring.json` from its drawing, servos only, `check_all.py` holding it up to date, the ✎ Robot dialog and the
   probe's own save following. *Needs judgement.*
-- [ ] **6. The examples' drawn sensors linked to add-ons** (open question 4): the example car's, quadcopter's
+- [x] **6. The examples' drawn sensors linked to add-ons** (2026-12-02: the maintainer chose *Stock has no sensors*: the
+  sensors taken off the four examples' Stock drawings, as the simulator already ran them; the example car's Ok drawing
+  keeps its scanner's sensor, now naming the scanner) (open question 4): the example car's, quadcopter's
   and both humanoids'. *Needs judgement* (which add-on each is), then the maintainer's look.
-- [ ] **Done:** `Product/Features.md`, the probe's and the Control Room's READMEs, the changelog.
+- [x] **7. The hosted copy too:** (2026-12-02: `maker-files.json`'s "sensors", proved by `maker_files.py --sandbox`; the
+  page's Python works them out once it's ready) the same list worked out by the page's Python (as the program maker's files
+  are, `maker_files.py`), so the probe and the side column show the variant's sensors without `serve.py`. Added
+  2026-12-02 (the maintainer). *Needs judgement.*
+- [x] **Done:** `Product/Features.md`, the probe's and the Control Room's READMEs, the robots' READMEs, the changelog
+  (2026-12-02). An empty list now means no sensors: the probe says so, and never offers the outline's places.
 
 ## Discussion
 
@@ -175,6 +184,8 @@ Accepted by the maintainer on 2026-12-02 ("add them in", with 0106), built on `f
   one sensor (the front sonar), where its add-ons have five.
 - 2026-12-02: the maintainer answered open questions 1 to 3 (above); 4 answered from the robots'
   drawings and wiring files.
+- 2026-12-02: steps 5 to 7 built; step 6 by the maintainer's choice, *Stock has no sensors* (the examples' Stock drawings
+  showed sensors their Stock variants never had: the simulator ran them without).
 - 2026-12-02: accepted by the maintainer, with 0106, to build on `fix/probe` (pull request 3).
 - 2026-12-02: the side column's Readings by name added (the maintainer, from the suggestions for
   Control that became 0106).

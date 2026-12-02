@@ -7,12 +7,6 @@
     "front left motor": {"type": "motor", "channel": 0, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 100]}},
     "front right motor": {"type": "motor", "channel": 1, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 100]}},
     "back left motor": {"type": "motor", "channel": 2, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 320]}},
-    "back right motor": {"type": "motor", "channel": 3, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 320]}},
-    "front distance sensor": {"mount": "front", "type": "sensor", "port": 0, "parent": "frame", "length_mm": 20, "mass_g": 1, "points": "forward", "at": {"main": [200, 150]}},
-    "back distance sensor": {"mount": "rear", "type": "sensor", "port": 1, "parent": "frame", "length_mm": 20, "mass_g": 1, "points": "back", "at": {"main": [200, 272]}},
-    "left distance sensor": {"mount": "side_l", "type": "sensor", "port": 2, "parent": "frame", "length_mm": 20, "mass_g": 1, "points": "left", "at": {"main": [150, 248]}},
-    "right distance sensor": {"mount": "side_r", "type": "sensor", "port": 3, "parent": "frame", "length_mm": 20, "mass_g": 1, "points": "right", "at": {"main": [250, 172]}},
-    "flow sensor (underneath)": {"mount": "underneath", "type": "sensor", "port": 4, "parent": "frame", "length_mm": 5, "mass_g": 2, "points": "down", "at": {"main": [200, 226]}},
-    "camera": {"mount": "front", "type": "sensor", "port": 5, "parent": "frame", "length_mm": 25, "mass_g": 3, "points": "forward", "at": {"main": [200, 126]}}
+    "back right motor": {"type": "motor", "channel": 3, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 320]}}
   }
 }

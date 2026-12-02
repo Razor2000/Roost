@@ -14,7 +14,7 @@ to `Hexapod/<Name>/`, take out `"example": true`, and measure the guesses
 |---|---|---|
 | [`robot.json`](robot.json) | The front door: what it is, and where its files are (`"paths"`; [`../../Software/robots.py`](../../Software/robots.py)) | typed |
 | [`hexapod-example.json`](hexapod-example.json) | Its profile: size, moves and command letters, for the mapper (`../../Software/Mapping/rnmap/profile.py`) | typed, or saved (✎ Robot) |
-| [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe and its demo robot | typed, or saved (✎ Robot, Probe) |
+| [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe and its demo robot | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
 | [`Simulation/example-spider.urdf`](Simulation/example-spider.urdf) | Its model for the physics: a block URDF made from its drawing (`../../Software/Simulation/urdf/block_urdf.py`; never edited by hand), a ball under each foot (proposal 0082) | generated |
 | [`Simulation/moves.json`](Simulation/moves.json) | Its moves: stand, sit, the tripod walk and turn each way, the wave walk, each frame's centre of mass checked inside its feet (`../../Software/Simulation/moves/hexapod_moves.py`; never edited by hand) | generated |
 | [`Simulation/joint_map.csv`](Simulation/joint_map.csv) | Each servo's channel, joint and where 100 puts it, from its drawing's `joint_map`s (knees level, ankles hanging straight down) | generated from `body.json` |

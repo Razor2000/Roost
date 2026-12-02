@@ -433,10 +433,7 @@ def _plan(answers, root, info=None):
     out[f"{rel}/body.json"] = body.dumps(b)       # one part to a line, as the Measure dialog rewrites it
     if photo:
         out[f"{rel}/{photo[0]}"] = photo[1]                         # bytes: written as they are
-    out[f"{rel}/wiring.json"] = _dump({
-        "about": (f"Which channel and AD port each part of {name} is on, from its body diagram (body.json: "
-                  "body.wiring); a part whose channel isn't known yet is left out: find it with the probe."),
-        **body.wiring(b)})
+    out[f"{rel}/wiring.json"] = _dump(body.wiring_doc(b, "body.json"))   # made from the drawing (proposal 0105)
 
     src = dv["variants"][built_as]
     stock = {k: copy.deepcopy(v) for k, v in src.items() if k not in ("notes", "body", "from")}
@@ -500,7 +497,7 @@ def _readme(name, kind, rel, profile_file, controller, arm, demo_name):
                            f"[`{up}Software/robots.py`]({up}Software/robots.py))", "typed"),
             (profile_file, f"Its profile: size, moves and command letters, for the mapper (`{up}Software/Mapping/rnmap/profile.py`); "
                            "scaled from the demo robot's, guesses", "typed, or saved (✎ Robot)"),
-            ("wiring.json", "Which channel and AD port each part is on, for the probe: the drawing's", "typed, or saved (✎ Robot, Probe)"),
+            ("wiring.json", "Which channel and AD port each part is on, for the probe: the drawing's", "made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing)"),
             ("body.json", f"Its body diagram (`{up}Software/body.py`, proposal 0049): each part, what it hangs from, how it turns "
                           "and how far; narrow ranges, every value a guess", "typed (later saved: the Add a robot page)"),
             ("variants.json", "Its variants (stock only to start, Decision 0040) and their notes on the shared stages", "typed, or saved (✎ Robot, Stages)")]

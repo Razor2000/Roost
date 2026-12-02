@@ -80,6 +80,7 @@
   // Its generated files (never edited by hand: Development/ai_guard.py refuses an edit, check_all.py checks each pattern
   // matches and its maker exists), paths from this folder; "local": kept out of git, made on the PC that uses it.
   "generated": [
+    {"path": "wiring.json", "made_by": "../../Software/body.py"},   // made from its drawing (proposal 0105)
     {"path": "Programs/*.bas", "made_by": "Software/roboBasic/regenerate_all.py"},
     {"path": "Software/roboBasic/MoveLibrary.bas", "made_by": "Software/roboBasic/regenerate_all.py"},
     {"path": "Mission/sessions-built.json", "made_by": "../../Software/Filming/make_sessions.py"},
