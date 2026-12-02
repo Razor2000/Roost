@@ -18,10 +18,10 @@ it belongs.
 | # | Proposal | Where | Status |
 |---|---|---|---|
 | [0004](0004-first-moves-on-the-robot.md) | The library's moves on the robot, and why it fell | On the robot | Accepted |
+| [0008](0008-try-the-probe.md) | Try the probe on the robot | On the robot | Accepted |
 | [0005](0005-pre-map-stages-filmed.md) | The pre-map stages, filmed | On the robot | Accepted |
 | [0006](0006-strip-back-to-stock.md) | Part A: strip back to stock | On the robot | Accepted |
 | [0007](0007-compile-the-rest.md) | Compile the rest of the programs | On the robot | Accepted |
-| [0008](0008-try-the-probe.md) | Try the probe on the robot | On the robot | Accepted |
 | [0009](0009-first-mapping-run.md) | The Control Room and the first mapping run with the real robot | On the robot | Accepted |
 | [0010](0010-calibration.md) | Run and film the calibration | On the robot | Accepted |
 | [0011](0011-overview-video-real-clips.md) | The overview video's real clips | On the robot | Accepted |
