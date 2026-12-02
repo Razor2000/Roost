@@ -16,6 +16,9 @@ import { command, allOff, link } from "./link.js";
 import { session } from "./python.js";
 import { openPadDialog } from "./paddialog.js";
 import { canSave } from "./store.js";
+import { rows, currentStage, hasControlRows, linkRecord, recordText, stamp } from "./stagetodo.js";
+import { linkTest, stopLinkTest } from "./link.js";
+import { openOnStep } from "./project.js";
 
 /** @typedef {"probe" | "drive" | "terminal"} Part */
 /** What the robot runs, as Identify (or the first exchange) found it: "letters" (Mapping-Robot.bas), "probe"
@@ -214,3 +217,114 @@ function padFrame() {
 document.addEventListener("visibilitychange", () => { if (document.hidden) driver.lost(); else driver.back(); });
 addEventListener("gamepaddisconnected", () => driver.lost());
 requestAnimationFrame(padFrame);
+
+// ---------------------------------------------------------------- the stage's to-do (proposal 0106)
+// The robot's current stage, above the work area (js/stagetodo.js). The stop and the link test are done in the list
+// and recorded in the variant's stage notes (serve.py /api/stage-record) on Real; on Sim they run on the demo robot and
+// are kept only while the page is open (the records are the robot's, never the demo's). Hand ticks stay in this browser.
+/** ALL OFF went out while the stop's row waits for its answer: {sent, demo}, or null. @type {any} */
+let stopAsk = null;
+/** The link test while it runs: {trips, seconds}, or null. @type {any} */
+let testing = null;
+/** The demo robot's stop and link test, this page only (never written). @type {any} */
+const simRecords = {};
+const tickKey = () => `roost-todo:${state.get().robot.folder}/${state.get().variant.id || ""}/${(currentStage(state.get().summary) || {}).key || ""}`;
+/** @returns {Set<number>} */
+function ticked() { try { return new Set(JSON.parse(localStorage.getItem(tickKey()) || "[]")); } catch (e) { return new Set(); } }
+/** @param {Set<number>} set */
+function keepTicked(set) { try { localStorage.setItem(tickKey(), JSON.stringify([...set])); } catch (e) { /* this browser keeps nothing */ } }
+/** The stage as the list shows it: on Sim, with this page's demo records. */
+function stageNow() {
+  const st = currentStage(state.get().summary);
+  return st && state.get().link === "demo" ? { ...st, ...simRecords } : st;
+}
+/** Record a measurement on the stage: written on Real, kept for this page on Sim. Returns what to say, or "".
+ *  @param {"stop" | "link"} key @param {any} value */
+async function record(key, value) {
+  if (state.get().link === "demo") { simRecords[key] = value; return "On Sim: tried on the demo robot, kept on this page only (the records are the robot's)."; }
+  if (!(await canSave())) return "Not recorded: this copy can't write (run Roost on your PC).";
+  const st = currentStage(state.get().summary), q = new URLSearchParams({ robot: state.get().robot.folder, variant: state.get().variant.id || "" });
+  const r = await fetch("/api/stage-record?" + q, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stage: st.key, key, value }) });
+  if (!r.ok) return "Not recorded: " + ((await r.json().catch(() => ({}))).error || r.statusText);
+  await robotSummary(true);
+  return "";
+}
+let todoMsg = "";
+/** @param {any} r a row (js/stagetodo.js) */
+function rowHtml(r) {
+  const on = state.get().connected;
+  let act = "";
+  if (r.waits) act = '<span class="muted">after the stop is tried</span>';
+  else if (r.record === "stop") {
+    act = r.recorded ? esc(recordText("stop", r.recorded)) + ' <button data-todo="stopAgain">Try again</button>'
+      : stopAsk ? `ALL OFF went out (${esc(stopAsk.sent)}). <b>Did every servo go limp?</b> <button data-todo="limpYes">Yes</button> <button data-todo="limpNo">No</button>`
+      : on ? 'With it lying down and a hand near its switch: <button class="stop" data-todo="allOff">ALL OFF</button> <span class="muted">(or the top bar\'s, or Esc)</span>'
+      : '<span class="muted">Connect first (the side column), then ALL OFF</span>';
+  } else if (r.record === "link") {
+    act = testing ? `${Math.floor(testing.seconds / 60)}:${String(Math.floor(testing.seconds % 60)).padStart(2, "0")} of 5:00, ` +
+        `${testing.trips.length} sent, ${testing.trips.filter((/** @type {any} */ t) => t !== null).length} answered <button data-todo="testStop">Stop</button>`
+      : (r.recorded ? esc(recordText("link", r.recorded)) + " " : "") +
+        (on ? `<button data-todo="testStart">${r.recorded ? "Run it again" : "Start the link test (5 min)"}</button>` : '<span class="muted">Connect first</span>');
+  } else if (r.here) act = `<button data-part="${esc(r.here)}" data-todo="show">Show it here</button>`;
+  else if (r.page) act = `<a href="#" data-todo="open" data-page="${esc(r.page)}">Open ›</a>`;
+  const mark = r.record ? `<span class="mark">${r.done ? "✓" : "○"}</span>`
+    : `<input type="checkbox" data-tick="${r.i}" ${r.done ? "checked" : ""} ${r.waits ? "disabled" : ""} title="Tick it when it's done (kept in this browser)">`;
+  return `<li class="${r.waits ? "waits" : ""}">${mark} <span>${esc(r.say)}</span><span class="act">${act}</span></li>`;
+}
+/** Draw the to-do (or, for a stage with no Control rows, a line and a link; nothing once every stage is robot-tested). */
+export function drawTodo() {
+  const box = $("stageTodo"), st = stageNow();
+  if (!st) { box.hidden = true; return; }
+  box.hidden = false;
+  const rs = rows(st, ticked());
+  if (!hasControlRows(rs)) {
+    box.innerHTML = `<p class="muted" style="margin:0">Now: stage ${esc(st.n)}, ${esc(st.name)}. <a href="#" id="todoOpen">Its steps are on the robot's page ›</a></p>`;
+  } else {
+    box.innerHTML = `<div class="row"><b>Stage ${esc(st.n)}, ${esc(st.name)}</b><span class="muted">${rs.filter(r => r.done).length} of ${rs.length} done</span>
+      <a href="#" id="todoOpen">on the robot's page ›</a></div><ol class="todo">${rs.map(rowHtml).join("")}</ol>
+      ${todoMsg ? `<p class="msg">${esc(todoMsg)}</p>` : ""}`;
+  }
+  $("todoOpen").onclick = e => { e.preventDefault(); openOnStep(st.key); };
+}
+$("stageTodo").addEventListener("change", e => {
+  const t = /** @type {HTMLInputElement} */ (e.target);
+  if (!t.dataset.tick) return;
+  const set = ticked();
+  if (t.checked) set.add(+t.dataset.tick); else set.delete(+t.dataset.tick);
+  keepTicked(set); drawTodo();
+});
+$("stageTodo").addEventListener("click", async e => {
+  const b = /** @type {HTMLElement} */ (e.target).closest("[data-todo]");
+  if (!b) return;
+  const what = /** @type {HTMLElement} */ (b).dataset.todo;
+  if (what === "open" || what === "show") e.preventDefault();
+  if (what === "show") showPart(/** @type {Part} */ (/** @type {HTMLElement} */ (b).dataset.part || "probe"), true);
+  else if (what === "open") openTab(/** @type {HTMLElement} */ (b).dataset.page || "robot");
+  else if (what === "allOff") allOff();
+  else if (what === "stopAgain") { if (state.get().link === "demo") delete simRecords.stop; stopAsk = null; todoMsg = "Press ALL OFF to try the stop again: the new answer replaces the old record."; drawTodo(); }
+  else if (what === "limpYes" || what === "limpNo") {
+    const yes = what === "limpYes", rec = { date: stamp(new Date()), how: "ALL OFF (the Control Room)", sent: stopAsk.sent, all_limp: yes };
+    stopAsk = null;
+    todoMsg = (yes ? "" : "Switch it off at its switch now, and find out why before anything else. ") + await record("stop", rec);
+    drawTodo();
+  } else if (what === "testStop") stopLinkTest();
+  else if (what === "testStart") {
+    testing = { trips: [], seconds: 0 }; todoMsg = ""; drawTodo();
+    try {
+      const res = await linkTest(5, t => { testing = t; drawTodo(); });
+      const rec = linkRecord(res.trips, { date: stamp(new Date()), seconds: res.seconds, link: res.link, stoppedEarly: res.stoppedEarly });
+      testing = null;
+      todoMsg = await record("link", rec);
+    } catch (err) { testing = null; todoMsg = /** @type {Error} */ (err).message; }
+    drawTodo();
+  }
+});
+// ALL OFF went out: the stop's row asks whether every servo went limp (only while it waits for that, or is tried again)
+document.addEventListener("roost:alloff", e => {
+  const st = stageNow();
+  if (!st || !(st.actions || []).some((/** @type {any} */ a) => a.do === "stop") || (st.stop && !todoMsg.startsWith("Press ALL OFF"))) return;
+  stopAsk = /** @type {CustomEvent} */ (e).detail; todoMsg = ""; drawTodo();
+});
+for (const c of /** @type {const} */ (["summary", "connected", "link"])) state.on(c, () => { if (c !== "connected") { stopAsk = null; todoMsg = ""; } drawTodo(); });
+drawTodo();

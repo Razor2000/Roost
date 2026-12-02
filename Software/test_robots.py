@@ -430,9 +430,53 @@ def fake(kind, notes, tmp, variants=None, **top):
     return rb
 
 
+def _sensors():
+    """A variant's sensors from its add-ons, and a drawn sensor held to its add-on's pin (proposal 0105)."""
+    import copy
+    import body
+    r, nova = [], robots.robot(testbots.FOLDER)          # the test RoboNova (proposal 0099: tests on test robots only)
+    cur = {x["addon"]: x for x in nova.sensors("current")}
+    r.append(check("the test RoboNova's Current variant: five, each on its add-on's pin (tilt AD0, LED pair AD1, light AD2, sonar AD3, IR AD7)",
+                   {k: v["port"] for k, v in cur.items()} == {"tilt-sensor": 0, "led-pair": 1, "light-sensor": 2, "maxsonar-ez1": 3, "ir-receiver": 7},
+                   str({k: v["port"] for k, v in cur.items()})))
+    r.append(check("...the IR receiver an input, the sonar simulated and drawn at the chest sensor, the tilt sensor's meaning from its program block",
+                   cur["ir-receiver"]["input"] and cur["maxsonar-ez1"]["simulated"] and cur["maxsonar-ez1"]["at"] == "chest sensor"
+                   and not cur["tilt-sensor"]["simulated"] and cur["tilt-sensor"]["read"].get("absent_above") == 250))
+    r.append(check("...Stock: only the IR receiver", [x["addon"] for x in nova.sensors("stock")] == ["ir-receiver"]))
+    b = copy.deepcopy(body.load(nova, "current"))
+    r.append(check("a drawn sensor on its add-on's pin: no problem", robots.sensor_port_problems(nova, "current", b) == []))
+    b["parts"]["chest sensor"]["port"] = 4
+    r.append(check("...on another port: a problem naming both", len(robots.sensor_port_problems(nova, "current", b)) == 1
+                   and "AD3" in robots.sensor_port_problems(nova, "current", b)[0]))
+    return r
+
+
+def _records():
+    """A stage's records (proposal 0106): the stop tried and the link test, checked; stage 8's to-do starts with them."""
+    r = []
+    stop = {"date": "2026-12-03 14:02", "how": "ALL OFF button", "sent": "the probe's all-off (probe)", "all_limp": True}
+    link = {"date": "2026-12-03 14:10", "minutes": 5, "sent": 300, "answered": 298, "round_trip_ms": {"median": 41, "p95": 88, "max": 230},
+            "dropouts": 2, "link": "Bluetooth module (Promi-ESD)"}
+    r.append(check("a sound stop and link record: no problems", robots.record_problems("stop", stop) == [] and robots.record_problems("link", link) == []))
+    r.append(check("...a stop without all_limp, a date with no time, a count as text: each a problem",
+                   robots.record_problems("stop", {k: v for k, v in stop.items() if k != "all_limp"}) != []
+                   and robots.record_problems("stop", {**stop, "date": "2026-12-03"}) != []
+                   and robots.record_problems("link", {**link, "sent": "300"}) != []
+                   and robots.record_problems("link", {**link, "round_trip_ms": {"median": 1}}) != []))
+    r.append(check("...and in a note they're allowed, checked; text elsewhere still required",
+                   robots.note_problems("x", "humanoid", {"talks": {"stop": stop, "link": link}}) == []
+                   and robots.note_problems("x", "humanoid", {"talks": {"stop": {"all_limp": "yes"}}}) != []))
+    talks = next(s for s in robots.stages() if s["key"] == "talks")
+    r.append(check("stage 8's second action is the stop (Try ALL OFF), opening Control", talks["actions"][1]["do"] == "stop"
+                   and robots.ACTIONS["stop"]["page"] == "control"))
+    return r
+
+
 def main():
     testbots.register()
     r = []
+    r += _sensors()
+    r += _records()
     shared = robots.stages()
     keys = [s["key"] for s in shared]
     r.append(check("18 shared stages, numbered 1-18 by their place (proposals 0093, 0095)", [s["n"] for s in shared] == [str(i) for i in range(1, 19)]))

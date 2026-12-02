@@ -9,6 +9,7 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 ## 2026-12-02
 
 **Added**
+- **Proposals 0105 and 0106 accepted and built** (the maintainer, 2026-12-02): the variant's sensors from its add-ons in the probe and Control's side column, a drawn sensor held to its add-on's pin; the stage's to-do above Control's work area, *Try ALL OFF* recorded (every servo limp) and a five-minute link test recorded, in the variant's stage notes (`POST /api/stage-record`) on Real and shown on the project page, kept on the page only on Sim. PC-tested on Sim. Left in 0105: `wiring.json` made from the drawing, the examples' sensors linked to add-ons.
 - **Proposal 0106** (Discussing): the stage in Control, its to-do where the work is, the stop and the link tested and recorded; 0105 also gives the side column's Readings by sensor name.
 - **The probe's live view: Robot or Camera,** chosen above it and remembered: Robot draws the demo robot, or on Real (and before connecting) the robot as the probe last told it; Camera shows a webcam or a phone's stream and its controls. PC-tested on Sim.
 - **Proposal 0105** (Discussing): the probe lists the variant's sensors from its add-ons (raised by the maintainer: the RoboNova's probe shows one sensor of its five).

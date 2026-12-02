@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | In progress (accepted by the maintainer 2026-12-02; steps 1 to 4 built on `fix/probe`) |
 | **Opened** | 2026-12-02 |
 | **Robots** | Any (the RoboNova first: its Current variant has five sensors on the AD header) |
 | **Area** | Control Room: `Robot-Probe/probe.html`, `Robot-Probe/outlines.js`, `js/tabs.js`, `serve.py`; `Software/addons.py`, `Software/body.py`; each robot's `wiring.json` |
@@ -143,7 +143,31 @@ Answered by the maintainer on 2026-12-02 (1 to 3); 4 from the files the same day
 
 ## The work
 
-Added when it's Accepted.
+Accepted by the maintainer on 2026-12-02 ("add them in", with 0106), built on `fix/probe`.
+
+- [x] **1. A variant's sensors, worked out:** (2026-12-02, PC-tested) `Software/robots.py` `Robot.sensors(variant)`: every fitted add-on
+  with a pin, or that senses something (`SENSES`, moved here from `serve.py`), with its name, pin and AD port, what
+  it gives, whether it's an input (gives nothing: the IR receiver), whether the simulator models it (its
+  `simulate`), what its program block says a reading means, and its spot on the variant's drawing (a part naming
+  it). In `serve.py`'s robot summary as `sensors`. A test in `Software/test_robots.py`. *Needs judgement.*
+- [x] **2. The probe lists them:** (2026-12-02, PC-tested on Sim) the app sends them with the wiring (`js/wiring.js`); `js/tabs.js` stops
+  sending the simulator's sensors (`kit`, `heading`) once it has them; `Robot-Probe/probe.html` lists each by
+  name on its port (set in the variant's settings, not here), its reading with its meaning, *input* for one
+  that gives commands, *not simulated* on the demo; a sensor with a spot is drawn there, the others listed
+  beside the drawing. With no list (opened on its own, or the hosted copy's summary missing) the outline's
+  sensors as now. *Needs judgement.*
+- [x] **3. The side column's Readings by name:** (2026-12-02, PC-tested on Sim: a table under the readings) Control's side column lists the variant's sensors, each with
+  the last reading the probe read on its port. *Needs judgement.*
+- [x] **4. One place for a drawn sensor's port:** (2026-12-02: `sensor_port_problems`, every robot passes) `check_all.py` (`Software/robots.py` problems) holds a drawn
+  sensor that names an add-on to that add-on's pin in the variant. *Settled.* Touches: `Software/robots.py`,
+  `Software/test_robots.py`. Done when: a drawing whose sensor port differs from its add-on's pin is a problem,
+  and every robot passes.
+- [ ] **5. `wiring.json` made from the drawing** (open question 2): a generator writing each robot's
+  `wiring.json` from its drawing, servos only, `check_all.py` holding it up to date, the ✎ Robot dialog and the
+  probe's own save following. *Needs judgement.*
+- [ ] **6. The examples' drawn sensors linked to add-ons** (open question 4): the example car's, quadcopter's
+  and both humanoids'. *Needs judgement* (which add-on each is), then the maintainer's look.
+- [ ] **Done:** `Product/Features.md`, the probe's and the Control Room's READMEs, the changelog.
 
 ## Discussion
 
@@ -151,5 +175,6 @@ Added when it's Accepted.
   one sensor (the front sonar), where its add-ons have five.
 - 2026-12-02: the maintainer answered open questions 1 to 3 (above); 4 answered from the robots'
   drawings and wiring files.
+- 2026-12-02: accepted by the maintainer, with 0106, to build on `fix/probe` (pull request 3).
 - 2026-12-02: the side column's Readings by name added (the maintainer, from the suggestions for
   Control that became 0106).

@@ -80,6 +80,9 @@
   /* Control (proposal 0055): the side column and the work area; on a phone the column goes on top */
   .ctlgrid { display:grid; grid-template-columns:minmax(240px,300px) minmax(0,1fr); gap:16px; align-items:start; }
   .ctlside { position:sticky; top:calc(var(--hdr, 0px) + 8px); }
+  /* the stage's to-do above Control's work area (proposal 0106, js/stagetodo.js) */
+  #stageTodo { margin-bottom:10px; } .todo { margin:6px 0 0; padding-left:22px; } .todo li { margin:5px 0; }
+  .todo li.waits { opacity:.5; } .todo li .act { margin-left:6px; } .todo .mark { display:inline-block; width:1.2em; }
   .ctlside .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .ctlparts button.dim { opacity:.6; }
   .ctlparts button.on { border-color:var(--accent); }
@@ -424,10 +427,12 @@
         <div class="stat"><b id="sMoves">0</b><span>moves</span></div>
         <div class="stat"><b id="sPose">–</b><span>where it thinks it is</span></div>
       </div>
+      <div id="sensorList"></div>
       <h2 style="margin-top:14px">Last in</h2>
       <div id="lastIn" class="lastin" aria-live="off"><span class="muted">nothing yet</span></div>
     </aside>
     <div class="ctlwork">
+      <div class="card" id="stageTodo" hidden aria-live="polite"></div>
       <nav class="row ctlparts" id="ctlParts" aria-label="Control's parts">
         <button data-part="probe">Probe</button>
         <button data-part="drive">Drive</button>

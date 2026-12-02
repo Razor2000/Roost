@@ -1761,6 +1761,87 @@
           }
         }
       }
+    },
+    "/api/stage-record": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Record what the Control Room measured at a stage",
+        "description": "Proposal 0106: the stop tried (\"stop\": ALL OFF sent with the link open, and whether every servo went limp) or the five-minute link test (\"link\": round trips and dropouts), written into the variant's notes on that stage, checked first. Never a status: robot-tested stays the stage's done button.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "current"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stage",
+                  "key",
+                  "value"
+                ],
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "examples": [
+                      "talks"
+                    ]
+                  },
+                  "key": {
+                    "type": "string",
+                    "enum": [
+                      "stop",
+                      "link"
+                    ]
+                  },
+                  "value": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Where it was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
     }
   },
   "components": {

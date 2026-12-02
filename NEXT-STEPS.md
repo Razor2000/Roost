@@ -68,8 +68,8 @@ until then: back up the folder before each piece.
 3. [0054](Development/Proposals/0054-a-model-page-for-every-robot.md) The Model tab under every robot and its Sim readiness (what isn't simulated listed since 0091, 2026-11-29; the PC side is done 2026-12-01, the check on the RoboNova on Real is the maintainer's)
 4. [0059](Development/Proposals/0059-measure-what-is-guessed.md) Measure what's guessed (built 2026-11-26; to try on the RoboNova)
 5. [0100](Development/Proposals/0100-a-gamepad-on-direct-control.md) A gamepad on Direct control (the Picade Player X first), after 0055 so it goes into Control's work area (built 2026-12-01, PC-tested; the Picade's button names, the real pad and the robot are the maintainer's)
-6. [0105](Development/Proposals/0105-the-probe-lists-the-variants-sensors.md) The probe lists the variant's sensors from its add-ons, each on its pin, and a sensor's port kept in one place (Discussing)
-7. [0106](Development/Proposals/0106-the-stage-in-control-the-stop-and-the-link-tested.md) The stage in Control: its to-do where the work is, the stop and the link tested and recorded, before stage 8 on the real robot (Discussing)
+6. [0105](Development/Proposals/0105-the-probe-lists-the-variants-sensors.md) The probe lists the variant's sensors from its add-ons, each on its pin, and a sensor's port kept in one place (Accepted 2026-12-02; steps 1 to 4 built the same day, PC-tested; `wiring.json` made from the drawing and the examples' sensors linked to add-ons left)
+7. [0106](Development/Proposals/0106-the-stage-in-control-the-stop-and-the-link-tested.md) The stage in Control: its to-do where the work is, the stop and the link tested and recorded, before stage 8 on the real robot (Accepted 2026-12-02; built the same day, PC-tested on Sim; trying it on the robot is the maintainer's)
 
 ### 6. Programs
 

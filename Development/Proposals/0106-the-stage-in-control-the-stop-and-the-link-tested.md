@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Done (accepted by the maintainer and built 2026-12-02, PC-tested on Sim; on the robot: the maintainer's) |
 | **Opened** | 2026-12-02 |
 | **Robots** | Any that talks back (the RoboNova first: stage 8 is its next on the real robot) |
 | **Area** | Control Room: Control (`js/control.js`, `js/link.js`, `index.html`), the project page's stage (`js/project.js`); `Software/robots.py` (stage actions), `serve.py`; `Software/stages.json` |
@@ -98,8 +98,8 @@ side column's Readings show the variant's sensors by name, as the probe will).
 
 ## How we'd know it works
 
-- On Sim with the RoboNova: Control shows stage 8's seven rows; *Try ALL OFF* on the demo records
-  a stop, the rows after it come alive; the link test on the demo runs (a shorter one in a test)
+- On Sim with the RoboNova: Control shows stage 8's seven rows; *Try ALL OFF* on the demo keeps
+  a stop on the page (never written: the records are the robot's), the rows after it come alive; the link test on the demo runs (a shorter one in a test)
   and records its numbers; nothing marks the stage robot-tested.
 - A test (`test_control.mjs` or the stage's own) for the to-do's order, what each row opens, and
   the records' format.
@@ -115,21 +115,43 @@ side column's Readings show the variant's sensors by name, as the probe will).
 
 ## Open questions
 
+Answered by the maintainer on 2026-12-02.
+
 1. **A stage with no Control rows** (most of them): show nothing in Control, or a line naming the
-   stage and linking to its page?
+   stage and linking to its page? **A line naming it, with a link to it on the project page.**
 2. **The stop's greying:** should the rows after the stop wait for its *yes* (as proposed), or only
-   be marked?
+   be marked? **They wait for the yes** (still doable from their own parts: it orders the list).
 3. **The link test's pace and timeout:** a question a second and 1 s to answer, or the link's own
-   (a slower Bluetooth link may need longer)?
+   (a slower Bluetooth link may need longer)? **A question a second;** each waits as long as
+   *Identify* does (3 s on a real link) before it counts as a dropout.
 4. **Where the records go:** the variant's stage notes (as proposed), or a file of their own per
-   session (with the film, `film`'s session)?
+   session (with the film, `film`'s session)? **The variant's stage notes.**
 
 ## The work
 
-Added when it's Accepted.
+Accepted by the maintainer on 2026-12-02 ("add them in", with 0105), built on `fix/probe`.
+
+- [x] **1. The records in the stage notes:** `Software/robots.py` allows a note's `stop` and `link` (checked:
+  their fields and types), `serve.py` a route writing one into the variant's notes (`POST /api/stage-record`),
+  tests in `Software/test_robots.py` and `Software/Control-Room/test_serve.py`. *Needs judgement.*
+- [x] **2. The `stop` action:** `Software/robots.py`'s action kinds, stage 8's `none` row in
+  `Software/stages.json`. *Settled.* Touches: those two files. Done when: `check_all.py` passes and stage 8's
+  second action is `stop`.
+- [x] **3. The to-do in Control:** `js/stagetodo.js` (the rows, free of the page: `test_stagetodo.mjs`) and
+  `js/control.js` (drawn above the work area; a line and a link for a stage with no Control rows). *Needs judgement.*
+- [x] **4. Try ALL OFF:** `js/link.js` says when ALL OFF went out; the row asks *Did every servo go limp?* and
+  records the answer. *Needs judgement.*
+- [x] **5. The link test:** `js/link.js`, five minutes of *Identify* a second, its line and numbers, recorded;
+  the probe let go of the link for it and given it back after. *Needs judgement.*
+- [x] **6. The project page shows the records** (`js/project.js`). *Needs judgement.*
+- [x] **Done:** `Product/Features.md`, the Control Room's README, `Development/Glossary.md`, the Hazard Log
+  reviewed (M5 already asks for ALL OFF tried first; nothing changed), the changelog (2026-12-02).
 
 ## Discussion
 
+- 2026-12-02: built: on Sim the stop and the link test run on the demo robot and are kept on the page only, never
+  written into the robot's notes (a demo's numbers would be a false record).
+- 2026-12-02: accepted by the maintainer with 0105, open questions answered (above), to build on `fix/probe`.
 - 2026-12-02: from the maintainer's question, getting Control ready for the real robot: items 2 to
   4 of the suggestions (the stage's to-do, the stop recorded, the link test); item 5 (readings by
   name) went into 0105; items 1 and 6 (the mapping session off on Real until stage 8; one
