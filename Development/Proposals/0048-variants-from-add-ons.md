@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress (Decision [0033](../Decisions/0033-variants-from-add-ons.md); `NEXT-STEPS.md`, On the PC, first) |
+| **Status** | Done 2026-12-02 (Decision [0033](../Decisions/0033-variants-from-add-ons.md)) |
 | **Opened** | 2026-11-21 |
 | **Robots** | Any (every robot and demo robot) |
 | **Area** | The project: stages, add-ons, builds, variants, the simulator; the mission |
@@ -231,8 +231,9 @@ it matches how a robot really changes: fitting something new means checking it a
       `Mission/` pages, its add-on READMEs, the Mapping and simulation READMEs, `Mission/Courses.md`,
       the Hazard Log, Testing, the code's comments), and `builds.json`'s build names, one per variant
       (2026-11-21)
-- [ ] Every result rerun: already in the queue (physics, the player, the eight experiments); the
-      maintainer presses Start (pressed 2026-12-01: the physics done, the arenas' tables running)
+- [x] Every result rerun: already in the queue (physics, the player, the eight experiments); the
+      maintainer presses Start (pressed 2026-12-01: the physics done, the arenas' tables running;
+      2026-12-02: the queue ran to its end, and `Software/Mapping/freshness.py` says none is out of date)
 - [x] A new variant made from the Control Room (0047's project page: ＋ New variant from this one)
 
 ## How we'd know it works
