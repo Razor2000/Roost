@@ -65,5 +65,7 @@
                 "note": "a hobby servo on the gripper; 10-80 deg is a typical safe range for a small claw"},
     "gcode": {"ready": true, "feed_deg_min": 1800, "start": ["G90"], "home": null,
               "note": "EXAMPLE: G90 absolute moves, no homing (it starts from its zero pose). feed_deg_min is a guess for small servos (30 deg/s). A demo robot is never Real, so this G-code is only ever shown, never sent."}
-  }
+  },
+  // made by a program, never typed: its wiring from its drawing (proposal 0105)
+  "generated": [{"path": "wiring.json", "made_by": "../../Software/body.py"}]
 }

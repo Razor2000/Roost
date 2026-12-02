@@ -737,7 +737,7 @@ def save_drawing(robot, text, repo=REPO, dry=False):
     with open(path, encoding="utf-8", newline="") as f:
         raw = f.read()
     old = json.loads(raw)
-    bad, _ = body_module.robot_problems(rb, {vid: new})
+    bad, _ = body_module.robot_problems(rb, {vid: new}, wiring_too=False)   # its wiring.json is made from it after
     if bad:
         raise ValueError("; ".join(bad) + ": nothing written")
     op, np = old.get("parts") or {}, new.get("parts") or {}
@@ -749,6 +749,11 @@ def save_drawing(robot, text, repo=REPO, dry=False):
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(body_module.dumps(new).replace("\n", "\r\n" if "\r\n" in raw else "\n"))
         out["written"] = [out["file"]]
+        if rb.has("wiring") and vid == body_module.wiring_source(rb):     # wiring.json is made from this drawing (proposal 0105)
+            target = os.path.join(os.path.normpath(repo), *robot.split("/"), *rb.data["paths"]["wiring"].split("/"))
+            with open(target, "w", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(body_module.wiring_doc(new, os.path.basename(path)), indent=2, ensure_ascii=False) + "\n")
+            out["written"].append(os.path.relpath(target, os.path.normpath(repo)).replace(os.sep, "/"))
     return out
 
 
@@ -864,13 +869,72 @@ def check_wiring(data, channels=32, ports=16):
     return errors
 
 
+def _wiring_into_drawing(robot, data, root):
+    """A robot's wiring saved into the drawing its wiring.json is made from (proposal 0105: the main variant's own
+    drawing, else stock's): each named part's channel or port set, a part left out of the wiring unwired; every
+    other field and line of the drawing kept (it's typed one part to a line). Checked as check_all.py checks a
+    drawing before anything is written; then the drawing, and its wiring.json made again. Returns the wiring
+    file's path, relative to the repository."""
+    folder = os.path.join(root, *robot.split("/"))
+    rbj = jsonc.load(os.path.join(folder, "robot.json"))
+    paths = rbj.get("paths", {})
+    if not paths.get("wiring"):
+        raise ValueError(f'{robot}/robot.json names no wiring file: add "wiring" to its "paths" first')
+    if not paths.get("body"):
+        raise ValueError(f"{robot} has no body drawing to save its wiring into: draw it first (Add a robot's drawing)")
+    vs = jsonc.load(os.path.join(folder, paths["variants"])) if paths.get("variants") else {}
+    main = vs.get("main", "stock")
+    rel = (vs.get("variants", {}).get(main) or {}).get("body") if main != "stock" else None
+    rel = rel or paths["body"]
+    path = os.path.normpath(os.path.join(folder, rel))
+    raw = open(path, encoding="utf-8", newline="").read()
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    b = json.loads(raw)
+    parts = b.get("parts", {})
+    for key in ("servos", "sensors"):
+        missing = [n for n in (data.get(key) or {}) if n not in parts]
+        if missing:
+            raise ValueError(f"not on {rel}: {', '.join(missing)} (put a part on the drawing before wiring it)")
+    lines = raw.split(nl)
+    for name, p in parts.items():
+        q = dict(p)
+        for key, field in (("servos", "channel"), ("sensors", "port")):
+            if name in (data.get(key) or {}):
+                q[field] = data[key][name]
+            elif q.get(field) is not None:
+                q[field] = None                       # unwired: not known yet (the probe finds it)
+        if q == p:
+            continue
+        start = json.dumps(name, ensure_ascii=False) + ": {"
+        at = [i for i, line in enumerate(lines) if line.strip().startswith(start)]
+        if len(at) != 1:
+            raise ValueError(f"{rel}: no line of its own for {name!r} (it's typed one part to a line)")
+        line = lines[at[0]]
+        indent, comma = line[:len(line) - len(line.lstrip())], line.rstrip().endswith(",")
+        lines[at[0]] = f"{indent}{start[:-1]}{json.dumps(q, ensure_ascii=False)}{',' if comma else ''}"
+        parts[name] = q
+    text = nl.join(lines)
+    if json.loads(text) != b:
+        raise ValueError(f"{rel}: couldn't rewrite it line by line")
+    bad = body_module.problems(b, f"{robot} {rel}", rbj.get("kind"), servo_values=(rbj.get("servo") or {}).get("values"),
+                               mounts=rbj.get("mounts"))
+    if bad:
+        raise ValueError("; ".join(bad))
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    target = os.path.normpath(os.path.join(folder, paths["wiring"]))
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(body_module.wiring_doc(b, rel), indent=2, ensure_ascii=False) + "\n")
+    return os.path.relpath(target, root).replace(os.sep, "/")
+
+
 def save_wiring(profile, text, repo=REPO):
-    """Write a robot's wiring (which channel and AD port each part is on) for the robot profile
-    `profile` (a file in robots/index.json). A robot with a folder: to the file its robot.json
-    names ("paths": "wiring"); robot.json itself is never rewritten (it's typed by hand, with
-    comments), so a robot without one is refused until it's named there. A profile of your own
-    (in robots/, no folder): to wiring/<profile> there, and the robot list is written again.
-    Returns its path relative to the repository."""
+    """Save a robot's wiring (which channel and AD port each part is on) for the robot profile `profile` (a file in
+    robots/index.json). A robot with a folder: into the drawing its wiring.json is made from, then wiring.json made
+    again (proposal 0105, _wiring_into_drawing); robot.json itself is never rewritten (it's typed by hand, with
+    comments), so a robot that names no wiring file is refused until it's named there. A profile of your own (in
+    robots/, no folder, no drawing): to wiring/<profile> there, and the robot list is written again. Returns the
+    wiring file's path relative to the repository."""
     data = json.loads(text)                                   # ValueError if it isn't JSON
     errors = check_wiring(data)
     if errors:
@@ -883,14 +947,9 @@ def save_wiring(profile, text, repo=REPO):
         raise ValueError(f"no robot profile {profile!r} in the project (save the profile first)")
     root = os.path.normpath(repo)
     if entry.get("robot"):
-        robot_dir = os.path.join(root, *entry["robot"].split("/"))
-        rel = jsonc.load(os.path.join(robot_dir, "robot.json")).get("paths", {}).get("wiring")
-        if not rel:
-            raise ValueError(f'{entry["robot"]}/robot.json names no wiring file: add "wiring" to its "paths" first')
-        target, rel = os.path.normpath(os.path.join(robot_dir, rel)), None
-    else:                                                     # a profile of your own, kept in robots/
-        rel = "wiring/" + profile
-        target = os.path.normpath(os.path.join(folder, rel))
+        return _wiring_into_drawing(entry["robot"], data, root)
+    rel = "wiring/" + profile                                 # a profile of your own, kept in robots/
+    target = os.path.normpath(os.path.join(folder, rel))
     if os.path.commonpath([target, root]) != root or not target.endswith(".json"):
         raise ValueError("not a file this server may write")
     os.makedirs(os.path.dirname(target), exist_ok=True)

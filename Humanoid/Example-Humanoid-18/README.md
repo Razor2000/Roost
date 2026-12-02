@@ -20,7 +20,7 @@ to `Humanoid/<Name>/`, take out `"example": true`, and measure the guesses
 |---|---|---|
 | [`robot.json`](robot.json) | The front door: what it is, and where its files are (`"paths"`; [`../../Software/robots.py`](../../Software/robots.py)) | typed |
 | [`humanoid-example-18.json`](humanoid-example-18.json) | Its profile: size, moves and command letters, for the mapper (`../../Software/Mapping/rnmap/profile.py`) | typed, or saved (✎ Robot) |
-| [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe and its demo robot | typed, or saved (✎ Robot, Probe) |
+| [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe and its demo robot | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
 | [`body.json`](body.json) | **Its body diagram** (`../../Software/body.py`, proposal 0049): each part on the humanoid outline, what it hangs from, how it turns and how far (narrow ranges, every value a guess); the template a new humanoid starts from. Gives `wiring.json` exactly (`check_all.py`) | typed (later saved: the Add a robot page) |
 | [`variants.json`](variants.json) | Its variants (made from the generic add-ons, `../../Software/Addons/`) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
 | [`Simulation/example-humanoid.urdf`](Simulation/example-humanoid.urdf) | **Its block model** for the physics and the balance check: boxes made from `body.json` | **generated** (`../../Software/Simulation/urdf/block_urdf.py`) |

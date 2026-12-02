@@ -27,7 +27,7 @@ writer: **typed** (by the maintainer), **saved** (by the Control Room, through s
 
     path key          its job                                           its writer
     profile           the mapper's description: size, moves, sensors    typed (or saved: ✎ Robot)
-    wiring            which channel and AD port each part is on         typed, or saved (✎ Robot, Probe)
+    wiring            which channel and AD port each part is on         made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing)
     body              its body diagram: each part, its parent, axis,    typed (later saved: the Add a robot page)
                       range and spot on the drawing (Software/body.py)
     model             the 3D model (OpenSCAD)                           typed

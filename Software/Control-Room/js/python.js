@@ -54,8 +54,38 @@ async function load() {
   return py;
 }
 
-/** Robots whose maker's files are in the page's Python already. */
+/** File lists already in the page's Python ("robots:<robot>" for the maker's, "sensors:<robot>"). */
 const makerLoaded = new Set();
+/** Fetch one of maker-files.json's lists into Pyodide's file system under /repo, once (the hosted copy).
+ *  @param {"robots" | "sensors"} which @param {string} robot @param {string} what */
+async function loadFiles(which, robot, what) {
+  if (makerLoaded.has(which + ":" + robot)) return;
+  const list = ((await (await fetch("maker-files.json", { cache: "no-store" })).json())[which] || {})[robot];
+  if (!list) throw new Error(`${robot} has no ${what} on the hosted copy (maker-files.json)`);
+  await waitFor(`Loading ${robot}'s ${what} (${list.length} files)`, async () => {
+    for (const f of /** @type {string[]} */ (list)) {
+      py.FS.mkdirTree("/repo/" + f.split("/").slice(0, -1).join("/"));
+      py.FS.writeFile("/repo/" + f, new Uint8Array(await (await fetch("../../" + f)).arrayBuffer()));
+    }
+  });
+  makerLoaded.add(which + ":" + robot);
+}
+
+/** A variant's sensors on the hosted copy (proposal 0105 step 7): Software/robots.py Robot.sensors, run in the page's
+ *  Python on the files it reads (maker-files.json "sensors"), as serve.py gives them in the robot's summary.
+ *  @param {string} robot @param {string} variant @returns {Promise<any[]>} */
+export async function sensorsInPage(robot, variant) {
+  await loadPython();
+  await loadFiles("sensors", robot, "sensor list");
+  py.globals.set("SROBOT", robot); py.globals.set("SVAR", variant || "");
+  return JSON.parse(py.runPython(`
+import sys, json
+if "/repo/Software" not in sys.path:
+    sys.path.insert(0, "/repo/Software")
+import robots
+json.dumps(robots.robot(SROBOT).sensors(SVAR or None))
+`));
+}
 
 /** The program maker in the page, on the hosted copy (proposal 0096, Decision 0052): the same Python as serve.py runs,
  *  its files (maker-files.json, made by Software/Programming/maker_files.py) fetched into Pyodide's file system under
@@ -64,17 +94,7 @@ const makerLoaded = new Set();
  *  @param {string} robot @param {string} variant @param {string} what @returns {Promise<any>} */
 export async function makeInPage(robot, variant, what) {
   await loadPython();
-  if (!makerLoaded.has(robot)) {
-    const list = ((await (await fetch("maker-files.json", { cache: "no-store" })).json()).robots || {})[robot];
-    if (!list) throw new Error(`${robot} has no program maker on the hosted copy (maker-files.json)`);
-    await waitFor(`Loading ${robot}'s program maker (${list.length} files)`, async () => {
-      for (const f of /** @type {string[]} */ (list)) {
-        py.FS.mkdirTree("/repo/" + f.split("/").slice(0, -1).join("/"));
-        py.FS.writeFile("/repo/" + f, new Uint8Array(await (await fetch("../../" + f)).arrayBuffer()));
-      }
-    });
-    makerLoaded.add(robot);
-  }
+  await loadFiles("robots", robot, "program maker");
   py.globals.set("MROBOT", robot); py.globals.set("MVAR", variant || ""); py.globals.set("MWHAT", what);
   return JSON.parse(py.runPython(`
 import sys, json

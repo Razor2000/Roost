@@ -38,7 +38,7 @@ const probeWin = () => /** @type {HTMLIFrameElement} */ ($("probeFrame")).conten
  *  changes, and when asked. Inside the app the probe has no Connect of its own: it connects and disconnects with the
  *  link (Sim: its own demo robot; Real: through the link, js/probelink.js). */
 const tellProbe = bridge(probeWin, ["robot", "connected", "summary"], s => ({ robot: s.robot.name, wiring: s.robot.wiring, connected: s.connected,
-  sensors: (s.summary && s.summary.sensors) || null }));   // the variant's sensors, from its add-ons (proposal 0105)
+  sensors: (s.summary && s.summary.sensors) || null }));   // [] once known to have none   // the variant's sensors, from its add-ons (proposal 0105)
 document.addEventListener("roost:probe-back", () => tellProbe());   // the link test is done with the link: the probe takes it again
 
 // The side column's sensors (proposal 0105): the variant's, by name and port, with the last reading the probe read on

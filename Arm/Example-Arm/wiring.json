@@ -1,5 +1,5 @@
 {
-  "about": "Which channel and AD port each part of this arm is on (the outline parts in Software/Control-Room/Robot-Probe/outlines.js). An EXAMPLE: the probe's demo robot is wired this way; for a real one, set it in the Control Room (the robot's ✎, or Probe).",
+  "about": "Made from body.json by Software/body.py (proposal 0105): which channel and AD port each part is on, for the probe. Never typed: change the drawing (the ✎ Robot dialog and the probe save into it), then run .venv/Scripts/python.exe Software/body.py --wiring.",
   "servos": {
     "base yaw": 0,
     "shoulder": 1,

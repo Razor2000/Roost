@@ -44,5 +44,7 @@
     "profile": "quadcopter-example.json",
     "wiring": "wiring.json",
     "body": "body.json"
-  }
+  },
+  // made by a program, never typed: its wiring from its drawing (proposal 0105)
+  "generated": [{"path": "wiring.json", "made_by": "../../Software/body.py"}]
 }

@@ -1,5 +1,5 @@
 {
-  "about": "Which channel and AD port each part of RoboZak is on, from its body diagram (body.json: body.wiring); a part whose channel isn't known yet is left out: find it with the probe.",
+  "about": "Made from body.json by Software/body.py (proposal 0105): which channel and AD port each part is on, for the probe. Never typed: change the drawing (the ✎ Robot dialog and the probe save into it), then run .venv/Scripts/python.exe Software/body.py --wiring.",
   "servos": {
     "right hip yaw": 23,
     "right hip roll": 22,

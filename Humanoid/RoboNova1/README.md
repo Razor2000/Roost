@@ -75,7 +75,7 @@ its `"paths"` (proposal 0001; every key's job: [`../../Software/robots.py`](../.
 | `robot.json` path | File | Written by |
 |---|---|---|
 | `profile` | [`robonova1.json`](robonova1.json): what the mapper knows of it | typed, or saved (✎ Robot) |
-| `wiring` | [`wiring.json`](wiring.json): each part's channel and AD port | typed, or saved (✎ Robot, Probe) |
+| `wiring` | [`wiring.json`](wiring.json): each part's channel and AD port | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
 | `body` | [`body.json`](body.json): its body diagram (stock's; each other variant names its own in `variants.json`, current's is [`body-current.json`](body-current.json)): each part on the humanoid outline, its parent, axis (signed as its 3D model turns: `-roll`), range, length (from the manual's drawing, p.10, each marked `"documented"`), the hips' and shoulders' exact `offset_mm` on the body, and joint-map row. Within 0.5 mm of the 3D model, joint by joint, but the elbows turn differently (pitch in the drawing, roll in the model: to check at stage 2's sign-off), so its URDF still comes from the model (`test_block_urdf.py`) | typed (the Control Room will save it) |
 | `joint_map` | [`joint_map.csv`](Simulation/moves/joint_map.csv): each channel's joint, offset and direction | typed (later from the probe's findings, proposal 0042) |
 | `library` | [`moves.json`](Simulation/moves/library/moves.json): every move, checked | generated (`build_library.py`) |

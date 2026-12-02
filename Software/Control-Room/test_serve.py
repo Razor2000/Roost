@@ -235,7 +235,8 @@ def main():
         import robots
         for n in robots.names():                       # each robot folder's robot.json, profile and wiring
             rb = robots.robot(n)
-            for f in [os.path.join(rb.dir, "robot.json")] + [rb.path(k) for k in ("profile", "wiring", "variants", "body") if rb.has(k)]:
+            own = [os.path.join(rb.dir, v["body"]) for v in rb.variants().values() if v.get("body")]   # each variant's own drawing
+            for f in [os.path.join(rb.dir, "robot.json")] + [rb.path(k) for k in ("profile", "wiring", "variants", "body") if rb.has(k)] + own:
                 to = os.path.join(root, os.path.relpath(f, REPO))
                 os.makedirs(os.path.dirname(to), exist_ok=True)
                 shutil.copy(f, to)
@@ -261,9 +262,12 @@ def main():
         # a robot's wiring: to the file its robot.json names; checked first
         wiring = {"servos": {"steering": 5, "drive motor": 6}, "sensors": {"front distance sensor": 2}}
         where = serve.save_wiring("test-car.json", json.dumps(wiring), repo=root)
-        r.append(check("an example's wiring is saved where its robot.json says",
-                       where == testbots.KINDS["car"] + "/wiring.json"
-                       and json.load(open(os.path.join(root, where), encoding="utf-8"))["servos"]["steering"] == 5, where))
+        car_body = json.load(open(os.path.join(root, *testbots.KINDS["car"].split("/"), "body.json"), encoding="utf-8"))["parts"]
+        r.append(check("an example's wiring is saved into its drawing (proposal 0105), and its wiring.json made from it again",
+                       where == testbots.KINDS["car"] + "/wiring.json" and car_body["steering"]["channel"] == 5
+                       and car_body["back distance sensor"]["port"] is None
+                       and json.load(open(os.path.join(root, where), encoding="utf-8"))["servos"]["steering"] == 5
+                       and "back distance sensor" not in json.load(open(os.path.join(root, where), encoding="utf-8"))["sensors"], where))
 
         def wiring_refused(profile, w):
             try:
@@ -277,6 +281,7 @@ def main():
                        and wiring_refused("test-car.json", {"sensors": {"a": "2"}})
                        and wiring_refused("test-car.json", "{nope")))
         r.append(check("refuses wiring for a profile that isn't in the project", wiring_refused("nobody.json", wiring)))
+        r.append(check("refuses wiring a part that isn't on the drawing (draw it first)", wiring_refused("test-car.json", {"servos": {"tail rotor": 7}})))
         # a profile of your own (no robot folder): kept in robots/, the generated list written again
         idx_path = os.path.join(root, serve.KINDS["robots"], "index.json")
         mine = jsonc.load(os.path.join(REPO, *testbots.KINDS["car"].split("/"), "car-example.json"))
@@ -298,10 +303,13 @@ def main():
                        f"{len(wirings)} files"))
         # a robot's own profile and wiring live in its folder, where its robot.json says: saved there
         rn = os.path.join(root, *testbots.FOLDER.split("/"))
-        where = serve.save_wiring("testnova.json", json.dumps(wiring), repo=root)
-        r.append(check("a robot's wiring is saved to the file its robot.json names",
-                       where == testbots.FOLDER + "/wiring.json"
-                       and json.load(open(os.path.join(root, where), encoding="utf-8"))["servos"] == wiring["servos"], where))
+        nova_now = json.load(open(os.path.join(rn, "wiring.json"), encoding="utf-8"))
+        nova_w = {"servos": {**nova_now["servos"], "left grip": 10}, "sensors": nova_now["sensors"]}   # its left grip moved to ch 10
+        where = serve.save_wiring("testnova.json", json.dumps(nova_w), repo=root)
+        cur = json.load(open(os.path.join(rn, "body-current.json"), encoding="utf-8"))["parts"]
+        r.append(check("a robot's wiring goes into its main variant's own drawing, and the file its robot.json names is made again",
+                       where == testbots.FOLDER + "/wiring.json" and cur["left grip"]["channel"] == 10
+                       and json.load(open(os.path.join(root, where), encoding="utf-8"))["servos"] == nova_w["servos"], where))
         rbj = jsonc.load(os.path.join(rn, "robot.json"))
         del rbj["paths"]["wiring"]
         json.dump(rbj, open(os.path.join(rn, "robot.json"), "w", encoding="utf-8"))
@@ -596,7 +604,7 @@ def drawing_checks():
                        and len(open(cur, "rb").read().splitlines()) == len(before.splitlines())))
         now = open(cur, "rb").read()
         drawing["parts"]["left elbow"]["channel"] = 30
-        r.append(check("a channel its wiring.json doesn't have: refused, nothing written",
+        r.append(check("a channel that disagrees with stock's drawing and the joint map: refused, nothing written (its wiring.json follows the drawing: proposal 0105)",
                        raises(lambda: serve.save_drawing(testbots.FOLDER, json.dumps({"variant": "current", "drawing": drawing}), repo=root))
                        and open(cur, "rb").read() == now))
     return r

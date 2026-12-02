@@ -16,7 +16,8 @@ an engine.
   variant too (its Program tab, a stage's Upload step, a saved variant: proposal 0096), by the same functions
   (`regenerate_all.make_program`). The move library comes from `build_library.py`; the
   URDF and meshes from `../../Software/Simulation/urdf/generate_urdf.py` (OpenSCAD). The
-  `Addons/Spare-Bracket-Joints/*-exploded.svg` drawings from `make_exploded.py` beside them.
+  `Addons/Spare-Bracket-Joints/*-exploded.svg` drawings from `make_exploded.py` beside them. `wiring.json`
+  from its drawing (`../../Software/body.py --wiring`; the ✎ Robot dialog and the probe save into the drawing).
 - **The dart launcher** (hazard G1, `../../Development/Hazard-Log.md`): only `dart_load` and
   `dart_fire` move its trigger (ch 16), never in an automatic program; its checks check
   (`Software/robot_checks.py`, the Control Room's Checks tab: `Software/checks.py Humanoid/RoboNova1`).

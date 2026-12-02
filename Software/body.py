@@ -545,12 +545,13 @@ def dumps(b):
     return "\n".join(lines) + "\n"
 
 
-def robot_problems(rb, override=None):
+def robot_problems(rb, override=None, wiring_too=True):
     """Every drawing a robot has, checked together as check_all.py does (and the Control Room before it saves
     one): each sound; stock's with only its own and stock's add-ons' parts, each other variant's only adding its
     add-ons' (Decision 0045); the main variant's (stock's if it has none of its own) giving exactly its
     wiring.json, and its joint_map.csv's rows where parts carry them. override: {variant: a drawing} in place
-    of what's on disk (a drawing about to be saved). Returns ([problems], how many drawings)."""
+    of what's on disk (a drawing about to be saved). wiring_too: False when wiring.json is about to be made
+    again from it (proposal 0105). Returns ([problems], how many drawings)."""
     import csv
     override = override or {}
     name, kind = rb.name, rb.data.get("kind")
@@ -573,10 +574,12 @@ def robot_problems(rb, override=None):
             bad += drift_problems(parent, drawings[vid], label, v["from"])
     main = rb.main() if own_drawing(rb, rb.main()) or rb.main() in override else "stock"
     mine, label = drawings[main], f"{name} {main} drawing"
-    if rb.has("wiring"):
+    if rb.has("wiring") and wiring_too:
         with open(rb.path("wiring"), encoding="utf-8") as f:
             text = f.read()
         bad += wiring_problems(mine, json.loads("\n".join(l for l in text.split("\n") if not l.strip().startswith("//"))), label)
+        if not override and not bad and rb.has("body") and text != wiring_text(rb):     # made from the drawing (proposal 0105)
+            bad.append(f"{name} wiring.json: not as made from its drawing: run .venv/Scripts/python.exe Software/body.py --wiring {name}")
     if rb.has("joint_map") and joint_map(mine):
         with open(rb.path("joint_map"), encoding="utf-8", newline="") as f:
             bad += joint_map_problems(mine, list(csv.DictReader(f)), label)
@@ -638,3 +641,44 @@ def joint_map_problems(b, rows, name="body.json"):
 def path_in(rb, rel):
     """A photo's path (relative to the robot's folder), absolute."""
     return os.path.normpath(os.path.join(rb.dir, rel))
+
+# ---------------------------------------------------------------- wiring.json, made from the drawing (proposal 0105)
+def wiring_doc(b, source):
+    """A wiring file's content from a drawing: its "about" (where it was made from) and wiring(b)."""
+    return {"about": (f"Made from {source} by Software/body.py (proposal 0105): which channel and AD port each part is on, "
+                      "for the probe. Never typed: change the drawing (the ✎ Robot dialog and the probe save into it), "
+                      "then run .venv/Scripts/python.exe Software/body.py --wiring."), **wiring(b)}
+
+
+def wiring_source(rb):
+    """The variant a robot's wiring.json is made from: its main one if it has a drawing of its own, else stock."""
+    return rb.main() if own_drawing(rb, rb.main()) else "stock"
+
+
+def wiring_text(rb, b=None):
+    """A robot's wiring.json as it should be: made from its wiring_source() drawing (b: that drawing, if given)."""
+    v = wiring_source(rb)
+    b = b if b is not None else load(rb, v) if v != "stock" else load(rb)
+    rel = rb.variants()[v]["body"] if v != "stock" else rb.data.get("paths", {}).get("body", "body.json")
+    return json.dumps(wiring_doc(b or {}, rel), indent=2, ensure_ascii=False) + "\n"
+
+
+def write_wiring(rb, b=None):
+    """Write a robot's wiring.json from its drawing (if robot.json names one). Returns its path, or None."""
+    if not rb.has("wiring") or not (rb.has("body") or b is not None):
+        return None
+    text, path = wiring_text(rb, b), rb.path("wiring")
+    if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+    return path
+
+
+if __name__ == "__main__":
+    import sys
+    import robots
+    if "--wiring" not in sys.argv:
+        sys.exit("usage: body.py --wiring [robot ...]   (every robot's wiring.json from its drawing, or the ones named)")
+    names = [a for a in sys.argv[1:] if not a.startswith("--")] or robots.names()
+    for n in names:
+        print(n, "->", write_wiring(robots.robot(n)) or "no wiring file or drawing")

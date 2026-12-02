@@ -9,7 +9,8 @@
   "talks_back": true,
   // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
   // Its own mount counts over the car's list (Software/Addons/mounts.json): the front bumper holds a gripper
-  // beside the drawn front distance sensor (the maintainer, 2026-11-28).
+  // beside a front distance sensor, where a variant adds one (the maintainer, 2026-11-28; Stock has no
+  // sensors: proposal 0105).
   "mounts": {"bumper_front": 2},
   "controller": {
     "name": "a microcontroller board with a motor driver",
@@ -49,5 +50,7 @@
     "profile": "car-example.json",
     "wiring": "wiring.json",
     "body": "body.json"
-  }
+  },
+  // made by a program, never typed: its wiring from its drawing (proposal 0105)
+  "generated": [{"path": "wiring.json", "made_by": "../../Software/body.py"}]
 }
