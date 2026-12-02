@@ -17,7 +17,15 @@ RoboNova's come first (`Mission/README.md`):
 | The Tamiya Baja King | [`Car/Tamiya-Baja-King/Proposals/`](Car/Tamiya-Baja-King/Proposals/README.md): build it and put it on the computer |
 
 **Changing what's next:** write or edit the proposal, then put its line here (or in the robot's
-list) where it belongs.
+list) where it belongs. A small change needs no line here ([Decision 0053](Development/Decisions/0053-proposals-only-for-features.md)).
+
+## Now: the real robot first (2026-12-02)
+
+The maintainer, 2026-12-02: the software is well ahead of the robots, so the RoboNova's steps **on
+the robot** come next, in its list's order ([`Humanoid/RoboNova1/Proposals/`](Humanoid/RoboNova1/Proposals/README.md),
+"On the robot"). Shared work from the order below is done only when one of those steps needs it, or
+while waiting on the robot; a new shared feature waits until the RoboNova has been through its
+first stages on the robot.
 
 ## The order (2026-11-28)
 

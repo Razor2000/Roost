@@ -5,9 +5,11 @@ builds it**: what problem it solves, what it would look like, what it costs, and
 open. It saves building the wrong thing, and it's where a person or an AI assistant picks up a
 piece of work knowing what was agreed. Written 2026-11-19.
 
-**Every piece of planned work is a proposal**, from a feature still being argued over to a task
-already agreed (compile a program, measure a part): its steps are a checklist in it, ticked as
-they're done. `NEXT-STEPS.md` only puts them in order.
+**Every feature, big change or planned task is a proposal**, from a feature still being argued
+over to a task already agreed (compile a program, measure a part): its steps are a checklist in
+it, ticked as they're done. `NEXT-STEPS.md` only puts them in order. **A small change is not**
+(a fix, a wrong doc, a setting, an afternoon's work the maintainer asked for): it goes straight
+to a pull request with its changelog line ([Decision 0053](../Decisions/0053-proposals-only-for-features.md)).
 
 **This folder is the software's:** the shared engines, the Control Room, the project. **A robot's
 own work** (on that robot, or in its folder: its programs, add-ons, measurements, filming) is a
@@ -21,15 +23,12 @@ part and a robot's part is split into two proposals that link to each other (002
 |---|---|---|
 | **Something broken** (a bug, a wrong doc, a failing check) | An **issue**: the *Bug* form on GitHub (`.github/ISSUE_TEMPLATE/`) | "The Map tab freezes after ■ Stop" |
 | **A safety worry** (power, movement, the dart launcher) | An issue (the *Safety* form), then [`../Hazard-Log.md`](../Hazard-Log.md) | "The Baja King can drive off the table" |
-| **A small idea** (a button, a setting, an afternoon's work) | An issue (the *Idea* form) | "Remember the last baud rate" |
+| **A small idea** (a button, a setting, an afternoon's work) | An issue (the *Idea* form), or, once the maintainer says go, straight to a pull request | "Remember the last baud rate" |
 | **A feature or a big change** (new pages, a new engine, a new robot kind, anything that takes days or changes how others work) | **A proposal here** | "Add a new robot, step by step" |
 | **A planned task for the software** (on the PC) | A proposal here, its steps as a checklist under **The work** | "Run on macOS and Linux" |
 | **A planned task for one robot** (on it, or its own files) | A proposal in the robot's `Proposals/` (`Humanoid/RoboNova1/Proposals/`) | "Measure the table top" |
 | **A trade-off someone might reverse later** | A decision record, [`../Decisions/`](../Decisions/README.md), written when the proposal is accepted | "The Control Room is a browser app" |
 | **What's next, in order** | For the software, [`../../NEXT-STEPS.md`](../../NEXT-STEPS.md); for a robot, its `Proposals/README.md` | |
-
-**Until the repository is on GitHub** there are no issues yet: put a bug or a small idea in the
-proposal it belongs to (under **Discussion**, with a date), or in a new one.
 
 An idea that grows while it's being talked about moves from an issue to a proposal: write the
 proposal and link the issue from it.

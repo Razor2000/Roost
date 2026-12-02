@@ -33,6 +33,12 @@ standards like any contributor:
 - **A feature starts as a proposal** (`Development/Proposals/`, or the robot's `Proposals/` for its own work): write one, never mark it
   Accepted, and don't build one that's still Discussing. When a feature is built, add it to
   `Product/Features.md` (and `Product/Site-Map.md` for a new tab, page or dialog).
+  **Only a feature or a big change** (days of work, a new page or engine, or a choice that's the
+  maintainer's): a small change (a fix, a wrong doc, a setting, an afternoon's work the maintainer
+  asked for) needs no proposal and no `NEXT-STEPS.md` line, just its pull request and a changelog
+  line (Decision 0053).
+- **The real robot first** (the maintainer, 2026-12-02): shared work comes before a robot's next
+  step on it only when that step needs it; see `NEXT-STEPS.md`, "Now".
 - **A decision record** (`Development/Decisions/`) only for a trade-off someone might want to
   reverse later, not for each feature (the changelog covers those). Read the existing ones
   before reversing anything. Review `Development/Hazard-Log.md` for new hardware or moving parts.

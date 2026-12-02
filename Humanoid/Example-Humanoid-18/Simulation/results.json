@@ -59,64 +59,64 @@
  },
  "cells": {
   "standard_pose": {
-   "stock": "6cf1b4f21fb1e379",
-   "ok": "e4e78aa48831debe",
-   "good": "74ed172eb68e305f"
+   "stock": "3b31b6ce776e5805",
+   "ok": "51867536eac621af",
+   "good": "cae5fc1405c919e1"
   },
   "forward_walk": {
-   "stock": "7b3df2c8911b7e03",
-   "ok": "43a2bc7e6776ee24",
-   "good": "0d21fa2b236bcfc6"
+   "stock": "3f2e7b49780073aa",
+   "ok": "16a755ab4394ddda",
+   "good": "9072f23c33e8a1a9"
   },
   "backward_walk": {
-   "stock": "d7c53a2f0371db26",
-   "ok": "5dccfe74690642a3",
-   "good": "4bf983b827399e9d"
+   "stock": "5c94d322ab6b4eb2",
+   "ok": "34af48c0f4296994",
+   "good": "79053fb568ee66cf"
   },
   "left_shift": {
-   "stock": "72778aa1183c7c76",
-   "ok": "360d6113ab202bb2",
-   "good": "1d10b7443f33f1b7"
+   "stock": "5eaa2e38ed04c5b0",
+   "ok": "f8214a439be117e7",
+   "good": "35dd20c6c441e4c0"
   },
   "right_shift": {
-   "stock": "bb599c46c648cc45",
-   "ok": "e9235f91c8b84360",
-   "good": "85f35033457b6f1a"
+   "stock": "b535cb025f53c689",
+   "ok": "d92e03e0b8c476e5",
+   "good": "39cc305078528234"
   },
   "left_turn": {
-   "stock": "1ca27973b5394cf9",
-   "ok": "a1b4349ecf169ade",
-   "good": "8a10c103a6b17624"
+   "stock": "ac64f18fe40023f2",
+   "ok": "cf57188445cc9abc",
+   "good": "a108247c3d7b05d6"
   },
   "right_turn": {
-   "stock": "afc7fb2f79812e24",
-   "ok": "af5b1362041933cf",
-   "good": "ff4db1891998563d"
+   "stock": "de18153b6d2d299a",
+   "ok": "361244337751b5e7",
+   "good": "16f1aea97190dcdf"
   },
   "yaw_left": {
-   "stock": "2d039dcc6f628965",
-   "ok": "cb75183b1c6ef365",
-   "good": "dd8dd235cb3dd9a4"
+   "stock": "5364a8374765c812",
+   "ok": "f30310c643925a1f",
+   "good": "7dbf0cfef50e2147"
   },
   "yaw_right": {
-   "stock": "d45a119e2bff386c",
-   "ok": "a0fd205c45404922",
-   "good": "e3c091cd278b08a5"
+   "stock": "84194262ca29e62f",
+   "ok": "ddd9f437c0f034fd",
+   "good": "77772a76ae60eed7"
   },
   "backward_standup": {
-   "stock": "6739d17bce57347f",
-   "ok": "5dc4c5154083f934",
-   "good": "5af3092e378479ea"
+   "stock": "7e812efcf8bf2e49",
+   "ok": "6548c3b92e484d10",
+   "good": "bfcba4432a9309a1"
   },
   "forward_standup": {
-   "stock": "106c3532cda4937f",
-   "ok": "c6601c67ede97cdd",
-   "good": "613ca170492f56f5"
+   "stock": "f3dc4c738fc50826",
+   "ok": "798e767bf35acaf5",
+   "good": "d77abc7416a53743"
   }
  },
  "made_from": {
   "Software/Simulation/physics/physics.py": "05dd30b9424fff9d",
-  "Humanoid/Example-Humanoid-18/Simulation/example-humanoid.urdf": "41f16b6a5df9232d",
+  "Humanoid/Example-Humanoid-18/Simulation/example-humanoid.urdf": "b322d9f59c9f1868",
   "Humanoid/Example-Humanoid-18/Simulation/joint_map.csv": "d326edf377f83252",
   "Software/Simulation/moves/balance.py": "ad339beb192524d1",
   "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
@@ -129,7 +129,7 @@
   "Humanoid/Example-Humanoid-18/variants.json#variants.ok.addons": "df68134babb84b82",
   "Humanoid/Example-Humanoid-18/variants.json#variants.good.addons": "b124e4b4cf9180b8"
  },
- "written": "2026-12-02 14:05",
+ "written": "2026-12-02 18:31",
  "settings": {
   "servo_torque_Nm": 0.98,
   "servo_kp": 6.0,
@@ -144,10 +144,10 @@
     "runs": 10,
     "dx": 0.019,
     "dy": -0.004,
-    "dth": -0.65,
+    "dth": -0.75,
     "time_s": 4.28,
     "sx": 0.0015,
-    "sth": 0.22,
+    "sth": 0.3,
     "checks": [
      "forward_walk"
     ],
@@ -174,7 +174,7 @@
     "runs": 10,
     "dx": 0.0175,
     "dy": -0.002,
-    "dth": -0.7,
+    "dth": -0.75,
     "time_s": 4.07,
     "sx": 0.0022,
     "sth": 0.74,
@@ -191,7 +191,7 @@
     "runs": 10,
     "dx": -0.01,
     "dy": -0.0015,
-    "dth": -1.85,
+    "dth": -1.8,
     "time_s": 4.22,
     "sx": 0.0022,
     "sth": 0.67,
@@ -204,7 +204,7 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": -0.0075,
+    "dx": -0.007,
     "dy": -0.001,
     "dth": -1.15,
     "time_s": 4.25,
@@ -217,14 +217,14 @@
    },
    "good": {
     "passes": false,
-    "passed": 5,
+    "passed": 4,
     "runs": 10,
-    "dx": -0.0275,
+    "dx": -0.0295,
     "dy": -0.002,
-    "dth": 0.0,
+    "dth": 0.1,
     "time_s": 4.2,
-    "sx": 0.0719,
-    "sth": 10.97,
+    "sx": 0.2128,
+    "sth": 15.94,
     "checks": [
      "backward_walk"
     ],
@@ -241,7 +241,7 @@
     "dth": -0.3,
     "time_s": 4.15,
     "sx": 0.0015,
-    "sth": 0.22,
+    "sth": 0.3,
     "checks": [
      "left_shift"
     ],
@@ -253,7 +253,7 @@
     "runs": 10,
     "dx": 0.0035,
     "dy": 0.0115,
-    "dth": 0.5,
+    "dth": 0.6,
     "time_s": 4.11,
     "sx": 0.0022,
     "sth": 0.3,
@@ -266,12 +266,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0045,
+    "dx": 0.005,
     "dy": 0.009,
-    "dth": 1.4,
+    "dth": 1.35,
     "time_s": 4.16,
     "sx": 0.0015,
-    "sth": 0.15,
+    "sth": 0.22,
     "checks": [
      "left_shift"
     ],
@@ -284,10 +284,10 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.0035,
-    "dy": -0.013,
+    "dy": -0.0135,
     "dth": -0.05,
     "time_s": 4.15,
-    "sx": 0.003,
+    "sx": 0.0022,
     "sth": 0.89,
     "checks": [
      "right_shift"
@@ -318,7 +318,7 @@
     "dth": -1.9,
     "time_s": 4.02,
     "sx": 0.0022,
-    "sth": 0.22,
+    "sth": 0.3,
     "checks": [
      "right_shift"
     ],
@@ -330,12 +330,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.03,
+    "dx": 0.0305,
     "dy": 0.0145,
-    "dth": 20.0,
+    "dth": 20.1,
     "time_s": 2.97,
     "sx": 0.0022,
-    "sth": 1.85,
+    "sth": 1.78,
     "checks": [
      "left_turn"
     ],
@@ -347,10 +347,10 @@
     "runs": 10,
     "dx": 0.031,
     "dy": 0.018,
-    "dth": 24.25,
+    "dth": 24.45,
     "time_s": 2.95,
     "sx": 0.0015,
-    "sth": 2.15,
+    "sth": 1.85,
     "checks": [
      "left_turn"
     ],
@@ -360,11 +360,11 @@
     "passes": false,
     "passed": 0,
     "runs": 10,
-    "dx": -0.266,
+    "dx": -0.2655,
     "dy": -0.098,
-    "dth": -156.9,
+    "dth": -157.0,
     "time_s": 2.99,
-    "sx": 0.003,
+    "sx": 0.0037,
     "sth": 0.74,
     "checks": [
      "left_turn"
@@ -394,10 +394,10 @@
     "runs": 10,
     "dx": 0.03,
     "dy": -0.018,
-    "dth": -24.55,
+    "dth": -24.7,
     "time_s": 3.02,
-    "sx": 0.0007,
-    "sth": 2.74,
+    "sx": 0.0015,
+    "sth": 2.67,
     "checks": [
      "right_turn"
     ],
@@ -407,12 +407,12 @@
     "passes": false,
     "passed": 0,
     "runs": 10,
-    "dx": -0.25,
-    "dy": 0.097,
-    "dth": 153.35,
+    "dx": -0.2495,
+    "dy": 0.0975,
+    "dth": 153.3,
     "time_s": 2.97,
     "sx": 0.0304,
-    "sth": 7.34,
+    "sth": 7.64,
     "checks": [
      "right_turn"
     ],
@@ -426,10 +426,10 @@
     "runs": 10,
     "dx": 0.008,
     "dy": 0.003,
-    "dth": 16.7,
+    "dth": 16.8,
     "time_s": 4.16,
     "sx": 0.003,
-    "sth": 0.52,
+    "sth": 0.89,
     "checks": [
      "yaw_left"
     ],
@@ -439,12 +439,12 @@
     "passes": false,
     "passed": 4,
     "runs": 10,
-    "dx": 0.1,
-    "dy": -0.3135,
-    "dth": 16.2,
+    "dx": 0.0995,
+    "dy": -0.314,
+    "dth": 15.9,
     "time_s": 4.31,
-    "sx": 0.0126,
-    "sth": 0.89,
+    "sx": 0.0141,
+    "sth": 0.96,
     "checks": [
      "yaw_left"
     ],
@@ -456,10 +456,10 @@
     "runs": 10,
     "dx": 0.062,
     "dy": -0.318,
-    "dth": 8.55,
+    "dth": 8.5,
     "time_s": 4.3,
-    "sx": 0.0067,
-    "sth": 1.33,
+    "sx": 0.0082,
+    "sth": 1.85,
     "checks": [
      "yaw_left"
     ],
@@ -473,7 +473,7 @@
     "runs": 10,
     "dx": 0.008,
     "dy": -0.003,
-    "dth": -16.5,
+    "dth": -16.45,
     "time_s": 4.32,
     "sx": 0.0015,
     "sth": 0.82,
@@ -486,12 +486,12 @@
     "passes": false,
     "passed": 3,
     "runs": 10,
-    "dx": 0.1005,
-    "dy": 0.315,
+    "dx": 0.101,
+    "dy": 0.3155,
     "dth": -16.7,
     "time_s": 4.19,
     "sx": 0.0104,
-    "sth": 1.04,
+    "sth": 1.11,
     "checks": [
      "yaw_right"
     ],
@@ -503,10 +503,10 @@
     "runs": 10,
     "dx": 0.0705,
     "dy": 0.322,
-    "dth": -10.0,
+    "dth": -10.1,
     "time_s": 4.12,
-    "sx": 0.0089,
-    "sth": 2.0,
+    "sx": 0.0082,
+    "sth": 1.85,
     "checks": [
      "yaw_right"
     ],
@@ -566,10 +566,10 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.0,
-    "dy": 0.2585,
+    "dy": 0.26,
     "dth": -0.0,
     "time_s": 11.94,
-    "sx": 0.0082,
+    "sx": 0.0037,
     "sth": 0.0,
     "checks": [
      "forward_standup",
@@ -585,7 +585,7 @@
     "dy": 0.2505,
     "dth": -0.0,
     "time_s": 12.23,
-    "sx": 0.003,
+    "sx": 0.0022,
     "sth": 0.0,
     "checks": [
      "forward_standup",
@@ -597,12 +597,12 @@
     "passes": false,
     "passed": 0,
     "runs": 10,
-    "dx": -0.002,
-    "dy": 0.0315,
-    "dth": 172.2,
+    "dx": -0.0015,
+    "dy": 0.032,
+    "dth": 171.9,
     "time_s": 12.16,
-    "sx": 0.0096,
-    "sth": 1.26,
+    "sx": 0.0089,
+    "sth": 1.41,
     "checks": [
      "forward_standup",
      "backward_standup"
