@@ -44,8 +44,10 @@ came from:
                 with a date (YYYY-MM-DD). Only under "measured".
 
 The views: "main", the outline's own (a humanoid from the front, an arm from the side, a car,
-quadcopter or hexapod from above), and an optional "second" where it helps (a humanoid's side, so
-a pitch joint's arc is drawn the way it turns). Each says where it's seen "from" (front, side,
+quadcopter or hexapod from above), then "second" and "third" for its other sides, so every joint is seen
+turning in one of them: each kind's drawing has a view from the side and one from above (a humanoid's:
+front, side, above; an arm's: side, above; the others': above, side; outlines.js has "<kind>-side" and
+"<kind>-above" for them). Each says where it's seen "from" (front, side,
 above) and is the kind's "outline" or a "photo" of the robot.
 
 Each part:
@@ -111,7 +113,7 @@ SPINNERS = ("motor", "wheel")              # turn round and round: axis "drives"
 ON_CHANNEL = ("servo", "stepper", "motor")
 AXES = ("pitch", "roll", "yaw", "grips", "drives")
 POINTS = ("forward", "back", "left", "right", "up", "down")
-VIEWS = ("main", "second")
+VIEWS = ("main", "second", "third")
 FROM = ("front", "side", "above")
 PART_KEYS = ("type", "channel", "port", "parent", "axis", "range_deg", "centre", "length_mm", "offset_mm",
              "mass_g", "model", "points", "at", "measured", "documented", "joint_map", "zero", "addon", "mount")
@@ -302,7 +304,7 @@ def problems(b, name="body.json", kind=None, servo_values=None, mounts=None):
             bad.append(f"{name}: view {v} needs an outline or a photo")
         elif how.get("from") not in FROM:
             bad.append(f"{name}: view {v} needs where it's seen from: {', '.join(FROM)}")
-        elif kind and how.get("outline") not in (None, kind, f"{kind}-side", "free"):
+        elif kind and how.get("outline") not in (None, kind, f"{kind}-side", f"{kind}-above", "free"):
             bad.append(f"{name}: view {v}'s outline is {how['outline']!r}, not a {kind}'s")
     ps = parts(b)
     bad += updown_problems(b, name) if all(isinstance(p, dict) for p in ps.values()) else []
@@ -444,8 +446,8 @@ LEVEL = 6                                  # drawing units: closer than this is 
 
 
 def drawn_places(kind):
-    """Where an add-on's part goes on a composed drawing, by mount: {mount: {"parent", "at", "side"?}}
-    (Addons/mounts.json "drawn")."""
+    """Where an add-on's part goes on a composed drawing, by mount: {mount: {"parent", "at", "side"?, "above"?}}
+    (Addons/mounts.json "drawn"): "at" on the kind's main view, "side" and "above" on a view from there."""
     import jsonc
     return (jsonc.load(MOUNTS).get("drawn") or {}).get(kind, {})
 
@@ -499,7 +501,8 @@ def drawing(rb, variant=None):
             parent = on if on in ps else place.get("parent") if place.get("parent") in ps else rootn
             at = {}
             for view in views:
-                spot = place.get("side") if (b["views"][view] or {}).get("from") == "side" else place.get("at")
+                seen = (b["views"][view] or {}).get("from")
+                spot = place.get(seen) if seen in place else place.get("at") if view == "main" or seen == (b["views"].get("main") or {}).get("from") else None
                 if not spot:
                     spot = (ps[parent].get("at") or {}).get(view, [200, 200])
                 k = (view, tuple(spot))

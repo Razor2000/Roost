@@ -8,18 +8,16 @@
       "program": "Power-Test",
       "start": "power_test_start",
       "guide": "Mission/Power-Test.md",
-      "film": "A fixed camera with the watt meter close up and the robot in shot. Bench supply through the watt meter; read and reset the meter in each pause.",
+      "film": "A fixed camera with the watt meter close up and the robot in shot, lying on its back throughout. Bench supply through the watt meter; read and reset the meter in each pause.",
       "steps": {
-        "1": "Crouched, held 10 s",
-        "2": "Stands up, held 10 s",
-        "3-5": "Sits down and stands up",
-        "6": "Bows forward, stands back up",
+        "1": "On its back, legs folded, held 10 s",
+        "2": "Straightens its legs, held 10 s",
+        "3-5": "Folds its legs and straightens them",
+        "6": "Lifts its legs (the bow's pose), then lowers them",
         "7": "Rolls its shoulders forward",
         "8": "Rolls its shoulders back",
         "9": "Arms up, then down",
-        "10": "Gets up from face down (lay it face down in the pause)",
-        "11": "Gets up from its back (lay it on its back in the pause)",
-        "12": "Back to the crouch, every servo off"
+        "10": "Legs folded again, every servo off"
       }
     },
     {

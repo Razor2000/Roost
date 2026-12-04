@@ -9,31 +9,31 @@
    "program": "Power-Test",
    "start": "power_test_start",
    "guide": "Mission/Power-Test.md",
-   "film": "A fixed camera with the watt meter close up and the robot in shot. Bench supply through the watt meter; read and reset the meter in each pause.",
+   "film": "A fixed camera with the watt meter close up and the robot in shot, lying on its back throughout. Bench supply through the watt meter; read and reset the meter in each pause.",
    "steps": [
     {
      "n": 1,
-     "what": "Crouched, held 10 s"
+     "what": "On its back, legs folded, held 10 s"
     },
     {
      "n": 2,
-     "what": "Stands up, held 10 s"
+     "what": "Straightens its legs, held 10 s"
     },
     {
      "n": 3,
-     "what": "Sits down and stands up"
+     "what": "Folds its legs and straightens them"
     },
     {
      "n": 4,
-     "what": "Sits down and stands up"
+     "what": "Folds its legs and straightens them"
     },
     {
      "n": 5,
-     "what": "Sits down and stands up"
+     "what": "Folds its legs and straightens them"
     },
     {
      "n": 6,
-     "what": "Bows forward, stands back up"
+     "what": "Lifts its legs (the bow's pose), then lowers them"
     },
     {
      "n": 7,
@@ -49,15 +49,7 @@
     },
     {
      "n": 10,
-     "what": "Gets up from face down (lay it face down in the pause)"
-    },
-    {
-     "n": 11,
-     "what": "Gets up from its back (lay it on its back in the pause)"
-    },
-    {
-     "n": 12,
-     "what": "Back to the crouch, every servo off"
+     "what": "Legs folded again, every servo off"
     }
    ],
    "timeline": [
@@ -171,68 +163,6 @@
     {
      "t": 0.0,
      "step": 10
-    },
-    {
-     "t": 3.8,
-     "move": 1.76
-    },
-    {
-     "t": 6.06,
-     "move": 1.7
-    },
-    {
-     "t": 8.26,
-     "move": 1.25
-    },
-    {
-     "t": 10.01,
-     "move": 1.13
-    },
-    {
-     "t": 11.65,
-     "move": 0.75
-    },
-    {
-     "key": true
-    },
-    {
-     "t": 0.0,
-     "step": 11
-    },
-    {
-     "t": 3.8,
-     "move": 3.96
-    },
-    {
-     "t": 8.26,
-     "move": 1.0
-    },
-    {
-     "t": 9.76,
-     "move": 1.95
-    },
-    {
-     "t": 12.21,
-     "move": 1.7
-    },
-    {
-     "t": 14.41,
-     "move": 1.25
-    },
-    {
-     "t": 16.16,
-     "move": 1.13
-    },
-    {
-     "t": 17.79,
-     "move": 0.75
-    },
-    {
-     "key": true
-    },
-    {
-     "t": 0.0,
-     "step": 12
     },
     {
      "t": 0.8,

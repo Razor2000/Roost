@@ -49,7 +49,7 @@ async function api(path, init) {
 }
 
 /** Choose a program in the table before the tab opens (a step's "Upload a program": its program,
- *  as the stage's note names it, "Probe.bas" or "Probe"). @param {string} name */
+ *  as the stage's note names it, "Get-It-Working.bas" or "Probe"). @param {string} name */
 export function chooseProgram(name) {
   chosen = name.replace(/\.[a-z]+$/i, "");
   autoMake = chosen;                                  // the Upload step: made for this variant now

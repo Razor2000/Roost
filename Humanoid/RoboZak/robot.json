@@ -208,6 +208,24 @@
       "link": "right_pincer"
     }
   },
+  "programming": {
+    "language": "robobasic",
+    "about": "roboBASIC v2.72 on the MR-C3024 (its CDs carry v2.72; roboBASIC shows its firmware's version when it connects)",
+    "programs": "Programs",
+    "sources": [
+      "Software/roboBasic"
+    ],
+    "for_variants": {
+      "every": [],
+      "talks_back": [
+        "Get-It-Working"
+      ]
+    },
+    "regenerate": "Software/roboBasic/regenerate_all.py",
+    "record": "Software/roboBasic/compiled.json",
+    "tool": "C:\\Program Files (x86)\\roboBASIC v2.72\\rbv2.exe",
+    "how": "In roboBASIC: Compile, then Download (or Run All). Downloading replaces the program on the robot, and it starts at once: robot lying down or held, hand near the switch."
+  },
   // made by a program, never typed: its wiring from its drawing (proposal 0105)
   "generated": [{"path": "wiring.json", "made_by": "../../Software/body.py"}]
 }

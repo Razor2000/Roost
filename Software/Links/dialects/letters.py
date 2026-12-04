@@ -32,7 +32,7 @@ def wrong_program(line, letter, header=HEADER):
     """Why mapping can't go on, if the header was answered by another program (an "I ..." line); else ""."""
     if letter == header and line.startswith("I "):
         return (f'the robot answered "{line}": it\'s running another program, not Mapping-Robot.bas'
-                + (" (this one is Probe.bas: use the Probe tab)" if line.startswith("I PROBE") else ""))
+                + (" (this one is Get-It-Working.bas: use the Probe tab)" if line.startswith("I PROBE") else ""))
     return ""
 
 

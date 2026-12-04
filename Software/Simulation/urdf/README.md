@@ -48,7 +48,8 @@ from the Hitec manual's scale drawing, with front-to-back sizes and all the mass
 ## What's in it
 
 - **Links:** `torso` (root); per side `hip`, `thigh`, `shin`, `ankle`, `foot`, `shoulder`,
-  `upper_arm`, `forearm`; plus `L_thumb` (gripper) and `R_dart` (dart launcher).
+  `upper_arm`, `forearm`; plus `L_thumb` and `R_thumb` (a grip on each hand, since 2026-12-04; until then
+  `R_dart`, the dart launcher it was found with).
 - **Joints:** named like `R_knee` or `L_hip_roll`; each has a `<!-- servo channel N -->`
   comment. Limits are ±90° (the HSR-8498HB's 180°, manual p.11), effort 0.98 N·m (10 kg·cm),
   velocity 5.24 rad/s (0.20 s per 60°). Damping and friction are guesses (0.05 / 0.02).
@@ -62,8 +63,8 @@ from the Hitec manual's scale drawing, with front-to-back sizes and all the mass
 - **Collision shapes:** the same meshes as the visuals. Simulators like MuJoCo use each
   mesh's convex hull; that's fine for feet and limbs, rough for the hollow torso.
 
-Centre of mass at zero pose: 161 mm above the soles, 5 mm forward and 2 mm right of centre
-(the dart launcher), inside the feet.
+Centre of mass at zero pose: 164 mm above the soles, 4 mm forward, on the centre line (a grip on each
+hand), inside the feet.
 
 ## How it was checked
 

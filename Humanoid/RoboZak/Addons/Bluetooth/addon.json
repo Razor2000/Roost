@@ -1,0 +1,34 @@
+// One of the RoboZak's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// The RoboNova's Bluetooth module, moved over to the RoboZak in place of its voice board (the maintainer, 2026-12-03):
+// the same part and numbers as ../../../RoboNova1/Addons/Bluetooth/ (its README has the module's setup). ESTIMATES until weighed.
+{
+  "id": "zak-bluetooth",
+  "name": "Bluetooth module (Promi-ESD)",
+  "type": "link",
+  "part": "Hitec/Multiplex Promi-ESD",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "uart": 1
+    }
+  },
+  "settings": {},
+  "impact": {
+    "mounts": {"inside": 1},
+    "mass_g": 5,
+    "power_ma": 40,
+    "ports": {
+      "uart": 1
+    },
+    "pc": "serial",
+    "baud": 4800,
+    "gives": [
+      "wireless"
+    ],
+    "drives": true,
+    "talks_back": true
+  },
+  "note": "on ETX/ERX, the top-left header's right-hand end, where the voice board was: the Control Room drives it over this instead of the cable. Its power by Hitec's guide: the 5 V and GND pins of that header, not a servo channel (a servo header may carry the battery's voltage)"
+}

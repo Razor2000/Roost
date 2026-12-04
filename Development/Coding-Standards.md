@@ -99,7 +99,7 @@ Comments are kept true: change the comment in the same change as the code it des
 | `MoveLibrary.bas` | `Humanoid/RoboNova1/Simulation/moves/library/moves.json` (via `build_library.py`, `walk_styles.json`, `dances.json`) |
 | `Mapping-Robot.bas`, `Calibration.bas`, `Owner-Safe-Start.bas` | `<Name>.template.bas` and its move list `<Name>.template.moves.txt` |
 | `Routines.bas` | `Humanoid/RoboNova1/Simulation/moves/routines.json` |
-| `Humanoid/RoboNova1/Programs/current/Probe.bas` | `make_probe.py` |
+| `Humanoid/RoboNova1/Programs/current/Get-It-Working.bas` | `make_probe.py` |
 
 After changing a source, run `regenerate_all.py`, then the checks (`Testing.md`).
 

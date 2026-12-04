@@ -36,6 +36,8 @@ ahead of it.
 
 PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 
+- **First:** [0107](Development/Proposals/0107-get-it-working-over-the-link.md) Get it working over the link, part A:
+  stage 2 by the probe (the stop, Find servos, the nudge, the sensors), with `Get-It-Working.bas` (the probe's program under its new name, with a slow nudge: to compile and download)
 - [0055](Development/Proposals/0055-one-page-to-connect-probe-and-drive.md) Control, and
   [0106](Development/Proposals/0106-the-stage-in-control-the-stop-and-the-link-tested.md) the stage in
   Control: *Try ALL OFF* and the five-minute link test, recorded
@@ -50,10 +52,11 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 
 ## Waiting on the maintainer's word
 
-- **Press Start** whenever the Experiments tab's queue holds out-of-date results (none on 2026-12-02)
+- **Press Start** whenever the Experiments tab's queue holds out-of-date results (queued 2026-12-02: the RoboNova's player data, out of date since `robots.py` changed)
 - Discussing: [0101](Development/Proposals/0101-exploring-past-safety-zones-and-a-heading-to-map.md) exploring past safety zones,
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
-  [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves
+  [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
+  [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first)
 - [0053](Development/Proposals/0053-steps-a-cheaper-model-can-do.md) Steps a cheaper model can do: keep it or drop it
 - [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s Hazard Log line (G1, ch 16) and 0080's F4 (the stop's reach)
 
@@ -61,6 +64,19 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 
 Done only when a step on a robot needs it, or while waiting on the robot. The phase numbers are
 the order agreed 2026-11-28, which older notes cite.
+
+### Get it working over the link (proposal 0107)
+
+1. Part B: the power ramp lying down (stage 3) is built (B2), PC-tested: its steps agreed (2026-12-03); its Hazard Log lines are the maintainer's, then stage 3 on the robot; `Power-Test.bas` dropped for the variants that talk back (B2a)
+2. Part C: the zero pose held and read back (stage 4) is built (C1), PC-tested: stage 4 on the robot, hanging free in its T pose (moved only while Move is held, each joint nudged, then its position checks), then the standing test, is the maintainer's (C2), with their Hazard Log lines, with its Hazard Log line; a camera to trim against and the joints' places from photos are [0108](Development/Proposals/0108-the-camera-at-zero-and-the-joints-measured-from-photos.md), Discussing
+
+### Calibrate, after the link (proposal 0110)
+
+1. [0110](Development/Proposals/0110-calibrate-after-the-link.md), accepted 2026-12-04: part A's panel (zeros still true, the joint map corrected from the position checks), after stage 4's first real run; part C's sensor panels; part B's stored moves are in `Get-It-Working.bas` and the Probe (4a), PC-tested: the program compiled and downloaded again is the maintainer's (4b), after settling how the zeros found at stage 4 reach the stored moves (its Discussion), with the first walk's Hazard Log line
+
+### The live view from the drawing, and where an add-on sits (proposal 0111)
+
+1. [0111](Development/Proposals/0111-the-live-view-from-the-drawing-and-where-an-add-on-sits.md): part A is built (the live view from the drawing, every kind); part B, an add-on's place in its fitting details with Off the robot the default, is Discussing (its questions 2 to 5 are the maintainer's)
 
 ### Programs (phase 6)
 

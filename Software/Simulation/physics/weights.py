@@ -83,9 +83,15 @@ def _sum(rows):
 
 
 def _included(rb):
-    """The add-ons the robot's model already weighs (robot.json model_includes), [(add-on, default settings)]."""
+    """The add-ons the robot's model already weighs (robot.json model_includes), [(add-on, settings)]: an entry is
+    an add-on's id (as its default settings have it) or {"addon": id, "settings": {...}} (the RoboNova's model has a
+    grip on each hand; the add-on's default is the left one)."""
     known = rb.addons()
-    return [(known[i], addons.settings(known[i])) for i in rb.data.get("model_includes", [])]
+    out = []
+    for i in rb.data.get("model_includes", []):
+        aid, own = (i.get("addon"), i.get("settings") or {}) if isinstance(i, dict) else (i, {})
+        out.append((known[aid], addons.settings(known[aid], own)))
+    return out
 
 
 def weights(rb, variant=None):

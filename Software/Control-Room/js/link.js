@@ -345,13 +345,13 @@ async function identify(quiet) {
     if (line === null) {
       $("cProg").textContent = "no reply"; $("cRtt").textContent = "–"; ranProgram("unknown");
       if (!quiet) advise("No reply in 3 s. Check: the robot is switched on and running a program that listens " +
-        "(Mapping-Robot.bas or Probe.bas); this is the right port (the Bluetooth module's outgoing port on Windows); " +
+        "(Mapping-Robot.bas or Get-It-Working.bas); this is the right port (the Bluetooth module's outgoing port on Windows); " +
         "the baud rate is 4800; no other program has the port open. If bytes arrive but look like rubbish, the baud rate is wrong.");
       return null;
     }
     let prog = "unknown program";
     if (line.startsWith("S ")) { prog = `Mapping-Robot (speaks letters v${letters.VERSION}, sensor ${line.slice(2)})`; if (session) session.feed(line); }
-    else if (line.startsWith("I PROBE")) prog = "Probe.bas (speaks probe): the Probe part";
+    else if (line.startsWith("I PROBE")) prog = "Get-It-Working.bas (speaks probe): the Probe part";
     while (true) { const extra = await link.readLine(150); if (extra === null) break; if (extra === "D" || extra.startsWith("D")) break; }
     $("cProg").textContent = prog; $("cRtt").textContent = ms.toFixed(0) + " ms";
     ranProgram(line.startsWith("S ") ? "letters" : line.startsWith("I PROBE") ? "probe" : "unknown");

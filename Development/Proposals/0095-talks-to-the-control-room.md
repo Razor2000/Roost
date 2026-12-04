@@ -106,3 +106,5 @@ With [0093](0093-handles-and-launches-as-optional-stages.md)'s, one list for bot
   always talks back still does stages 1 to 7 by native programs (the Moveo's G-code from a plain
   terminal); Matches its simulation is judged from the film, and stage 8 runs the same script over
   the link and checks the joints read back.
+- 2026-12-02: proposal [0107](0107-get-it-working-over-the-link.md) (Discussing) would change this: for a robot that talks back, stages 2 and 3 done over the link, stage 2 marking itself. Nothing here changes until it's accepted.
+- 2026-12-03: proposal [0109](0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) (Discussing) would change this: a link assumed from stage 2 for every robot (the link test moved there, a variant with no link held at stage 2, not greyed), and stage 8 kept as the driving test, *Driven from the Control Room*. Nothing here changes until it's accepted.

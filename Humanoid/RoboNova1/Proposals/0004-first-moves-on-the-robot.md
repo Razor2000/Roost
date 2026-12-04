@@ -37,3 +37,9 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 - 2026-11-19: moved from `NEXT-STEPS.md` as it was written there.
 - 2026-11-19: moved from `Development/Proposals/` into this robot's folder, which now holds its
   proposals (the shared list keeps only the software's). Its number stays.
+- 2026-12-02: `Power-Test.bas` run on the robot by the maintainer, filmed (two takes from the camera page,
+  the watt meter by phone). It stood leaning well back (the same way it fell on 2026-11-19), which points at
+  the zero points again; in its bow (`bow_pose`: hip pitch to 175) its body went level, stayed there about
+  20 s and it fell forward, though the balance check passes that pose with 48 mm to spare. The meter:
+  about 1.2 A, later about 0.85 A, at 5.97-5.98 V, peak 25.7 W. The power test now lies down
+  (`Mission/Power-Test.md`); `Zero-Check.bas`, held, comes before anything that stands.

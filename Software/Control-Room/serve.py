@@ -106,6 +106,8 @@ import commands  # noqa: E402  (Software/Links/commands.py: every command's byte
 sys.path.insert(0, os.path.join(REPO, "Software", "Programming"))
 import programs  # noqa: E402  (Software/Programming/programs.py)
 import machine  # noqa: E402  (machine.py, beside this file: this PC's cores, CPU, memory, GPU, simulation speed)
+sys.path.insert(0, os.path.join(REPO, "Software", "Simulation", "physics"))
+import weights  # noqa: E402  (Software/Simulation/physics/weights.py: what a variant's add-ons add to, or take off, its model)
 import checks as checks_module  # noqa: E402  (Software/checks.py: each robot's checks, proposal 0099)
 
 
@@ -314,6 +316,19 @@ def save_stages(robot, text, repo=REPO):
     return os.path.relpath(target, root).replace(os.sep, "/")
 
 
+def variant_notes(robot, variant, repo=REPO):
+    """A copy of one variant's notes on the stages, as its variants file under `repo` has them now (so one record
+    after another builds up, and a test's copy of the project is the one read)."""
+    folder = os.path.join(os.path.normpath(repo), *robot.split("/"))
+    rel = jsonc.load(os.path.join(folder, "robot.json")).get("paths", {}).get("variants")
+    if not rel:
+        raise ValueError(f'{robot}/robot.json names no variants ("paths": "variants")')
+    whole = jsonc.load(os.path.normpath(os.path.join(folder, rel)))
+    if variant not in whole.get("variants", {}):
+        raise ValueError(f"{robot} has no variant called {variant!r}")
+    return json.loads(json.dumps(whole["variants"][variant].get("notes", {})))
+
+
 def save_stage_record(robot, variant, text, repo=REPO):
     """One stage record (proposal 0106: the stop tried, the link test) written into a variant's notes on that stage,
     through save_stages (checked as check_all.py does; the rest of the notes kept). The body: {"stage", "key", "value"}.
@@ -326,11 +341,77 @@ def save_stage_record(robot, variant, text, repo=REPO):
         raise ValueError("; ".join(bad))
     if robot not in robots_module.names(os.path.normpath(repo)):
         raise ValueError(f"no robot folder called {robot!r}")
-    rb = robots_module.robot(robot)
-    variant = variant or rb.main()
-    notes = json.loads(json.dumps(rb.variants().get(variant, {}).get("notes", {})))
+    variant = variant or robots_module.robot(robot).main()
+    notes = variant_notes(robot, variant, repo)
     notes.setdefault(str(data.get("stage", "")), {})[data["key"]] = data["value"]
     return save_stages(robot, json.dumps({"variant": variant, "notes": notes}), repo)
+
+
+def mark_stage_done(robot, variant, text, repo=REPO):
+    """A stage marks itself robot-tested (proposal 0107, Decision 0054), from what Control recorded on the robot.
+    The body: {"stage", "date" (YYYY-MM-DD)}. Only a stage whose list, for a robot that talks back, has the probe's
+    rows, on a variant that does talk back, and only when every recorded row of it has a good record
+    (Software/robots.py record_good: the stop made every servo limp; nothing missing, failed or unconfirmed).
+    Its Sim readiness gate is the page's to check before asking (js/readiness.js; a robot's own checks flag a
+    robot-tested stage whose gate isn't met). Written through save_stages; the other notes are kept."""
+    data = json.loads(text)
+    if not isinstance(data, dict) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(data.get("date", ""))):
+        raise ValueError("a stage is marked with {stage, date (YYYY-MM-DD)}")
+    if robot not in robots_module.names(os.path.normpath(repo)):
+        raise ValueError(f"no robot folder called {robot!r}")
+    st = next((s for s in robots_module.stages() if s["key"] == data.get("stage")), None)
+    if st is None:
+        raise ValueError(f"no stage called {data.get('stage')!r}")
+    keys = [robots_module.RECORD_OF[a["do"]] for a in st.get("actions", []) if a.get("do") in robots_module.RECORD_OF]
+    if not any(k in robots_module.PROBE_RECORDS for k in keys):
+        raise ValueError(f"stage {st['n']} ({st['name']}) doesn't mark itself: only one the probe records does")
+    rb = robots_module.robot(robot)
+    variant = variant or rb.main()
+    if variant not in rb.variants():
+        raise ValueError(f"{robot} has no variant called {variant!r}")
+    if not rb.talks_back(variant)[0]:
+        raise ValueError(f"{variant} doesn't talk back: its stage is done on film, with its done button")
+    notes = variant_notes(robot, variant, repo)
+    note = notes.setdefault(st["key"], {})
+    short = [k for k in keys if not robots_module.record_good(k, note.get(k))]
+    if short:
+        raise ValueError(f"not marked: {', '.join(short)} not recorded as done yet")
+    note["status"], note["date"] = "robot-tested", data["date"]
+    return save_stages(robot, json.dumps({"variant": variant, "notes": notes}), repo)
+
+
+def post_stage_done(h, q):
+    """Mark a stage robot-tested from its records (?robot=...&variant=..., the body: {stage, date})."""
+    where = mark_stage_done(q.get("robot", ""), q.get("variant") or None, read_body(h, 2_000).decode("utf-8"))
+    print("saved", where, "(a stage marked from its records)", flush=True)
+    return 200, {"written": where}
+
+
+def save_probe_findings(robot, variant, text, repo=REPO):
+    """The probe's findings (proposal 0107), written each time one of its buttons finishes on the real robot:
+    <the robot's folder>/Media/Probe/<variant>-findings.json, the latest in place of the last (its "saved" says
+    when). What the probe's own Save findings downloads, without the snapshots' pictures. Returns the path."""
+    root = os.path.normpath(repo)
+    if robot not in robots_module.names(root):
+        raise ValueError(f"no robot folder called {robot!r}")
+    data = json.loads(text)
+    if not isinstance(data, dict) or not isinstance(data.get("channels"), list) or not isinstance(data.get("ad"), list):
+        raise ValueError("findings are {channels: [...], ad: [...], ...}")
+    name = re.sub(r"[^\w-]+", "_", variant or robots_module.robot(robot).main() or "robot").strip("_") or "robot"   # none named: its main one
+    folder = os.path.join(root, *robot.split("/"), "Media", "Probe")
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, f"{name}-findings.json")
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    return os.path.relpath(target, root).replace(os.sep, "/")
+
+
+def post_probe_findings(h, q):
+    """Save the probe's findings for a robot's variant (?robot=...&variant=..., the body: the findings)."""
+    where = save_probe_findings(q.get("robot", ""), q.get("variant") or "", read_body(h, 500_000).decode("utf-8"))
+    print("saved", where, flush=True)
+    return 200, {"written": where}
 
 
 def post_stage_record(h, q):
@@ -364,6 +445,11 @@ def robot_summary(name, variant=None, repo=REPO):
     out["removed"] = roost.removed_robots(repo).get(name, "")
     out["can_do"] = can_do(rb, out["variant"])
     out["sensors"] = rb.sensors(out["variant"])          # the probe's and the side column's (proposal 0105)
+    out["drawn_addons"] = rb.drawn_addons(out["variant"])   # its other add-ons the drawing places (the probe's live view)
+    try:                                                  # the model's links this variant hasn't (an add-on with a link of its own,
+        out["absent_links"] = list(weights.absent(rb, out["variant"]))   # taken off: the dart launcher's), so the 3D view leaves them out
+    except (ValueError, KeyError):
+        out["absent_links"] = []
     return out
 
 
@@ -1007,7 +1093,7 @@ def get_physics_run(h, q):
 _checks_lock = threading.Lock()                  # one run of a robot's checks at a time (the page asks for each)
 _saved = {}                                      # robot -> what the app last saved of it, for the record's "change"
 SAVE_WORDS = {"/api/save": "its {kind}", "/api/variant": "a variant", "/api/variant/main": "its main variant",
-              "/api/body": "its body drawing", "/api/gamepad": "its gamepad", "/api/stage-record": "a stage's record", "/api/programs/settings": "a program's settings",
+              "/api/body": "its body drawing", "/api/gamepad": "its gamepad", "/api/stage-record": "a stage's record", "/api/stage-done": "a stage marked from its records", "/api/probe-findings": "the probe's findings", "/api/programs/settings": "a program's settings",
               "/api/programs/regenerate": "its programs, made again", "/api/roost": "the Roost"}
 
 
@@ -1206,11 +1292,19 @@ def command(text):
     if not name and asked.get("probe") and asked.get("do") != "move":   # the probe on its own, finding channels: no robot yet
         ctl, do = asked.get("controller", ""), asked.get("do")
         b = (commands.jog(ctl, asked.get("channel"), asked.get("value"), (), True) if do == "jog"
+             else commands.walk(ctl, asked.get("channel"), asked.get("value"), (), True) if do == "walk"
+             else commands.nudge(ctl, asked.get("channel"), asked.get("value"), (), True) if do == "nudge"
+             else commands.arm(ctl, asked.get("value", True)) if do == "arm"
+             else commands.rock(ctl, asked.get("value")) if do == "rock"
+             else commands.target(ctl, asked.get("channel"), asked.get("value"), (), True) if do == "target"
+             else commands.go(ctl) if do == "go"
+             else commands.run(ctl, asked.get("value")) if do == "run"
+             else commands.zerotest(ctl, asked.get("value")) if do == "zerotest"
              else commands.off(ctl, asked.get("channel"), (), True) if do == "off"
              else commands.all_off(ctl) if do == "all_off"
              else commands.ask(ctl, asked.get("what"), asked.get("channel")) if do == "ask" else None)
         if b is None:
-            raise ValueError("do: jog, off, all_off or ask")
+            raise ValueError("do: jog, walk, nudge, arm, rock, target, go, run, off, all_off or ask")
         return {"robot": "", "variant": "", "controller": ctl, "channels": [], "bytes": list(b)}
     if name not in robots_module.names():
         raise ValueError(f"no robot called {name!r}")
@@ -1222,6 +1316,22 @@ def command(text):
     out = {"robot": name, "variant": variant, "controller": ctl, "channels": chans}
     if do == "jog":
         b = commands.jog(ctl, asked.get("channel"), asked.get("value"), chans, probe)
+    elif do == "walk":                                    # the slow jog (proposal 0107): the nudge's
+        b = commands.walk(ctl, asked.get("channel"), asked.get("value"), chans, probe)
+    elif do == "nudge":                                   # out, back and off in one command: value is the units, + or -
+        b = commands.nudge(ctl, asked.get("channel"), asked.get("value"), chans, probe)
+    elif do == "arm":                                     # before a rock: the power ramp's (proposal 0107, B2)
+        b = commands.arm(ctl, asked.get("value", True))
+    elif do == "rock":
+        b = commands.rock(ctl, asked.get("value"))
+    elif do == "target":                                  # the zero pose (proposal 0107, part C): where each held servo goes
+        b = commands.target(ctl, asked.get("channel"), asked.get("value"), chans, probe)
+    elif do == "go":
+        b = commands.go(ctl)
+    elif do == "run":                                     # a stored move, by number (proposal 0110, part B)
+        b = commands.run(ctl, asked.get("value"), len(rb.data.get("programming", {}).get("stored_moves", [])))
+    elif do == "zerotest":                                # the zero write test's steps (a quick test, proposal 0110)
+        b = commands.zerotest(ctl, asked.get("value"), isinstance((rb.data.get("programming", {}).get("zero_test") or {}).get("now"), list))
     elif do == "off":
         b = commands.off(ctl, asked.get("channel"), chans, probe)
     elif do == "all_off":
@@ -1306,6 +1416,8 @@ POST_ROUTES = {
     "/api/variant/main": post_variant_main,
     "/api/gamepad": post_gamepad,
     "/api/stage-record": post_stage_record,
+    "/api/stage-done": post_stage_done,
+    "/api/probe-findings": post_probe_findings,
     "/api/body": post_body,
     "/api/command": post_command,
     "/api/addrobot": post_addrobot,

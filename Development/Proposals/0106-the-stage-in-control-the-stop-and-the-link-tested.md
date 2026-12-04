@@ -156,3 +156,5 @@ Accepted by the maintainer on 2026-12-02 ("add them in", with 0105), built on `f
   4 of the suggestions (the stage's to-do, the stop recorded, the link test); item 5 (readings by
   name) went into 0105; items 1 and 6 (the mapping session off on Real until stage 8; one
   scrollbar) were built straight away (changelog, 2026-12-02).
+- 2026-12-02: proposal [0107](0107-get-it-working-over-the-link.md) (Discussing) would change this: for a robot that talks back, stages 2 and 3 done over the link, stage 2 marking itself. Nothing here changes until it's accepted.
+- 2026-12-03: proposal [0109](0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) (Discussing) would change this: the link test moved to stage 2, straight after *Try ALL OFF*, and the stop timed in mid-move at stage 8. Nothing here changes until it's accepted.

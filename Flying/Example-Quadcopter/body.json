@@ -1,12 +1,12 @@
 {
   "about": "The body diagram of this quadcopter (Software/body.py, proposal 0049): each part on the quadcopter outline (Software/Control-Room/Robot-Probe/outlines.js), what it hangs from, how it turns and how far. An EXAMPLE, the template a new quadcopter starts from: a desktop micro quad, 75 mm across its motors in ducts (proposal 0083), every value a guess (none measured), ranges narrow (half a servo's travel) until its limits are found. Its channels and ports are its wiring.json's. Typed; the Control Room will save it. Its motors are ESCs: never jogged with the propellers on (Development/Hazard-Log.md, Q1).",
-  "views": {"main": {"outline": "quadcopter", "from": "above"}},
+  "views": {"main": {"outline": "quadcopter", "from": "above"}, "second": {"outline": "quadcopter-side", "from": "side"}},
   "parts": {
-    "frame": {"type": "body", "at": {"main": [200, 210]}},
-    "flight controller": {"mount": "stack", "type": "controller", "parent": "frame", "mass_g": 4, "at": {"main": [200, 200]}},
-    "front left motor": {"type": "motor", "channel": 0, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 100]}},
-    "front right motor": {"type": "motor", "channel": 1, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 100]}},
-    "back left motor": {"type": "motor", "channel": 2, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 320]}},
-    "back right motor": {"type": "motor", "channel": 3, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 320]}}
+    "frame": {"type": "body", "at": {"main": [200, 210], "second": [200, 210]}},
+    "flight controller": {"mount": "stack", "type": "controller", "parent": "frame", "mass_g": 4, "at": {"main": [200, 200], "second": [210, 196]}},
+    "front left motor": {"type": "motor", "channel": 0, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 100], "second": [310, 198]}},
+    "front right motor": {"type": "motor", "channel": 1, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 100], "second": [310, 198]}},
+    "back left motor": {"type": "motor", "channel": 2, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 320], "second": [90, 198]}},
+    "back right motor": {"type": "motor", "channel": 3, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 320], "second": [90, 198]}}
   }
 }

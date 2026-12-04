@@ -905,3 +905,4 @@ settled-step agent one at a time once the steps before them are done.
   fetched (step F3).
 - 2026-11-28, the maintainer: 0041's open questions answered (there); 0080, 0041 and 0087 Accepted, built together as
   phase 3 (`NEXT-STEPS.md`), starting with the formats (A1 to A5).
+- 2026-12-03: proposal [0109](0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) (Discussing) would change this: *signs only* no longer a way to do a stage (group F and the beeps and LCD builds parked); each dialect says how its robot is driven (stored moves, targets, streamed). The ports and *how it talks* stay. Nothing here changes until it's accepted.

@@ -255,7 +255,8 @@ function colourKey(groups) {
 }
 
 /** Open the Measure page for the chosen robot's variant, at one Sim readiness step's rows.
- *  @param {{step: string, stepName: string, variant: string, body: any, saving: boolean, onSaved: () => void}} o */
+ *  "direct" saves at once, with no review page (proposal 0107: the guessed lengths, asked for at stage 2).
+ *  @param {{step: string, stepName: string, variant: string, body: any, saving: boolean, onSaved: () => void, direct?: boolean}} o */
 export async function openMeasure(o) {
   let dlg = /** @type {HTMLDialogElement | null} */ (document.getElementById("measureDlg"));
   if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "measureDlg"; document.body.appendChild(dlg); }
@@ -333,7 +334,7 @@ export async function openMeasure(o) {
         Also the ${esc(drawings[id].name)} drawing, where it has the same value as a guess</label></p>`).join("")}
       <div class="msg muted" id="msMsg"></div>
       <div class="row" style="justify-content:flex-end"><button data-x>Cancel</button>
-        <button id="msReview" class="primary" ${o.saving ? "" : `disabled title="Saving needs the Control Room's own server (serve.py)"`}>Review and Accept…</button></div>
+        <button id="msReview" class="primary" ${o.saving ? "" : `disabled title="Saving needs the Control Room's own server (serve.py)"`}>${o.direct ? "Save" : "Review and Accept…"}</button></div>
     </div>`;
     wire();
     const all = (/** @type {string} */ s) => /** @type {HTMLElement[]} */ ([...d.querySelectorAll(s)]);
@@ -380,6 +381,11 @@ export async function openMeasure(o) {
     if (problem) { msg.className = "msg bad"; msg.textContent = problem; return; }
     let out;
     try { out = await send(true); } catch (e) { msg.className = "msg bad"; msg.textContent = "Not saved: " + /** @type {Error} */ (e).message; return; }
+    if (o.direct) {                                       // checked above (nothing written), then written at once
+      try { const done = await send(false); d.close(); o.onSaved(); console.log("Measure: saved", done.written.join(", ")); }
+      catch (e) { msg.className = "msg bad"; msg.textContent = "Not saved: " + /** @type {Error} */ (e).message; }
+      return;
+    }
     const unit = (/** @type {string} */ f) => f === "mass_g" ? "g" : f === "zero" || f === "power" ? "" : "mm";
     d.innerHTML = `${head}<div class="dbody">
       <p>Check each one: nothing is written until <b>Accept</b>.</p>

@@ -2,7 +2,7 @@
 // The Robot Control Room: a robot's Control page (proposal 0055, layout C), in place of Connect, Probe and Direct
 // control. Down the left, always in view: the link, what the robot runs, its readings and the last 5 lines in. On the
 // right, the work area: Probe | Drive | Terminal. It opens on the part that fits what the robot runs (Mapping-Robot.bas
-// or any program speaking letters: Drive; Probe.bas, an SSC-32 or a Maestro: Probe; nothing known: Terminal). The part
+// or any program speaking letters: Drive; Get-It-Working.bas, an SSC-32 or a Maestro: Probe; nothing known: Terminal). The part
 // that doesn't fit is dimmed, saying what it needs; when the robot turns out to run another program, the left column
 // OFFERS the part that fits (one click), and never switches by itself (the maintainer, 2026-12-01). Only the part
 // shown takes keys; Esc is ALL OFF everywhere (js/link.js).
@@ -16,13 +16,17 @@ import { command, allOff, link } from "./link.js";
 import { session } from "./python.js";
 import { openPadDialog } from "./paddialog.js";
 import { canSave } from "./store.js";
-import { rows, currentStage, hasControlRows, linkRecord, recordText, stamp } from "./stagetodo.js";
+import { rows, currentStage, hasControlRows, linkRecord, recordText, recordGood, stamp, RECORD_OF, PROBE_BUTTON } from "./stagetodo.js";
+import { servosRecord, sensorsRecord, nudgeRecord, sensorsOf, probeSignoff, NUDGE_BY, layoutExpect, layoutRecord, nudgeResults, rampSteps, rampRecord, rampPower, zeroPlan, zeroRecord, zeroChanges, ZERO_TOLERANCE, standPlan, standRecord } from "./probecheck.js";
+import { gate, gateOpen } from "./readiness.js";
+import { signoffChange } from "./signoff.js";
+import { openMeasure, MEASURE_STEPS } from "./measure.js";
 import { linkTest, stopLinkTest } from "./link.js";
 import { openOnStep } from "./project.js";
 
 /** @typedef {"probe" | "drive" | "terminal"} Part */
 /** What the robot runs, as Identify (or the first exchange) found it: "letters" (Mapping-Robot.bas), "probe"
- *  (Probe.bas), "unknown" (it answered something else), "" (not asked, or not connected). */
+ *  (Get-It-Working.bas), "unknown" (it answered something else), "" (not asked, or not connected). */
 let runs = "";
 /** The part shown. @type {Part} */
 let shown = "drive";
@@ -46,7 +50,7 @@ export function fits() {
 function needs(part) {
   if (state.get().link === "demo" || !state.get().connected || !runs) return "";
   if (part === "drive" && runs !== "letters") return "Mapping-Robot.bas (or another program that speaks letters)";
-  if (part === "probe" && runs !== "probe" && !PROBE_BOARDS.includes((state.get().robot.probe || {}).driver)) return "Probe.bas";
+  if (part === "probe" && runs !== "probe" && !PROBE_BOARDS.includes((state.get().robot.probe || {}).driver)) return "Get-It-Working.bas";
   return "";
 }
 
@@ -87,7 +91,7 @@ function offer() {
   const show = want !== shown && !!runs && state.get().connected;
   box.hidden = !show;
   if (!show) return;
-  const what = runs === "letters" ? "a program that speaks letters" : runs === "probe" ? "Probe.bas" : "a program the Control Room doesn't know";
+  const what = runs === "letters" ? "a program that speaks letters" : runs === "probe" ? "Get-It-Working.bas" : "a program the Control Room doesn't know";
   box.innerHTML = `The robot runs ${esc(what)}: <button id="ctlOfferBtn">Show ${NAMES[want]}</button>`;
   $("ctlOfferBtn").onclick = () => showPart(want, true);
 }
@@ -222,6 +226,12 @@ requestAnimationFrame(padFrame);
 // The robot's current stage, above the work area (js/stagetodo.js). The stop and the link test are done in the list
 // and recorded in the variant's stage notes (serve.py /api/stage-record) on Real; on Sim they run on the demo robot and
 // are kept only while the page is open (the records are the robot's, never the demo's). Hand ticks stay in this browser.
+// Stage 2 for a robot that talks back (proposal 0107, Decision 0054) is the probe: each of its buttons (Find servos,
+// Nudge each joint, Read the sensors) tells this page what it found (Robot-Probe/probe.html's messages), which is
+// compared with the variant's drawing and add-ons (js/probecheck.js), saved (the findings to the robot's
+// Media/Probe/, the row's record to the stage's notes) and shown in the row. When every recorded row is good the
+// drawing is signed off, and when the stage's Sim readiness gate is met too the stage is marked robot-tested, on
+// Real only (serve.py /api/stage-done checks the records again).
 /** ALL OFF went out while the stop's row waits for its answer: {sent, demo}, or null. @type {any} */
 let stopAsk = null;
 /** The link test while it runs: {trips, seconds}, or null. @type {any} */
@@ -238,24 +248,31 @@ function stageNow() {
   const st = currentStage(state.get().summary);
   return st && state.get().link === "demo" ? { ...st, ...simRecords } : st;
 }
-/** Record a measurement on the stage: written on Real, kept for this page on Sim. Returns what to say, or "".
- *  @param {"stop" | "link"} key @param {any} value */
-async function record(key, value) {
+/** Record a measurement on the stage (the current one, or the one named: a stage done before, run again): written
+ *  on Real, kept for this page on Sim. Returns what to say, or "". @param {string} key @param {any} value @param {string} [stage] */
+async function record(key, value, stage) {
   if (state.get().link === "demo") { simRecords[key] = value; return "On Sim: tried on the demo robot, kept on this page only (the records are the robot's)."; }
   if (!(await canSave())) return "Not recorded: this copy can't write (run Roost on your PC).";
   const st = currentStage(state.get().summary), q = new URLSearchParams({ robot: state.get().robot.folder, variant: state.get().variant.id || "" });
   const r = await fetch("/api/stage-record?" + q, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ stage: st.key, key, value }) });
+    body: JSON.stringify({ stage: stage || st.key, key, value }) });
   if (!r.ok) return "Not recorded: " + ((await r.json().catch(() => ({}))).error || r.statusText);
   await robotSummary(true);
   return "";
 }
 let todoMsg = "";
+/** The current stage's Sim readiness gate, from the variant's drawing (js/readiness.js): its measure rows' marks.
+ *  @type {ReturnType<typeof gate> | null} */
+let gateRows = null;
+/** Is a row done? A measure row by its Sim readiness gate (the drawing's values), the others as js/stagetodo.js says.
+ *  @param {any} r */
+const rowDone = r => { const g = r.do === "measure" && (gateRows || []).find(x => x.step === r.step); return g ? g.met : r.done; };
 /** @param {any} r a row (js/stagetodo.js) */
 function rowHtml(r) {
   const on = state.get().connected;
   let act = "";
-  if (r.waits) act = '<span class="muted">after the stop is tried</span>';
+  const still = r.do === "measure" || r.do === "confirm";       // nothing moves: these never wait for the stop
+  if (r.waits && !still) act = '<span class="muted">after the stop is tried</span>';
   else if (r.record === "stop") {
     act = r.recorded ? esc(recordText("stop", r.recorded)) + ' <button data-todo="stopAgain">Try again</button>'
       : stopAsk ? `ALL OFF went out (${esc(stopAsk.sent)}). <b>Did every servo go limp?</b> <button data-todo="limpYes">Yes</button> <button data-todo="limpNo">No</button>`
@@ -266,9 +283,20 @@ function rowHtml(r) {
         `${testing.trips.length} sent, ${testing.trips.filter((/** @type {any} */ t) => t !== null).length} answered <button data-todo="testStop">Stop</button>`
       : (r.recorded ? esc(recordText("link", r.recorded)) + " " : "") +
         (on ? `<button data-todo="testStart">${r.recorded ? "Run it again" : "Start the link test (5 min)"}</button>` : '<span class="muted">Connect first</span>');
+  } else if (r.record in PROBE_BUTTON) {
+    act = (r.recorded ? esc(recordText(r.record, r.recorded)) + " " : "") + (on
+      ? `<button data-part="probe" data-todo="show">${r.recorded ? "Again" : "In the Probe"}: ${esc(PROBE_BUTTON[r.record])}</button>`
+      : '<span class="muted">Connect first</span>');
+  } else if (r.do === "measure" && MEASURE_STEPS.includes(r.step)) {
+    const g = (gateRows || []).find(x => x.step === r.step);
+    act = (g ? esc(g.met ? "done: " + g.why : g.why) + " " : "") + `<button data-todo="measure" data-step="${esc(r.step)}" data-say="${esc(r.say)}">${g && g.met ? "Change" : "Enter them"}…</button>`;
+  } else if (r.do === "confirm") {
+    act = `<span class="muted">${esc(state.get().link === "demo" ? "on the robot, the stage marks itself when every row above is done"
+      : "marks itself robot-tested when every row above is done")}</span>`;
   } else if (r.here) act = `<button data-part="${esc(r.here)}" data-todo="show">Show it here</button>`;
   else if (r.page) act = `<a href="#" data-todo="open" data-page="${esc(r.page)}">Open ›</a>`;
-  const mark = r.record ? `<span class="mark">${r.done ? "✓" : "○"}</span>`
+  const gated = r.do === "measure" && (gateRows || []).find(x => x.step === r.step);
+  const mark = r.record || gated || r.do === "confirm" ? `<span class="mark">${(gated ? gated.met : r.done) ? "✓" : "○"}</span>`
     : `<input type="checkbox" data-tick="${r.i}" ${r.done ? "checked" : ""} ${r.waits ? "disabled" : ""} title="Tick it when it's done (kept in this browser)">`;
   return `<li class="${r.waits ? "waits" : ""}">${mark} <span>${esc(r.say)}</span><span class="act">${act}</span></li>`;
 }
@@ -281,8 +309,10 @@ export function drawTodo() {
   if (!hasControlRows(rs)) {
     box.innerHTML = `<p class="muted" style="margin:0">Now: stage ${esc(st.n)}, ${esc(st.name)}. <a href="#" id="todoOpen">Its steps are on the robot's page ›</a></p>`;
   } else {
-    box.innerHTML = `<div class="row"><b>Stage ${esc(st.n)}, ${esc(st.name)}</b><span class="muted">${rs.filter(r => r.done).length} of ${rs.length} done</span>
-      <a href="#" id="todoOpen">on the robot's page ›</a></div><ol class="todo">${rs.map(rowHtml).join("")}</ol>
+    const lay = state.get().summary && state.get().summary.layout;
+    const layLine = lay && rs.some(r => r.record === "layout") ? `<p class="muted" style="margin:2px 0"><b>Its start layout (${esc(lay.name)}):</b> ${esc(lay.say)}. By hand, servos off: nothing drives it there.</p>` : "";
+    box.innerHTML = `<div class="row"><b>Stage ${esc(st.n)}, ${esc(st.name)}</b><span class="muted">${rs.filter(r => rowDone(r)).length} of ${rs.filter(r => r.do !== "confirm").length} done</span>
+      <a href="#" id="todoOpen">on the robot's page ›</a></div>${layLine}<ol class="todo">${rs.map(rowHtml).join("")}</ol>
       ${todoMsg ? `<p class="msg">${esc(todoMsg)}</p>` : ""}`;
   }
   $("todoOpen").onclick = e => { e.preventDefault(); openOnStep(st.key); };
@@ -300,6 +330,12 @@ $("stageTodo").addEventListener("click", async e => {
   const what = /** @type {HTMLElement} */ (b).dataset.todo;
   if (what === "open" || what === "show") e.preventDefault();
   if (what === "show") showPart(/** @type {Part} */ (/** @type {HTMLElement} */ (b).dataset.part || "probe"), true);
+  else if (what === "measure") {
+    const { variantBody, forgetBody } = await import("./model.js");
+    openMeasure({ step: /** @type {HTMLElement} */ (b).dataset.step || "", stepName: /** @type {HTMLElement} */ (b).dataset.say || "", variant: variantId(),
+      body: await variantBody(), saving: await canSave(), direct: true,
+      onSaved: async () => { forgetBody(); await refreshGate(); todoMsg = await finishStage(); drawTodo(); } });
+  }
   else if (what === "open") openTab(/** @type {HTMLElement} */ (b).dataset.page || "robot");
   else if (what === "allOff") allOff();
   else if (what === "stopAgain") { if (state.get().link === "demo") delete simRecords.stop; stopAsk = null; todoMsg = "Press ALL OFF to try the stop again: the new answer replaces the old record."; drawTodo(); }
@@ -326,5 +362,169 @@ document.addEventListener("roost:alloff", e => {
   if (!st || !(st.actions || []).some((/** @type {any} */ a) => a.do === "stop") || (st.stop && !todoMsg.startsWith("Press ALL OFF"))) return;
   stopAsk = /** @type {CustomEvent} */ (e).detail; todoMsg = ""; drawTodo();
 });
-for (const c of /** @type {const} */ (["summary", "connected", "link"])) state.on(c, () => { if (c !== "connected") { stopAsk = null; todoMsg = ""; } drawTodo(); });
+for (const c of /** @type {const} */ (["summary", "connected", "link"])) state.on(c, () => { if (c !== "connected") { stopAsk = null; todoMsg = ""; refreshGate(); } drawTodo(); });
 drawTodo();
+
+// ---------------------------------------------------------------- the probe's answers, and a stage that marks itself (proposal 0107)
+async function refreshGate() {
+  const st = currentStage(state.get().summary);
+  if (!st || !st.leaves) { gateRows = null; return; }
+  try { const { variantBody } = await import("./model.js"); gateRows = gate(await variantBody(), st.leaves); }
+  catch (e) { gateRows = null; }
+  drawTodo();
+}
+/** Does the stage have a row of this record? @param {any} st @param {string} key */
+const hasRecord = (st, key) => !!st && (st.actions || []).some((/** @type {any} */ a) => RECORD_OF[a.do] === key);
+
+/** The variant by its id: the one chosen, or (none chosen: the page shows the robot's main one) the one the
+ *  summary is of. Never "": a save that names its variant needs the real id (found on the robot, 2026-12-03: the
+ *  drawing's sign-off was refused for a variant called ''). */
+const variantId = () => { const s = state.get(), sum = s.summary || {}; return s.variant.id || sum.variant || sum.main || ""; };
+
+/** The stage whose list has a row of this record: the current one if it has, else the first that does (one done
+ *  before: its probe row can be run again, as the power ramp was for its peak, 2026-12-03). @param {string} key */
+function stageWith(key) {
+  const st = stageNow(), sum = state.get().summary;
+  return hasRecord(st, key) ? st : ((sum && sum.steps) || []).find((/** @type {any} */ x) => hasRecord(x, key)) || null;
+}
+
+/** Save the probe's findings to the robot's Media/Probe/. Returns what to say. @param {any} findings */
+async function saveFindings(findings) {
+  if (!(await canSave())) return "";
+  const q = new URLSearchParams({ robot: state.get().robot.folder, variant: variantId() });
+  const r = await fetch("/api/probe-findings?" + q, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(findings) });
+  const out = await r.json().catch(() => ({}));
+  return r.ok ? `Findings saved: ${out.written}.` : "Findings not saved: " + (out.error || r.statusText);
+}
+
+/** One of the probe's buttons finished: compare, save, record, and see whether the stage is done.
+ *  @param {"servos" | "nudge" | "sensors" | "ramp" | "zeropose" | "stand"} kind @param {any} d the probe's message */
+async function probeAnswered(kind, d) {
+  const { variantBody } = await import("./model.js");
+  const body = await variantBody(), date = stamp(new Date()), demo = state.get().link === "demo" || !!d.demo;
+  const rec = kind === "servos" ? servosRecord(body, d.probeFound, date)
+    : kind === "nudge" ? nudgeRecord(body, d.probeNudge, NUDGE_BY, date)
+    : kind === "ramp" ? rampRecord(d.probeRamp, date)
+    : kind === "zeropose" ? zeroRecord(d.probeZero.joints, date, d.probeZero.pose, d.probeZero.checks)
+    : kind === "stand" ? standRecord(d.probeStand, date)
+    : sensorsRecord(sensorsOf(d.sensors, body, demo), d.probeSensors, date);
+  const saved = !demo && d.findings ? await saveFindings(d.findings) : "";
+  const st = stageNow();
+  if (!hasRecord(st, kind)) {
+    const was = kind === "ramp" || kind === "zeropose" || kind === "stand" ? stageWith(kind) : null;        // run again after its stage was done
+    if (was && !demo) {
+      const said = await record(kind, rec, was.key), wrote = !recordGood(kind, rec) || kind === "stand" ? "" : kind === "ramp" ? await savePower(rec) : await saveZeros(rec);
+      todoMsg = [`Stage ${was.n}'s ${PROBE_BUTTON[kind].toLowerCase()}, run again: ${recordText(kind, rec)}.`, said || "Recorded in place of the last.", wrote, saved].filter(Boolean).join(" ");
+      drawTodo(); return;
+    }
+    if (saved) { todoMsg = saved; drawTodo(); }
+    return;
+  }
+  const row = rows(st, ticked()).find(r => r.record === kind);
+  if (row && row.waits) { todoMsg = `${PROBE_BUTTON[kind]} isn't recorded yet: try ALL OFF first (the row above). ${saved}`; drawTodo(); return; }
+  const said = await record(kind, rec);
+  let laid = "";
+  const lay = state.get().summary && state.get().summary.layout;
+  if (kind === "servos" && lay && hasRecord(st, "layout")) {       // the same readings, against the start layout
+    const lr = layoutRecord(body, lay, d.probeFound, date);
+    await record("layout", lr);
+    laid = `Start layout: ${recordText("layout", lr)}.` + (lr.off.length ? " Lay those joints as the layout says, by hand with the servos off, then Find servos again." : "");
+  }
+  if (kind === "ramp" && !demo && recordGood("ramp", rec)) laid = await savePower(rec);       // the drawing's power, from its steps
+  if (kind === "zeropose" && !demo && recordGood("zeropose", rec)) { laid = await saveZeros(rec); await tellLayout(); }   // the drawing's zeros; the standing test's pose follows them
+  const after = await finishStage();
+  todoMsg = [`${PROBE_BUTTON[kind]}: ${recordText(kind, rec)}.`, laid, said, saved, after].filter(Boolean).join(" ");
+  tellLayout();
+  drawTodo();
+}
+window.addEventListener("message", e => {
+  const frame = /** @type {HTMLIFrameElement} */ ($("probeFrame")).contentWindow, d = e.data;
+  if (e.origin !== location.origin || e.source !== frame || !d || d.robot !== state.get().robot.name) return;
+  const kind = Array.isArray(d.probeFound) ? "servos" : Array.isArray(d.probeNudge) ? "nudge" : Array.isArray(d.probeSensors) ? "sensors"
+    : d.probeRamp && Array.isArray(d.probeRamp.steps) ? "ramp" : d.probeZero && Array.isArray(d.probeZero.joints) ? "zeropose" : d.probeStand && Array.isArray(d.probeStand.joints) ? "stand" : "";
+  if (kind) probeAnswered(kind, d).catch(err => { todoMsg = "Not recorded: " + err.message; drawTodo(); });
+});
+
+/** Write the drawing's power figures from a ramp that ran to its end (the same change the Measure dialog sends).
+ *  Returns what to say. @param {any} rec the ramp's record */
+async function savePower(rec) {
+  const value = rampPower(rec);
+  if (!value) return "The drawing's power wasn't written: the ramp has no held-still step with a reading.";
+  if (!(await canSave())) return "";
+  const robot = state.get().robot.folder;
+  const change = { variants: [variantId()], part: null, field: "power", value, how: "measured", source: `the power ramp over its link, the meter typed in at each step, ${rec.date.slice(0, 10)}` };
+  const r = await fetch(`/api/body?robot=${encodeURIComponent(robot)}`, { method: "POST", body: JSON.stringify({ changes: [change] }) });
+  if (!r.ok) return "The drawing's power wasn't written: " + ((await r.json().catch(() => ({}))).error || r.statusText);
+  (await import("./model.js")).forgetBody();
+  return `The drawing's power is written: ${value.hold_a} A holding, ${value.max_a} A at most (step ${value.max_step}, ${value.volts_at_max} V).`;
+}
+
+/** Write a good zero pose's values as the drawing's zeros. Returns what to say. @param {any} rec the zero pose's record */
+async function saveZeros(rec) {
+  if (!(await canSave())) return "";
+  const r = await fetch(`/api/body?robot=${encodeURIComponent(state.get().robot.folder)}`, { method: "POST", body: JSON.stringify({ changes: zeroChanges(rec, variantId()) }) });
+  if (!r.ok) return "The drawing's zeros weren't written: " + ((await r.json().catch(() => ({}))).error || r.statusText);
+  (await import("./model.js")).forgetBody();
+  const n = rec.joints.filter((/** @type {any} */ j) => j.zero != null).length;
+  return `The drawing's zeros are written: ${n} joints` + (n < rec.joints.length ? ` (${rec.joints.length - n} with no angle in the drawing were only held where they lay)` : "") + ".";
+}
+
+/** Tell the probe the start layout (proposal 0107): its words, where each joint should read and the way it's free
+ *  to be nudged (js/probecheck.js layoutExpect, from the variant's drawing), and whether the nudge must wait for it:
+ *  true while the current stage has a layout row with no good record. The demo robot lies in it; the real one is
+ *  laid in it by hand. Sent when the stage or the link changes, and when the probe says it's ready. */
+async function tellLayout() {
+  const s = state.get(), lay = s.summary && s.summary.layout, st = stageNow();
+  const frame = /** @type {HTMLIFrameElement} */ ($("probeFrame")).contentWindow;
+  if (!frame) return;
+  let expect = /** @type {any[]} */ ([]), nudged = /** @type {any[]} */ ([]), ramp = null, zero = null;
+  const rdef = s.summary && s.summary.ramp;
+  try {
+    const { variantBody } = await import("./model.js"), body = await variantBody();
+    if (lay) expect = layoutExpect(body, lay);
+    nudged = nudgeResults(body, st && st.nudge);         // what the last nudge settled: the probe can nudge only the rest
+    if (stageWith("zeropose")) zero = { tolerance: ZERO_TOLERANCE, poses: ((s.summary && s.summary.zero_poses) || []).map((/** @type {any} */ p) =>
+      ({ key: p.key, name: p.name, how: p.how, say: p.say, image: p.image, joints: zeroPlan(body, 100, p) })),
+      zerotest: (s.summary && s.summary.zero_test) || null,   // the zero write test (a quick test, proposal 0110): {channel, by, now}
+      moves: (s.summary && s.summary.stored_moves) || [],      // its stored moves, run by number once it has stood true (proposal 0110, part B)
+      checks: ((s.summary && s.summary.zero_checks) || []).map((/** @type {any} */ c) => ({ key: c.key, name: c.name, say: c.say, image: c.image, joints: zeroPlan(body, 100, c) })) };   // each joint's turn from its zero in the check
+    const stt = s.summary && s.summary.stand_test;       // the standing test, its pose from the zeros in the drawing now
+    if (zero && stt && stageWith("stand")) { const sp = standPlan(body, s.summary.standing_pose);
+      if (sp.joints.length) zero.poses.push({ key: "stand", name: stt.name, how: "stand", say: stt.say, image: stt.image, joints: sp.joints, ready: sp.ready }); }   // its stage, or one done before
+    if (rdef && stageWith("ramp")) ramp = { rock: rdef.rock, sag: rdef.sag, steps: rampSteps(body, rdef) };   // its stage, or one done before: it can be run again
+  } catch (e) { /* no drawing: no layout to check, nothing nudged */ }
+  const waits = !!lay && hasRecord(st, "layout") && !rows(st, ticked()).some(r => r.record === "layout" && r.done);
+  frame.postMessage({ roost: { robot: s.robot.name, layout: lay ? { name: lay.name, say: lay.say, tolerance: lay.tolerance, expect } : null, layoutFirst: waits, nudged, ramp, zero } }, location.origin);
+}
+window.addEventListener("message", e => {
+  if (e.origin === location.origin && e.source === /** @type {HTMLIFrameElement} */ ($("probeFrame")).contentWindow && e.data && e.data.roost === "ready") tellLayout();
+});
+for (const c of /** @type {const} */ (["summary", "connected", "link"])) state.on(c, () => { tellLayout(); });
+
+/** A stage the probe records (its list has the probe's rows), once every recorded row is good: the drawing signed
+ *  off (if it isn't), then, its Sim readiness gate met, the stage marked robot-tested. Real only. Returns what to say. */
+async function finishStage() {
+  const st = stageNow();
+  if (!st || !Object.keys(PROBE_BUTTON).some(k => hasRecord(st, k))) return "";
+  const recorded = rows(st, ticked()).filter(r => r.record);
+  if (!recorded.every(r => r.done)) return "";
+  if (state.get().link === "demo") return "Every row is done on the demo robot. On the real robot this signs off the drawing and marks the stage.";
+  if (!(await canSave())) return "";
+  const robot = state.get().robot.folder, variant = variantId(), today = stamp(new Date()).slice(0, 10);
+  const { variantBody, forgetBody } = await import("./model.js");
+  let body = await variantBody(), said = "";
+  if (st.leaves.body && !(body && body.measured && body.measured.channels)) {
+    const r = await fetch(`/api/body?robot=${encodeURIComponent(robot)}`, { method: "POST", body: JSON.stringify({ changes: [signoffChange(variant, probeSignoff(today))] }) });
+    if (!r.ok) return "The drawing wasn't signed off: " + ((await r.json().catch(() => ({}))).error || r.statusText);
+    forgetBody(); body = await variantBody(); said = "The drawing is signed off. ";
+  }
+  gateRows = gate(body, st.leaves);
+  if (!gateOpen(gateRows)) return said + "Left before the stage is done: " + gateRows.filter(g => !g.met).map(g => `${g.step} (${g.why})`).join("; ") + ".";
+  const r = await fetch("/api/stage-done?" + new URLSearchParams({ robot, variant }), { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ stage: st.key, date: today }) });
+  if (!r.ok) return said + "The stage wasn't marked: " + ((await r.json().catch(() => ({}))).error || r.statusText);
+  document.dispatchEvent(new CustomEvent("stageschange", { detail: robot }));
+  await robotSummary(true);
+  return said + `Stage ${st.n}, ${st.name}: robot-tested ${today}, from what was recorded.`;
+}
+refreshGate();

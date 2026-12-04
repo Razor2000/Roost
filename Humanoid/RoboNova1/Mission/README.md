@@ -54,7 +54,7 @@ and each stage says what to measure. Simulated rankings are provisional until th
 | [`Positioning.md`](Positioning.md) | Knowing where the robot is: on-robot sensors, a base home unit, or course alterations (what works if you can't touch the course), with simulated results |
 | [`Calibration.md`](Calibration.md) | The filmed calibration routine: one session that measures the real robot's joints, steps, turns, speed, touch and sensor |
 | [`Checks.md`](Checks.md) | **The pre-map stages** (2-5): four filmed checks, each with its program, and how the camera page breaks their videos down into steps |
-| [`Power-Test.md`](Power-Test.md) | The bench power test: what the robot draws holding still, sitting and standing, walking and getting up, read off the watt meter |
+| [`Power-Test.md`](Power-Test.md) | The bench power test: what the robot draws holding still and moving its legs and arms, lying on its back, read off the watt meter |
 | [`Arms.md`](../../../Mission/Arms.md) | A side branch, in plan: the same software for robot arms (shared drivers, body description and move library; arm checks and tasks to write), starting with the RoboNova's own arm |
 
 **Optional branches:**
@@ -84,12 +84,12 @@ test. Pass it before going on.
 | ***Get it working*** | | **Stages 3, 4 and 5 are filmed checks**, each with its own program: pick it in the camera page, which breaks the video down into its steps ([`Checks.md`](Checks.md)) |
 | **1. Switch on** | Switch on from its pack, nothing hot; its overall height, width and depth and its weight measured, then ticked on its project page (proposal 0061) | `../Getting-Started.md`, parts 1 to 3; the Measure dialog |
 | **2. Native program control: roboBASIC** | The show-me probe in roboBASIC, compiled and downloaded, on every variant, link or not (proposal 0095): lying on its back, each channel beeps its number, then moves a little, filmed; the body drawing signed off | The show-me probe, still to write |
-| **3. Power** | Hold still, sit, stand, lean, get up, measuring what it draws and whether the voltage sags; warn before the pack is low | `Power-Test.bas`: [`Power-Test.md`](Power-Test.md); the Control Room's battery warnings, checked against the watt meter |
+| **3. Power** | On its back: hold still, fold and straighten the legs, lift them, move the arms, measuring what it draws and whether the voltage sags; warn before the pack is low | `Power-Test.bas`: [`Power-Test.md`](Power-Test.md); the Control Room's battery warnings, checked against the watt meter |
 | **4. Zero** | Stand level and upright, left matching right | `Zero-Check.bas`: [`Checks.md`](Checks.md) |
 | **5. Calibrate** | First walk and turn without falling, roughly how far; then a known distance per walk and a known turn per turn command on *your* floor | `Calibration-Simple.bas`, then the filmed calibration routine (`Calibration.bas`, [`Calibration.md`](Calibration.md)); then walk 1 m straight and turn 90° (measure the error) |
 | **6. Its moves** | Every move in its library (the rebuilt moves: Decision 0027, proposal 0004), getting up after a fall among them, run without a fall | Each move, filmed, against its balance check and physics result |
 | **7. Matches its simulation** | Run one script in the physics simulation and on the robot, and compare where it went, how long it took and what it drew | The scripted course's script, filmed, against its simulated run; the differences fed back into the model |
-| **8. Talks to the Control Room** | On a variant with the Bluetooth module (Current, gyros-head; greyed on Stock): `Probe.bas` over it, lying on its back; every servo and sensor answers in the probe, its readings live, the round trip and dropouts over five minutes recorded, ALL OFF tried first; Drive for a minute on the mat (proposal 0095) | `Probe.bas` and the probe ([`../Software/roboBasic/`](../Software/roboBasic/)) |
+| **8. Talks to the Control Room** | On a variant with the Bluetooth module (Current, gyros-head; greyed on Stock): `Get-It-Working.bas` over it, lying on its back; every servo and sensor answers in the probe, its readings live, the round trip and dropouts over five minutes recorded, ALL OFF tried first; Drive for a minute on the mat (proposal 0095) | `Get-It-Working.bas` and the probe ([`../Software/roboBasic/`](../Software/roboBasic/)) |
 | ***Use it*** (its types of use: what it senses is its variant's) | | |
 | **9. Dance** | A routine of its moves, start to finish, no sensing (`dances.json`) | A dance, filmed, without a fall |
 | **10. Route** | Follow a set course point by point; on stock, from memory (dead reckoning) | Course A (open), then B (gates) |
@@ -160,7 +160,7 @@ wider and heavier on one side, and locks out the floor moves).
    ([`Strip-And-Rebuild.md`](Strip-And-Rebuild.md)), and film the stock baseline
    ([`Filming.md`](../../../Mission/Filming.md)).
 2. **Stages 1 and 2 (Switch on, Native program control):** `../Getting-Started.md`, then check the joint mapping on the robot (two poses,
-   `../Simulation/moves/README.md`). `../Software/roboBasic/` (`Probe.bas` plus
+   `../Simulation/moves/README.md`). `../Software/roboBasic/` (`Get-It-Working.bas` plus
    a browser page with live video) lets you check each channel one at a time.
 3. **Stage 5 (Calibrate):** build course element A (a 1 m taped lane) and measure, on your floor:
    - distance per `forward_walk`, `backward_walk` and side-step
