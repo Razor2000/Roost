@@ -6,7 +6,7 @@ and before Its moves and the route. The stage table is in [`README.md`](README.m
 
 | Stage | Check | Program | What it proves | Guide |
 |---|---|---|---|---|
-| **3** | Power (the battery check) | `Power-Test.bas` | It holds still, sits, stands, leans and gets up without the voltage sagging; what it draws | [`Power-Test.md`](Power-Test.md) |
+| **3** | Power (the battery check) | `Power-Test.bas` | On its back throughout: it holds still, folds and straightens its legs, lifts them and moves its arms without the voltage sagging; what it draws | [`Power-Test.md`](Power-Test.md) |
 | **4** | Zero (the zero-point check) | `Zero-Check.bas` | The zero points are right: it stands level and upright, left matching right | below |
 | **5** | Calibrate, first the simple check | `Calibration-Simple.bas` | It walks and turns without falling, and roughly how far | below |
 | **5** | Calibrate, then the full routine | `Calibration.bas` | The real numbers: joints, body, steps, turns, speed, touch, the sensor | [`Calibration.md`](Calibration.md) |

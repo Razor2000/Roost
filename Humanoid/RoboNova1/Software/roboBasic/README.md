@@ -54,8 +54,8 @@ without reading where they are). See the steps in `..\..\Getting-Started.md`.
 ## Generated programs (tested on the PC)
 
 Each is built from a `<Name>.template.bas` plus just the library moves listed in
-`<Name>.template.moves.txt` (`Routines.bas` from `routines.json`; `Probe.bas` from
-`make_probe.py`). **Never edit a generated `.bas`**: change its source, then regenerate them
+`<Name>.template.moves.txt` (`Routines.bas` from `routines.json`; `Get-It-Working.bas` from
+`make_probe.py`, with the stored moves `robot.json`'s `"stored_moves"` lists, run by number from the Probe: proposal 0110; and, once `robot.json`'s `"zero_test"` has `"now"`, the zero write test, a quick test). **Never edit a generated `.bas`**: change its source, then regenerate them
 all:
 
 ```bash
@@ -81,7 +81,7 @@ Owner-Safe-Start have changed since, so compile them again.
 | `Calibration.bas` | The filmed calibration routine: 63 announced steps that measure joints, body, steps, turns, speed, touch and the distance sensor | `../../Mission/Calibration.md` |
 | `Zero-Check.bas` | Stage 4 (Zero), the zero-point check: the standard pose front and side, then every servo at 100, with the leg servos' readings (`J` lines); crouched at both ends. Not yet compiled | `../../Mission/Checks.md` |
 | `Calibration-Simple.bas` | Stage 5 (Calibrate), first part: the stance, the zero-point pose, three walks and three turns each way; crouched at both ends. Not yet compiled | `../../Mission/Checks.md` |
-| `Power-Test.bas` | The bench power test: 12 announced tests in a 50 × 50 cm space, no walking (crouch, stand, sit/stand, a bow and shoulder rolls forward and back, arms, both get-ups), pausing before each so the watt meter can be read and reset; starts and ends crouched, servos off at the end. Its first version compiled and ran on 2026-11-19; this one not yet | `../../Mission/Power-Test.md` |
+| `Power-Test.bas` | The bench power test: 10 announced tests in a 50 × 50 cm space with the robot lying on its back throughout, so it can't fall (legs folded, straightened, folded and straightened three times, lifted, the shoulder rolls, the arms; no get-ups), pausing before each so the watt meter can be read and reset; starts and ends crouched, servos off at the end. Its first version compiled and ran on 2026-11-19; this one not yet | `../../Mission/Power-Test.md` |
 
 **The move lists** are in `Mapping-Robot.template.moves.txt`,
 `Calibration.template.moves.txt`, `Power-Test.template.moves.txt`, `Zero-Check.template.moves.txt`, `Calibration-Simple.template.moves.txt` and `Owner-Safe-Start.template.moves.txt` (the last written

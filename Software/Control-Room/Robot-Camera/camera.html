@@ -120,7 +120,7 @@
   <summary>Recording and files</summary>
   <div class="row">
     <label><input id="recOverlay" type="checkbox" checked> Record with the overlay</label>
-    <label><input id="recSound" type="checkbox"> Sound (microphone)</label>
+    <label title="The robot announces its steps by beeps: without sound the film can't show which step it was on"><input id="recSound" type="checkbox" checked> Sound (the microphone: its beeps, and what you say)</label>
     <button id="saveTrack">Save track (CSV)</button>
     <button id="saveFixes">Save fixes (L lines)</button>
   </div>
@@ -155,7 +155,7 @@ function saveSettings() {
     localStorage.setItem("robotCamera", JSON.stringify({
       front: S.front, back: S.back, corners: S.corners, area: S.area, session: $("sessionSel").value || savedSession,
       floorW: +$("floorW").value, floorD: +$("floorD").value,
-      robot: $("robot").value, stageNo: $("stageNo").value, tol: $("tol").value }));
+      robot: $("robot").value, stageNo: $("stageNo").value, tol: $("tol").value, sound: $("recSound").checked }));
   } catch (e) {}
 }
 function loadSettings() {
@@ -169,6 +169,7 @@ function loadSettings() {
     if (d.robot) $("robot").value = d.robot;
     if (d.stageNo != null) $("stageNo").value = d.stageNo;
     if (d.tol) $("tol").value = d.tol;
+    if (typeof d.sound === "boolean") $("recSound").checked = d.sound;   // on unless it was switched off
   } catch (e) {}
 }
 
@@ -463,7 +464,7 @@ function drawOverlay(res, w, h) {
   if (line2) { ctx.font = `${17 * s}px system-ui`; ctx.fillText(line2, 14 * s, 52 * s); }
   ctx.font = `${16 * s}px ui-monospace, monospace`; ctx.textAlign = "right";
   const clock = rec ? fmt((performance.now() - recStart) / 1000) : t.toLocaleTimeString();
-  ctx.fillStyle = rec ? "#ff4d4d" : "#fff"; ctx.fillText((rec ? "● REC " : "") + clock, w - 14 * s, 26 * s);
+  ctx.fillStyle = rec ? "#ff4d4d" : "#fff"; ctx.fillText((rec ? `● REC ${recSound === "sound" ? "+ sound " : recSound ? "NO SOUND " : ""}` : "") + clock, w - 14 * s, 26 * s);
   ctx.restore();
 }
 function tag(text, x, y, s, col) {
@@ -676,22 +677,34 @@ function fixesLog(rows) {
   for (const r of rows) if (r.x != null && r.t >= next) { out.push(`L ${r.x.toFixed(1)} ${r.y.toFixed(1)} 2.0 ${r.th.toFixed(1)} 3.0`); next = r.t + 1; }
   return out.join("\n") + "\n";
 }
-function pickMime() {
-  const opts = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+/** The recording's format: with sound, one that names a sound codec too (a video-only one can leave the sound out). */
+function pickMime(sound) {
+  const opts = sound
+    ? ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4;codecs=avc1,opus", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/mp4", "video/webm"]
+    : ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
   return opts.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
 }
+/** Is the recording under way taking sound? "" before one starts; shown beside REC and in the status line. */
+let recSound = "";
+$("recSound").addEventListener("change", saveSettings);    // switched off stays off, until it's ticked again
 async function startRec() {
   if (!running) { status("Start a source first."); return; }
   if (!window.MediaRecorder) { status("This browser can't record video."); return; }
   let out;
   if ($("recOverlay").checked || source.kind !== "camera") out = view.captureStream(30);
   else out = new MediaStream(stream.getVideoTracks());
+  recSound = "no sound";
   if ($("recSound").checked) {
-    try { const mic = await navigator.mediaDevices.getUserMedia({ audio: true }); mic.getAudioTracks().forEach(t => out.addTrack(t)); }
-    catch (e) { status("No microphone: recording without sound."); }
+    // as it is: a browser's noise and echo clean-up takes the robot's beeps for noise
+    try {
+      const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      mic.getAudioTracks().forEach(t => out.addTrack(t));
+      if (out.getAudioTracks().length) recSound = "sound";
+    } catch (e) { recSound = "NO SOUND (no microphone, or not allowed)"; }
   }
-  const mime = pickMime();
-  recorder = new MediaRecorder(out, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {});
+  let mime = pickMime(recSound === "sound");
+  try { recorder = new MediaRecorder(out, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {}); }
+  catch (e) { mime = ""; recorder = new MediaRecorder(out); }      // the browser's own choice, if it refuses ours
   chunks = []; track = []; recStart = performance.now(); resetMotion();
   if (demo && currentSession()) startDemoPlan();         // act the session out from the start
   recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
@@ -714,7 +727,7 @@ async function startRec() {
   };
   recorder.start(1000);
   $("rec").textContent = "■ Stop"; $("rec").classList.add("on");
-  status(`Recording (${recorder.mimeType || mime || "default format"})`);
+  status(`Recording, ${recSound === "sound" ? "with sound" : recSound} (${recorder.mimeType || mime || "default format"})`);
 }
 function stopRec() {
   if (recorder && recorder.state === "recording") recorder.stop();

@@ -39,6 +39,15 @@ const controlWords = page => { const part = page.split(":")[1]; return "Control"
 const ACTIONS = /** @type {Record<string, {label: string, page: string}>} */ ({
   connect: { label: "Connect", page: "control" },
   probe: { label: "Every motor and sensor answers in the probe", page: "control:probe" },
+  // stage 2 over the link (proposal 0107): done in Control's Probe, each recorded there
+  stop: { label: "Try ALL OFF", page: "control" },
+  servos: { label: "Find servos, in the probe", page: "control:probe" },
+  layout: { label: "Its start layout, checked by Find servos", page: "control:probe" },
+  nudge: { label: "Nudge each joint, in the probe", page: "control:probe" },
+  sensors: { label: "Read the sensors, in the probe", page: "control:probe" },
+  ramp: { label: "The power ramp, in the probe", page: "control:probe" },
+  zeropose: { label: "The zero pose, in the probe", page: "control:probe" },
+  stand: { label: "The standing test, in the probe", page: "control:probe" },
   upload: { label: "Upload a program", page: "program" },
   move: { label: "Its moves", page: "library" },
   run: { label: "Let the Control Room run it", page: "map" },
@@ -386,7 +395,7 @@ function stepHTML() {
   const how = st.title !== st.name ? `<p><b>How this robot does it:</b> ${esc(st.title)}</p>` : "";
   const note = st.note ? `<p class="muted">${esc(st.note)}</p>` : "";
   // what Control measured on the robot at this stage (proposal 0106): the stop tried, the link test
-  const recs = [["stop", "The stop"], ["link", "The link"]].filter(([k]) => st[k]).map(([k, w]) => `<p><b>${w}:</b> ${esc(recordText(k, st[k]))}</p>`).join("");
+  const recs = [["stop", "The stop"], ["servos", "Find servos"], ["layout", "Its start layout"], ["nudge", "The nudge"], ["sensors", "The sensors"], ["ramp", "The power ramp"], ["zeropose", "The zero pose"], ["stand", "The standing test"], ["link", "The link"]].filter(([k]) => st[k]).map(([k, w]) => `<p><b>${w}:</b> ${esc(recordText(k, st[k]))}</p>`).join("");
   const before = st.redo ? `<p class="muted">To do again on this variant: it was <b>${esc(st.before)}</b> on the one it was made from.</p>` : "";
   return `<h2>Stage ${esc(st.n)}: ${esc(st.name)} <span class="muted">(${esc(st.phase_name)})</span></h2>
     <p>${esc(st.test || "")}</p>${how}${before}

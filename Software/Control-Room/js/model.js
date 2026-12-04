@@ -211,7 +211,7 @@ export async function showModel() {
     $("modelBody").innerHTML = "";
     $("modelKey").innerHTML = "";                // the 3D view's colours are its own (its Colours box)
     fr.style.display = "";
-    const want = (fr.dataset.src || "") + "?robot=" + encodeURIComponent(state.get().robot.folder) + "&live=1";
+    const want = (fr.dataset.src || "") + "?robot=" + encodeURIComponent(state.get().robot.folder) + (state.get().variant.id ? "&variant=" + encodeURIComponent(state.get().variant.id) : "") + "&live=1";
     if (!fr.src.endsWith(want.replace("..", ""))) { loadFrame(fr, want, "the robot model"); fr.addEventListener("load", sendPose, { once: true }); }
     $("modelNote").innerHTML = "Its 3D model, from its URDF, posed as it's told.";
   } else {

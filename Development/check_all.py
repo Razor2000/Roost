@@ -516,6 +516,9 @@ def check_stages():
     for a in files:
         bad += addons.problems(a)
     bad += robots.action_problems()                       # each stage's actions (proposal 0047)
+    bad += robots.layout_problems()                       # each kind's start layout (proposal 0107)
+    bad += robots.ramp_problems()                         # and its power ramp
+    bad += robots.zero_pose_problems()                    # and the poses its zeros are found in
     import roost
     bad += roost.problems()                               # roost.json: what's out of the Roost (proposal 0052)
     return not bad, bad or [f"{len(files)} shared add-on files in the format; the stages' actions and roost.json sound"]
@@ -578,7 +581,7 @@ def check_js_types():
                                if r.returncode == 0 else lines[:20])
 
 
-JS_TESTS = ["Software/Control-Room/Robot-Camera/test_breakdown.js", "Software/Control-Room/test_stagetodo.mjs", "Software/Control-Room/test_sitemap.mjs", "Software/Control-Room/test_addrobot_page.mjs", "Software/Control-Room/test_bodyedit.mjs",
+JS_TESTS = ["Software/Control-Room/Robot-Camera/test_breakdown.js", "Software/Control-Room/test_stagetodo.mjs", "Software/Control-Room/test_probecheck.mjs", "Software/Control-Room/test_sitemap.mjs", "Software/Control-Room/test_addrobot_page.mjs", "Software/Control-Room/test_bodyedit.mjs",
             "Software/Control-Room/test_home.mjs", "Software/Control-Room/test_bodyview.mjs",
             "Software/Control-Room/test_told.mjs", "Software/Control-Room/test_readiness.mjs",
             "Software/Control-Room/test_measure.mjs", "Software/Control-Room/test_key.mjs",

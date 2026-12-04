@@ -27,3 +27,4 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 - 2026-11-19: moved from `NEXT-STEPS.md` as it was written there.
 - 2026-11-19: moved from `Development/Proposals/` into this robot's folder, which now holds its
   proposals (the shared list keeps only the software's). Its number stays.
+- 2026-12-04: proposal [0110](../../../Development/Proposals/0110-calibrate-after-the-link.md) (Accepted 2026-12-04) changes what this films: the walks, turns and speed only, with the joint map and the sensors found over the link.

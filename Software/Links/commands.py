@@ -12,13 +12,13 @@ controller's name and the variant's channels), never a robot's files. serve.py s
 (/api/command, the channels from robots.Robot.channels); the probe's page asks it for every command.
 
     import commands
-    commands.jog("probe", 2, 120, channels=[0, 1, 2])        # b'J\\x02x' : Probe.bas, channel 2 to 120
+    commands.jog("probe", 2, 120, channels=[0, 1, 2])        # b'J\\x02x' : Get-It-Working.bas, channel 2 to 120
     commands.jog("probe", 10, 100, channels=[0, 1, 2])       # refused: the variant has no channel 10
     commands.jog("probe", 10, 100, channels=[], probe=True)  # the probe may reach any channel (stage 2)
     commands.move("probe", frames, channels, start)          # [bytes, ...] one per frame, blanks left out
 
 The controllers (CONTROLLERS) are the controller dialects in dialects/, found by looking in the folder:
-a module there with a jog() is one (probe.py: Probe.bas on the MR-C3024; ssc32.py; maestro.py). A new
+a module there with a jog() is one (probe.py: Get-It-Working.bas on the MR-C3024; ssc32.py; maestro.py). A new
 controller is a new file there. An arm's G-code and a car's commands are other dialects.
 
 Stopping: all_off switches off every channel the controller has, not only the variant's: a channel
@@ -85,6 +85,85 @@ def jog(name, ch, value, channels=(), probe=False):
     return _DIALECT[name].jog(ch, _value(name, value))
 
 
+def walk(name, ch, value, channels=(), probe=False):
+    """Move one channel to a value slowly, from where it is (a controller whose dialect has a slow move: the
+    probe's "walk", proposal 0107): the bytes. Checked as jog() is."""
+    _channel(name, ch, channels, probe)
+    if not hasattr(_DIALECT[name], "walk"):
+        raise Refused(f"the {_controller(name)['label']} has no slow move: jog it")
+    return _DIALECT[name].walk(ch, _value(name, value))
+
+
+def nudge(name, ch, by, channels=(), probe=False):
+    """Nudge one channel by units and back, switched on and off again by the controller, in one command (a
+    controller whose dialect has it: the probe's, proposal 0107): the bytes."""
+    _channel(name, ch, channels, probe)
+    if not hasattr(_DIALECT[name], "nudge"):
+        raise Refused(f"the {_controller(name)['label']} has no nudge of its own: hold it and walk it")
+    try:
+        return _DIALECT[name].nudge(ch, by)
+    except ValueError as e:
+        raise Refused(str(e)) from None
+
+
+def arm(name, on=True):
+    """Arm (or disarm) a controller's moves of every held servo (the probe's rock, proposal 0107): the bytes."""
+    if not hasattr(_DIALECT[name], "arm"):
+        raise Refused(f"the {_controller(name)['label']} has no moves of every held servo to arm")
+    return _DIALECT[name].arm(bool(on))
+
+
+def rock(name, amount):
+    """Every held servo together, a few units each way and back (the power ramp's load; armed first): the bytes."""
+    if not hasattr(_DIALECT[name], "rock"):
+        raise Refused(f"the {_controller(name)['label']} can't rock every held servo")
+    try:
+        return _DIALECT[name].rock(amount)
+    except (ValueError, TypeError) as e:
+        raise Refused(str(e)) from None
+
+
+def target(name, ch, value, channels=(), probe=False):
+    """Where a held servo is to go when "go" is sent (nothing moves; armed first): the bytes. Checked as jog() is."""
+    _channel(name, ch, channels, probe)
+    if not hasattr(_DIALECT[name], "target"):
+        raise Refused(f"the {_controller(name)['label']} has no targets for its held servos")
+    return _DIALECT[name].target(ch, _value(name, value))
+
+
+def go(name):
+    """Every held servo towards its target, together, slowly (the zero pose; armed first): the bytes."""
+    if not hasattr(_DIALECT[name], "go"):
+        raise Refused(f"the {_controller(name)['label']} can't move its held servos together")
+    return _DIALECT[name].go()
+
+
+def zerotest(name, step, has=True):
+    """A step of the zero write test ("write", "measure" or "back": the probe's, a quick test): the bytes. has:
+    whether the robot's program has the test in it (its robot.json "programming": "zero_test" with "now")."""
+    if not hasattr(_DIALECT[name], "zerotest"):
+        raise Refused(f"the {_controller(name)['label']} has no zero write test")
+    if not has:
+        raise Refused("this robot's program has no zero write test (its robot.json wants the zeros its controller holds now)")
+    try:
+        return _DIALECT[name].zerotest(step)
+    except (ValueError, TypeError) as e:
+        raise Refused(str(e)) from None
+
+
+def run(name, n, stored=None):
+    """Run a stored move, by number from 1 (a controller whose program keeps some: the probe's, proposal 0110): the
+    bytes. stored: how many the robot's program has (its robot.json "programming": "stored_moves"), when known."""
+    if not hasattr(_DIALECT[name], "run"):
+        raise Refused(f"the {_controller(name)['label']} keeps no stored moves to run")
+    if stored is not None and not (isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= stored):
+        raise Refused(f"stored move {n!r} isn't one of this robot's ({stored} in its program)" if stored else "this robot's program keeps no stored moves")
+    try:
+        return _DIALECT[name].run(n)
+    except ValueError as e:
+        raise Refused(str(e)) from None
+
+
 def off(name, ch, channels=(), probe=False):
     """Switch one channel off (limp): the bytes."""
     _channel(name, ch, channels, probe)
@@ -98,7 +177,7 @@ def all_off(name):
 
 
 def ask(name, what, ch=None):
-    """A question that moves nothing, as the controller's dialect allows (its ASKS: Probe.bas "who",
+    """A question that moves nothing, as the controller's dialect allows (its ASKS: Get-It-Working.bas "who",
     "list", "ad", "hold"; the SSC-32 "who", "position"; the Maestro "position"). "hold" and "position"
     take a channel, any the controller has."""
     _controller(name)
@@ -131,7 +210,7 @@ def cut(frames, channels, start):
 
 def move(name, frames, channels, start):
     """A library move as the controller's bytes, one entry per frame, only the variant's channels (cut()).
-    Library moves are in roboBASIC units, so only a controller that takes them (Probe.bas) plays them."""
+    Library moves are in roboBASIC units, so only a controller that takes them (Get-It-Working.bas) plays them."""
     c = _controller(name)
     if not c["moves"]:
         raise Refused(f"library moves are in roboBASIC units and the {c['label']} takes {c['unit']}: "

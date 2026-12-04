@@ -12,7 +12,8 @@ probe.
 | [`Accelerometer/`](Accelerometer/addon.json) | Two-axis accelerometer board (two rows of –, +, S pads), its pins bent into the end of the AD header: which way it fell | AD5 + AD6 (AD6 front-back) | Yes | photos 116, 121, 122 |
 | [`IR-Proximity-Sensor/`](IR-Proximity-Sensor/addon.json) | Infrared LED and receiver behind the chest's right window: something close in front | AD2 | Yes | photo 119 |
 | [`IR-Receiver/`](IR-Receiver/addon.json) | The Remocon's IR sensor, on top of the head | AD7 | Yes | (the maintainer) |
-| [`Voice-Recognition/`](Voice-Recognition/addon.json) | Voice recognition board with its microphone, inside the chest front | serial (ETX/ERX, 9600) | Yes | photos 118, 124, 125 |
+| [`Bluetooth/`](Bluetooth/addon.json) | The RoboNova's Bluetooth module (Promi-ESD), moved over in place of the voice board (2026-12-03): the Control Room's link, at 4800 baud. Its setup: [`../../RoboNova1/Addons/Bluetooth/`](../../RoboNova1/Addons/Bluetooth/README.md) | serial (ETX/ERX) | Yes | |
+| [`Voice-Recognition/`](Voice-Recognition/addon.json) | Voice recognition board with its microphone, inside the chest front | serial (ETX/ERX, 9600) | No: swapped out for the Bluetooth module (2026-12-03) | photos 118, 124, 125 |
 | [`RF-Receiver/`](RF-Receiver/addon.json) | Hitec HFS-RU01 radio receiver, FM 27 MHz, for the Zebra 4FM transmitter: sends the remote's codes as serial at 9600 baud; beside the head | PWM2 (top-left header, third column) | Yes | photos 114, 117 |
 | [`Light-Sensors/`](Light-Sensors/addon.json) | Light-dependent resistors: one in the bottom of each foot (whether it's on the floor), one in the chest | not known (the CDs read the soles on AD1) | No: ports not known | photos 119, 123 |
 

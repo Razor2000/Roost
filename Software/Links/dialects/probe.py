@@ -1,25 +1,101 @@
-"""The probe's dialect: Probe.bas on a RoboNova's MR-C3024 (Humanoid/RoboNova1/Software/roboBasic/
-make_probe.py writes the program). One letter, then its numbers as bytes; each answer ends with a "D"
+"""The probe's dialect: Get-It-Working.bas (Probe.bas until 2026-12-02) on a RoboNova's MR-C3024
+(Software/Programming/robobasic/probe.py writes the program, for each robot; the RoboNova's make_probe.py says each letter in full). One letter, then its numbers as bytes; each answer ends with a "D"
 line. A controller dialect (Software/Links/README.md): commands.py checks a command against the
 variant's channels and this controller's range before asking for its bytes. Standard library only.
 """
 
 NAME = "probe"
-LABEL = "Probe.bas on a RoboNova MR-C3024"
+LABEL = "Get-It-Working.bas on a RoboNova MR-C3024"
 CHANNELS = 32
 MIN, MAX, CENTRE = 10, 190, 100
 UNIT = "roboBASIC units (about 1 degree)"
 MOVES = True                 # library moves are in its units, so it plays them
-VERSION = 1
+VERSION = 6                  # 6: a program with the zero write test (a quick test, proposal 0110) does its steps.
+                             # 5 (proposal 0110): a program with stored moves runs one by number; one with none still says 4.
+                             # 4: the whole nudge in one command. Since 2 (proposal 0107): pace, walk, and, once armed, rock, target and go; 3: every
+                             # command short (a walk 20 units, a rock 5 each way, a go 5 units and asked again)
 
 # its letters: who, list the channels, read the ports, hold, jog, off, all off
 LETTERS = {"who": ord("?"), "list": ord("L"), "ad": ord("G"), "hold": ord("H"), "jog": ord("J"), "off": ord("O"),
-           "all_off": ord("Z")}
+           "all_off": ord("Z"),
+           # version 2: none of these letters is in the lines a Bluetooth module sends by itself (CONNECT, DISCONNECT,
+           # OK, ERROR, a hex address: RoboNova proposal 0097), and the arming bytes aren't text
+           "pace": ord("V"), "walk": ord("W"), "arm": ord("Y"), "rock": ord("U"), "target": ord("Q"), "go": ord("M"),
+           "nudge": ord("P"),      # version 4
+           "run": ord("#"),        # version 5: a stored move, by number
+           "zerotest": ord("!")}   # version 6: the zero write test's steps
+ARM = (165, 90)              # after "arm": the two bytes that arm rock, target and go (anything else disarms)
+PACE = (0, 100)              # ms a unit of a slow move
+ROCK = (1, 5)                # units each way
+NUDGE = 10                   # units a nudge goes at most, either way
+RUN = (1, 32)                # a stored move's number
+ZEROTEST = {"write": 1, "measure": 2, "back": 3}   # the zero write test's steps
 ASKS = ("who", "list", "ad", "hold")      # "hold" takes a channel
 
 
 def jog(ch, v):
     return bytes([LETTERS["jog"], ch, v])
+
+
+def walk(ch, v):
+    """One servo from where it is to v, a unit at a time at the pace: the slow jog."""
+    return bytes([LETTERS["walk"], ch, v])
+
+
+def nudge(ch, by):
+    """One servo switched on where it reads, by units out (+ or -), back, and off again, in one command (each
+    command waits about 2 s to be read on the robot): it answers "P <ch> <start> <out> <back>"."""
+    if not isinstance(by, int) or isinstance(by, bool) or by == 0 or abs(by) > NUDGE:
+        raise ValueError(f"a nudge is 1 to {NUDGE} units, one way or the other")
+    return bytes([LETTERS["nudge"], ch, 100 + by])
+
+
+def pace(ms):
+    """How long each unit of a slow move takes (ms)."""
+    if not PACE[0] <= ms <= PACE[1]:
+        raise ValueError(f"a pace is {PACE[0]} to {PACE[1]} ms a unit")
+    return bytes([LETTERS["pace"], ms])
+
+
+def arm(on=True):
+    """Arm (or disarm) the moves of every held servo: rock, target, go."""
+    return bytes([LETTERS["arm"], *(ARM if on else (0, 0))])
+
+
+def rock(amount):
+    """Every held servo together: amount units up, back, down and back (the power ramp's load). Armed only."""
+    if not ROCK[0] <= amount <= ROCK[1]:
+        raise ValueError(f"a rock is {ROCK[0]} to {ROCK[1]} units each way")
+    return bytes([LETTERS["rock"], amount])
+
+
+def target(ch, v):
+    """Where a held servo is to go when "go" is sent (nothing moves). Armed only."""
+    return bytes([LETTERS["target"], ch, v])
+
+
+def zerotest(step):
+    """A step of the zero write test (a quick test, to be replaced by the full write of a robot's zeros): "write"
+    its test servo's stored zero shifted, "measure" where SERVO and MOVE then put that servo, or write its zeros
+    "back" (its robot.json says which servo and what zeros). Armed only; each ends with every servo off. It answers
+    "T <step>", the measure with three readings after it."""
+    if step not in ZEROTEST:
+        raise ValueError("the zero write test's steps are " + ", ".join(ZEROTEST))
+    return bytes([LETTERS["zerotest"], ZEROTEST[step]])
+
+
+def run(n):
+    """Run stored move n (the robot's own, kept in its program: its robot.json says which) to its end, from its
+    standing pose. Armed only, and only with every servo the moves drive held; nothing stops one part-way but the
+    robot's switch. It answers "R <n>" when the move is over."""
+    if not isinstance(n, int) or isinstance(n, bool) or not RUN[0] <= n <= RUN[1]:
+        raise ValueError(f"a stored move's number is {RUN[0]} to {RUN[1]}")
+    return bytes([LETTERS["run"], n])
+
+
+def go():
+    """Every held servo to its target, together, a unit at a time (the zero pose). Armed only."""
+    return bytes([LETTERS["go"]])
 
 
 def off(ch):

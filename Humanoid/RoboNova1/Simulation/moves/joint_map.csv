@@ -11,7 +11,7 @@ channel,joint,model_deg_at_100,direction,confidence,source
 12,R_shoulder_pitch,0,1,high,"same as ch 6 (DIR lines mirror the right side, so the same number is the mirror move)"
 13,R_shoulder_roll,90,1,high,same as ch 7
 14,R_elbow,0,-1,medium,same as ch 8
-15,R_dart_aim,0,1,low,"guess: 100 = barrel along the forearm (standard pose), + swings it outward; dart_aim uses 44-171"
+15,R_grip,0,1,low,"same as ch 9 (a guess: 100 = closed, + opens; not checked against the robot)"
 18,R_ankle_roll,0,1,medium,same as ch 0
 19,R_ankle_pitch,47.5,1,medium,same as ch 1
 20,R_knee,85,-1,medium,same as ch 2

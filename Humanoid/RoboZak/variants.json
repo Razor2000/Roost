@@ -7,14 +7,14 @@
   "variants": {
     "stock": {
       "name": "Stock",
-      "about": "RoboZak as it is (photos 113-125, 2026-12-01): its gyro, accelerometer, IR proximity sensor, the Remocon's IR sensor, the voice board and the radio receiver, on the ports the CDs' programs use; its light sensors (soles, chest), touch and sound sensors not yet placed",
-      "addons": [{"addon": "zak-gyro"}, {"addon": "zak-accelerometer"}, {"addon": "zak-ir-proximity"}, {"addon": "zak-ir-receiver"}, {"addon": "zak-voice"}, {"addon": "zak-rf-receiver"}],
+      "about": "RoboZak as it is (photos 113-125, 2026-12-01): its gyro, accelerometer, IR proximity sensor, the Remocon's IR sensor, the RoboNova's Bluetooth module (in place of its voice board, 2026-12-03) and the radio receiver, on the ports the CDs' programs use; its light sensors (soles, chest), touch and sound sensors not yet placed",
+      "addons": [{"addon": "zak-gyro"}, {"addon": "zak-accelerometer"}, {"addon": "zak-ir-proximity"}, {"addon": "zak-ir-receiver"}, {"addon": "zak-bluetooth"}, {"addon": "zak-rf-receiver"}],
       "notes": {
         "moves": {"how": "Its moves: walking, turning on the spot by hip yaw, getting up"},
         "limits": {"how": "Finds its limits: fastest walk, furthest lean, heaviest load"},
         "advmoves": {"how": "Advanced moves: running, kicks"},
         "map": {"how": "Feels its way: servo positions"},
-        "bringup": {},
+        "bringup": {"status": "robot-tested", "date": "2026-12-03"},
         "language": {},
         "power": {},
         "zero": {},

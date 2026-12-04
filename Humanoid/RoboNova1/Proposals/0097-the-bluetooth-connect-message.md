@@ -89,3 +89,4 @@ port mid-move stops the robot standing.
 
 - 2026-11-30: written at the maintainer's request. The module stays as it is (S10 = 1); the
   programs look for its message to confirm start-up over Bluetooth.
+- 2026-12-02: the shared proposal [0107](../../../Development/Proposals/0107-get-it-working-over-the-link.md) (Discussing) touches this: stages 2 and 3 over the link for a variant that talks back, one program for both. Nothing here changes until it's accepted.

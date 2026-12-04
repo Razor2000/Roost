@@ -49,54 +49,54 @@
  },
  "cells": {
   "standard_pose": {
-   "stock": "a80e96b10d428ba2",
-   "ok": "1690e84eb579226b",
-   "good": "5c949f7b55c0f67b"
+   "stock": "2a77d8725dcdc70c",
+   "ok": "bdc2ed07b15341e0",
+   "good": "a82fed74e0fb338f"
   },
   "forward_walk": {
-   "stock": "94f3adb0518ab8ec",
-   "ok": "29b312962047d3ea",
-   "good": "17df873569d354c3"
+   "stock": "9a7f82e871ccce00",
+   "ok": "ea6b24d2662d96ac",
+   "good": "ffb84d4a47349a84"
   },
   "backward_walk": {
-   "stock": "1247dca2f3556377",
-   "ok": "70f8ffe8a933ae63",
-   "good": "1c9fa510007bb4a5"
+   "stock": "30d82741048b0d79",
+   "ok": "cd6be8c703ac3509",
+   "good": "5ef36ae65a5d55b4"
   },
   "left_shift": {
-   "stock": "6d77ececee7f08bf",
-   "ok": "8607563cd13a752b",
-   "good": "7143bab699fc0b89"
+   "stock": "985ccc251a5e7b30",
+   "ok": "e9bf6fe8ccb94baf",
+   "good": "2564c095a31642a4"
   },
   "right_shift": {
-   "stock": "121314f572177e91",
-   "ok": "9774117431bdcc74",
-   "good": "57ca5fca7f0ee23e"
+   "stock": "21bcfd94ff60aa72",
+   "ok": "0e3db2539fda280f",
+   "good": "3fe128feb8683e62"
   },
   "left_turn": {
-   "stock": "aa73b41e2d28ebe6",
-   "ok": "3c559c378cc0ad74",
-   "good": "e9038d81dd17e183"
+   "stock": "b005ad2d34713076",
+   "ok": "833a71bd77385417",
+   "good": "4d48b3fc1041540e"
   },
   "right_turn": {
-   "stock": "03f68a639a094593",
-   "ok": "fcb2c84961aa76ca",
-   "good": "5c4ba461ec194794"
+   "stock": "599f512e5ad30534",
+   "ok": "17fcc346e54db237",
+   "good": "9c66423b76531414"
   },
   "backward_standup": {
-   "stock": "bf43dff6bc4c7782",
-   "ok": "55d9cc06257557c7",
-   "good": "39e696cb2720d47a"
+   "stock": "e36b82d4b5efec5c",
+   "ok": "95d5bbe7d1d0063e",
+   "good": "031fb960e38b4002"
   },
   "forward_standup": {
-   "stock": "8baec5412b05be3a",
-   "ok": "b5ff5ad2b3b07163",
-   "good": "aca11b17991194dd"
+   "stock": "70aff966958292bd",
+   "ok": "21d676f92d8a6082",
+   "good": "874863152e03c695"
   }
  },
  "made_from": {
   "Software/Simulation/physics/physics.py": "05dd30b9424fff9d",
-  "Humanoid/Example-Humanoid/Simulation/example-humanoid.urdf": "c6652f61701a8f77",
+  "Humanoid/Example-Humanoid/Simulation/example-humanoid.urdf": "9b01bb04af858e03",
   "Humanoid/Example-Humanoid/Simulation/joint_map.csv": "4aa120ea2ce7be5b",
   "Software/Simulation/moves/balance.py": "ad339beb192524d1",
   "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
@@ -109,7 +109,7 @@
   "Humanoid/Example-Humanoid/variants.json#variants.ok.addons": "df68134babb84b82",
   "Humanoid/Example-Humanoid/variants.json#variants.good.addons": "b124e4b4cf9180b8"
  },
- "written": "2026-12-02 14:04",
+ "written": "2026-12-02 18:30",
  "settings": {
   "servo_torque_Nm": 0.98,
   "servo_kp": 6.0,
@@ -122,12 +122,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0155,
+    "dx": 0.016,
     "dy": -0.004,
     "dth": -0.15,
     "time_s": 3.93,
-    "sx": 0.0022,
-    "sth": 0.52,
+    "sx": 0.0015,
+    "sth": 0.44,
     "checks": [
      "forward_walk"
     ],
@@ -138,11 +138,11 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.017,
-    "dy": -0.0035,
-    "dth": -0.9,
+    "dy": -0.004,
+    "dth": -1.0,
     "time_s": 4.11,
-    "sx": 0.0007,
-    "sth": 0.37,
+    "sx": 0.0,
+    "sth": 0.15,
     "checks": [
      "forward_walk"
     ],
@@ -153,11 +153,11 @@
     "passed": 9,
     "runs": 10,
     "dx": 0.016,
-    "dy": -0.001,
+    "dy": -0.0015,
     "dth": -0.3,
     "time_s": 4.13,
     "sx": 0.0007,
-    "sth": 0.59,
+    "sth": 0.52,
     "checks": [
      "forward_walk"
     ],
@@ -171,7 +171,7 @@
     "runs": 10,
     "dx": -0.005,
     "dy": -0.003,
-    "dth": -0.5,
+    "dth": -0.65,
     "time_s": 4.07,
     "sx": 0.0022,
     "sth": 0.37,
@@ -188,7 +188,7 @@
     "dy": -0.003,
     "dth": -0.8,
     "time_s": 4.06,
-    "sx": 0.0044,
+    "sx": 0.0052,
     "sth": 0.15,
     "checks": [
      "backward_walk"
@@ -199,12 +199,12 @@
     "passes": false,
     "passed": 0,
     "runs": 10,
-    "dx": -0.0745,
-    "dy": 0.142,
-    "dth": -12.8,
+    "dx": -0.068,
+    "dy": 0.1375,
+    "dth": -16.85,
     "time_s": 3.92,
-    "sx": 0.2365,
-    "sth": 12.68,
+    "sx": 0.2283,
+    "sth": 21.5,
     "checks": [
      "backward_walk"
     ],
@@ -231,11 +231,11 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0055,
+    "dx": 0.006,
     "dy": 0.014,
     "dth": 0.05,
     "time_s": 4.2,
-    "sx": 0.0007,
+    "sx": 0.0015,
     "sth": 0.37,
     "checks": [
      "left_shift"
@@ -251,7 +251,7 @@
     "dth": 2.0,
     "time_s": 4.09,
     "sx": 0.0007,
-    "sth": 0.52,
+    "sth": 0.59,
     "checks": [
      "left_shift"
     ],
@@ -264,7 +264,7 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.006,
-    "dy": -0.014,
+    "dy": -0.0145,
     "dth": 0.15,
     "time_s": 4.07,
     "sx": 0.0015,
@@ -278,9 +278,9 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.004,
+    "dx": 0.005,
     "dy": -0.0135,
-    "dth": -0.3,
+    "dth": -0.35,
     "time_s": 4.28,
     "sx": 0.0022,
     "sth": 0.82,
@@ -293,11 +293,11 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.005,
+    "dx": 0.0055,
     "dy": -0.009,
-    "dth": -2.4,
+    "dth": -2.55,
     "time_s": 4.22,
-    "sx": 0.0015,
+    "sx": 0.0022,
     "sth": 0.59,
     "checks": [
      "right_shift"
@@ -311,11 +311,11 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.03,
-    "dy": 0.0125,
-    "dth": 19.75,
+    "dy": 0.013,
+    "dth": 19.95,
     "time_s": 2.97,
     "sx": 0.003,
-    "sth": 0.82,
+    "sth": 1.19,
     "checks": [
      "left_turn"
     ],
@@ -326,11 +326,11 @@
     "passed": 7,
     "runs": 10,
     "dx": 0.031,
-    "dy": 0.0175,
-    "dth": 25.0,
+    "dy": 0.0185,
+    "dth": 25.4,
     "time_s": 2.95,
-    "sx": 0.0044,
-    "sth": 3.26,
+    "sx": 0.003,
+    "sth": 2.59,
     "checks": [
      "left_turn"
     ],
@@ -340,11 +340,11 @@
     "passes": false,
     "passed": 0,
     "runs": 10,
-    "dx": -0.2525,
-    "dy": -0.115,
-    "dth": -153.35,
+    "dx": -0.252,
+    "dy": -0.1135,
+    "dth": -153.5,
     "time_s": 2.95,
-    "sx": 0.0074,
+    "sx": 0.0067,
     "sth": 1.56,
     "checks": [
      "left_turn"
@@ -359,10 +359,10 @@
     "runs": 10,
     "dx": 0.03,
     "dy": -0.0125,
-    "dth": -19.7,
+    "dth": -19.65,
     "time_s": 2.94,
-    "sx": 0.0022,
-    "sth": 0.37,
+    "sx": 0.003,
+    "sth": 0.89,
     "checks": [
      "right_turn"
     ],
@@ -374,10 +374,10 @@
     "runs": 10,
     "dx": 0.031,
     "dy": -0.019,
-    "dth": -25.85,
+    "dth": -26.1,
     "time_s": 2.94,
     "sx": 0.003,
-    "sth": 2.74,
+    "sth": 2.59,
     "checks": [
      "right_turn"
     ],
@@ -387,12 +387,12 @@
     "passes": false,
     "passed": 0,
     "runs": 10,
-    "dx": -0.2485,
-    "dy": 0.121,
-    "dth": 152.75,
+    "dx": -0.247,
+    "dy": 0.123,
+    "dth": 152.3,
     "time_s": 3.1,
     "sx": 0.0074,
-    "sth": 1.48,
+    "sth": 1.85,
     "checks": [
      "right_turn"
     ],
@@ -452,10 +452,10 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.0,
-    "dy": 0.255,
-    "dth": 0.0,
+    "dy": 0.2535,
+    "dth": -0.0,
     "time_s": 11.75,
-    "sx": 0.0052,
+    "sx": 0.0044,
     "sth": 0.0,
     "checks": [
      "forward_standup",
@@ -471,7 +471,7 @@
     "dy": 0.25,
     "dth": -0.0,
     "time_s": 12.64,
-    "sx": 0.0074,
+    "sx": 0.0111,
     "sth": 0.0,
     "checks": [
      "forward_standup",
@@ -483,12 +483,12 @@
     "passes": false,
     "passed": 0,
     "runs": 10,
-    "dx": -0.002,
-    "dy": 0.0385,
-    "dth": 173.55,
+    "dx": -0.0015,
+    "dy": 0.039,
+    "dth": 173.3,
     "time_s": 12.72,
-    "sx": 0.0082,
-    "sth": 0.82,
+    "sx": 0.0059,
+    "sth": 1.11,
     "checks": [
      "forward_standup",
      "backward_standup"

@@ -219,8 +219,9 @@ async function load() {
     $("info").innerHTML = `<span class="spinner"></span> Loading meshes ${++done} / ${total}`;
   }));
   // the dart launcher: the model carries it empty; meshes/R_dart_loaded.stl has a dart in it
+  await loadAbsent(params.get("variant") || "");
   const dl = allVisuals().find(v => /_dart(_body)?\.stl$/.test(v.mesh) && v.tris);
-  if (dl) try {
+  if (dl && !Object.values(links).some(l => ABSENT.has(l.name) && l.visuals.includes(dl))) try {
     const loaded = await fetch(BASE + "meshes/R_dart_loaded.stl");
     if (loaded.ok) {
       dl.emptyTris = dl.tris; dl.loadedTris = parseStl(await loaded.text(), dl.scale);
@@ -367,6 +368,16 @@ function subtree(jointName) {          // the links a joint moves, to light them
   add(j.child);
   return out;
 }
+// The model's links this variant hasn't: an add-on with a link of its own that it doesn't fit (the RoboNova's dart
+// launcher on a variant without it), as the physics leaves them out (weights.py absent, by /api/robot). Not drawn.
+// With no variant named, the robot's main one; opened without serve.py, nothing is left out.
+let ABSENT = new Set();
+async function loadAbsent(variant) {
+  try {
+    const r = await fetch(`/api/robot?name=${encodeURIComponent(ROBOT_NAME)}${variant ? "&variant=" + encodeURIComponent(variant) : ""}`);
+    ABSENT = new Set(r.ok ? (await r.json()).absent_links || [] : []);
+  } catch (e) { ABSENT = new Set(); }
+}
 function draw() {
   const W = cv.width, H = cv.height, T = worldTransforms(), lit = subtree(selJoint);
   // camera: z up; looks at the middle of the robot
@@ -374,7 +385,7 @@ function draw() {
   const target = [0, 0, -0.02], f = W * 1.1;
   const tris = [];
   for (const l of Object.values(links)) for (const vis of l.visuals) {
-    if (!vis.tris) continue;
+    if (!vis.tris || ABSENT.has(l.name)) continue;
     const M = mul(T[l.name] || I4(), vis.origin), v = vis.tris;
     const col = lit.has(l.name) ? [1, 0.84, 0.31] : effortColour(l, colourOf(vis));
     for (let i = 0; i < v.length; i += 9) {
@@ -705,6 +716,7 @@ async function fillBuilds(move, build) {
   $("pBuild").value = build;
   $("pBuild").onchange = () => {
     params.set("variant", $("pBuild").value); history.replaceState(null, "", "?" + params);
+    loadAbsent($("pBuild").value).then(draw);
     loadPhysics(move, $("pBuild").value);
   };
 }

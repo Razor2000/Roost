@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (by the maintainer 2026-11-28; Decision [0045](../Decisions/0045-a-body-change-makes-a-new-robot.md)) |
+| **Status** | In progress (accepted by the maintainer 2026-11-28; Decision [0045](../Decisions/0045-a-body-change-makes-a-new-robot.md)) |
 | **Opened** | 2026-11-27 |
 | **Robots** | Any (the RoboNova first: SwivelHips, ch 10) |
 | **Area** | The project (robots and variants), programming (the generated programs), the Control Room (live moves) |
@@ -329,8 +329,8 @@ now; the settled ones get their files and done-tests written when they're reache
   outside the body (moved here from the step splitting `body` add-ons). *Needs judgement* (writing
   it), then the maintainer's.
 - [ ] **The Hazard Log:** G1's line about ch 16 only switched on with the launcher. *Never settled.*
-- [ ] **Results again:** the physics and simulation results that go stale are scheduled (Decision
-  0019). *The maintainer's* Start.
+- [x] **Results again:** the physics and simulation results that go stale are scheduled (Decision
+  0019). *The maintainer's* Start. 2026-12-02: the queue ran to its end; `freshness.py` says none is out of date.
 - [ ] **Done:** `Product/Features.md`, `Product/Site-Map.md` if a page changes, the changelog.
 
 ## Discussion

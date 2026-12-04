@@ -1815,7 +1815,14 @@
                     "type": "string",
                     "enum": [
                       "stop",
-                      "link"
+                      "link",
+                      "servos",
+                      "layout",
+                      "nudge",
+                      "sensors",
+                      "ramp",
+                      "zeropose",
+                      "stand"
                     ]
                   },
                   "value": {
@@ -1825,6 +1832,145 @@
               }
             }
           }
+        },
+        "responses": {
+          "200": {
+            "description": "Where it was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/stage-done": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Mark a stage robot-tested from its records",
+        "description": "Proposal 0107 (Decision 0054): a stage whose list has the probe's rows marks itself, on a variant that talks back, once every recorded row has a good record (the stop made every servo limp; nothing missing, failed or unconfirmed). Checked again here; refused otherwise, nothing written. The page checks the stage's Sim readiness gate before asking.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "current"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "stage": "language",
+                "date": "2026-12-03"
+              }
+            }
+          },
+          "description": "{stage, date (YYYY-MM-DD)}"
+        },
+        "responses": {
+          "200": {
+            "description": "Where it was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/probe-findings": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Save the probe's findings",
+        "description": "Proposal 0107: what the probe found (its channels, positions, sensor readings and wiring), written to the robot's Media/Probe/<variant>-findings.json each time one of its buttons finishes on the real robot; the latest replaces the last.",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "current"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "robot": "RoboNova",
+                "saved": "2026-12-03T14:02:00Z",
+                "channels": [
+                  {
+                    "ch": 2,
+                    "found": true,
+                    "pos": 140
+                  }
+                ],
+                "ad": [
+                  {
+                    "port": 3,
+                    "last": 61
+                  }
+                ]
+              }
+            }
+          },
+          "description": "The findings, as the probe's own Save findings writes them"
         },
         "responses": {
           "200": {

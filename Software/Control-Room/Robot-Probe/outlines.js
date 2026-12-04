@@ -31,6 +31,24 @@
         "left shoulder pitch": [200, 98], "left shoulder roll": [200, 112], "left elbow": [203, 172], "left grip": [206, 238],
         "right hip roll": [200, 215], "right hip pitch": [200, 238], "right knee": [203, 292], "right ankle pitch": [200, 362], "right ankle roll": [200, 392],
         "left hip roll": [200, 215], "left hip pitch": [200, 238], "left knee": [203, 292], "left ankle pitch": [200, 362], "left ankle roll": [200, 392] } },
+    "humanoid-above": {  // a humanoid from above, its front toward the bottom, so its sides fall as in the front view: each
+      // joint where it is in its zero pose, so a limb's joints lie close under one another
+      lines: ["M150 185 h100 v50 h-100 z", "M175 210 a25 25 0 1 0 50 0 a25 25 0 1 0 -50 0", "M150 210 L80 212", "M250 210 L320 212",
+              "M138 200 h44 v50 h-44 z", "M218 200 h44 v50 h-44 z"],
+      slots: {} },
+    "arm-above": {       // an arm from above: the base, and the arm reaching the way the side view has it
+      lines: ["M160 210 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0", "M170 210 H345"],
+      slots: {} },
+    "car-side": {        // a car from its side, the front to the right: the left wheels behind the right ones
+      lines: ["M72 240 h256 v30 h-256 z", "M150 240 l20 -25 h70 l25 25", "M80 322 h240",
+              ...[130, 270].map(x => `M${x - 22} 300 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0`)],
+      slots: {} },
+    "hexapod-side": {    // a spider from its side, the front to the right: the left legs behind the right ones
+      lines: ["M110 215 h180 v30 h-180 z", "M80 302 h240", ...[260, 200, 140].map(x => `M${x} 230 L${x + 20} 190 L${x - 20} 300`)],
+      slots: {} },
+    "quadcopter-side": { // a quadcopter from its side, the front to the right: the left motors behind the right ones
+      lines: ["M170 200 h60 v25 h-60 z", "M90 208 H310", "M45 190 h90", "M265 190 h90", "M182 225 l-12 30", "M218 225 l12 30"],
+      slots: {} },
     arm: {        // from the side
       lines: ["M120 390 h160", "M200 390 v-40", "M200 350 L170 230 L290 170 L340 190"],
       slots: { "base yaw": [200, 375], "shoulder": [200, 345], "elbow": [170, 230], "wrist pitch": [290, 170], "wrist roll": [315, 180], "gripper": [345, 192] } },

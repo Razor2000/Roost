@@ -290,7 +290,7 @@ async function drawBody() {
   }).join("");
   const view = S.edit.view && (b.views || {})[S.edit.view] ? S.edit.view : "main";
   const shown = S.edit.photo && view === "main" ? { ...b, views: { ...(b.views || {}), main: { ...((b.views || {}).main || {}), photo: PHOTO } } } : b;
-  const switcher = (b.views || {}).second ? `<p class="row">${["main", "second"].map(v => `<button data-view="${v}" class="${v === view ? "primary" : ""}"
+  const switcher = Object.keys(b.views || {}).length > 1 ? `<p class="row">${Object.keys(b.views).map(v => `<button data-view="${v}" class="${v === view ? "primary" : ""}"
     title="Draw and move the parts on this view">${esc(((b.views[v] || {}).from || v).replace(/^./, c => c.toUpperCase()))}</button>`).join(" ")}</p>` : "";
   const opts = { ...(pick ? { ring: [pick] } : {}), ...(S.edit.photo ? { photo: S.edit.photo } : {}) };
   el("step").innerHTML = `<h2>${S.editing ? `${esc(S.editing.name)}'s drawing: ${esc(S.editing.variant)}` : "Its body"}</h2>

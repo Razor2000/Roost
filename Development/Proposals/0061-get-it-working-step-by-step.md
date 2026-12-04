@@ -464,3 +464,5 @@ settled, so the gate, the done button and both programs stay with the lead.
   guide, Site map if a dialog is added, the changelog, this proposal. Done 2026-12-01: the Glossary's
   Stage, Talks back and Leaves; Features' project page and Measure what's guessed; the Control Room's
   README.
+- 2026-12-02: proposal [0107](0107-get-it-working-over-the-link.md) (Discussing) would change this: for a robot that talks back, stages 2 and 3 done over the link, stage 2 marking itself. Nothing here changes until it's accepted.
+- 2026-12-03: proposal [0109](0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) (Discussing) would change this: one to-do list a stage, with no second list (`actions_without`) for a robot that doesn't talk back. Nothing here changes until it's accepted.
