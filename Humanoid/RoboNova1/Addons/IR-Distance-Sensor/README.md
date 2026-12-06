@@ -15,6 +15,10 @@ IF a > 100 THEN GOSUB back_up     ' something closer than ~20 cm
 
 **Modern equivalent:** Sharp GP2Y0A21YK0F, with the same range and the same 3 wires.
 
+The maintainer has three of this kind (two on blue brackets, one on the dart launcher: `Media/012.jpg`)
+and a long-range one, [`../IR-Distance-Long-Range/`](../IR-Distance-Long-Range/), whose README has the wiring
+for all of them: at the sensor black is the middle wire, at the AD port red is.
+
 ## Files here
 
 - `../../Third-Party/Addons/IR-Distance-Sensor/Hitec-IR-Distance-Sensor-ir_sensor.pdf`: the official one-page sheet (features, specs,

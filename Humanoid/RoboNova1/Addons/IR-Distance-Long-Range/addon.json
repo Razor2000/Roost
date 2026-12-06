@@ -1,0 +1,45 @@
+// One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
+// Mass and current: the Sharp datasheet's typical figures (about 4.8 g, 33 mA), ESTIMATES until weighed and measured.
+{
+  "id": "sharp-gp2y0a02",
+  "name": "Sharp GP2Y0A02 long-range IR distance sensor",
+  "type": "distance",
+  "part": "Sharp GP2Y0A02YK0F (20-150 cm)",
+  "about": "The maintainer's own, one of four Sharps in the parts box (Media/012.jpg, 2026-12-06): the one with the large square lens tubes. Under 20 cm it reads as if far away",
+  "fits": {
+    "kinds": [
+      "humanoid"
+    ],
+    "needs": {
+      "analog_in": 1
+    }
+  },
+  "settings": {
+    "pin": {
+      "default": "AD6",
+      "choices": ["AD0", "AD1", "AD2", "AD3", "AD4", "AD5", "AD6", "AD7"],
+      "about": "the AD port it's plugged into"
+    },
+    "direction_deg": {
+      "default": 0,
+      "min": -90,
+      "max": 90,
+      "unit": "°",
+      "about": "which way it looks, 0 straight ahead"
+    }
+  },
+  "impact": {
+    "pins_from": "pin",
+    "mass_g": 5,
+    "power_ma": 33,
+    "ports": {
+      "analog_in": 1
+    },
+    "mounts": {"chest": 1},
+    "gives": [
+      "distance"
+    ]
+  },
+  "simulate": {"sensor": "sharp-gp2y0a02"},
+  "note": "simulated as Software/sensors.json sharp-gp2y0a02 (20-150 cm); its roboBASIC threshold is the GP2D12's until measured on this part. Not tested on the robot"
+}
