@@ -57,7 +57,7 @@ shows the channel it's on, its position, min, max, what "+" does, notes and whet
 found; each sensor its AD port and reading. Click a row to jog that channel. Put a part on
 another channel from its list, or from *Is the…* under **Other channels** (every channel no
 part is on, with a name of its own) and **Other sensor inputs**. Which part is on which channel
-is the robot's **wiring** (where it's kept is still to settle: `../../../Development/Proposals/0001-one-robot-configuration.md`): saved with the findings, and in the Control Room it's
+is the robot's **wiring** (where it's kept is still to settle: proposal 0001): saved with the findings, and in the Control Room it's
 the robot's own, drawn in its ✎ dialog.
 
 **The demo robot** is the kind chosen, wired as the wiring says (each part in order from

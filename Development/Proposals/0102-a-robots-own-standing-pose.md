@@ -10,7 +10,7 @@
 
 ## The problem
 
-A humanoid made from an example (proposal [0086](0086-the-example-humanoids-on-the-physics-check.md))
+A humanoid made from an example (proposal 0086)
 gets its standing pose from `basic_moves.py`, which designs it from the drawing and the joint map:
 knees bent `BEND_DEG`, feet flat, every other joint straight. `check_all.py` then requires
 `robot.json`'s `standard_pose` to be exactly that pose, because the physics starts every move from

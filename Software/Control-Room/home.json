@@ -24,7 +24,7 @@
     {"name": "Variants and add-ons", "phase": "",
      "about": "New hardware makes a variant, which goes through the stages again where it changes them",
      "docs": [["Software/Addons/README.md", "The add-ons"],
-              ["Development/Proposals/0048-variants-from-add-ons.md", "Variants (proposal 0048)"]]},
+              ["Product/Guide.md", "How robots, variants and add-ons fit together"]]},
     {"name": "In every phase", "phase": "",
      "about": "Simulated where there's a model, filmed where there's a camera (Film this step, on a robot's page)",
      "docs": [["Software/Simulation/README.md", "The simulations"],

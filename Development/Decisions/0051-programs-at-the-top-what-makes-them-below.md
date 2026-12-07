@@ -1,6 +1,6 @@
 # 0051. A robot's programs at the top of its folder, one folder per variant; what makes them below
 
-**Date:** 2026-12-02 · **Status:** Accepted (by the maintainer 2026-12-02; with proposal [0060](../Proposals/0060-programs-one-folder-deep.md), which the maintainer accepted 2026-12-01, its layout approved 2026-12-02); touches [0026](0026-kind-folders-third-party-private.md), [0028](0028-control-room-name-and-folder.md)
+**Date:** 2026-12-02 · **Status:** Accepted (by the maintainer 2026-12-02; with proposal 0060, which the maintainer accepted 2026-12-01, its layout approved 2026-12-02); touches [0026](0026-kind-folders-third-party-private.md), [0028](0028-control-room-name-and-folder.md)
 
 ## Context
 The RoboNova's programs (what you download onto it) were three folders deep (`Software/roboBasic/`),

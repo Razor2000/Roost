@@ -9,8 +9,8 @@
 | **Area** | Add-ons (`Software/addons.py`, `Software/Addons/`, each robot's `Addons/`); variants (`Software/robots.py`, each robot's `variants.json`); the Control Room's ✎ / ＋ New variant dialog (`js/project.js`), the Variants page, `serve.py`'s `/api/variant` |
 | **Issue** | (none yet) |
 
-Builds on [0048](0048-variants-from-add-ons.md) (variants from add-ons, their impact) and
-[0052](0052-variant-management.md) (the ✎ dialog). Meets [0080](0080-the-controller-and-how-it-talks.md)
+Builds on 0048 (variants from add-ons, their impact) and
+0052 (the ✎ dialog). Meets [0080](0080-the-controller-and-how-it-talks.md)
 (the controller's ports, in its `robot.json`) and [0078](0078-a-robot-is-its-moves.md) (a body
 change is a new robot; a variant only adds parts): see **What it would change**.
 
@@ -346,7 +346,7 @@ each marked with the proposal it's from (this one's: A1, A4, A5, B1, B3, C1, D1 
   names (an add-on may name its pin); channels in the controller; the supply apart, in the robot's
   `"power"`; built-in ports listed, not counted (the IR receiver is an add-on); `provides` written as a
   controller's ports are. The text above is changed to match.
-- 2026-11-28: [0091](0091-the-simulation-built-from-the-add-ons.md) (Discussing) would take a sensor's height
+- 2026-11-28: 0091 (Discussing) would take a sensor's height
   in the simulation from its mount here, once mounts are built.
 - 2026-11-28, the maintainer: the `inside` counts kept as guesses until a robot says; Accepted, built with
   0080 and 0041 as phase 3.

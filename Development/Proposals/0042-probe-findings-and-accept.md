@@ -3,13 +3,13 @@
 | | |
 |---|---|
 | **Status** | Accepted |
-| **Opened** | 2026-11-19 (split from [0001](0001-one-robot-configuration.md), accepted with it) |
+| **Opened** | 2026-11-19 (split from 0001, accepted with it) |
 | **Robots** | Any |
 | **Where** | On the PC |
 | **Area** | A robot's folder; the Control Room's Probe tab; `serve.py` |
 | **Issue** | (none yet) |
 
-The last part of [0001](0001-one-robot-configuration.md), split off because the findings file's
+The last part of 0001, split off because the findings file's
 format is settled with the probe's first real run (RoboNova proposal
 [0008](../../Humanoid/RoboNova1/Proposals/0008-try-the-probe.md)). What was agreed is in 0001
 ("What was agreed"); this proposal holds only the work.

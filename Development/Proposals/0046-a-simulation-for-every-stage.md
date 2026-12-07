@@ -8,7 +8,7 @@
 | **Area** | Simulation, mapping, the Control Room |
 | **Issue** | (none yet) |
 
-Goes with [0045](0045-robot-and-stage-first.md) (robot and stage first, then real or simulated):
+Goes with 0045 (robot and stage first, then real or simulated):
 with this, the Simulated side has something to show at every stage.
 
 ## The problem
@@ -82,7 +82,7 @@ also the start of Matches its simulation (8) for every stage, not only for moves
 - Physics in the browser depends on [0031](0031-mujoco-in-the-browser.md); until then a stage that
   needs the physics shows its recorded run (the player) and is marked as needing the PC to run
   again.
-- **The player's export into `Software/`** (handed over from [0091](0091-the-simulation-built-from-the-add-ons.md)'s
+- **The player's export into `Software/`** (handed over from 0091's
   step 5, the maintainer, 2026-11-29): the RoboNova's `Software/Simulation/player/export_sim.py`, which already
   runs its courses by variant, moved into `Software/` so any robot's stages can have a recorded run.
 - **Decisions to read first:** 0015 (physics simulation), 0019 (experiments are scheduled), 0025
@@ -124,10 +124,10 @@ also the start of Matches its simulation (8) for every stage, not only for moves
 - 2026-11-20, the maintainer agreed: a live demo of each stage's test, a labelled film where a live
   one isn't sensible yet (ROS 2, Beyond); the RoboNova first, then the example humanoid, the others
   "not simulated yet for this robot"; in the browser where possible, the hosted copy included.
-- 2026-11-21, the maintainer's rethink: [0047](0047-the-roost-and-a-page-per-robot.md) starts each
-  stage's simulation from the Sim button on its step, and [0048](0048-variants-from-add-ons.md) would
+- 2026-11-21, the maintainer's rethink: 0047 starts each
+  stage's simulation from the Sim button on its step, and 0048 would
   cut the stages to Get it working, Use it (dance, route, map, find), Use it advanced and ROS 2, with the sensor
   stages becoming variants; this table would shrink to match if both are accepted.
-- 2026-11-28: [0091](0091-the-simulation-built-from-the-add-ons.md) (Discussing) would build each variant's
+- 2026-11-28: 0091 (Discussing) would build each variant's
   simulation from its add-ons, in place of the simulator's keys; a stage's simulation here would then be
   of the variant as it is.

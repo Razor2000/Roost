@@ -135,4 +135,4 @@ Added when it's Accepted.
   standing pose, first); asked whether this should apply to the RoboNova too, and whether roboBASIC
   should be a shared language both robots use.
 - 2026-12-01, the maintainer: yes to both: the RoboNova added as a reference (above, and Decision
-  0049); roboBASIC shared in proposal [0104](0104-robobasic-a-shared-language.md), whose reader this uses.
+  0049); roboBASIC shared in proposal 0104, whose reader this uses.

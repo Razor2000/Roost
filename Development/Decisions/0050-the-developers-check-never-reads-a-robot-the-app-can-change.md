@@ -1,6 +1,6 @@
 # 0050. The developers' check never reads a robot the app can change
 
-**Date:** 2026-12-01 · **Status:** Accepted (by the maintainer 2026-12-01, as written; with proposal [0099](../Proposals/0099-tests-on-test-robots-checks-in-the-control-room.md), which the maintainer accepted 2026-12-01); touches [0019](0019-experiments-scheduler.md), [0035](0035-demo-robots-marked-robot-tested.md), [0042](0042-a-stage-passes-when-its-sim-readiness-does.md)
+**Date:** 2026-12-01 · **Status:** Accepted (by the maintainer 2026-12-01, as written; with proposal 0099, which the maintainer accepted 2026-12-01); touches [0019](0019-experiments-scheduler.md), [0035](0035-demo-robots-marked-robot-tested.md), [0042](0042-a-stage-passes-when-its-sim-readiness-does.md)
 
 ## Context
 `check_all.py` tested the engines on the robots themselves (the RoboNova, the arms, the car, the demo robots). Those

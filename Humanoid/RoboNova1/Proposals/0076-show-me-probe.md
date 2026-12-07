@@ -5,7 +5,7 @@
 | **Status** | Discussing |
 | **Opened** | 2026-11-26 |
 | **Robots** | Humanoid/RoboNova1 (Stock first) |
-| **Area** | Its programs (`Software/roboBasic/make_probe.py`), stage 2 (Native program control); the shared side is proposal [0061](../../../Development/Proposals/0061-get-it-working-step-by-step.md) |
+| **Area** | Its programs (`Software/roboBasic/make_probe.py`), stage 2 (Native program control); the shared side is proposal 0061 |
 | **Issue** | (none yet) |
 
 ## The problem

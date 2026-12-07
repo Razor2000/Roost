@@ -1,6 +1,6 @@
 # 0046. The simulation runs a variant's fit, worked out from its add-ons; the simulator's keys go
 
-**Date:** 2026-11-29 · **Status:** Accepted (the maintainer's, with proposal [0091](../Proposals/0091-the-simulation-built-from-the-add-ons.md)); replaces [0025](0025-stages-and-simulator-keys.md)'s "the simulator keeps its own keys", changes [0014](0014-robot-builds.md) and [0033](0033-variants-from-add-ons.md); keeps [0044](0044-results-go-stale-with-their-variants-add-ons.md)
+**Date:** 2026-11-29 · **Status:** Accepted (the maintainer's, with proposal 0091); replaces [0025](0025-stages-and-simulator-keys.md)'s "the simulator keeps its own keys", changes [0014](0014-robot-builds.md) and [0033](0033-variants-from-add-ons.md); keeps [0044](0044-results-go-stale-with-their-variants-add-ons.md)
 
 ## Context
 The simulator had its own list of sensor fits, one per key ("4": a front sonar; "6": an IR head on a pan

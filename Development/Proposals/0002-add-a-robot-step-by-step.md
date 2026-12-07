@@ -31,7 +31,7 @@ It is the mission's promise made real: any robot, described once, in the same so
 
 ## What it would change
 
-- Writes the configuration agreed in [0001](0001-one-robot-configuration.md).
+- Writes the configuration agreed in 0001.
 - New pages or steps in the Control Room (and so `../../Product/Site-Map.md`).
 
 **Agreed (2026-11-19):**

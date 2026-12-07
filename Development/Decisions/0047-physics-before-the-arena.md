@@ -1,6 +1,6 @@
 # 0047. Physics before the arena: an arena simulation runs only on moves the physics check passed, moved by what it measured
 
-**Date:** 2026-12-01 · **Status:** Accepted (the maintainer's, with proposal [0089](../Proposals/0089-physics-before-the-arena.md)); builds on [0015](0015-physics-simulation.md), [0019](0019-experiments-scheduler.md), [0031](0031-freshness-by-section.md) and [0046](0046-the-simulation-runs-a-variants-fit.md); changes what [0035](0035-demo-robots-marked-robot-tested.md)'s demo robots have ready
+**Date:** 2026-12-01 · **Status:** Accepted (the maintainer's, with proposal 0089); builds on [0015](0015-physics-simulation.md), [0019](0019-experiments-scheduler.md), [0031](0031-freshness-by-section.md) and [0046](0046-the-simulation-runs-a-variants-fit.md); changes what [0035](0035-demo-robots-marked-robot-tested.md)'s demo robots have ready
 
 ## Context
 The mapping simulator and the physics simulation never met. An arena run moved the robot by its profile's
