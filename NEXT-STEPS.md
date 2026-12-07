@@ -39,7 +39,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 - **First:** [0107](Development/Proposals/0107-get-it-working-over-the-link.md) Get it working over the link, part A:
   stage 2 by the probe (the stop, Find servos, the nudge, the sensors), with `Get-It-Working.bas` (the probe's program under its new name, with a slow nudge: to compile and download)
 - [0055](Development/Proposals/0055-one-page-to-connect-probe-and-drive.md) Control, and
-  [0106](Development/Proposals/0106-the-stage-in-control-the-stop-and-the-link-tested.md) the stage in
+  0106 the stage in
   Control: *Try ALL OFF* and the five-minute link test, recorded
 - [0054](Development/Proposals/0054-a-model-page-for-every-robot.md) The Model tab: its check on Real
 - [0059](Development/Proposals/0059-measure-what-is-guessed.md) Measure what's guessed
@@ -56,7 +56,8 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 - Discussing: [0101](Development/Proposals/0101-exploring-past-safety-zones-and-a-heading-to-map.md) exploring past safety zones,
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
-  [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first)
+  [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first),
+  [0112](Development/Proposals/0112-the-hosted-copy-does-everything.md) the hosted copy does everything for the robots and add-ons it has
 - [0053](Development/Proposals/0053-steps-a-cheaper-model-can-do.md) Steps a cheaper model can do: keep it or drop it
 - [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s Hazard Log line (G1, ch 16) and 0080's F4 (the stop's reach)
 
@@ -123,4 +124,4 @@ and [0035](Development/Proposals/0035-pytest-if-it-pays.md) pytest only if it pa
 The simulations to help with building robots, 0062 to 0074 (servo heat, brown-out, sensor noise,
 backlash, an arm's reach, missed steps, printed-part strength, falls, car handling, flying, hexapod
 gaits, the link, controller timing): good ideas, not now. Each comes back when a step on a real
-robot meets the problem it simulates. They're in [the proposals' table](Development/Proposals/README.md).
+robot meets the problem it simulates. Their files were taken out on 2026-12-07 and are in git's history.

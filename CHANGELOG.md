@@ -6,10 +6,21 @@ tags), grouped as **Added**, **Changed**, **Fixed** and **Removed**. Why things 
 
 Add to the top entry as part of every change (`Development/README.md`, definition of done).
 
+## 2026-12-07
+
+**Added**
+- **A guide for new people** (`Product/Guide.md`): the Roost, robots, variants and add-ons; the 18 stages and what each needs; what the hosted copy and a copy on a PC can do (and the two gaps: no real robot from the hosted copy, no page to make an add-on); adding a robot or an add-on and sending it back. Linked from the README, `CONTRIBUTING.md`, `Product/README.md` and the Roost's Variants and add-ons card (in place of proposal 0048).
+- **Proposal 0113 accepted and mostly done** (the maintainer, 2026-12-07): the RoboNova's finished proposals out (0094, 0036); stage numbers brought to today's by name, the old sensor stages and `builds.json` gone from its docs; the shared READMEs' frozen status lines replaced by today's status (the Control Room's first day kept at its end); each real robot's README opening with a line to it on the hosted copy, the robot table and the guide. Then (the maintainer: "bring them up to date") the RoboNova's `Mission/` pages: the arc in the four phases, the variants as they are, the add-ons ranked by group with which variant has each part, the obstacle course on today's stages, the results linked instead of copied, the old variant names gone; and its README's phase table to the 18 stages. Proposal 0113 done.
+- **Proposals 0112 and 0113** (Discussing): the hosted copy doing everything for the robots and add-ons it has (Real over Web Serial, changes kept in the browser and downloaded, checks and fit in the page, Add a robot to the end, an Add an add-on page), and the robots' documents brought up to date.
+- **The new media, and one setting for videos** (the maintainer, 2026-12-07): 720p, H.264, no sound (`Media/README.md`, "Videos"; `Development/Coding-Standards.md`); the RoboNova's power-test and zero-point films (133, 66 and 112 MB made 9, 5 and 6 MB) and the zero-point and Sharp photos in `Humanoid/RoboNova1/Media/2026-12-0*/`, their references pointed there; the originals with sound in `Media/Private/2026-12/`.
+
+**Removed**
+- **40 finished proposals taken out** of `Development/Proposals/` (the 26 done, 0062 to 0074 parked, 0045 declined): the planning history, kept in git; every link to them made plain text, their rows out of the proposals' table.
+
 ## 2026-12-02
 
 **Added**
-- **The RoboNova's long-range Sharp IR add-on** (2026-12-06, the maintainer's own part, identified from `Media/012.jpg`): `Humanoid/RoboNova1/Addons/IR-Distance-Long-Range/`, a Sharp GP2Y0A02YK0F (20-150 cm) on one AD port (a `pin` setting, default AD6), simulated with the scanning head's existing `sharp-gp2y0a02` model, with a wiring drawing: red and black cross over between the sensor's JST plug and the AD port's. PC-tested; the identification is from the photo until the sticker on its back is read.
+- **The RoboNova's long-range Sharp IR add-on** (2026-12-06, the maintainer's own part, identified from `Humanoid/RoboNova1/Media/2026-12-06/sharp-sensors-1.jpg`): `Humanoid/RoboNova1/Addons/IR-Distance-Long-Range/`, a Sharp GP2Y0A02YK0F (20-150 cm) on one AD port (a `pin` setting, default AD6), simulated with the scanning head's existing `sharp-gp2y0a02` model, with a wiring drawing: red and black cross over between the sensor's JST plug and the AD port's. PC-tested; the identification is from the photo until the sticker on its back is read.
 - **The RoboNova's stored zero points recorded** (2026-12-06, from the maintainer's photo and film of roboBASIC's Set Zero Point window after Write Settings): the 16 values it shows, before and as written, in `Humanoid/RoboNova1/Mission/Checks.md` (stage 4), by where each box is on the screen. The screen's right side is the robot's left (the maintainer), so the record has them by channel too; eight channels have no box in that window.
 - **The zero write test is in the RoboNova's `Get-It-Working.bas`** (2026-12-06, the maintainer's numbers; PC-tested, not compiled or downloaded yet): `robot.json`'s `"zero_test"` has the left arm group's zeros, 100, 104, 104 for ch 6 to 8 from the photo and 100 for ch 9 to 11, which the window doesn't show (agreed by the maintainer: the test leaves those three at 100 whatever they held).
 - **The Probe draws a humanoid from its drawing too** (2026-12-04, the maintainer: "draw the humanoid from its drawing like the others"; proposal [0111](Development/Proposals/0111-the-live-view-from-the-drawing-and-where-an-add-on-sits.md), step 2b; PC-tested, seen in the preview on the RoboNova and the RoboZak): front view with every joint's channel, the side and the view from above small on the right. Each joint is posed from its zero as its joint map says, for every kind. The hand-drawn humanoid stays only for the Probe opened on its own.
@@ -886,19 +897,19 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
   robot** (Home as nest boxes with an empty one to add a robot and the demo robots at the bottom;
   a project page per robot with where it is and its next steps, each step a list of actions with
   Sim and Real buttons and a link to film it; the project's links beside the logo; the arena only
-  on the Map page; would replace 0045) (`Development/Proposals/0047-the-roost-and-a-page-per-robot.md`);
+  on the Map page; would replace 0045) (proposal 0047);
   and **variants built from configurable add-ons**, in one standard format with each add-on's
   impact, and the stages cut to Get it working, Use it (dance, route, map, find), Use it
   advanced and ROS 2, with the maintainer's answers to their open questions and drafts to check
   (what a new variant redoes, what's a big change, each stage's actions)
-  (`Development/Proposals/0048-variants-from-add-ons.md`).
+  (proposal 0048).
 
 ## 2026-11-20
 
 **Added**
 - **Proposals 0045 and 0046** (Discussing, the maintainer's): **robot and stage first, then a
   switch between real and simulated** (an example is always simulated), then what to do, with
-  the arena only when mapping (`Development/Proposals/0045-robot-and-stage-first.md`, changing
+  the arena only when mapping (proposal 0045, changing
   0037's guided start and the top bar); and **a simulation for every stage**, the RoboNova first,
   a labelled film where a live one isn't sensible yet
   (`Development/Proposals/0046-a-simulation-for-every-stage.md`).
@@ -941,7 +952,7 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
   are in the phases' order like every other robot's; the simulator's key 5 shows as 13 and key 4
   (the stock body) as 13x.
 - **21 stages shared by every robot, in four phases; each robot keeps its notes on them** (proposal
-  [0043](Development/Proposals/0043-shared-stages-in-phases.md), Done; Decision 0032, partly reversing
+  0043, Done; Decision 0032, partly reversing
   0030). `Software/phases.json` is now `Software/stages.json` (the 21, numbered by their place, in the
   four phases Get it working, Use it, Use it advanced, Hand over); each robot's `stages.json` is now
   its `stage-notes.json` (how it does each stage, its build, status, date, note; robot.json

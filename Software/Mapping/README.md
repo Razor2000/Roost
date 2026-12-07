@@ -1,6 +1,7 @@
 # Mapping: simulator, mapper and explorer
 
-**Status: working in simulation, 2026-11-12.** A 2D arena and a simulated RoboNova to develop
+**Status:** simulated (since 2026-11-12), and PC-tested with the demo robot in the Control Room; not yet run on a
+real robot. A 2D arena and a simulated robot (any robot with a profile, the RoboNova first) to develop
 and score the mapping **before the robot walks a step**, and the mapper and explorer that will
 run against the real robot unchanged. Pure Python, standard library only. Background:
 `../../Humanoid/RoboNova1/Mission/Mapping.md`.

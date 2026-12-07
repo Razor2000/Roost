@@ -15,7 +15,7 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 
 ## The work
 
-- [ ] **Course 1 in route mode on the real robot** at stage 14 (IR on a pan servo + compass).
+- [ ] **Course 1 in route mode on the real robot** on a variant with an IR sensor on a pan servo and a compass (Route, stage 10).
 
 ## Discussion
 

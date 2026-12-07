@@ -9,6 +9,10 @@ Thanks for helping. Everything about how this project is built is in
   before anything runs on a real robot
 - `Development/check_all.py`: run it before you call a change done.
 
+**Adding a robot or an add-on** is the easiest way in: make it on your own PC with the Control
+Room (its **＋ Add a robot** box; a part as an `addon.json` in the robot's `Addons/`), check it, and
+send it as a pull request. Step by step: [`Product/Guide.md`](Product/Guide.md).
+
 **Before you start:** a bug, a small idea or a safety worry is a GitHub issue (its forms ask for
 what's needed); **a feature or a big change is a proposal first**
 ([`Development/Proposals/`](Development/Proposals/README.md)), agreed before anyone builds it.

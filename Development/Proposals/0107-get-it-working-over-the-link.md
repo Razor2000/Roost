@@ -90,14 +90,14 @@ covers the lot.
   `sensors`, `ramp`. The probe's findings are also written to the robot's `Media/Probe/` after
   each button.
 - **Earlier choices it changes:**
-  - Proposal [0095](0095-talks-to-the-control-room.md): "stages 1 to 7 are done by native
+  - Proposal 0095: "stages 1 to 7 are done by native
     programs; the link is stage 8's". The program is still native; where there's a link it
     answers over it from stage 2.
   - [Decision 0042](../Decisions/0042-a-stage-passes-when-its-sim-readiness-does.md) and proposal
-    [0106](0106-the-stage-in-control-the-stop-and-the-link-tested.md): "robot-tested is the
+    0106: "robot-tested is the
     person's done button". Stage 2 (and 3) mark themselves once every row is recorded on Real;
     the gate on Sim readiness stays.
-  - Stage 2's sign-off (proposal [0061](0061-get-it-working-step-by-step.md)): three ticks a
+  - Stage 2's sign-off (proposal 0061): three ticks a
     joint become the nudge's read-back and one key press.
   - The RoboNova's [0077](../../Humanoid/RoboNova1/Proposals/0077-power-ramp.md) (a
     `Power-Ramp.bas`) is replaced for a variant that talks back, and kept for Stock;

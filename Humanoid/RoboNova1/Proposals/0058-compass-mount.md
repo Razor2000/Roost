@@ -32,7 +32,7 @@ A small printed holder in one of two places, picked once the room is measured:
 Both keep the board level (the CMPS14 is tilt-compensated, the CMPS03 is not), its arrow
 pointing forward, and its 4-wire I2C lead short (the README's limit for hand-driven I2C).
 
-With a **BNO085** (the ESP32 head, stage 19) the heading can come from its gyro alone, so the
+With a **BNO085** (the ESP32 head, its own variant) the heading can come from its gyro alone, so the
 magnets matter much less and it could sit in a shoulder pod (0057) instead. This proposal is
 for the magnetic compass on the stock controller.
 
@@ -45,7 +45,7 @@ compass reads the motor instead of north and the map gets worse, not better.
 ## What it would change
 
 - **The robot's folder only:** `../3D-Models/Compass-Mount/` (design, STLs, renders, README);
-  its weight in `builds.json` (a few grams); the mount's place in `../Addons/Compass-CMPS03/`.
+  its weight in the compass add-on's `addon.json` (a few grams); the mount's place in `../Addons/Compass-CMPS03/`.
 - **For A:** `Mapping-Robot.template.bas` subtracts the pan angle from the heading (then
   regenerate, `Software/roboBasic/regenerate_all.py`); PC-tested with the probe's simulated
   readings.

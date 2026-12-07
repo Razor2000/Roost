@@ -110,7 +110,7 @@ moves sent them 60 or 70. With SwivelHips (hip-yaw servos on 5 and 23) that woul
 both feet 30-40°, so the library sets them to 100 (feet straight ahead) wherever a move sets
 them. No change on a stock robot.
 
-**SwivelHips turns (`yaw_left`, `yaw_right`, the power-hips variant):** lean onto one leg (from
+**SwivelHips turns (`yaw_left`, `yaw_right`, on a variant with SwivelHips):** lean onto one leg (from
 `foot_up`, which passes the balance check), lift the other foot, turn its toes out by 20, put
 it down; lean onto it, lift the other foot, and bring the turned hip back to centre with its
 foot planted, which turns the body. About 20° per move and 3.4 s; both are guesses until

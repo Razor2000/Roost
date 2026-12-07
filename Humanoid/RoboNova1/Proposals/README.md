@@ -13,6 +13,9 @@ programs work (0080), so they come after the filming and fitting work that doesn
 **Changing what's next for the RoboNova:** write or edit the proposal, then put its row here where
 it belongs.
 
+**Finished and parked proposals are taken out** (2026-12-07, proposal 0113: 0094 done, 0036 parked): what they
+built is in the changelog and this robot's README, and the files are in git's history.
+
 ## On the robot
 
 | # | Proposal | Where | Status |
@@ -31,14 +34,13 @@ it belongs.
 | [0015](0015-lcd-backpack.md) | The LCD backpack | On the robot | Accepted |
 | [0016](0016-lifepo4-pack.md) | The LiFePO4 pack | On the robot | Accepted |
 | [0017](0017-low-sensors.md) | Low sensors (the low-sensors variant) | On the robot | Accepted |
-| [0018](0018-compass-stage-10.md) | A compass (the head variant) | On the robot | Accepted |
+| [0018](0018-compass-stage-10.md) | A compass, for Map and Find (on gyros-head) | On the robot | Accepted |
 | [0019](0019-course-1-route-mode.md) | Course 1 in route mode on the real robot | On the robot | Accepted |
 | [0020](0020-record-robobasic-download.md) | Record roboBASIC's download | On the robot | Accepted |
 | [0076](0076-show-me-probe.md) | The show-me probe: stage 2 for Stock, which doesn't talk back (each joint beeps its channel, then moves; filmed and ticked) (made as the probe's beeps build in the software's phase 6, 0080) | On the PC, then the robot | Discussing |
 | [0077](0077-power-ramp.md) | The power ramp: stage 3, a little more load each step up to the most it can draw (on 0080's new routines, phase 6) | On the PC, then the robot | Discussing |
 | [0081](0081-the-robonovas-ports.md) | Its ports (beeps, LCD, IR remote, ERX/ETX, the programming jack) written down, and each program made for the variant's (the shared side is 0080) (with 0080's phases 3 and 6) | On the PC, then the robot | Accepted; its ports done (0080's B2, 2026-11-28) |
 | [0092](0092-only-the-channels-it-has.md) | It drives only the channels it has: its moves cut to each variant's channels, its programs switching on one channel at a time, a check on both; the SwivelHips RoboNova as a robot made from it (the shared side is 0078; with 0080's programs, phase 6) | On the PC, then the robot | Discussing |
-| [0094](0094-the-basic-sensors-one-add-on-each.md) | Its basic sensors one add-on each: the LCD and sensors as found split into the 2009 LCD, the tilt sensor, the LED pair, the light sensor and the MaxSonar, each on its own port | On the PC | Done 2026-12-01 |
 | [0097](0097-the-bluetooth-connect-message.md) | The Bluetooth module's `CONNECT` / `DISCONNECT` lines read by its programs: never taken as commands, a beep and hello line confirming the link at start-up, a stop and stand when it drops | On the PC, then the robot | Discussing |
 | [0057](0057-shoulder-pods.md) | Shoulder pods: printed homes beside the head for the gyros and the Bluetooth module | On the robot | Discussing |
 | [0058](0058-compass-mount.md) | A compass mount, away from the servos: on top of the head, or a mast behind it | On the robot | In progress |
@@ -50,4 +52,3 @@ it belongs.
 | [0098](0098-why-its-get-ups-fail.md) | Why its get-ups fail in the physics (the front one leans on the dart launcher; the back roll stops on its head) and how to fix them, so it can have arena runs (Decision 0047) | On the PC | In progress |
 | [0038](0038-robonova-self-collision.md) | The RoboNova's self-collisions, and its servos' idle current | On the PC | Accepted |
 | [0033](0033-reference-map.md) | A reference map | On the PC and the course | Accepted |
-| [0036](0036-explorer-without-scanning.md) | The explorer without a scanning sensor, revisited | On the PC | Parked |

@@ -15,7 +15,7 @@ Two things, from the maintainer (2026-12-03).
 **1. The link is tested at stage 8, and relied on from stage 2.** Since proposal
 [0107](0107-get-it-working-over-the-link.md), a robot that talks back does stages 2 to 4 over its
 link: the stop, the probe, the power ramp, the zero pose. The link's own test (five minutes of
-round trips and dropouts, proposal [0106](0106-the-stage-in-control-the-stop-and-the-link-tested.md))
+round trips and dropouts, proposal 0106)
 is still at stage 8, *Talks to the Control Room*, after six stages have used it. The ramp switches
 on every servo over a link nobody has yet timed.
 
@@ -172,11 +172,11 @@ The stop in mid-move is the number that matters most, and it isn't measured anyw
   variant with no link.
 - **Earlier choices it changes** (each gets a dated line; nothing in them changes until this is
   accepted):
-  - [0095](0095-talks-to-the-control-room.md): stage 8 optional, greyed with no link; a link
+  - 0095: stage 8 optional, greyed with no link; a link
     change redoes stage 8 alone.
-  - [0061](0061-get-it-working-step-by-step.md) and [0107](0107-get-it-working-over-the-link.md):
+  - 0061 and [0107](0107-get-it-working-over-the-link.md):
     the second list for a robot that doesn't talk back.
-  - [0106](0106-the-stage-in-control-the-stop-and-the-link-tested.md): the link test's stage.
+  - 0106: the link test's stage.
   - [0080](0080-the-controller-and-how-it-talks.md): *signs only* as a way to do a stage (its
     group F and the beeps and LCD builds); the ports and *how it talks* stay.
   - Decisions to read first: 0033 (the stages), 0042 (a stage passes when its Sim readiness

@@ -1,5 +1,7 @@
 # Tamiya Baja King: a 1/10 off-road truck
 
+**New here?** This is one of [Roost](../../README.md)'s robots. [Open it on the hosted copy](https://razor2000.github.io/Roost/Software/Control-Room/#robot/Car/Tamiya-Baja-King) (nothing to install) to see its variants, stages and moves and drive its simulation; where it has got to is in the [robot table](../../README.md#the-robots); how robots, variants, add-ons and stages fit together, and how to work on it with the real robot, is in [the guide](../../Product/Guide.md).
+
 **Status: designed, not built.** How a computer could drive it is compared in
 [`Control.md`](Control.md); the chosen route, an ESP32 on the car that the transmitter can
 always overrule, is designed in [`Computer-Control.md`](Computer-Control.md), with its sketch

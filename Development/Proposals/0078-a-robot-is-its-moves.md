@@ -113,7 +113,7 @@ variant it's sent to, from that variant's channels: its body channels plus its a
   [0043](../Decisions/0043-three-variants-for-a-demo-robot-stock-for-a-real-one.md). A decision
   record when accepted.
 - **Proposals:** [0049](0049-a-new-robot-drawn-from-its-kind.md) (adding a robot from its kind:
-  here, from another robot) and [0052](0052-variant-management.md) (the Variants page: a robot made
+  here, from another robot) and 0052 (the Variants page: a robot made
   from another shows on both robots' trees).
 - **Pages:** the Roost and the project page show a robot made from another (a line, its link);
   `../../Product/Site-Map.md` if that becomes a page.

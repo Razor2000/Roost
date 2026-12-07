@@ -5,7 +5,7 @@
 | **Status** | Discussing |
 | **Opened** | 2026-11-26 |
 | **Robots** | Humanoid/RoboNova1 (every variant) |
-| **Area** | Its programs (`Software/roboBasic/`), stage 3 (Power); the shared side is proposal [0061](../../../Development/Proposals/0061-get-it-working-step-by-step.md); `Mission/Power-Test.md` |
+| **Area** | Its programs (`Software/roboBasic/`), stage 3 (Power); the shared side is proposal 0061; `Mission/Power-Test.md` |
 | **Issue** | (none yet) |
 
 ## The problem

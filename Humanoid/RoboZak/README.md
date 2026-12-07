@@ -1,5 +1,7 @@
 # RoboZak
 
+**New here?** This is one of [Roost](../../README.md)'s robots. [Open it on the hosted copy](https://razor2000.github.io/Roost/Software/Control-Room/#robot/Humanoid/RoboZak) (nothing to install) to see its variants, stages and moves and drive its simulation; where it has got to is in the [robot table](../../README.md#the-robots); how robots, variants, add-ons and stages fit together, and how to work on it with the real robot, is in [the guide](../../Product/Guide.md).
+
 A humanoid, made by [`Software/addrobot.py`](../../Software/addrobot.py) from the humanoid demo robot ([`../../Humanoid/Example-Humanoid-18/`](../../Humanoid/Example-Humanoid-18/README.md)), proposal [0049](../../Development/Proposals/0049-a-new-robot-drawn-from-its-kind.md). Its numbers are the demo robot's, scaled to its size: guesses until the stages measure them.
 
 Controller: Hitec's **MR-C3024**, as on the RoboNova-1, programmed in roboBASIC.

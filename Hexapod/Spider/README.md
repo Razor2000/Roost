@@ -1,5 +1,7 @@
 # Spider
 
+**New here?** This is one of [Roost](../../README.md)'s robots. [Open it on the hosted copy](https://razor2000.github.io/Roost/Software/Control-Room/#robot/Hexapod/Spider) (nothing to install) to see its variants, stages and moves and drive its simulation; where it has got to is in the [robot table](../../README.md#the-robots); how robots, variants, add-ons and stages fit together, and how to work on it with the real robot, is in [the guide](../../Product/Guide.md).
+
 A hexapod, made by [`Software/addrobot.py`](../../Software/addrobot.py) from the hexapod demo robot ([`../../Hexapod/Example-Spider/`](../../Hexapod/Example-Spider/README.md)), proposal [0049](../../Development/Proposals/0049-a-new-robot-drawn-from-its-kind.md). Its numbers are the demo robot's, scaled to its size: guesses until the stages measure them.
 
 Controller: unknown yet: drawn and simulated, not yet connected.

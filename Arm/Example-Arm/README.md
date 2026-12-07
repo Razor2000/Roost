@@ -9,7 +9,7 @@ until one has a folder of its own. The Moveo and Thor are real arms with their o
 ([`../Moveo/`](../Moveo/README.md), [`../Thor/`](../Thor/README.md)).
 
 Every kind of robot has an example folder like this one (proposal
-[0001](../../Development/Proposals/0001-one-robot-configuration.md)). To add a real arm, copy this
+0001). To add a real arm, copy this
 folder to `Arm/<Name>/`, take out `"example": true`, set its joints, G-code letters and units in
 `robot.json` (`"arm"`), and measure the guesses.
 

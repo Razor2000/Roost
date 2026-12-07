@@ -1,7 +1,7 @@
 # Moves: the shared balance check and the basic move designer
 
 **Shared engines** for any humanoid (proposal
-[0086](../../../Development/Proposals/0086-the-example-humanoids-on-the-physics-check.md), 2026-11-28).
+0086, 2026-11-28).
 A robot's own moves live in its folder, named in its `robot.json` (`"paths": "library"`); the
 RoboNova's library and its tools are its own (`../../../Humanoid/RoboNova1/Simulation/moves/`).
 
