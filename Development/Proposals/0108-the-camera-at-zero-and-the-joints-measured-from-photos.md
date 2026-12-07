@@ -68,7 +68,7 @@ URDF's joint origins are made from when one is wanted (stage 13), without needin
   drawing's views would follow whichever is chosen.
 - **Stage 4's list:** its "joints' lengths" row becomes "its joints' places", done from the photo
   or typed; the gate (`size`: documented) is met by either.
-- **Earlier choices it touches:** proposal [0061](0061-get-it-working-step-by-step.md) (what each
+- **Earlier choices it touches:** proposal 0061 (what each
   stage measures: lengths at stage 2, moved to stage 4 on 2026-12-03); Decision 0039 (each
   variant's drawing a full copy: a place measured on one variant is offered to the others with
   the same value, as lengths are).

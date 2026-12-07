@@ -6,6 +6,16 @@ tags), grouped as **Added**, **Changed**, **Fixed** and **Removed**. Why things 
 
 Add to the top entry as part of every change (`Development/README.md`, definition of done).
 
+## 2026-12-07
+
+**Added**
+- **A guide for new people** (`Product/Guide.md`): the Roost, robots, variants and add-ons; the 18 stages and what each needs; what the hosted copy and a copy on a PC can do (and the two gaps: no real robot from the hosted copy, no page to make an add-on); adding a robot or an add-on and sending it back. Linked from the README, `CONTRIBUTING.md`, `Product/README.md` and the Roost's Variants and add-ons card (in place of proposal 0048).
+
+- **Proposals 0112 and 0113** (Discussing): the hosted copy doing everything for the robots and add-ons it has (Real over Web Serial, changes kept in the browser and downloaded, checks and fit in the page, Add a robot to the end, an Add an add-on page), and the robots' documents brought up to date.
+
+**Removed**
+- **40 finished proposals taken out** of `Development/Proposals/` (the 26 done, 0062 to 0074 parked, 0045 declined): the planning history, kept in git; every link to them made plain text, their rows out of the proposals' table.
+
 ## 2026-12-02
 
 **Added**
@@ -884,19 +894,19 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
   robot** (Home as nest boxes with an empty one to add a robot and the demo robots at the bottom;
   a project page per robot with where it is and its next steps, each step a list of actions with
   Sim and Real buttons and a link to film it; the project's links beside the logo; the arena only
-  on the Map page; would replace 0045) (`Development/Proposals/0047-the-roost-and-a-page-per-robot.md`);
+  on the Map page; would replace 0045) (proposal 0047);
   and **variants built from configurable add-ons**, in one standard format with each add-on's
   impact, and the stages cut to Get it working, Use it (dance, route, map, find), Use it
   advanced and ROS 2, with the maintainer's answers to their open questions and drafts to check
   (what a new variant redoes, what's a big change, each stage's actions)
-  (`Development/Proposals/0048-variants-from-add-ons.md`).
+  (proposal 0048).
 
 ## 2026-11-20
 
 **Added**
 - **Proposals 0045 and 0046** (Discussing, the maintainer's): **robot and stage first, then a
   switch between real and simulated** (an example is always simulated), then what to do, with
-  the arena only when mapping (`Development/Proposals/0045-robot-and-stage-first.md`, changing
+  the arena only when mapping (proposal 0045, changing
   0037's guided start and the top bar); and **a simulation for every stage**, the RoboNova first,
   a labelled film where a live one isn't sensible yet
   (`Development/Proposals/0046-a-simulation-for-every-stage.md`).
@@ -939,7 +949,7 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
   are in the phases' order like every other robot's; the simulator's key 5 shows as 13 and key 4
   (the stock body) as 13x.
 - **21 stages shared by every robot, in four phases; each robot keeps its notes on them** (proposal
-  [0043](Development/Proposals/0043-shared-stages-in-phases.md), Done; Decision 0032, partly reversing
+  0043, Done; Decision 0032, partly reversing
   0030). `Software/phases.json` is now `Software/stages.json` (the 21, numbered by their place, in the
   four phases Get it working, Use it, Use it advanced, Hand over); each robot's `stages.json` is now
   its `stage-notes.json` (how it does each stage, its build, status, date, note; robot.json

@@ -1,6 +1,6 @@
 # 0042. A Get it working stage passes only when its Sim readiness does; Talks back changes how
 
-**Date:** 2026-11-26 · **Status:** Accepted (with proposal [0061](../Proposals/0061-get-it-working-step-by-step.md))
+**Date:** 2026-11-26 · **Status:** Accepted (with proposal 0061)
 
 ## Context
 

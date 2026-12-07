@@ -12,7 +12,7 @@ robot ([`wiring.json`](wiring.json)). It stands in for a new 18-servo humanoid u
 of its own.
 
 Every kind of robot has an example folder like this one (proposal
-[0001](../../Development/Proposals/0001-one-robot-configuration.md)): to add a real humanoid, copy it
+0001): to add a real humanoid, copy it
 to `Humanoid/<Name>/`, take out `"example": true`, and measure the guesses
 (`../../Software/Mapping/README.md`, "Adding a robot").
 
@@ -27,7 +27,7 @@ to `Humanoid/<Name>/`, take out `"example": true`, and measure the guesses
 | [`Simulation/joint_map.csv`](Simulation/joint_map.csv) | Servo value to joint angle, each joint's row from `body.json` (the leg servos mounted off-centre, like the RoboNova's, so a leg can fold to get up) | from the drawing |
 | [`Simulation/moves.json`](Simulation/moves.json) | **Its basic move library**, all new: stand, walk (the smallest step that walks), side-step, turn, turn on the spot by hip yaw, get up from its back and its front | **generated** (`../../Software/Simulation/moves/basic_moves.py`) |
 
-**On the physics check** (proposal [0086](../../Development/Proposals/0086-the-example-humanoids-on-the-physics-check.md)): its `robot.json` names the model, joint map, the places its add-ons' weights sit (`mounts_at`), moves, the shared balance check (`../../Software/Simulation/moves/balance.py`) and the physics' numbers (the RoboNova's, guesses); its move check results will be in `Simulation/results.md`. A humanoid made from it inherits them, made again for its size.
+**On the physics check** (proposal 0086): its `robot.json` names the model, joint map, the places its add-ons' weights sit (`mounts_at`), moves, the shared balance check (`../../Software/Simulation/moves/balance.py`) and the physics' numbers (the RoboNova's, guesses); its move check results will be in `Simulation/results.md`. A humanoid made from it inherits them, made again for its size.
 
 Status: every stage marked robot-tested, as a demo robot that's ready to use straight away
 ([Decision 0035](../../Development/Decisions/0035-demo-robots-marked-robot-tested.md)); it has never run on a real robot.

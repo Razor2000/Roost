@@ -6,7 +6,7 @@ each leg, the usual kit hexapod), with a profile for the shared mapper and simul
 ([`wiring.json`](wiring.json)). It stands in for series 3's spider, until it's built (../Spider/).
 
 Every kind of robot has an example folder like this one (proposal
-[0001](../../Development/Proposals/0001-one-robot-configuration.md)): to add a real hexapod, copy it
+0001): to add a real hexapod, copy it
 to `Hexapod/<Name>/`, take out `"example": true`, and measure the guesses
 (`../../Software/Mapping/README.md`, "Adding a robot").
 

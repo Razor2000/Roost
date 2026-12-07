@@ -7,6 +7,11 @@ a spider, ...) with the same tools: learn a robot (find its servos and sensors),
 once, simulate it, drive it, map with it, and hand it over to ROS 2. Each robot is filmed as it
 goes, from stock to its finished job.
 
+**New here?** Read [**the guide**](Product/Guide.md): how it fits together (the Roost, robots,
+variants and add-ons), the 18 stages and what each needs, what the hosted copy
+([razor2000.github.io/Roost](https://razor2000.github.io/Roost/)) can do, and how to add your own
+robot or add-on and send it back.
+
 **First, the RoboNova:** getting a 2005 Hitec RoboNova-1 humanoid working in this software,
 from a stripped-back stock robot to mapping a space it has never seen. The other robots follow
 the same steps ([`Mission/`](Mission/README.md)).
@@ -74,6 +79,7 @@ project sits in `_Not-In-Repo/`.
 
 | You want to… | Go to |
 |---|---|
+| New here: how it fits together, the stages, hosted or local, adding your own | [`Product/Guide.md`](Product/Guide.md) |
 | The project's plan and the series | [`Mission/`](Mission/README.md) |
 | What it does, and the map of its pages | [`Product/Features.md`](Product/Features.md), [`Product/Site-Map.md`](Product/Site-Map.md) |
 | Report a bug, or suggest a feature before it's built | GitHub issues; bigger ideas as a proposal in [`Development/Proposals/`](Development/Proposals/README.md) |

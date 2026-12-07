@@ -5,7 +5,7 @@
 ([`wiring.json`](wiring.json)). It stands in for series 2's cars, until a real one maps (the Baja King: ../Tamiya-Baja-King/).
 
 Every kind of robot has an example folder like this one (proposal
-[0001](../../Development/Proposals/0001-one-robot-configuration.md)): to add a real car, copy it
+0001): to add a real car, copy it
 to `Car/<Name>/`, take out `"example": true`, and measure the guesses
 (`../../Software/Mapping/README.md`, "Adding a robot").
 

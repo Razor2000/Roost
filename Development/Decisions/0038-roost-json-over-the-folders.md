@@ -1,6 +1,6 @@
 # 0038. What the Roost shows is a file over the folders; nothing is deleted
 
-**Date:** 2026-11-24 · **Status:** Accepted (with proposal [0052](../Proposals/0052-variant-management.md))
+**Date:** 2026-11-24 · **Status:** Accepted (with proposal 0052)
 
 ## Context
 

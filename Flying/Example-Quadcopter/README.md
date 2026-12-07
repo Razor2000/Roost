@@ -2,10 +2,10 @@
 
 **An example, not a real robot:** a profile for the shared mapper and simulator
 ([`quadcopter-example.json`](quadcopter-example.json)), and the wiring the Control Room's probe uses for its demo robot
-([`wiring.json`](wiring.json)). It stands in for a flying robot, until there is one (propellers off for every bench test: Development/Hazard-Log.md, Q1). Since proposal [0083](../../Development/Proposals/0083-the-example-quadcopter-on-the-physics-check.md) it's a **desktop micro quad**: 75 mm across its motors, in ducts, about 35 g on a 1S pack, flying in a desk-sized box.
+([`wiring.json`](wiring.json)). It stands in for a flying robot, until there is one (propellers off for every bench test: Development/Hazard-Log.md, Q1). Since proposal 0083 it's a **desktop micro quad**: 75 mm across its motors, in ducts, about 35 g on a 1S pack, flying in a desk-sized box.
 
 Every kind of robot has an example folder like this one (proposal
-[0001](../../Development/Proposals/0001-one-robot-configuration.md)): to add a real quadcopter, copy it
+0001): to add a real quadcopter, copy it
 to `Flying/<Name>/`, take out `"example": true`, and measure the guesses
 (`../../Software/Mapping/README.md`, "Adding a robot").
 
