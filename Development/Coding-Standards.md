@@ -213,6 +213,8 @@ Where the Control Room doesn't meet these yet is listed in [NEXT-STEPS.md](../NE
   are roboBASIC numbers (100 = centre).
 - **Generated data** (`out/`, `Humanoid/RoboNova1/Simulation/player/data/`) and **big media**
   (`Media/Video/`) stay out of git (`.gitignore`).
+- **A video in git** is made smaller first, one way for all: 720p, H.264, no sound (the command:
+  `Media/README.md`, "Videos"); its original, with its sound, stays in a `Private/` folder.
 
 ## 7. Documentation
 

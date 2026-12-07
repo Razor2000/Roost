@@ -5,7 +5,7 @@
   "name": "Sharp GP2Y0A02 long-range IR distance sensor",
   "type": "distance",
   "part": "Sharp GP2Y0A02YK0F (20-150 cm)",
-  "about": "The maintainer's own, one of four Sharps in the parts box (Media/012.jpg, 2026-12-06): the one with the large square lens tubes. Under 20 cm it reads as if far away",
+  "about": "The maintainer's own, one of four Sharps in the parts box (Media/2026-12-06/sharp-sensors-1.jpg): the one with the large square lens tubes. Under 20 cm it reads as if far away",
   "fits": {
     "kinds": [
       "humanoid"

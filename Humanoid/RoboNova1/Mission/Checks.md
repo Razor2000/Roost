@@ -76,8 +76,8 @@ values. A screenshot of it, saved beside the film, records them.
 ### The zero points the controller holds (2026-12-06)
 
 Read off the maintainer's photo of the *Set Zero Point* window after **Write Settings**
-(`Media/016.jpg`, on the maintainer's PC), with the values it showed before, from the film
-of the same sitting (`Media/015.mp4`, about 23 s in). By where each box is **on the screen**:
+([`../Media/2026-12-06/zero-points.jpg`](../Media/2026-12-06/zero-points.jpg)), with the values it showed before, from the film
+of the same sitting ([`../Media/2026-12-06/zero-points.mp4`](../Media/2026-12-06/zero-points.mp4), about 23 s in). By where each box is **on the screen**:
 the window draws the robot facing you with its arms out.
 
 | Box on the screen | Screen's left side: before | written | Screen's right side: before | written |
