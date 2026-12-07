@@ -15,7 +15,7 @@ what's needed); **a feature or a big change is a proposal first**
 What the project already does: [`Product/Features.md`](Product/Features.md).
 
 **How a change gets in:** by a pull request from a fork or a branch; nothing is pushed to `main`
-directly, the maintainer's own changes included. The three checks (Windows, macOS, Linux) must pass,
+directly, the maintainer's own changes included. The two checks (Windows, Linux) must pass,
 the maintainer is asked to review every one (`.github/CODEOWNERS`) and merges it (squash merges only).
 
 **The three rules that matter most:**

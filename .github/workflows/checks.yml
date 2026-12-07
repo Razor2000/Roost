@@ -1,7 +1,8 @@
 # Runs every automatic check (Development/check_all.py) on each push and pull request, on
-# Windows, macOS and Linux (Development/Platforms.md). Windows is the development PC's system;
-# macOS and Linux show what a clone there gets. fail-fast is off, so one system's failure
-# doesn't hide the others' results.
+# Windows and Linux (Development/Platforms.md). Windows is the development PC's system; Linux
+# shows what a clone there gets, and stands in for macOS, which isn't run here (Decision 0055:
+# GitHub's macOS machines stalled until the time limit). fail-fast is off, so one system's
+# failure doesn't hide the other's results.
 # Python from uv.lock (uv sync), the JavaScript type checker from package-lock.json (npm ci).
 name: checks
 
@@ -14,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
