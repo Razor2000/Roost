@@ -65,6 +65,7 @@ one "Superseded by NNNN". Don't edit history.
 | [0051](0051-programs-at-the-top-what-makes-them-below.md) | A robot's programs at the top of its folder, one folder per variant (`Programs/<variant>/`); what makes them stays in `Software/` | 2026-12-02 | Accepted (2026-12-02, with proposal 0060) |
 | [0052](0052-one-python-maker-run-in-the-page.md) | One program maker, in Python, run in the page by Pyodide on the hosted copy: no JavaScript port | 2026-12-02 | Accepted (2026-12-02, with proposal 0096) |
 | [0053](0053-proposals-only-for-features.md) | Proposals only for features, big changes and the maintainer's choices; a small change goes straight to a pull request with a changelog line | 2026-12-02 | Accepted (2026-12-02) |
+| [0054](0054-get-it-working-over-the-link.md) | A robot that talks back gets working over its link (stage 2 the probe, stage 3 a ramp lying down, stage 4 the zero pose held), and those stages mark themselves once every row is recorded on the robot | 2026-12-02 | Accepted (2026-12-02) |
 ## Template
 
 ```markdown

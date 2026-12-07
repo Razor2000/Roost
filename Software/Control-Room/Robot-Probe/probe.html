@@ -52,7 +52,7 @@
   <h1>Robot Probe</h1>
   <select id="driver" title="What the PC talks to">
     <option value="demo">Demo robot (no hardware)</option>
-    <option value="probe">RoboNova: Probe.bas (MR-C3024)</option>
+    <option value="probe">RoboNova: Get-It-Working.bas (MR-C3024)</option>
     <option value="ssc32">Lynxmotion SSC-32 / SSC-32U</option>
     <option value="maestro">Pololu Maestro (compact protocol)</option>
   </select>
@@ -111,11 +111,19 @@
       </div>
       <div class="row">
         <button id="find" disabled>Find servos</button>
+        <button id="nudge" disabled title="Each joint in turn: a little one way and back, slowly, its read-back checked (the other way too if the first is blocked). You say whether it was the joint shown, in its row below. Lying in the start layout, after ALL OFF has been tried.">Nudge each joint</button>
+        <button id="nudge-rest" disabled title="Only the joints with no pass yet: those that didn't move, weren't the one shown, or haven't been nudged.">Nudge the rest</button>
         <button id="read-ad" disabled>Read the sensors</button>
+        <button id="ramp-open" disabled hidden title="Stage 3: more of the robot held a step at a time and rocked a little, the meter's volts and amps typed in at each step. Lying in its start layout, after ALL OFF has been tried.">Power ramp</button>
+        <button id="zero-open" disabled hidden title="Stage 4: read lying down with its servos off, switched on where it lies, lifted so every limb hangs free, moved to its zero pose only while you hold Move, each joint nudged by eye; then its position checks. Its zeros are saved from the pose.">Zero pose</button>
         <label class="muted"><input id="poll-ad" type="checkbox"> every second</label>
         <label class="muted">step <select id="step"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label>
         <span id="units" class="muted"></span>
       </div>
+      <p class="note" id="layout-note" hidden></p>
+      <p class="note" id="doing" hidden style="border:1px solid #60a5fa;border-radius:6px;padding:6px 8px"></p>
+      <div id="zero" hidden style="border:1px solid #60a5fa;border-radius:6px;padding:6px 8px;margin:6px 0"></div>
+      <div id="ramp" hidden style="border:1px solid #60a5fa;border-radius:6px;padding:6px 8px;margin:6px 0"></div>
       <div class="row jog" id="jog">
         <strong id="sel-label">Pick a channel</strong>
         <button data-d="-10" disabled>−−</button><button data-d="-1" disabled>−</button>
@@ -277,7 +285,7 @@ async function built(controller, body) {
 // Every driver: channels, range {min,max,centre,unit}, caps {list, ad, readback, measures (its replies are
 // the servo's measured position, not the pulse it was sent)},
 // list() -> [{ch,pos}], ad() -> [{port,raw}], hold(ch) -> pos, jog(ch,val) -> pos|null, off(ch), allOff()
-class ProbeDriver {          // Software/Robot-Probe/Probe.bas on a RoboNova MR-C3024
+class ProbeDriver {          // Software/Robot-Probe/Get-It-Working.bas on a RoboNova MR-C3024
   constructor(s) { this.s = s; this.channels = 32; this.range = { min:10, max:190, centre:100, unit:"roboBASIC units (≈1°)" };
                    this.caps = { list:true, ad:true, readback:true, measures:true }; }
   async cmd(bytes, ms = 4000) {
@@ -286,7 +294,7 @@ class ProbeDriver {          // Software/Robot-Probe/Probe.bas on a RoboNova MR-
     const lines = [];
     for (;;) {
       const l = await this.s.readLine(ms);
-      if (l === null) throw new Error("no reply (is Probe.bas running?)");
+      if (l === null) throw new Error("no reply (is Get-It-Working.bas running?)");
       log("< " + l);
       if (l === "D") return lines;
       lines.push(l);
@@ -297,12 +305,61 @@ class ProbeDriver {          // Software/Robot-Probe/Probe.bas on a RoboNova MR-
   b(body) { return built("probe", body); }
   async who() {
     const l = (await this.cmd(await this.b({ do: "ask", what: "who" })))[0] || "";
-    if (!/^I PROBE\b/.test(l)) throw new Error(`the robot answered "${l || "(nothing)"}", not Probe.bas: upload Probe.bas (the Program tab), then Connect again`);
+    if (!/^I PROBE\b/.test(l)) throw new Error(`the robot answered "${l || "(nothing)"}", not its probe program: upload Get-It-Working.bas (the Program tab), then Connect again`);
+    this.version = +(l.split(" ").pop() || 1) || 1;       // 2 (Get-It-Working.bas) has the slow move
+    this.caps.walk = this.version >= 2;
+    this.caps.nudge = this.version >= 4;                 // out, back and off in one command
+    this.caps.group = this.version >= 2;                 // arm, then rock every held servo (the power ramp)
+    this.caps.run = this.version >= 5;                   // stored moves, run by number (proposal 0110)
+    this.caps.zerotest = this.version >= 6;              // the zero write test (a quick test, proposal 0110)
     return l.slice(2);
+  }
+  /** One servo from where it is to v, a unit at a time (version 2: "W"). The reply's last number: where it reads. */
+  // It answers only when the move is over, and how long the controller takes over each unit wasn't known when this
+  // was written (on the robot, 2026-12-02, 8 s wasn't enough though the joints moved): so it's given a long time,
+  // and the nudge's log says how long each one took.
+  async walk(ch, v) { const l = (await this.cmd(await this.b({ do: "walk", channel: ch, value: v }), 60000))[0] || ""; return +l.split(" ")[3] || null; }
+  /** One servo on where it reads, by units out, back, and off, in one command (version 4: "P"; each command waits
+   *  about 2 s to be read on the robot, and the nudge was four). What it read: {start, out, back} (0: nothing there). */
+  async nudge(ch, by) {
+    const p = ((await this.cmd(await this.b({ do: "nudge", channel: ch, value: by }), 30000))[0] || "").split(" ");
+    return { start: +p[2] || 0, out: +p[3] || null, back: +p[4] || null };
+  }
+  /** Arm (or disarm) the moves of every held servo; true if it says it's armed. */
+  async arm(on) { return ((await this.cmd(await this.b({ do: "arm", value: !!on })))[0] || "") === "Y 1"; }
+  /** Every held servo together, by units each way and back: how many it rocked (refused, not armed: an error). */
+  async rock(by) {
+    const l = (await this.cmd(await this.b({ do: "rock", value: by }), 30000))[0] || "";
+    if (l[0] !== "U") throw new Error("the robot refused to rock its held servos (not armed)");
+    return +l.split(" ")[1] || 0;
+  }
+  /** Run stored move n to its end, from its standing pose (version 5: "#"; armed first, every servo its moves drive
+   *  held). It answers only when the move is over; nothing but the robot's switch stops one part-way. */
+  async run(n) {
+    const l = (await this.cmd(await this.b({ do: "run", value: n }), 120000))[0] || "";
+    if (l[0] !== "R") throw new Error("the robot refused to run its stored move (not armed, or a servo it drives isn't held)");
+  }
+  /** A step of the zero write test (version 6: "!"; armed first): "write" the test servo's stored zero shifted,
+   *  "measure" ({lay, servo, move}: where it lay, and what it read at its centre by SERVO, then by MOVE), or write
+   *  its zeros "back". Each ends with every servo off and disarmed. */
+  async zerotest(step) {
+    const p = ((await this.cmd(await this.b({ do: "zerotest", value: step }), 60000))[0] || "").split(" ");
+    if (p[0] !== "T") throw new Error("the robot refused the zero write test (not armed, or nothing to read on its servo)");
+    return { lay: +p[2] || 0, servo: +p[3] || 0, move: +p[4] || 0 };
+  }
+  /** Where a held servo is to go when go() is sent (nothing moves; armed first). */
+  async target(ch, v) {
+    if (((await this.cmd(await this.b({ do: "target", channel: ch, value: v })))[0] || "")[0] !== "Q") throw new Error(`the robot refused a target for ch ${ch} (not armed, or not held)`);
+  }
+  /** Every held servo a few units towards its target, together; true while there's further to go (send it again). */
+  async go() {
+    const p = ((await this.cmd(await this.b({ do: "go" }), 30000))[0] || "").split(" ");
+    if (p[0] !== "M") throw new Error("the robot refused to move its held servos (not armed)");
+    return p[2] === "1";
   }
   async list() { return (await this.cmd(await this.b({ do: "ask", what: "list" }), 8000)).filter(l => l[0] === "C").map(l => { const p = l.split(" "); return { ch:+p[1], pos:+p[2] }; }); }
   async ad() { return (await this.cmd(await this.b({ do: "ask", what: "ad" }))).filter(l => l[0] === "G").map(l => { const p = l.split(" "); return { port:+p[1], raw:+p[2] }; }); }
-  async hold(ch) { const l = (await this.cmd(await this.b({ do: "ask", what: "hold", channel: ch })))[0] || ""; return +l.split(" ")[2] || 0; }
+  async hold(ch) { const l = (await this.cmd(await this.b({ do: "ask", what: "hold", channel: ch }), 8000))[0] || ""; return +l.split(" ")[2] || 0; }
   async jog(ch, v) { const l = (await this.cmd(await this.b({ do: "jog", channel: ch, value: v })))[0] || ""; return +l.split(" ")[3] || null; }
   async off(ch) { await this.cmd(await this.b({ do: "off", channel: ch })); }
   async allOff() { await this.cmd(await this.b({ do: "all_off" })); }
@@ -359,7 +416,7 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   constructor(kind, wiring) {
     this.kind = kind in OUTLINES ? kind : "free";
     this.channels = 32; this.adPorts = 8; this.range = { min:10, max:190, centre:100, unit:"roboBASIC units (≈1°)" };
-    this.caps = { list:true, ad:true, readback:true, measures:true };
+    this.caps = { list:true, ad:true, readback:true, measures:true, group:true, run:true, zerotest:true };
     this.on = {}; this.roll = 0; this.spin = {};
     this.rewire(wiring);
   }
@@ -368,7 +425,8 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
     let w = wiring && (Object.keys(wiring.servos || {}).length || Object.keys(wiring.sensors || {}).length) ? wiring : defaultWiring(this.kind, STAGE);
     if (this.kind !== "free") {    // only the parts it has (a stage's sensors stand in for the outline's own)
       const p = partsNow(this.kind), keep = (m, names) => Object.fromEntries(Object.entries(m || {}).filter(([n]) => names.includes(n)));
-      w = { servos: keep(w.servos, p.servos), sensors: keep(w.sensors, p.sensors) };
+      const own = w === wiring ? Object.keys(w.servos || {}) : [];   // a robot's own wiring: every joint it names (a RoboZak's hip yaws and pincers aren't the outline's)
+      w = { servos: keep(w.servos, [...p.servos, ...own]), sensors: keep(w.sensors, p.sensors) };
     }
     const old = this.pos || {}, oldOf = this.chOf || {};
     this.chOf = { ...w.servos }; this.portOf = { ...w.sensors }; this.pos = {};
@@ -379,6 +437,21 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
     }
   }
   async who() { return `DEMO ${this.kind === "free" ? "robot" : this.kind} (no hardware)`; }
+  async arm(on) { this.goal = {}; return !!on; }
+  async run(n) { await sleep(1500); }                    // a stored move: the demo robot only waits it out
+  async zerotest(step) { await sleep(800); return { lay: 100, servo: 100, move: 100 }; }   // the demo robot has no stored zeros: it answers its centre
+  async target(ch, v) { if (!this.on[ch]) throw new Error(`ch ${ch} isn't held`); this.goal[ch] = v; }
+  async go() {                                           // 5 units a go, as the program does
+    let more = false;
+    for (const [c, v] of Object.entries(this.goal)) { const d = Math.max(-5, Math.min(5, v - this.pos[c])); this.pos[c] += d; if (this.pos[c] !== v) more = true; }
+    render(); await sleep(150);
+    return more;
+  }
+  async rock(by) {                                       // every held servo up, down and back, drawn moving
+    const held = Object.keys(this.on).filter(c => this.on[c]);
+    for (const d of [by, -by, 0]) { for (const c of held) this.pos[c] += d - (this._rocked || 0); this._rocked = d; render(); await sleep(250); }
+    return held.length;
+  }
   async list() { await sleep(200); return [...Array(32).keys()].map(ch => ({ ch, pos: this.pos[ch] || 0 })); }
   async ad() { const t = Date.now() / 1000, used = new Set(Object.values(this.portOf));
     if (appSensors) { used.clear(); for (const x of appSensors) if (x.simulated && x.port != null) used.add(x.port); }   // only what the simulator models
@@ -386,20 +459,143 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   /** the value on a named part's channel (centre if it has none) */
   val(name) { const c = this.chOf[name]; return c == null ? 100 : this.pos[c]; }
   lit(name) { return this.on[this.chOf[name]] ? "#60a5fa" : "#9aa3b2"; }
+  /** A humanoid's sensors and other placed add-ons, in its outline's spots (400 x 420): from the Control Room when
+   *  it has said (each sensor of the variant that its drawing places, and its other placed add-ons), else the chest
+   *  and head sensors of its wiring. beam: it measures a distance, so its reading is drawn as a length. */
+  marks() {
+    if (appSensors) return { sensors: appSensors.filter(x => x.at && x.xy && x.port != null).map(x => ({ name: x.at, port: x.port, xy: x.xy, points: x.points,
+        beam: (x.gives || []).some(g => /distance|range|sonar/i.test(g)) || /sonar|distance/i.test(x.addon || ""), simulated: x.simulated })),
+      extras: appExtras.filter(x => x.xy) };
+    return { sensors: [["chest sensor", [200, 150]], ["head sensor", [200, 62]]].filter(([n]) => this.portOf[n] != null)
+      .map(([n, xy]) => ({ name: n, port: this.portOf[n], xy, points: "forward", beam: true, simulated: true })), extras: [] };
+  }
+  /** A sensor's reading to draw: on a real robot its last real one (none until it's read); the demo robot's pretend one. */
+  reading(m) { return this.real ? ((adInfo[m.port] || {}).raw ?? null) : m.simulated ? Math.round(70 + 40 * Math.sin(Date.now() / 2000 + m.port)) : null; }
+  /** Is this robot drawn from its variant's body drawing (proposal 0111)? Yes, once the Control Room has sent the
+   *  drawing, whatever its kind (a humanoid too: the maintainer, 2026-12-04); opened on its own, its kind's picture. */
+  fromBody() { return appBody && appBody.parts && Object.keys(appBody.parts).length ? appBody : null; }
+  /** The robot as its variant's body drawing has it (the Control Room's, proposal 0111), so whatever it has is shown:
+   *  every part where the drawing puts it, each on what it hangs from; a joint that turns across the view swings what
+   *  hangs from it, one turning toward or away from you is a dial with a needle; a motor's arc is its speed. Each
+   *  part on a channel is a disc with its channel, blue while it holds, ringed when selected; each sensor a square
+   *  with its AD port and reading. Angles: a unit a degree (the probe's own units), from its zero, the way its
+   *  joint_map says. Its other views are small on the right. */
+  drawFromBody(ctx, w, h, body) {
+    ctx.fillStyle = "#1b2433"; ctx.fillRect(0, 0, w, h);
+    const others = Object.keys(body.views || {}).filter(v => v !== "main"), mw = others.length ? w * 0.64 : w, ih = Math.min((h - 8) / (others.length || 1), (w - mw) * 1.1);
+    this.bodyFigure(ctx, body, "main", [0, 0, mw, h], true);
+    others.forEach((v, i) => this.bodyInset(ctx, body, v, [mw, 8 + i * ih, w - mw - 8, ih - 8]));
+  }
+  /** One of the drawing's other views, small, in a box with where it's seen from: no channel numbers (the main
+   *  view has them), the selected one still ringed. */
+  bodyInset(ctx, body, view, box) {
+    const [x, y, bw, bh] = box, from = ((body.views || {})[view] || {}).from || "";
+    ctx.fillStyle = "#141c29"; ctx.strokeStyle = "#3a4558"; ctx.lineWidth = 1; ctx.fillRect(x, y, bw, bh); ctx.strokeRect(x, y, bw, bh);
+    ctx.fillStyle = "#9aa3b2"; ctx.font = "12px monospace"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(from === "above" ? "from above" : `from the ${from}`, x + 6, y + 15);
+    this.bodyFigure(ctx, body, view, [x + 2, y + 18, bw - 4, bh - 20], false);
+  }
+  /** The drawing's figure in one view, inside a box [x, y, w, h]; labels: each part's channel or port written beside it. */
+  bodyFigure(ctx, body, viewName, box, labels) {
+    const RO = globalThis.RobotOutlines, ps = body.parts || {}, [bx, by, w, h] = box, s = Math.min(w / 400, h / 420), ox = bx + (w - 400 * s) / 2, oy = by + (h - 420 * s) / 2;
+    const view = (body.views || {})[viewName] || {}, plane = RO.IN_PLANE[view.from || "front"] || "roll";
+    const axis = p => String(p.axis || "").replace(/^-/, ""), jointy = p => ["servo", "stepper"].includes(p.type) && ["pitch", "roll", "yaw"].includes(axis(p));
+    const deg = {}, val = {};
+    for (const [n, p] of Object.entries(ps)) if (Number.isInteger(p.channel)) {
+      const v = this.pos[p.channel] ?? 100; val[n] = v;
+      // its angle from the drawing's pose (its zero pose): from its own zero if it has one, else as its joint_map says
+      // (the model's angle at 100, and which way it counts), else from its centre: the zero dialog's rule (probecheck.js)
+      const jm = p.joint_map, d = jm && +jm.direction === -1 ? -1 : 1, at100 = jm && Number.isFinite(+jm.model_deg_at_100) ? +jm.model_deg_at_100 : null;
+      deg[n] = Number.isFinite(p.zero) ? d * (v - p.zero) : at100 !== null ? at100 + d * (v - 100) : d * (v - (Number.isFinite(p.centre) ? p.centre : 100));
+    }
+    const { at } = RO.posedBody(body, viewName, deg), X = n => [ox + at[n][0] * s, oy + at[n][1] * s];
+    if (view.outline && RO.OUTLINES[view.outline]) {                 // the kind's outline in this view, faint under the figure
+      ctx.save(); ctx.translate(ox, oy); ctx.scale(s, s); ctx.strokeStyle = "rgba(154,163,178,.22)"; ctx.lineWidth = 2;
+      for (const d of RO.OUTLINES[view.outline].lines) ctx.stroke(new Path2D(d));
+      ctx.restore();
+    }
+    ctx.lineCap = "round"; ctx.strokeStyle = "#7c8698"; ctx.lineWidth = Math.max(2, 5 * s);
+    for (const [n, p] of Object.entries(ps)) if (p.parent && at[n] && at[p.parent]) {
+      const a = X(p.parent), b = X(n); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    const R = Math.max(3.5, 7 * s), font = `${Math.round(12 * s)}px monospace`, sensors = Object.fromEntries((appSensors || []).filter(x => x.at).map(x => [x.at, x]));
+    const dial = (c, r, d) => [c[0] - r * Math.sin(d * Math.PI / 180), c[1] - r * Math.cos(d * Math.PI / 180)];   // from straight up, anticlockwise
+    const arc = (c, r, a, b) => { ctx.beginPath(); for (let d = a, i = 0; i <= 24; i++, d = a + (b - a) * i / 24) { const q = dial(c, r, d); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); };
+    ctx.lineCap = "butt"; ctx.textBaseline = "middle";
+    for (const [n, p] of Object.entries(ps)) {
+      if (!at[n]) continue;
+      const c = X(n), ch = Number.isInteger(p.channel) ? p.channel : null;
+      const side = c[0] < bx + w / 2 - 2 ? -1 : 1, label = t => { if (!labels) return; ctx.fillStyle = "#e5e7eb"; ctx.font = font; ctx.textAlign = side < 0 ? "right" : "left"; ctx.fillText(t, c[0] + side * (R + 5 * s), c[1]); };
+      if (p.type === "body") { ctx.fillStyle = "#c9a227"; ctx.fillRect(c[0] - R * 1.3, c[1] - R * 1.3, R * 2.6, R * 2.6); continue; }
+      if (p.type === "sensor") { const x = sensors[n], port = p.port ?? (x && x.port), v = x && port != null ? this.reading({ port, simulated: x.simulated }) : null, z = R * 0.8;
+        ctx.fillStyle = "#fbbf24"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.fillRect(c[0] - z, c[1] - z, z * 2, z * 2); ctx.strokeRect(c[0] - z, c[1] - z, z * 2, z * 2);
+        if (port != null) label(`AD${port}${v != null ? ":" + v : ""}`); continue; }
+      if (ch === null && p.addon) { const z = R * 0.8; ctx.fillStyle = "#c4b5fd"; ctx.strokeStyle = "#111"; ctx.lineWidth = 1.5; ctx.fillRect(c[0] - z, c[1] - z, z * 2, z * 2); ctx.strokeRect(c[0] - z, c[1] - z, z * 2, z * 2);
+        label(n.split(" ")[0]); continue; }
+      if (ch === null) { ctx.fillStyle = "#111"; ctx.strokeStyle = "#9aa3b2"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(c[0], c[1], R * 0.65, 0, 7); ctx.fill(); ctx.stroke(); continue; }   // a foot, a wheel, a board: nothing to wire
+      const range = Array.isArray(p.range_deg) ? p.range_deg : [-90, 90];
+      if (labels && jointy(p) && axis(p) !== plane) {      // toward or away from you: its range, and a needle where it is
+        ctx.strokeStyle = "#5b6577"; ctx.lineWidth = 2 * s; arc(c, R + 5 * s, range[0], range[1]);
+        const e = dial(c, R + 8 * s, deg[n]); ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
+      } else if (labels && p.type === "motor") {           // how fast: an arc round it, a full turn at its top speed
+        const f = Math.max(0, Math.min(1, (val[n] - this.range.min) / (this.range.max - this.range.min)));
+        ctx.strokeStyle = "rgba(154,163,178,.8)"; ctx.lineWidth = 3 * s; arc(c, R + 5 * s, 0, -360 * f);
+      }
+      ctx.fillStyle = this.on[ch] ? "#60a5fa" : "#2b3545"; ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = Math.max(1, 1.5 * s);
+      ctx.beginPath(); ctx.arc(c[0], c[1], R, 0, 7); ctx.fill(); ctx.stroke();
+      if (ch === sel) { ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = Math.max(2, 2.5 * s); ctx.beginPath(); ctx.arc(c[0], c[1], R + Math.max(2.5, 3.5 * s), 0, 7); ctx.stroke(); }
+      label("ch" + ch);
+    }
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    if (labels) { ctx.fillStyle = "#9aa3b2"; ctx.font = "12px monospace"; ctx.fillText(`from ${view.from === "above" ? "above" : "the " + (view.from || "front")}, as its drawing has it`, bx + 8, by + h - 10); }
+  }
+  /** The key to drawFromBody's figure: only the marks this drawing has. */
+  keyFromBody(body) {
+    const RO = globalThis.RobotOutlines, ps = Object.values(body.parts || {}), from = ((body.views || {}).main || {}).from || "front", plane = RO.IN_PLANE[from] || "roll";
+    const axis = p => String(p.axis || "").replace(/^-/, ""), jointy = p => ["servo", "stepper"].includes(p.type) && ["pitch", "roll", "yaw"].includes(axis(p)), wired = p => Number.isInteger(p.channel);
+    const disc = (fill, more = "") => `<circle cx="13" cy="10" r="6" fill="${fill}" stroke="#e5e7eb" stroke-width="1.5"/>${more}`;
+    const items = [];
+    if (ps.some(p => p.type === "body")) items.push({ square: "#c9a227", says: "the body: everything hangs from it" });
+    if (ps.some(p => p.parent)) items.push({ line: "#7c8698", width: 5, says: "what joins a part to the one it hangs from" });
+    if (ps.some(wired)) items.push({ svg: disc("#60a5fa"), says: "a part on a channel, blue: holding (switched on)" }, { svg: disc("#2b3545"), says: "dark: off" },
+      { svg: disc("#2b3545", '<circle cx="13" cy="10" r="9.5" fill="none" stroke="#fbbf24" stroke-width="2"/>'), says: "ringed: the one selected" });
+    if (ps.some(p => wired(p) && jointy(p) && axis(p) === plane)) items.push({ svg: disc("#2b3545", '<line x1="13" y1="10" x2="25" y2="3" stroke="#7c8698" stroke-width="4"/>'), says: `a joint turning across this view (${plane}): what hangs from it swings` });
+    if (ps.some(p => wired(p) && jointy(p) && axis(p) !== plane)) items.push({ svg: '<path d="M4 12 A9 9 0 0 1 22 12" fill="none" stroke="#5b6577" stroke-width="2"/><line x1="13" y1="12" x2="18" y2="3" stroke="#e5e7eb" stroke-width="2"/>', says: "a joint turning toward or away from you: the arc is its range, the needle where it is" });
+    if (ps.some(p => wired(p) && p.type === "motor")) items.push({ svg: '<path d="M13 1 A9 9 0 1 1 4 10" fill="none" stroke="rgba(154,163,178,.8)" stroke-width="3"/>', says: "a motor's speed: a full turn at its fastest" });
+    if (ps.some(p => p.type === "sensor")) items.push({ svg: '<rect x="7" y="4" width="12" height="12" fill="#fbbf24" stroke="#111"/>', says: `a sensor, its AD port and ${this.real ? "last reading (none until it's read)" : "reading"} beside it` });
+    if (ps.some(p => !wired(p) && p.addon && p.type !== "sensor")) items.push({ svg: '<rect x="7" y="4" width="12" height="12" fill="#c4b5fd" stroke="#111"/>', says: "another add-on, its name beside it" });
+    if (ps.some(p => !wired(p) && !p.addon && p.type !== "body" && p.type !== "sensor")) items.push({ svg: '<circle cx="13" cy="10" r="4.5" fill="#111" stroke="#9aa3b2" stroke-width="1.5"/>', says: "another part (a foot, a wheel, a board): nothing to wire" });
+    if (ps.some(wired)) items.push({ svg: `<text x="13" y="14" text-anchor="middle" style="font:10px monospace;fill:#e5e7eb">ch3</text>`, says: "the channel (ch) it's on" });
+    const others = Object.entries(body.views || {}).filter(([v]) => v !== "main").map(([, how]) => how.from === "above" ? "from above" : `from the ${how.from}`);
+    if (others.length) items.push({ svg: '<rect x="3" y="3" width="20" height="14" fill="#141c29" stroke="#3a4558"/>', says: `on the right: the same robot ${others.join(" and ")}, small (no channel numbers; the selected one still ringed)` });
+    if (Object.values(body.views || {}).some(how => how.outline)) items.push({ line: "rgba(154,163,178,.45)", width: 2, says: "faint: its kind's outline" });
+    return items;
+  }
   /** The key to the drawing below (every diagram has a key: Coding-Standards.md), in its colours. */
   key() {
-    const items = [{ square: "#c9a227", says: "the robot's body" },
-      { line: "#60a5fa", width: 5, says: "blue: a servo holding (switched on)" }, { line: "#9aa3b2", width: 5, says: "grey: a servo off" }];
+    if (this.fromBody()) return this.keyFromBody(this.fromBody());
+    const disc = (fill, ring) => `<circle cx="13" cy="10" r="6" fill="${fill}" stroke="#e5e7eb" stroke-width="1.5"/>${ring ? '<circle cx="13" cy="10" r="9.5" fill="none" stroke="#fbbf24" stroke-width="2"/>' : ""}`;
+    const items = this.kind === "humanoid"
+      ? [{ square: "#c9a227", says: "the robot's body" }, { line: "#7c8698", width: 5, says: "a limb" },
+         { svg: disc("#60a5fa"), says: "a joint, blue: its servo holding (switched on)" }, { svg: disc("#2b3545"), says: "a joint, dark: its servo off" },
+         { svg: disc("#2b3545", true), says: "ringed: the servo selected" },
+         { svg: '<rect x="3" y="3" width="20" height="14" fill="#141c29" stroke="#3a4558"/>', says: "top right: from its right side (the joints that swing forward and back; its far limbs fainter)" }]
+
+      : [{ square: "#c9a227", says: "the robot's body" },
+         { line: "#60a5fa", width: 5, says: "blue: a servo holding (switched on)" }, { line: "#9aa3b2", width: 5, says: "grey: a servo off" }];
     if (this.kind === "car") items.push({ square: "#111", says: "a wheel" });
     if (this.kind === "hexapod") items.push({ dot: "#111", says: "a foot" });
     if (this.kind === "quadcopter") items.push({ ring: "rgba(154,163,178,.6)", says: "a propeller's disc, spinning at its speed" });
-    if (Object.values(this.portOf || {}).some(p => p != null))
-      items.push({ svg: `<rect x="2" y="5" width="10" height="10" fill="#fbbf24"/><line x1="12" y1="10" x2="25" y2="10" stroke="rgba(251,191,36,.8)" stroke-width="2" stroke-dasharray="3 3"/>`,
+    const mk = this.kind === "humanoid" ? this.marks() : null;
+    if (mk && mk.extras.length) items.push({ svg: '<rect x="7" y="4" width="12" height="12" fill="#c4b5fd" stroke="#111"/>', says: "another add-on, its name under it" });
+    if (mk ? mk.sensors.length : Object.values(this.portOf || {}).some(p => p != null))
+      items.push(this.kind === "humanoid" ? { svg: `<rect x="2" y="5" width="10" height="10" fill="#fbbf24" stroke="#111"/><line x1="12" y1="10" x2="25" y2="10" stroke="rgba(251,191,36,.8)" stroke-width="2" stroke-dasharray="3 3"/>`,
+        says: `a sensor, its AD port and ${this.real ? "last reading (none until it's read)" : "reading"} under it; in the side view, a distance sensor's beam as long as that` } : { svg: `<rect x="2" y="5" width="10" height="10" fill="#fbbf24"/><line x1="12" y1="10" x2="25" y2="10" stroke="rgba(251,191,36,.8)" stroke-width="2" stroke-dasharray="3 3"/>`,
         says: "a sensor, its beam as long as its reading" });
     items.push({ svg: `<text x="13" y="14" text-anchor="middle" style="font:10px monospace;fill:#e5e7eb">ch3</text>`, says: "the channel (ch) or AD port it's on" });
     return items;
   }
   draw(ctx, w, h) {
+    if (this.fromBody()) return this.drawFromBody(ctx, w, h, this.fromBody());
     if (this.kind === "humanoid") return this.drawHumanoid(ctx, w, h);
     ctx.fillStyle = "#1b2433"; ctx.fillRect(0, 0, w, h);
     const o = OUTLINES[this.kind], s = Math.min(w / 400, h / 420), ox = (w - 400 * s) / 2, oy = (h - 420 * s) / 2;
@@ -491,29 +687,102 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   async jog(ch, v) { if (!(ch in this.pos)) return null; this.on[ch] = true; this.pos[ch] = v; await sleep(120); return v; }
   async off(ch) { this.on[ch] = false; }
   async allOff() { this.on = {}; }
-  drawHumanoid(ctx, w, h) {  // front view, joints from the RoboNova mapping (Humanoid/RoboNova1/Simulation/moves)
+  drawHumanoid(ctx, w, h) {  // front view, and a small side view top right; joints from the RoboNova mapping (Humanoid/RoboNova1/Simulation/moves)
     ctx.fillStyle = "#1b2433"; ctx.fillRect(0, 0, w, h);
-    const rad = d => d * Math.PI / 180, cx = w / 2, hip = h * 0.52, s = h / 330;
-    // a line from (x, y) at `out` radians from straight down, swung towards `side` (-1 left, +1 right on screen)
-    const seg = (x, y, out, len, side, col) => {
-      const x2 = x + side * Math.sin(out) * len * s, y2 = y + Math.cos(out) * len * s;
-      ctx.strokeStyle = col; ctx.lineWidth = 10 * s; ctx.lineCap = "round";
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke(); return [x2, y2]; };
-    ctx.fillStyle = "#c9a227"; ctx.fillRect(cx - 47 * s, hip - 117 * s, 94 * s, 100 * s);   // chest
-    ctx.fillRect(cx - 17 * s, hip - 151 * s, 34 * s, 30 * s);                               // head
-    for (const side of [-1, 1]) {        // screen left = the robot's right (we face it)
-      const lr = side < 0 ? "right " : "left ", v = j => this.val(lr + j), lit = j => this.lit(lr + j);
-      const roll = rad(90 + (v("shoulder roll") - 100));   // shoulder roll: 0 = arm down, + = out
-      const elbow = rad(-(v("elbow") - 100));             // elbow: + = forearm in
-      const [ex, ey] = seg(cx + side * 72 * s, hip - 103 * s, roll, 46, side, lit("shoulder roll"));
-      seg(ex, ey, roll - elbow, 70, side, lit("elbow"));
-      const hipRoll = rad(v("hip roll") - 100);           // hip roll: + = leg out
-      const knee = rad(Math.max(0, Math.min(170, 85 - (v("knee") - 100))));   // knee bend
-      const shorten = Math.cos(knee / 2);                  // a bent leg looks shorter from the front
-      const [kx, ky] = seg(cx + side * 27 * s, hip, hipRoll, 56 * shorten, side, lit("hip pitch"));
-      const [ax, ay] = seg(kx, ky, hipRoll, 46 * shorten, side, lit("knee"));
-      ctx.fillStyle = lit("ankle roll") === "#60a5fa" ? "#60a5fa" : "#111"; ctx.fillRect(ax - 32 * s, ay, 63 * s, 13 * s);
+    const rad = d => d * Math.PI / 180, BODY = "#c9a227", LIMB = "#7c8698", ON = "#60a5fa", OFF = "#2b3545";
+    // each joint's angle in the model, from its servo's value (joint_map.csv: degrees at 100, and which way + turns it)
+    const angles = lr => { const v = j => this.val(lr + j) - 100; return {
+      pitch: rad(v("shoulder pitch")),                    // the arm swung forward
+      roll: rad(90 + v("shoulder roll")),                 // 0 = arm down, 90 = straight out sideways
+      elbow: rad(-v("elbow")),                            // + = forearm in
+      hipRoll: rad(v("hip roll")),                        // + = leg out
+      hip: rad(23.5 + v("hip pitch")),                    // the thigh swung forward
+      knee: rad(Math.max(0, Math.min(170, 85 - v("knee")))),   // knee bend
+      ankle: rad(47.5 + v("ankle pitch")) }; };
+    const limb = (x1, y1, x2, y2, wd) => { ctx.strokeStyle = LIMB; ctx.lineWidth = wd; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    // a joint: a disc where its servo turns, blue while it holds; ringed when it's the one selected; its channel beside it
+    const joints = [];
+    const joint = (name, x, y, r, side, label) => { if (this.chOf[name] != null) joints.push({ name, x, y, r, side, label }); };
+    const drawJoints = () => { for (const j of joints) {
+      const ch = this.chOf[j.name];
+      if (ch === sel) { ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = Math.max(2, j.r * 0.45); ctx.beginPath(); ctx.arc(j.x, j.y, j.r * 1.75, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = this.on[ch] ? ON : OFF; ctx.strokeStyle = "#e5e7eb"; ctx.lineWidth = Math.max(1, j.r * 0.28);
+      ctx.beginPath(); ctx.arc(j.x, j.y, j.r, 0, 7); ctx.fill(); ctx.stroke();
+      if (j.label) { ctx.fillStyle = "#e5e7eb"; ctx.font = `${Math.round(j.r * 1.7)}px monospace`; ctx.textAlign = j.side < 0 ? "right" : "left"; ctx.textBaseline = "middle";
+        ctx.fillText(`ch${ch}`, j.x + j.side * j.r * 1.9, j.y); }
+    } joints.length = 0; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; };
+
+    // ---- from the front (we face it: screen left = the robot's right)
+    const s = h / 380, cx = w * 0.4, hip = h * 0.52, R = 6.5 * s;
+    ctx.fillStyle = BODY; ctx.fillRect(cx - 47 * s, hip - 117 * s, 94 * s, 100 * s);   // chest
+    ctx.fillRect(cx - 17 * s, hip - 151 * s, 34 * s, 30 * s);                          // head
+    joint("head pan", cx, hip - 143 * s, R, 1, true);
+    for (const side of [-1, 1]) {
+      const lr = side < 0 ? "right " : "left ", a = angles(lr), fore = Math.cos(a.pitch);   // an arm swung forward looks shorter
+      const sx = cx + side * 72 * s, sy = hip - 103 * s;
+      const ex = sx + side * Math.sin(a.roll) * 46 * s, ey = sy + Math.cos(a.roll) * fore * 46 * s;
+      const gx = ex + side * Math.sin(a.roll - a.elbow) * 70 * s, gy = ey + Math.cos(a.roll - a.elbow) * fore * 70 * s;
+      limb(cx + side * 47 * s, sy, sx, sy, 9 * s); limb(sx, sy, ex, ey, 9 * s); limb(ex, ey, gx, gy, 8 * s);
+      joint(lr + "shoulder pitch", cx + side * 52 * s, sy, R, 1, false); joint(lr + "shoulder roll", sx, sy, R, side, false);
+      joint(lr + "elbow", ex, ey, R, side, true); for (const hand of ["grip", "pincer"]) joint(lr + hand, gx, gy, R * 0.8, side, true);   // whichever its hand has
+      // the shoulder's two servos sit too close for a label each: one line above them
+      const sp = this.chOf[lr + "shoulder pitch"], sr = this.chOf[lr + "shoulder roll"];
+      if (sp != null || sr != null) { ctx.fillStyle = "#e5e7eb"; ctx.font = `${Math.round(R * 1.7)}px monospace`; ctx.textAlign = "center";
+        ctx.fillText((side < 0 ? [sr, sp] : [sp, sr]).filter(c => c != null).map(c => `ch${c}`).join(" "), cx + side * 64 * s, sy - R * 2); ctx.textAlign = "left"; }
+      const hx = cx + side * 27 * s, thigh = 56 * Math.abs(Math.cos(a.hip)), shin = 46 * Math.abs(Math.cos(a.hip - a.knee));   // bent legs look shorter
+      const kx = hx + side * Math.sin(a.hipRoll) * thigh * s, ky = hip + Math.cos(a.hipRoll) * thigh * s;
+      const ax = kx + side * Math.sin(a.hipRoll) * shin * s, ay = ky + Math.cos(a.hipRoll) * shin * s;
+      limb(hx, hip - 17 * s, hx, hip, 10 * s); limb(hx, hip, kx, ky, 10 * s); limb(kx, ky, ax, ay, 10 * s);
+      ctx.fillStyle = "#111"; ctx.strokeStyle = LIMB; ctx.lineWidth = 1.5 * s; ctx.fillRect(ax + (side * 5 - 25) * s, ay + 6 * s, 50 * s, 13 * s); ctx.strokeRect(ax + (side * 5 - 25) * s, ay + 6 * s, 50 * s, 13 * s);
+      const yaw = this.chOf[lr + "hip yaw"] != null ? 1 : 0;   // a hip that swivels (a sixth leg servo): its disc above the other two, which move down to make room
+      joint(lr + "hip yaw", hx, hip - 26 * s, R, side, true);
+      joint(lr + "hip roll", hx, hip - (12 - yaw * 3) * s, R, side, true); joint(lr + "hip pitch", hx, hip + (6 + yaw * 2) * s, R, side, true);
+      joint(lr + "knee", kx, ky + 3 * s, R, side, true); joint(lr + "ankle pitch", ax, ay - 8 * s, R, side, true); joint(lr + "ankle roll", ax, ay + 12 * s, R, side, true);
     }
+    // its sensors and other placed add-ons, where its drawing puts them (marks(): outline spots, 400 x 420)
+    const place = xy => [cx + (xy[0] - 200) * 0.94 * s, xy[1] >= 95 ? hip + (xy[1] - 222) * 0.909 * s : hip - 121 * s - (85 - xy[1]) * 0.667 * s];
+    const marks = this.marks(), Z = 11 * s, small = `${Math.round(R * 1.45)}px monospace`;
+    const square = (x, y, z, fill) => { ctx.fillStyle = fill; ctx.strokeStyle = "#111"; ctx.lineWidth = Math.max(1, z * 0.15); ctx.fillRect(x - z / 2, y - z / 2, z, z); ctx.strokeRect(x - z / 2, y - z / 2, z, z); };
+    ctx.textAlign = "center";
+    for (const m of marks.sensors) { const [x, y] = place(m.xy), v = this.reading(m);     // a square, its AD port and (once read) its reading under it
+      square(x, y, Z, "#fbbf24"); ctx.fillStyle = "#111"; ctx.font = "bold " + small;
+      ctx.fillText(`AD${m.port}${v != null ? ":" + v : ""}`, x, y + Z / 2 + R * 1.7); }
+    for (const m of marks.extras) { const [x, y] = place(m.xy);                            // no reading: its name under it
+      square(x, y, Z, "#c4b5fd"); ctx.fillStyle = "#111"; ctx.font = small; ctx.fillText(m.name.split(" ")[0], x, y + Z / 2 + R * 1.7); }
+    ctx.textAlign = "left";
+    drawJoints();
+
+    // ---- from its right side, small, top right (its front to the right): the joints that swing forward and back
+    const q = s * 0.5, bw = 150 * q + 40, bh = 300 * q + 30, bx = w - bw - 8, by = 8, ox = bx + bw * 0.38, oy = by + 22 + 151 * q, r = Math.max(3, 6 * q);
+    ctx.fillStyle = "#141c29"; ctx.strokeStyle = "#3a4558"; ctx.lineWidth = 1; ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+    ctx.fillStyle = "#9aa3b2"; ctx.font = `${Math.max(10, Math.round(11 * s * 0.8))}px system-ui`; ctx.fillText("its right side, front \u2192", bx + 6, by + 14);
+    const sideLimbs = (lr, far) => {
+      const a = angles(lr); ctx.globalAlpha = far ? 0.4 : 1;
+      const sy = oy - 103 * q, up = Math.cos(a.roll) * 46 * q, lo = Math.cos(a.roll - a.elbow) * 70 * q;   // an arm out sideways points at us: nothing to see
+      const ex = ox + Math.sin(a.pitch) * up, ey = sy + Math.cos(a.pitch) * up, gx = ex + Math.sin(a.pitch) * lo, gy = ey + Math.cos(a.pitch) * lo;
+      const kx = ox + Math.sin(a.hip) * 56 * q, ky = oy + Math.cos(a.hip) * 56 * q, sh = a.hip - a.knee;
+      const ax = kx + Math.sin(sh) * 46 * q, ay = ky + Math.cos(sh) * 46 * q, ft = sh + a.ankle;   // the foot: flat when the ankle undoes the shin's lean
+      const fx = Math.cos(ft), fy = -Math.sin(ft), soleX = ax - fy * 9 * q, soleY = ay + fx * 9 * q;
+      limb(ox, oy, kx, ky, 10 * q); limb(kx, ky, ax, ay, 10 * q);
+      ctx.strokeStyle = "#111"; ctx.lineWidth = 9 * q; ctx.lineCap = "butt"; ctx.beginPath(); ctx.moveTo(soleX - fx * 22 * q, soleY - fy * 22 * q); ctx.lineTo(soleX + fx * 41 * q, soleY + fy * 41 * q); ctx.stroke();
+      limb(ox, sy, ex, ey, 8 * q); limb(ex, ey, gx, gy, 7 * q);
+      if (!far) { joint(lr + "shoulder pitch", ox, sy, r, 1, false); joint(lr + "elbow", ex, ey, r, 1, false);
+        joint(lr + "hip pitch", ox, oy, r, 1, false); joint(lr + "knee", kx, ky, r, 1, false); joint(lr + "ankle pitch", ax, ay, r, 1, false); }
+      ctx.globalAlpha = 1;
+    };
+    sideLimbs("left ", true);
+    ctx.fillStyle = BODY; ctx.fillRect(ox - 20 * q, oy - 117 * q, 40 * q, 100 * q); ctx.fillRect(ox - 13 * q, oy - 151 * q, 30 * q, 30 * q);
+    for (const m of marks.sensors) {                     // from the side: only those that look ahead or behind, each with its beam
+      if (m.points !== "forward" && m.points !== "back") continue;
+      const way = m.points === "forward" ? 1 : -1, x = ox + way * 20 * q, y = oy + (place(m.xy)[1] - hip) / s * q, v = this.reading(m);
+      if (v != null && v > 0 && m.beam) { const len = Math.min(way > 0 ? bx + bw - 4 - x : x - bx - 4, (10 + v * 0.22) * q * 2);
+        ctx.strokeStyle = "rgba(251,191,36,.8)"; ctx.lineWidth = Math.max(1.5, 2 * q); ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + way * len, y); ctx.stroke(); ctx.setLineDash([]); }
+      square(x + way * 3 * q, y, 8 * q, "#fbbf24");
+    }
+    sideLimbs("right ", false);
+    drawJoints();
   }
 }
 
@@ -527,9 +796,11 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 
 function setStatus(t, cls) { $("status").textContent = t; $("status").className = cls || "muted"; }
 function connected(on) {
-  ["disconnect", "alloff", "find", "read-ad", "snap"].forEach(id => $(id).disabled = !on);
+  ["disconnect", "alloff", "find", "nudge", "nudge-rest", "read-ad", "ramp-open", "zero-open", "snap"].forEach(id => $(id).disabled = !on);
   $("connect").disabled = on; $("driver").disabled = on || !!$("driver").dataset.locked;
   if (on && !drv.caps.list) $("find").disabled = true;
+  if (!on) { endNudge(); endRamp(); endZero(); }
+  if (on && !drv.caps.group) $("ramp-open").disabled = $("zero-open").disabled = true;
   if (on && !drv.caps.ad) $("read-ad").disabled = true;
   enableJog();
 }
@@ -551,6 +822,17 @@ function limits(ch) {
 // From the Control Room (its robot's wiring) or kept in this page; the demo robot follows it.
 let wiring = { servos: {}, sensors: {} };
 let moving = null;
+/** Each joint's last nudge, by channel: {name, ch, start, tried: [{target, out, back}], moved, confirmed, why, short,
+ *  ms}. A whole robot's worth is told to the Control Room, however many runs it took. */
+let nudged = {};
+/** The nudge under way: {stop, answer (the waiting key press's resolver)}, or null. */
+let nudging = null;
+/** The joint being asked about, in its row: {ch, start, out, back}, or null. */
+let asking = null;
+/** The kind's start layout (proposal 0107), from the Control Room: {name, say, tolerance, expect: [{name, channel,
+ *  expected, checked, free}]}, or null. The robot is laid in it by hand with its servos off; nothing here drives it
+ *  there. layoutFirst: Find servos hasn't yet read it lying in the layout, so the real robot isn't nudged. */
+let startLayout = null, layoutFirst = false;
 let othersOpen = { ch: false, ad: false };
 /** The part on a channel or port, if any. */
 const partOn = (key, n) => (Object.entries(wiring[key]).find(([, v]) => v === n) || [])[0] || "";
@@ -571,7 +853,7 @@ function wire(key, part, num) {
 function setWiring(w, tell) {
   wiring = withStage({ servos: { ...(w.servos || {}) }, sensors: appSensors ? sensorWiring() : { ...(w.sensors || {}) } });
   if (drv instanceof DemoDriver) drv.rewire(wiring);
-  if (mirror) { mirror.rewire(wiring); mirror.portOf = {}; }
+  if (mirror) { mirror.rewire(wiring); mirror.real = true; }
   if (tell && window.parent !== window) window.parent.postMessage({ probeWiring: wiring, robot: Q.get("robot") }, location.origin);
   save(); render();
 }
@@ -591,7 +873,23 @@ function render() {
       <td><input type="text" data-ch="${ch}" data-k="plus" value="${esc(c.plus)}" placeholder="e.g. knee bends"></td>
       <td><input type="text" data-ch="${ch}" data-k="notes" value="${esc(c.notes)}"></td>`; };
   const cls = ch => [ch != null && chan(ch).found ? "found" : "", ch === sel ? "sel" : "", ch === moving ? "moving" : ""].join(" ");
-  const state = ch => ch == null ? '<span class="muted">not wired</span>' : chan(ch).found ? '<span class="ok">found</span>' : '<span class="muted">not found yet</span>';
+  const lay = Object.fromEntries(((startLayout && startLayout.expect) || []).map(e => [e.channel, e]));
+  // a servo's row says it all: found, where it reads against the start layout, its nudge (and the question, while
+  // it's being asked), with a button to nudge it alone
+  const state = ch => {
+    if (ch == null) return '<span class="muted">not wired</span>';
+    const c = chan(ch), e = lay[ch], n = nudged[ch];
+    if (asking && asking.ch === ch) return `<b>Did THIS joint move on the robot?</b> <span class="muted">it read ${asking.out} then ${asking.back}, from ${asking.start}</span><br>
+      <button data-a="yes" class="primary">Yes (Y)</button> <button data-a="no">No (N)</button> <button data-a="again">Again (A)</button> <button data-a="stop">Stop</button>`;
+    if (ch === moving && nudging) return '<span class="spinner"></span> nudging…';
+    let s = c.found ? '<span class="ok">found</span>' : '<span class="muted">not found yet</span>';
+    if (c.found && e && e.checked && c.pos != null && startLayout.tolerance != null && Math.abs(c.pos - e.expected) > startLayout.tolerance)
+      s += ` · <span class="warn">off the layout (${e.expected})</span>`;
+    if (n) s += n.moved && n.confirmed ? ' · <span class="ok">✓ nudged</span>' : n.moved ? ' · <span class="bad">✗ not the joint shown</span>'
+      : ` · <span class="bad" title="${esc(n.why || "")}">✗ ${esc(n.short || "didn't follow")}</span>`;
+    if (drv && c.found) s += ` <button data-nudge="${ch}" ${nudging ? "disabled" : ""} title="Nudge this joint alone">Nudge</button>`;
+    return s;
+  };
   const reading = p => { const r = (adInfo[p] || {}).raw;
     return r == null ? '<span class="muted">–</span>' : r === 0 || r === 255 ? `${r} <span class="warn">nothing?</span>` : `<span class="ok">${r}</span>`; };
   const head = '<tr><th>Ch</th><th>Pos</th><th>Min</th><th>Max</th><th>+ means</th><th>Notes</th>';
@@ -618,7 +916,7 @@ function render() {
         const port = x.port != null ? `AD${x.port}` : x.pin ? esc(x.pin) : '<span class="muted">its own link</span>';
         const val = x.port == null ? '<span class="muted">–</span>' : demo && (x.input || !x.simulated) ? '<span class="muted">not simulated</span>'
           : reading(x.port) + meaning(x, (adInfo[x.port] || {}).raw);
-        return `<tr><td><b>${esc(x.name)}</b> ${tag}${x.at ? "" : ' <span class="muted">(not on the drawing)</span>'}</td>
+        return `<tr><td><b>${esc(x.name)}</b> ${tag}<span class="muted">(${x.at ? esc(whereDrawn(x)) : "not on the drawing"})</span></td>
           <td title="Set in the variant's add-on settings">${port}</td><td>${val}</td></tr>`;
       }).join("")}</tbody></table>${appSensors.length ? "" : '<p class="muted note">No sensors: none of this variant’s add-ons senses anything.</p>'}`;
     const mine = new Set(appSensors.map(x => x.port).filter(p => p != null)), free = [...Array(nAd).keys()].filter(p => !mine.has(p));
@@ -648,8 +946,10 @@ function render() {
     save(); if (+inp.dataset.ch === sel) select(sel);
   });
   box.querySelectorAll("input[data-ad]").forEach(inp => inp.onchange = () => { (adInfo[+inp.dataset.ad] = adInfo[+inp.dataset.ad] || { raw: null }).name = inp.value; save(); });
+  box.querySelectorAll("button[data-a]").forEach(b => b.onclick = () => nudging && nudging.answer && nudging.answer(b.dataset.a));
+  box.querySelectorAll("button[data-nudge]").forEach(b => b.onclick = () => nudgeRun([+b.dataset.nudge]));
   box.querySelectorAll("tr[data-row]").forEach(tr => tr.addEventListener("click", e => {
-    if (["INPUT", "SELECT", "OPTION"].includes(e.target.tagName) || tr.dataset.row === "" || !drv) return;
+    if (["INPUT", "SELECT", "OPTION", "BUTTON"].includes(e.target.tagName) || tr.dataset.row === "" || !drv) return;
     select(+tr.dataset.row);
   }));
 }
@@ -710,9 +1010,13 @@ $("connect").onclick = () => run(async () => {
     drv = kind === "probe" ? new ProbeDriver(serial) : kind === "ssc32" ? new SSC32Driver(serial) : new MaestroDriver(serial);
   }
   const who = await drv.who();
+  // where each servo was, and whether it answered, is this connection's: what the last one read (the real robot's,
+  // kept in this browser) isn't shown as this robot's (on Sim, 2026-12-03: a joint marked off the layout from the
+  // real robot's last reading). Names, limits and notes stay.
+  for (const c of Object.values(chans)) { c.found = false; c.pos = null; }
   setStatus("Connected: " + who, "ok"); log("connected: " + who, "ok"); refreshView();
   $("units").textContent = "Units: " + drv.range.unit;
-  connected(true); overlay(); render();
+  connected(true); layDemo(); overlay(); render();
 }, "Connecting");
 $("disconnect").onclick = async () => {
   try { if (drv) { await drv.allOff(); tellApp("off"); } } catch (e) {}
@@ -721,6 +1025,9 @@ $("disconnect").onclick = async () => {
   serial = null; drv = null; sel = null; mirror = null; refreshView(); connected(false); setStatus(FOLLOWS_APP ? "Not connected: Connect in the side column" : "Not connected"); overlay(); render();
 };
 $("alloff").onclick = async () => {
+  endNudge();                                    // a nudge under way stops here: nothing more is sent
+  if (zeroing) { const there = zeroing.phase === "there", saved = zeroing.saved; endZero(); doing(there ? `Everything is off: the zero pose is over${saved ? "" : ", nothing saved"}.` : (saved ? "Everything is off: its zeros were saved before it stopped." : "The zero pose was stopped: everything off, nothing saved."), there && saved ? "ok" : "warn"); }
+  if (ramping) { endRamp(); doing("The power ramp was stopped: nothing recorded. Power ramp starts it again from the first step.", "warn"); }
   busy = false;
   await run(async () => { await drv.allOff(); tellApp("off"); log("ALL OFF", "bad"); });
 };
@@ -732,13 +1039,660 @@ $("find").onclick = () => run(async () => {
   log(`found ${n} servos that report a position: ${res.filter(r => r.pos > 0).map(r => r.ch).join(", ")}`, "ok");
   log("0 = nothing there, or a servo that can't report (e.g. the dart launcher's Futaba trigger on ch 16)", "muted");
   save(); render();
+  const exp = (startLayout && startLayout.expect) || [], tol = startLayout && startLayout.tolerance;
+  const out = tol == null ? [] : exp.filter(e => e.checked && chan(e.channel).found && Math.abs(chan(e.channel).pos - e.expected) > tol);
+  doing(`Found ${n} servos` + (!exp.length ? ": each is marked in its row below."
+    : out.length ? `; off the start layout: ${out.map(e => `${e.name} (reads ${chan(e.channel).pos}, the layout ${e.expected})`).join(", ")}. Lay those by hand, then Find servos again.`
+    : "; every one where the start layout puts it. Next: Nudge each joint."), out.length ? "warn" : "ok");
+  toList();
+  tellFound("probeFound", res.filter(r => r.pos > 0));
 }, "Finding the servos");
+// What the probe found, told to the Control Room as each button finishes (proposal 0107): it compares the answers
+// with the variant's drawing and add-ons, saves the findings and records the stage's row (js/control.js). Nothing
+// is saved from here: on its own the page still has Save findings.
+function tellFound(what, answers) {
+  if (window.parent === window || !drv) return;
+  window.parent.postMessage({ [what]: answers, demo: drv instanceof DemoDriver, robot: Q.get("robot"), sensors: appSensors, findings: findings() }, location.origin);
+}
+
+// ------------------------------------------------------------------ the nudge (proposal 0107, stage 2)
+// Each wired joint in turn: switched on where it is (no jump), a little one way and back, its position read after
+// each (the other way too if the first didn't follow: a grip closes on its hand, a leg presses on the mat); then
+// switched off again. It all happens in the servos' list: the joint's row is marked while it moves, and the person
+// says there whether THAT was the one that moved: a left and a right plug swapped pass every automatic check. Each
+// row has its own Nudge, and Nudge the rest takes only those with no pass yet. ALL OFF (or Esc) stops it at once.
+// The size, the ways tried and the test of the read-back are js/probecheck.js's.
+/** The Control Room says ALL OFF hasn't been tried yet at this stage: the real robot isn't nudged until it has. */
+let stopFirst = false;
+/** The demo robot lies in the layout (a real one is laid there by hand): each joint where the layout puts it. */
+function layDemo() {
+  if (!(drv instanceof DemoDriver) || !startLayout) return;
+  for (const e of startLayout.expect || []) if (e.channel in drv.pos && !drv.on[e.channel]) drv.pos[e.channel] = e.expected;
+  render();
+}
+function showLayout() {
+  $("layout-note").hidden = !startLayout;
+  if (startLayout) $("layout-note").innerHTML = `<b>Start layout (${esc(startLayout.name)}):</b> ${esc(startLayout.say)}. By hand, with its servos off: nothing drives it there. <b>Find servos</b> checks it; the nudge waits for that.`;
+  render();
+}
+/** What the last button did, in words under the buttons (the log has the detail). */
+function doing(text, cls) { const d = $("doing"); d.hidden = !text; d.className = "note " + (cls || ""); d.textContent = text; }
+/** Bring the servos' list into view, or one servo's row. */
+function toList(ch) {
+  const el = ch == null ? $("parts") : $("parts").querySelector(`tr[data-row="${ch}"]`);
+  if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function endNudge() {
+  if (!nudging) return;
+  nudging.stop = true;
+  if (nudging.answer) nudging.answer("stop");
+  asking = null; moving = null;
+}
+/** Ask, in the joint's own row, whether it was the one that moved; resolves "yes", "no", "again" or "stop". */
+function askNudge(ch, start, out, back) {
+  asking = { ch, start, out: out ?? "?", back: back ?? "?" }; render(); toList(ch);
+  return new Promise(ok => { nudging.answer = a => { nudging.answer = null; asking = null; ok(a); }; });
+}
+/** One servo to v and what it then reads: slowly where the program can (Get-It-Working.bas: it answers with the
+ *  reading once it's there); else a jog, read again after a moment. */
+async function nudgeTo(ch, v) {
+  tellApp("told", ch, v);
+  let back;
+  if (drv.caps.walk) back = await drv.walk(ch, v);
+  else { back = await drv.jog(ch, v); await sleep(450); if (drv.caps.measures) back = await drv.hold(ch); }
+  if (back != null) { tellApp("read", ch, back); chan(ch).pos = back; }
+  return back;
+}
+/** Nudge joints, one at a time: all of them, or only the channels given. Each is switched on where it reads (no
+ *  jump: one whose reading has moved since Find servos is switched off again and not moved), sent a little one way
+ *  and back, and the other way too if its read-back didn't follow the first; then switched off. One that moved is
+ *  asked about in its row; one that didn't is marked and passed over. */
+async function nudgeRun(only) {
+  if (busy || nudging || ramping || zeroing || !drv) return;
+  const real = !(drv instanceof DemoDriver);
+  if (stopFirst && real) {
+    log("Try ALL OFF first (the stage's list above the Probe): nothing is nudged until the stop has been seen to work.", "warn");
+    doing("Try ALL OFF first (the stage's list, above): nothing is nudged until the stop has been seen to work.", "warn"); return;
+  }
+  if (layoutFirst && real) {
+    log("Lay it in its start layout first (by hand, servos off), then Find servos: nothing is nudged until its readings say it's in it.", "warn");
+    doing("Lay it in its start layout first (by hand, servos off), then Find servos: nothing is nudged until its readings say it's in it.", "warn"); return;
+  }
+  const freeWay = Object.fromEntries(((startLayout && startLayout.expect) || []).map(e => [e.channel, e.free]));
+  const all = Object.entries(wiring.servos).filter(([, ch]) => ch != null).map(([name, ch]) => ({ name, ch: +ch }));
+  const joints = only ? all.filter(j => only.includes(j.ch)) : all;
+  if (!all.length) { doing("No joint is on a channel yet: put each part on its channel first (the table below, or the robot's \u270e).", "warn"); return; }
+  if (!joints.length) { doing("Every joint has passed its nudge: nothing left to do.", "ok"); return; }
+  const { NUDGE_BY, nudgeWays, nudgeFollowed, holdAgrees } = await import("../js/probecheck.js");
+  const me = nudging = { stop: false, answer: null }, took = [];
+  busy = true;
+  log(`Nudging ${joints.length} joint${joints.length === 1 ? "" : "s"}, ${NUDGE_BY} one way and back, one at a time. ALL OFF (Esc) stops it.`, "ok");
+  try {
+    for (let i = 0; i < joints.length && !me.stop; i++) {
+      const { name, ch } = joints[i], before = chan(ch).found ? chan(ch).pos : null;
+      doing(`Nudging ${name} (${i + 1} of ${joints.length}). ALL OFF (Esc) stops it.`);
+      select(ch); moving = ch; render(); toList(ch);
+      const t0 = performance.now(), ways = (start) => nudgeWays(start, NUDGE_BY, drv.range.min, drv.range.max, freeWay[ch] || 0);
+      const res = { name, ch, start: 0, tried: [], moved: false, confirmed: false, why: "", short: "", ms: 0 };
+      const jumped = (start) => `it read ${start} as it was switched on, and ${before} at Find servos`;
+      if (drv.caps.nudge) {                                         // the robot does each try whole: on, out, back, off
+        const base = before ?? drv.range.centre;
+        for (const t of ways(base)) {
+          if (me.stop) break;
+          log(`> nudge ch ${ch} by ${t - base} and back`);
+          const r = await drv.nudge(ch, t - base), target = Math.max(drv.range.min, Math.min(drv.range.max, r.start + t - base));
+          res.start = res.start || r.start;
+          if (!(r.start > 0)) break;
+          tellApp("told", ch, target); tellApp("read", ch, r.back ?? r.start); tellApp("off", ch);
+          chan(ch).pos = r.back ?? r.start; chan(ch).found = true;
+          res.tried.push({ target, out: r.out, back: r.back });
+          overlay(); render();
+          if (real && !holdAgrees(before, r.start)) { res.why = jumped(r.start) + ": Find servos again, then nudge it"; res.short = "reading jumped"; break; }
+          if (nudgeFollowed(r.start, target, r.out, r.back)) { res.moved = true; break; }
+        }
+        if (!res.start) { res.why = "no position came back, so it wasn't moved"; res.short = "no reading"; }
+        else if (!res.moved && !res.why) { res.why = `its read-back didn't follow: ${res.tried.map(t => `sent to ${t.target} it read ${t.out ?? "?"}, back ${t.back ?? "?"}`).join("; ")}`; res.short = "didn't follow"; }
+        res.ms = Math.round(performance.now() - t0); took.push(res.ms);
+        moving = null; render();
+        if (me.stop) break;
+        if (res.moved) {
+          const last = res.tried[res.tried.length - 1], a = await askNudge(ch, res.start, last.out, last.back);
+          if (a === "stop") break;
+          if (a === "again") { i--; continue; }
+          res.confirmed = a === "yes";
+        }
+        nudged[ch] = res;
+        log(`${name} (ch ${ch}): ${res.moved ? "moved" + (res.confirmed ? ", the one shown" : ", NOT the one shown") : res.why}`, res.moved && res.confirmed ? "ok" : "warn");
+        continue;
+      }
+      const start = res.start = await drv.hold(ch);                 // an older program: on where it is (no jump), then each step
+      if (!(start > 0)) { res.why = "no position came back, so it wasn't moved"; res.short = "no reading"; }
+      else if (real && !holdAgrees(before, start)) {
+        res.why = jumped(start) + ": switched off again, not moved. Find servos again, then nudge it"; res.short = "reading jumped";
+      } else {
+        tellApp("read", ch, start); chan(ch).pos = start; chan(ch).found = true;
+        for (const target of ways(start)) {
+          if (me.stop) break;
+          log(`> nudge ch ${ch} to ${target} and back`);
+          const out = await nudgeTo(ch, target), back = me.stop ? null : await nudgeTo(ch, start);
+          res.tried.push({ target, out, back });
+          overlay(); render();
+          if (nudgeFollowed(start, target, out, back)) { res.moved = true; break; }
+        }
+        if (!res.moved) { res.why = `its read-back didn't follow: ${res.tried.map(t => `sent to ${t.target} it read ${t.out ?? "?"}, back ${t.back ?? "?"}`).join("; ")} (from ${start})`; res.short = "didn't follow"; }
+      }
+      if (!me.stop) { await drv.off(ch); tellApp("off", ch); }
+      res.ms = Math.round(performance.now() - t0); took.push(res.ms);
+      moving = null; render();
+      if (me.stop) break;
+      if (res.moved) {
+        const last = res.tried[res.tried.length - 1], a = await askNudge(ch, start, last.out, last.back);
+        if (a === "stop") break;
+        if (a === "again") { i--; continue; }
+        res.confirmed = a === "yes";
+      }
+      nudged[ch] = res;
+      log(`${name} (ch ${ch}): ${res.moved ? "moved" + (res.confirmed ? ", the one shown" : ", NOT the one shown") : res.why}`, res.moved && res.confirmed ? "ok" : "warn");
+    }
+  } catch (e) { log(e.message, "bad"); setStatus(e.message, "bad"); }
+  if (took.length) log(`each joint took ${Math.min(...took)} to ${Math.max(...took)} ms (${took.length} joints)`, "muted");
+  if (nudging === me) nudging = null;
+  asking = null; busy = false; moving = null; save(); render();
+  const passed = all.filter(j => nudged[j.ch] && nudged[j.ch].moved && nudged[j.ch].confirmed).length, done = all.filter(j => nudged[j.ch]).length;
+  if (done === all.length) {                         // the whole robot has an answer, however many runs it took
+    doing(passed === all.length ? `Every joint (${passed}) moved and was the one shown.` : `${passed} of ${all.length} joints passed. The others are marked in their rows: Nudge the rest tries only those.`, passed === all.length ? "ok" : "warn");
+    tellFound("probeNudge", all.map(j => nudged[j.ch]));
+  } else doing(`${done} of ${all.length} joints nudged so far (${passed} passed): Nudge the rest goes on from here. Nothing is recorded until every joint has been.`, "warn");
+}
+$("nudge").onclick = () => nudgeRun(null);
+$("nudge-rest").onclick = () => nudgeRun(Object.values(wiring.servos).filter(ch => ch != null && !(nudged[ch] && nudged[ch].moved && nudged[ch].confirmed)).map(Number));
+// ------------------------------------------------------------------ the zero pose (proposal 0107, stage 4)
+// One zero pose a kind (stages.json "zero_poses": a humanoid's T pose, hanging free), then its position checks
+// ("zero_checks"); the standing test comes last, once its zeros are saved. The steps, shown along the top:
+//   1 Read, servos off: lying in its start layout, everything off, every joint read. Nothing moves.
+//   2 On, lifted, hold Move: every joint is switched on where it reads and given its place in the pose (still
+//     nothing moves); the person lifts it so every limb hangs free; it goes there a few units a command ONLY WHILE
+//     the Move button is held down. Letting go pauses it, held where it has got to.
+//   3 Nudge each joint: every joint in a table, left beside right, each with − and + (1 unit, or 5): the servo
+//     moves as the button is pressed, and its reading and the zero it stands for follow.
+//   4 Position checks: still held, it's sent (the same way) to each check pose worked out from the zeros as
+//     nudged, and the person says whether it looks true; a nudge afterwards clears the answers.
+//   5 Save: the Control Room records it and writes the drawing's zeros. Lowered, then ALL OFF.
+//   6 Standing test: once saved, still held, "Go to the standing test" sends it (the same way) to its standing
+//     pose, each value shifted by how far that joint's zero was just found from where the drawing had it; the
+//     person sets it on its feet with their hands close and says whether it stands true.
+//   Its stored moves (proposal 0110, part B: stage 5's walks and turns): once it has stood true, each move kept in
+//     its program is a button; it runs to its end by itself (only the robot's switch stops one part-way), and
+//     every joint is then read back.
+// The standing test can also be run by itself later (the opening screen's second card): steps 1 and 2 to its
+// standing pose, worked out from the zeros in the drawing.
+/** The zero pose, from the Control Room: {tolerance, poses: [{key, name, how, say, image, joints: [{name, channel,
+ *  value, turn, placed, pair}]}], checks: [{key, name, say, image, joints}], moves: [its stored moves' names]} (js/probecheck.js zeroPlan: value is where the
+ *  drawing puts the joint in the pose, turn how far that is from its zero), or null (not this stage). */
+let startZero = null;
+/** The zero pose under way: {pose (null while picking), phase: "pick" | "off" (read, servos off) | "go" (servos on,
+ *  on its way somewhere: moving only while Move is held) | "there", busy, said, lay ({ch: its reading, servos off}),
+ *  held (channels on), sent ({ch: its value in the pose, as nudged: what its zero comes from}), now ({ch: where
+ *  it's sent now: the pose's, or a check's}), read ({ch: its last reading}), to ({key, name}: where it's going),
+ *  at (the key of the pose or check it's in, "" before it has arrived anywhere), moved (commands so far),
+ *  checks ({key: true | false}: the position checks answered), saved}, or null. */
+let zeroing = null;
+/** The Move button is down: the robot moves only while it is. */
+let moveHeld = false;
+for (const ev of ["pointerup", "pointercancel", "mouseup", "keyup", "blur"]) addEventListener(ev, () => { moveHeld = false; }, true);
+document.addEventListener("visibilitychange", () => { moveHeld = false; });
+/** The most Move commands one journey may take (5 units each: more than the whole range). */
+const ZERO_MOVES = 80;
+const zeroFresh = () => ({ pose: null, phase: "pick", busy: false, said: "", lay: {}, held: [], sent: {}, now: {}, read: {}, to: null, at: "", moved: 0, checks: {}, saved: false, stood: false, stoodTrue: false, ran: [] });
+/** The Control Room's newer plan, sent while a zero pose was under way (its Save changes the standing test's): taken up when it ends. */
+let zeroNext;
+function endZero() {
+  zeroing = null; moveHeld = false;
+  if (zeroNext !== undefined) { startZero = zeroNext; zeroNext = undefined; $("zero-open").hidden = !startZero; }
+  drawZero();
+}
+/** The step the zero pose is at (0 to 4), for the row of steps along the top. */
+function zeroStep(z) {
+  const p = z.pose, checks = (startZero.checks || []).length, done = Object.keys(z.checks).length;
+  if (z.phase === "off") return 0;
+  if (!z.at) return 1;
+  if (p.how === "stand") return z.phase === "there" ? 2 : 1;
+  if ((z.to || { key: z.at }).key === "stand") return 5;
+  if (z.saved) return 4;
+  if ((z.to || { key: z.at }).key !== p.key) return 3;
+  return !done ? 2 : done < checks ? 3 : 4;
+}
+/** Every joint of the pose, left beside right, a row a pair. cols: [[heading, joint => its cell's HTML], ...]. */
+function zeroTable(p, cols) {
+  const base = n => n.replace(/^(left|right) /, ""), groups = [];
+  for (const j of p.joints) {
+    const b = j.pair ? base(j.name) : j.name;
+    let g = groups.find(x => x.b === b);
+    if (!g) groups.push(g = { b });
+    g[!j.pair || j.name.startsWith("left ") ? "l" : "r"] = j;
+  }
+  const edge = "border-left:2px solid var(--line);padding-left:8px";
+  const side = (j, right) => j ? cols.map(([, f], i) => `<td style="white-space:nowrap${right && !i ? ";" + edge : ""}">${i ? "" : `<span class="chip">ch ${j.channel}</span> `}${f(j)}</td>`).join("")
+    : `<td colspan="${cols.length}"${right ? ` style="${edge}"` : ""}></td>`;
+  const heads = right => cols.map(([h], i) => `<th${right && !i ? ` style="${edge}"` : ""}>${h}</th>`).join("");
+  return `<div style="overflow-x:auto"><table><thead><tr><th rowspan="2">Joint</th><th colspan="${cols.length}">Its left</th><th colspan="${cols.length}" style="${edge}">Its right</th></tr>
+    <tr>${heads(false)}${heads(true)}</tr></thead>
+    <tbody>${groups.map(g => `<tr><td><b>${esc(g.b)}</b></td>${side(g.l, false)}${side(g.r, true)}</tr>`).join("")}</tbody></table></div>`;
+}
+function drawZero() {
+  const box = $("zero"); box.hidden = !zeroing;
+  if (!zeroing) { box.dataset.drawn = ""; return; }
+  const z = zeroing, p = z.pose, tol = startZero.tolerance, checks = startZero.checks || [];
+  const stored = startZero.moves || [];                   // its stored moves, by name: number n is stored[n - 1]
+  const alone = p && p.how === "stand", standPose = startZero.poses.find(q => q.how === "stand") || null;      // the standing test run by itself; its pose
+  const stand = alone || (!!p && (z.to ? z.to.key : z.at) === "stand");                                       // going to its standing pose, or in it
+  const drawn = `${z.phase}|${z.at}|${z.busy}`;
+  if (z.busy && box.dataset.drawn === drawn) { const s = $("zero-said"); if (s) s.textContent = z.said || "working…"; return; }   // only its words: the table and the Move button stay as they are
+  box.dataset.drawn = drawn;
+  const head = `<b>${alone ? esc(p.name) : `Zero pose${p ? ": " + esc(p.name) : ""}`}</b> <span class="muted">ALL OFF (Esc) stops it at once${z.held.length ? ": keep hold of it, it goes limp" : ""}.</span>`;
+  const pic = q => `<img src="../${esc(q.image)}" alt="${esc(q.name)}" style="width:100%;max-width:420px;border:1px solid #9aa3b244;border-radius:6px;background:#fff">`;
+  const status = `<p id="zero-status" class="muted" style="min-height:1.4em;margin:6px 0 0">${z.busy ? '<span class="spinner"></span> ' : ""}<span id="zero-said">${z.busy ? esc(z.said || "working…") : ""}</span></p>`;
+  const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
+  const show = html => {
+    box.innerHTML = html + status;
+    if (z.busy) box.querySelectorAll("button").forEach(b => { if (b.id !== "zero-stop" && b.id !== "zero-move") b.disabled = true; });
+    on("zero-stop", () => $("alloff").click());
+    const mv = $("zero-move");                            // it moves only while this is held down
+    if (mv) {
+      const start = () => { moveHeld = true; zeroDo(zeroMove); };
+      mv.onpointerdown = e => { if (!e.button) start(); };
+      mv.onkeydown = e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } };
+      mv.oncontextmenu = e => e.preventDefault();
+    }
+  };
+  if (z.phase === "pick") {
+    show(`${head}<p>A robot's zeros are found in one pose, hanging free with its servos on, so nothing pushes a limb and each joint can be judged by eye against a straight line.${startZero.poses.some(q => q.how === "stand") ? " The standing test comes last, once its zeros are saved." : ""}</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">${startZero.poses.map(q => `<div style="flex:1;min-width:260px;max-width:440px">${pic(q)}
+        <p><b>${esc(q.name)}</b> <span class="chip">${q.how === "stand" ? "servos on: it stands" : "servos on: moved while you hold Move, then nudged"}</span><br>${esc(q.say)}.</p>
+        ${q.how === "stand" && !q.ready ? '<button disabled>Save its zeros first</button>' : `<button data-pose="${esc(q.key)}" class="primary">${q.how === "stand" ? "Run the standing test" : "Start: read it, servos off"}</button>`}</div>`).join("")}</div>
+      <p class="muted">It starts lying in its start layout with every servo off. Nothing moves until you hold the Move button.</p>
+      ${zeroTestHtml()}
+      <p><button id="zero-close">Close</button></p>`);
+    box.querySelectorAll("button[data-zt]").forEach(b => b.onclick = () => zeroTestDo(b.dataset.zt));
+    on("zt-clear", () => { localStorage.removeItem(ZT_KEY); drawZero(); });
+    box.querySelectorAll("button[data-pose]").forEach(b => b.onclick = () => zeroPick(b.dataset.pose));
+    on("zero-close", () => { endZero(); doing(""); });
+    return;
+  }
+  const names = alone ? ["Read, servos off", "On, lifted: hold Move", "On its feet: does it stand true?"]
+    : ["Read, servos off", "On, lifted: hold Move", "Nudge each joint", `Position checks${checks.length ? "" : " (none)"}`, "Save its zeros", ...(standPose ? ["Standing test"] : [])];
+  const at = zeroStep(z);
+  const steps = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${names.map((n, i) =>
+    `<span class="chip" style="${i === at ? "background:#1d4f7a;color:#fff;font-weight:600" : ""}">${i < at ? "✓ " : ""}${i + 1} ${esc(n)}</span>`).join("")}</div>`;
+  const by = Object.fromEntries(p.joints.map(j => [j.channel, j]));
+  const reads = j => { const r = z.read[j.channel], s = z.now[j.channel], out = r == null || Math.abs(r - s) > tol;
+    return `<span class="${out ? "bad" : "ok"}"${out ? ` title="More than ${tol} from where it was sent: it's carrying a load, or isn't where it says"` : ""}>${r ?? "nothing"}${out && r != null ? ` (${r > s ? "+" : ""}${r - s})` : ""}</span>`; };
+  const zeroOf = j => j.placed ? z.sent[j.channel] - j.turn : '<span class="muted" title="No angle in the drawing: held where it lay, and no zero written">–</span>';
+  if (z.phase === "off") {
+    const none = p.joints.filter(j => !(z.lay[j.channel] > 0)).length;
+    show(`${head}${steps}<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px;max-width:320px">${pic(p)}</div>
+      <div style="flex:2;min-width:260px"><p><b>Every servo is off, and each was read where it lies.</b> Nothing has moved. Leave it lying in its start layout.</p>
+      <p>Next, each is switched on where it reads, one at a time, so none jumps: it stiffens but stays put. ${none ? `<span class="warn">${none} gave no reading and ${none === 1 ? "is" : "are"} left out.</span>` : ""}</p>
+      <button id="zero-on" class="primary">Switch them on where they lie</button> <button id="zero-read1">Read them again</button> <button id="zero-back">Back</button></div></div>
+      ${zeroTable(p, [["Reads (off)", j => z.lay[j.channel] > 0 ? z.lay[j.channel] : '<span class="warn">nothing</span>'],
+        [alone ? "Standing" : "In the pose", j => !j.placed ? '<span class="muted">stays</span>' : `${j.value}${z.lay[j.channel] > 0 && z.lay[j.channel] !== j.value ? ` <span class="muted">(${j.value > z.lay[j.channel] ? "+" : ""}${j.value - z.lay[j.channel]})</span>` : ""}`]])}`);
+    on("zero-on", () => zeroDo(zeroOn)); on("zero-read1", () => zeroDo(zeroReadOff));
+    on("zero-back", () => { zeroing = zeroFresh(); drawZero(); });
+    return;
+  }
+  const check = checks.find(c => c.key === (z.to ? z.to.key : z.at)) || null;      // the check it's going to, or in
+  if (z.phase === "go") {
+    const first = !z.at && !z.moved, going = z.busy && moveHeld;
+    show(`${head}${steps}<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">${check && !check.image ? "" : `<div style="flex:1;min-width:220px;max-width:320px">${pic(check || (stand && standPose) || p)}</div>`}
+      <div style="flex:2;min-width:260px"><p>${first ? `<b>${z.held.length} servos are on, where they lay. Nothing has moved yet.</b> Now lift it and hold it by its body${stand ? ", its feet clear of the table" : " (or hang it), so every limb hangs free: nothing resting on the table"}.`
+        : `<b>${z.moved ? "Part way" : "Ready to go"} to ${esc(z.to.name)}.</b> The servos hold where they are. Keep hold of it.`}</p>
+      ${check ? `<p>${esc(check.name)}: ${esc(check.say)}.</p>` : ""}
+      <p>It moves <b>only while you hold the button down</b>, every joint together, a few units at a time. Let go and it stops where it is, still held. ${stand ? "Don't set it down until it has arrived." : ""}</p>
+      <button id="zero-move" class="primary" style="padding:10px 18px;font-weight:600;touch-action:none;user-select:none">${going ? "Moving: let go to pause" : `Hold to move to ${esc(z.to.name)}`}</button>
+      <button id="zero-stop" class="stop">ALL OFF</button></div></div>
+      ${zeroTable(p, [["Reads", j => z.held.includes(j.channel) ? z.read[j.channel] ?? "nothing" : '<span class="muted">not on</span>'],
+        ["Going to", j => !z.held.includes(j.channel) ? "" : `${z.now[j.channel]}${j.placed ? "" : ' <span class="muted">(stays)</span>'}`]])}`);
+    return;
+  }
+  // there: in the pose (nudged here), in a check (answered here), or in its standing pose
+  const inPose = !stand && z.at === p.key, done = Object.keys(z.checks).length;
+  const cols = [[inPose ? "Sent to" : "Sent", j => z.held.includes(j.channel) ? `<b>${z.now[j.channel]}</b>` : '<span class="muted">not on</span>'],
+    ["Reads", j => z.held.includes(j.channel) ? reads(j) : ""]];
+  if (!stand) cols.push(["Its zero", j => z.held.includes(j.channel) ? zeroOf(j) : ""]);
+  if (inPose) cols.push(["Nudge", j => !z.held.includes(j.channel) ? "" : [-5, -1, 1, 5].map(d =>
+    `<button data-trim="${j.channel}" data-d="${d}" title="${esc(j.name)}: ${d > 0 ? "+" : "−"}${Math.abs(d)}, now" style="padding:1px 6px;min-width:${Math.abs(d) > 1 ? 30 : 24}px${Math.abs(d) > 1 ? ";font-size:11px" : ";font-weight:600"}">${d > 0 ? "+" : "−"}${Math.abs(d) > 1 ? Math.abs(d) : ""}</button>`).join(" ")]);
+  const table = zeroTable(p, cols);
+  if (stand) {
+    show(`${head}${steps}<p><b>In its standing pose, in your hands.</b> Set it on its feet on the table and open your hands a little: one close in front, one close behind, ready to catch it. Does it stand upright over the middle of its feet, both feet flat, left matching right? A joint reading far from where it was sent is carrying a load it shouldn't.</p>
+      ${table}<p><button id="zero-read">Read them again</button> <button id="stand-yes" class="${z.stoodTrue ? "" : "primary"}">It stands true</button> <button id="stand-no">It leans, or a foot isn't flat</button>
+      <button id="zero-stop" class="stop">Take hold of it: ALL OFF</button>${z.stood ? ` <span class="ok">Recorded.${z.stoodTrue && stored.length ? "" : " Take hold of it, then ALL OFF."}</span>` : ""}</p>
+      ${!stored.length ? "" : `<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><p style="margin:0 0 4px"><b>Its stored moves</b> <span class="muted">stage 5: its walks and turns, kept in its program, one at a time.</span></p>
+        ${!drv.caps.run ? `<p class="warn">The program on it is an older one (version ${drv.version || "?"}) with no stored moves: compile and download Get-It-Working.bas again.</p>`
+          : !z.stoodTrue ? '<p class="muted">Offered once it has stood true.</p>'
+          : `<p class="warn" style="margin:0 0 4px"><b>Hands off, but close; a soft floor; a hand by its switch.</b> A stored move runs to its end by itself: ALL OFF and the remote aren't heard until it's over, so only its switch stops one part-way.</p>
+            <p style="margin:0 0 4px">${stored.map((m, i) => `<button data-run="${i + 1}" title="Stored move ${i + 1}">${esc(m.replace(/_/g, " "))}</button>`).join(" ")}</p>
+            ${z.ran.length ? `<p class="muted" style="margin:0">Run so far: ${esc(z.ran.join(", "))}.</p>` : ""}`}</div>`}`);
+    box.querySelectorAll("button[data-run]").forEach(b => b.onclick = () => zeroDo(async () => {
+      const me = zeroing, n = +b.dataset.run, name = stored[n - 1].replace(/_/g, " ");
+      me.said = `running ${name}: it runs to its end; only its switch stops it…`; drawZero();
+      doing(`Running ${name}. Only the robot's switch stops it part-way.`, "warn");
+      log(`stored move ${n} (${name}) started`);
+      await drv.run(n);
+      me.ran.push(name);
+      await zeroRead();
+      for (const ch of me.held) if (me.read[ch] != null) { me.now[ch] = me.read[ch]; tellApp("told", ch, me.read[ch]); }   // where the move left it
+      log(`stored move ${n} (${name}) over`);
+      doing(`${name}: over. Every joint read back where it left it.`, "ok");
+    }));
+    const stood = yes => () => {
+      zeroing.stood = true; zeroing.stoodTrue = yes; if (alone) zeroing.saved = true; drawZero();
+      tellFound("probeStand", { stood: yes, joints: p.joints.filter(j => z.held.includes(j.channel)).map(j => ({ name: j.name, ch: j.channel, sent: z.now[j.channel], read: z.read[j.channel] ?? null })) });
+      doing(yes ? "The standing test is recorded: it stood true. Take hold of it, then ALL OFF." : "The standing test is recorded: it didn't stand true. Take hold of it, then ALL OFF; a zero wants finding again.", yes ? "ok" : "warn");
+    };
+    on("stand-yes", stood(true)); on("stand-no", stood(false)); on("zero-read", () => zeroDo(zeroRead));
+    return;
+  }
+  const mark = c => !(c.key in z.checks) ? '<span class="muted">not run</span>' : z.checks[c.key] ? '<span class="ok">✓ true</span>' : '<span class="bad">✗ not true</span>';
+  const next = checks.find(c => !(c.key in z.checks) && c.key !== z.at);
+  if (!inPose) {                                          // in a position check
+    const c = check, said = c.key in z.checks;
+    show(`${head}${steps}<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">${c.image ? `<div style="flex:1;min-width:220px;max-width:360px">${pic(c)}</div>` : ""}
+      <div style="flex:2;min-width:260px"><p><b>Position check: ${esc(c.name)}.</b> ${esc(c.say)}. Worked out from the zeros as you nudged them: does it look true? ${mark(c)}</p>
+      <p><button id="check-yes" class="${said ? "" : "primary"}">It looks true</button> <button id="check-no">It's off</button>
+      ${next ? `<button data-go="${esc(next.key)}" class="${said ? "primary" : ""}">Next check: ${esc(next.name)}</button>` : ""}
+      <button data-go="${esc(p.key)}" class="${said && !next ? "primary" : ""}">Back to the ${esc(p.name.split(",")[0])}</button> <button id="zero-read">Read them again</button> <button id="zero-stop" class="stop">Lower it: ALL OFF</button></p></div></div>
+      ${said && !z.checks[c.key] ? `<p class="warn">Go back to the ${esc(p.name.split(",")[0])} and look at that limb again. If it's true there and off here, its zero is right and the drawing turns that joint by the wrong amount or the wrong way (its joint map): say so, and it's kept with the record.</p>` : ""}
+      ${table}`);
+    const say = yes => () => { zeroing.checks[c.key] = yes; zeroing.saved = false; drawZero();
+      doing(`${c.name}: ${yes ? "it looks true" : "it's off"}. ${next ? `Next: ${next.name}.` : `Back to the ${p.name.split(",")[0]}, then save.`}`, yes ? "ok" : "warn"); };
+    on("check-yes", say(true)); on("check-no", say(false)); on("zero-read", () => zeroDo(zeroRead));
+    box.querySelectorAll("button[data-go]").forEach(b => b.onclick = () => zeroSend(b.dataset.go));
+    return;
+  }
+  const all = checks.length && done >= checks.length;
+  show(`${head}${steps}<p><b>Hanging in the pose.</b> Look along each limb: straight, level, and left matching right? Nudge a joint that's off with − and + (1 unit; −5 and +5 for a big step): it moves as you press. Each joint's zero is worked out from its value here.</p>
+    ${table}
+    ${checks.length ? `<p style="margin-bottom:2px"><b>Position checks</b> <span class="muted">still held, each from the zeros as nudged: a nudge afterwards clears the answers.</span></p>
+      <table><tbody>${checks.map(c => `<tr><td style="width:104px">${c.image ? `<img src="../${esc(c.image)}" alt="" style="width:100px;display:block;border:1px solid #9aa3b244;border-radius:4px;background:#fff">` : ""}</td><td style="white-space:nowrap"><b>${esc(c.name)}</b></td><td>${esc(c.say)}</td><td style="white-space:nowrap">${mark(c)}</td>
+        <td><button data-go="${esc(c.key)}" class="${next && next.key === c.key ? "primary" : ""}">Go to it</button></td></tr>`).join("")}</tbody></table>` : ""}
+    <p><button id="zero-read">Read them again</button>
+      <button id="zero-save" class="${all || !checks.length ? "primary" : ""}" title="${all || !checks.length ? "" : "The position checks aren't all answered: it can be saved without, and the record says so"}">${z.saved ? "Save again" : "Save these as its zeros"}</button>
+      ${standPose ? `<button id="zero-stand" class="${z.saved ? "primary" : ""}" ${z.saved ? "" : "disabled"} title="${z.saved ? "Still held: it goes to its standing pose from the zeros just saved, while you hold Move; then you set it on its feet" : "Save its zeros first"}">Go to the standing test</button>` : ""}
+      <button id="zero-stop" class="stop">Lower it: ALL OFF</button>${z.saved ? ` <span class="ok">Saved. ${standPose ? "Keep hold of it: the standing test is next, or lower it, then ALL OFF." : "Support it, then ALL OFF."}</span>` : ""}</p>`);
+  on("zero-read", () => zeroDo(zeroRead)); on("zero-stand", () => zeroSend("stand"));
+  on("zero-save", () => {
+    zeroing.saved = true; drawZero();
+    tellFound("probeZero", { pose: p.name, how: p.how, checks: checks.filter(c => c.key in z.checks).map(c => ({ name: c.name, true: z.checks[c.key] })),
+      joints: p.joints.filter(j => z.held.includes(j.channel)).map(j => ({ name: j.name, ch: j.channel, sent: z.sent[j.channel], read: z.read[j.channel] ?? null, turn: j.turn, placed: j.placed })) });
+    doing(`The zero pose is saved${checks.length && !all ? ` (${done} of ${checks.length} position checks answered)` : ""}. Keep hold of it: ${standPose ? "Go to the standing test is next, or lower it, then ALL OFF" : "lower it, then ALL OFF"}.`, "ok");
+  });
+  box.querySelectorAll("button[data-go]").forEach(b => b.onclick = () => zeroSend(b.dataset.go));
+  box.querySelectorAll("button[data-trim]").forEach(b => b.onclick = () => zeroDo(async () => {
+    const me = zeroing, ch = +b.dataset.trim, v = Math.max(drv.range.min, Math.min(drv.range.max, me.sent[ch] + +b.dataset.d));
+    if (v === me.sent[ch]) return;
+    me.said = `${by[ch].name} (ch ${ch}) to ${v}…`; drawZero();
+    tellApp("told", ch, v);
+    let back = drv.caps.walk ? await drv.walk(ch, v) : await drv.jog(ch, v);
+    if (!drv.caps.walk && drv.caps.measures) { await sleep(300); back = (await drv.list()).find(x => x.ch === ch)?.pos ?? back; }
+    me.sent[ch] = me.now[ch] = v; me.saved = false;
+    if (Object.keys(me.checks).length) { me.checks = {}; doing("Nudged: the position checks' answers are cleared, as they were from the zeros before.", "warn"); }
+    if (back != null) { me.read[ch] = back; chan(ch).pos = back; tellApp("read", ch, back); }
+  }));
+}
+/** One piece of the zero pose's work on the robot: anything going wrong switches everything off and ends it. */
+// The zero write test (a quick test, proposal 0110, to be replaced by the full write of a robot's zeros): does a
+// zero written to the controller shift where SERVO and MOVE put a servo, and does it want the power cycled first?
+// One servo, lying down. Its results are kept in this browser (they have to outlast a power cycle and a reconnect).
+const ZT_KEY = "roost-zero-write-test";
+const ztLog = () => { try { return JSON.parse(localStorage.getItem(ZT_KEY) || "[]"); } catch (e) { return []; } };
+function zeroTestHtml() {
+  const t = startZero.zerotest;
+  if (!t) return "";
+  const wrap = inner => `<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><p style="margin:0 0 4px"><b>Zero write test</b> <span class="muted">a quick test: does a zero written to the controller shift where its servos go? Ch ${+t.channel} only, lying down.</span></p>${inner}</div>`;
+  if (!Array.isArray(t.now)) return wrap(`<p class="muted" style="margin:0">Not in its program yet: writing one servo's zero rewrites its whole group's, so the test wants that group's six zeros as the controller holds them now (roboBASIC: Set Zero Point, Read; ch ${6 * Math.floor(t.channel / 6)} to ${6 * Math.floor(t.channel / 6) + 5}) in its robot.json ("programming": "zero_test": "now"). Then make, compile and download Get-It-Working.bas again.</p>`);
+  if (!drv.caps.zerotest) return wrap(`<p class="warn" style="margin:0">The program on it is an older one (version ${drv.version || "?"}) without the test: compile and download Get-It-Working.bas again.</p>`);
+  const log = ztLog(), by = `${t.by > 0 ? "+" : "−"}${Math.abs(t.by)}`;
+  return wrap(`<p style="margin:0 0 4px">Lying in its start layout, ch ${+t.channel} free to move. In order: <b>1</b> Measure. <b>2</b> Write its zero ${by}. <b>3</b> Measure (did it move ${Math.abs(t.by)} units further?). <b>4</b> Switch it off and on, Connect, Measure. <b>5</b> Write its zeros back. <b>6</b> Switch it off and on, Connect, Measure.</p>
+    <p class="warn" style="margin:0 0 4px">Write changes the zeros kept in the controller for ch ${6 * Math.floor(t.channel / 6)} to ${6 * Math.floor(t.channel / 6) + 5}; Write back puts them to ${esc(t.now.join(", "))}, as its robot.json says they were. Finish with step 5.</p>
+    <p style="margin:0 0 4px"><button data-zt="measure">Measure</button> <button data-zt="write">Write its zero ${by}</button> <button data-zt="back">Write its zeros back</button>${log.length ? ' <button id="zt-clear">Clear the results</button>' : ""}</p>
+    ${!log.length ? "" : `<table style="font-size:12px"><tr><th>When</th><th>Step</th><th>Lay at</th><th>Read after SERVO to 100</th><th>Read after MOVE to 100</th></tr>${log.map(r =>
+      `<tr><td>${esc(r.at)}</td><td>${esc(r.what)}</td>${r.step === "measure" ? `<td>${r.lay}</td><td>${r.servo}</td><td>${r.move}</td>` : '<td colspan="3" class="muted">written: nothing moved</td>'}</tr>`).join("")}</table>
+      <p class="muted" style="margin:4px 0 0">Kept in this browser. Say too what you saw: whether the elbow sat somewhere else after the write, and at which Measure.</p>`}`);
+}
+async function zeroTestDo(step) {
+  const t = startZero.zerotest, what = { measure: "Measure", write: `Write its zero ${t.by > 0 ? "+" : "−"}${Math.abs(t.by)}`, back: "Write its zeros back" }[step];
+  if (step === "write" && !confirm(`Write ch ${t.channel}'s zero shifted by ${t.by} into the controller? It stays there, through power off, until you press "Write its zeros back".`)) return;
+  await zeroDo(async () => {
+    const me = zeroing;
+    me.said = step === "measure" ? `everything off, then ch ${t.channel} on, to its centre by SERVO, then by MOVE…` : "everything off, then writing to the controller…"; drawZero();
+    await drv.allOff(); tellApp("off");
+    if (!(await drv.arm(true))) throw new Error("the robot didn't arm");
+    const got = await drv.zerotest(step);
+    tellApp("off");                                       // each step ends with every servo off and disarmed
+    const d = new Date(), at = `${d.toISOString().slice(0, 10)} ${d.toTimeString().slice(0, 8)}`;
+    localStorage.setItem(ZT_KEY, JSON.stringify([...ztLog(), { at, step, what, ...(step === "measure" ? got : {}) }]));
+    log(`zero write test: ${what}${step === "measure" ? `: lay at ${got.lay}, read ${got.servo} after SERVO, ${got.move} after MOVE` : ""}`);
+    doing(step === "measure" ? `Measured: it lay at ${got.lay}, read ${got.servo} after SERVO to 100 and ${got.move} after MOVE to 100. Everything is off.`
+      : step === "write" ? "Written. Measure now; then switch it off and on, Connect, and Measure again." : "Its zeros are written back. Switch it off and on, Connect, and Measure once more.", "ok");
+  });
+}
+async function zeroDo(fn) {
+  const me = zeroing;
+  if (!me || me.busy) return;
+  me.busy = true; busy = true; drawZero();
+  try { await fn(); }
+  catch (e) {
+    log(e.message, "bad");
+    if (zeroing === me) { try { await drv.allOff(); tellApp("off"); } catch (e2) { /* the link has gone: ALL OFF is the app's too */ }
+      const held = me.held.length; endZero(); doing(`The zero pose stopped: ${e.message}. Everything was switched off${held ? ": keep hold of it" : ""}. Nothing saved.`, "bad"); }
+  }
+  busy = false;
+  if (zeroing === me) { me.busy = false; me.said = ""; drawZero(); }
+}
+/** A pose picked (the zero pose, or the standing test): everything off, and every joint read where it lies. */
+async function zeroPick(key) {
+  const p = startZero.poses.find(q => q.key === key);
+  if (!zeroing || !p) return;
+  if (!p.joints.length) { doing("No joint is on a channel in the drawing: nothing to find a zero for.", "warn"); return; }
+  zeroing.pose = p;
+  await zeroDo(zeroReadOff);
+}
+/** Step 1: everything off, every joint read where it lies. Nothing moves. */
+async function zeroReadOff() {
+  const me = zeroing;
+  me.said = "everything off, then reading every joint where it lies…"; drawZero();
+  await drv.allOff(); tellApp("off");
+  const got = new Map((await drv.list()).map(x => [x.ch, x.pos]));
+  me.lay = {}; me.held = []; me.sent = {}; me.now = {}; me.read = {}; me.to = null; me.at = ""; me.moved = 0; me.checks = {}; me.saved = false;
+  for (const j of me.pose.joints) {
+    const pos = got.get(j.channel);
+    if (!(pos > 0)) { log(`${j.name} (ch ${j.channel}): no position came back, so it's left out`, "warn"); continue; }
+    me.lay[j.channel] = pos; chan(j.channel).pos = pos; chan(j.channel).found = true; tellApp("read", j.channel, pos);
+  }
+  if (!Object.keys(me.lay).length) throw new Error("no servo answered with a position");
+  me.phase = "off"; render();
+  doing(`${me.pose.name}: every servo is off and read where it lies. Nothing has moved.`);
+}
+/** Step 2's start: each servo switched on where it reads, and given its place in the pose. Nothing moves. */
+async function zeroOn() {
+  const me = zeroing, p = me.pose;
+  me.said = "arming…"; drawZero();
+  if (!(await drv.arm(true))) throw new Error("the robot didn't arm its group moves");
+  for (const j of p.joints) {
+    if (zeroing !== me) return;
+    if (!(me.lay[j.channel] > 0)) continue;
+    me.said = `switching on ${j.name} (ch ${j.channel}) where it lies, and giving it its place in the pose…`; drawZero();
+    const pos = await drv.hold(j.channel);
+    if (!(pos > 0)) { log(`${j.name} (ch ${j.channel}): no position came back, so it isn't in the pose`, "warn"); continue; }
+    chan(j.channel).pos = pos; chan(j.channel).found = true; tellApp("told", j.channel, pos); tellApp("read", j.channel, pos);
+    const to = j.placed ? j.value : pos;                  // nothing says where it belongs (a grip): held where it lies
+    await drv.target(j.channel, to);
+    me.held.push(j.channel); me.sent[j.channel] = me.now[j.channel] = to; me.read[j.channel] = pos;
+  }
+  if (!me.held.length) throw new Error("no servo answered with a position");
+  me.phase = "go"; me.to = { key: p.key, name: p.how === "stand" ? "its standing pose" : "the " + p.name.split(",")[0] }; me.moved = 0;
+  doing(`${me.held.length} servos on, where they lay. Lift it so every limb hangs free, then hold Move.`);
+  render();
+}
+/** Read every joint back (its servos on). */
+async function zeroRead() {
+  zeroing.said = "reading every joint back…"; drawZero();
+  await sleep(300);
+  for (const { ch, pos } of await drv.list()) if (zeroing.held.includes(ch)) { zeroing.read[ch] = pos > 0 ? pos : null; if (pos > 0) { chan(ch).pos = pos; tellApp("read", ch, pos); } }
+  render();
+}
+/** Give every held joint its place somewhere else: a position check (from the zeros as nudged: a joint's value in
+ *  the pose, less the pose's turn, plus the check's), or back in the pose. Nothing moves until Move is held. */
+const zeroSend = key => zeroDo(async () => {
+  const me = zeroing, p = me.pose, c = (startZero.checks || []).find(x => x.key === key) || null;
+  const sp = key === "stand" && p.how !== "stand" ? startZero.poses.find(q => q.how === "stand") : null;      // its standing pose, from the zeros as nudged
+  if (!c && !sp && key !== p.key) return;
+  const stands = sp ? Object.fromEntries(sp.joints.map(j => [j.channel, j])) : {};
+  const name = sp ? "its standing pose" : c ? c.name : "the " + p.name.split(",")[0], turn = c ? Object.fromEntries(c.joints.map(j => [j.channel, j.turn])) : {};
+  me.said = `giving each joint its place in ${name}: nothing moves yet…`; drawZero();
+  for (const j of p.joints) {
+    if (zeroing !== me) return;
+    if (!me.held.includes(j.channel)) continue;
+    const sj = stands[j.channel];                         // the drawing's standing value, moved by how far this joint's zero was just found from the drawing's
+    const v = sp ? (j.placed && sj && sj.placed ? Math.max(drv.range.min, Math.min(drv.range.max, sj.value + me.sent[j.channel] - j.value)) : me.sent[j.channel])
+      : c && j.placed ? Math.max(drv.range.min, Math.min(drv.range.max, me.sent[j.channel] - j.turn + (turn[j.channel] || 0))) : me.sent[j.channel];
+    await drv.target(j.channel, v);
+    me.now[j.channel] = v;
+  }
+  me.phase = "go"; me.to = { key, name }; me.moved = 0;
+  doing(`Ready to go to ${name}: keep hold of it, and hold Move.`);
+});
+/** Towards where it's going, a few units a command, only while the Move button is held; let go, and it stays
+ *  held where it has got to. */
+async function zeroMove() {
+  const me = zeroing;
+  if (me.phase !== "go" || !me.to) return;
+  let more = true;
+  while (zeroing === me && moveHeld && more) {
+    me.said = `moving to ${me.to.name} (${me.moved + 1})… let go to pause`; drawZero();
+    more = await drv.go(); me.moved++;
+    if (more && me.moved >= ZERO_MOVES) throw new Error(`it hadn't arrived after ${ZERO_MOVES} moves`);
+  }
+  if (zeroing !== me) return;
+  await zeroRead();
+  if (more) { doing(`Paused on the way to ${me.to.name}: the servos hold where they are. Hold Move to go on.`); return; }
+  for (const ch of me.held) tellApp("told", ch, me.now[ch]);
+  me.phase = "there"; me.at = me.to.key; me.to = null;
+  doing(me.pose.how === "stand" || me.at === "stand" ? "In its standing pose: set it on its feet, hands close around it, and say whether it stands true."
+    : me.at === me.pose.key ? "Hanging in the pose: look along each limb, nudge any joint that's off, then its position checks. Keep hold of it until ALL OFF."
+    : "In the position check: say whether it looks true. Keep hold of it.");
+}
+$("zero-open").onclick = () => {
+  if (busy || nudging || ramping || zeroing || !drv || !startZero) return;
+  if (stopFirst && !(drv instanceof DemoDriver)) { doing("Try ALL OFF first (the stage's list, above): the zero pose switches on every servo, so the stop is proved first.", "warn"); return; }
+  if (!startZero.poses.length) { doing("This kind of robot has no zero pose yet (Software/stages.json, zero_poses).", "warn"); return; }
+  zeroing = zeroFresh();
+  doing("Zero pose: it starts lying in its start layout, every servo off.");
+  drawZero();
+  $("zero").scrollIntoView({ block: "nearest", behavior: "smooth" });
+};
+
+// ------------------------------------------------------------------ the power ramp (proposal 0107, stage 3)
+// More of the robot held a step at a time, lying in its start layout: each step switches on its servos one at a time,
+// where they read (no jump), then rocks every held servo a few units each way and back. The person reads the meter
+// and types the volts and amps before the next step. It stops (ALL OFF) if the volts sag, at the Stop button, at ALL
+// OFF or Esc; at the end everything is switched off and the steps are told to the Control Room, which records them
+// and writes the drawing's power. The steps are stages.json's ("ramps"), made for this drawing by js/probecheck.js.
+/** The ramp's steps, from the Control Room: {rock, sag, steps: [{name, channels, still}]}, or null (not this stage). */
+let startRamp = null;
+/** The ramp under way: {i (the step), held (channels on), done ([{name, held, volts, amps}]), busy, said}, or null. */
+let ramping = null;
+function endRamp() { ramping = null; drawRamp(); }
+function drawRamp() {
+  const box = $("ramp"); box.hidden = !ramping;
+  if (!ramping) return;
+  const r = ramping, steps = startRamp.steps, last = r.i === steps.length - 1;
+  box.innerHTML = `<button id="ramp-close" style="float:right" title="Switches everything off and closes the ramp; nothing is recorded">✕ Close the ramp (everything off)</button>
+    <b>Power ramp</b> <span class="muted">rocks ${startRamp.rock} units each way; stops if the volts fall ${Math.round(startRamp.sag * 100)}% below step 1's. ALL OFF (Esc) stops it at once.</span>
+    <table><thead><tr><th>Step</th><th>Switches on</th><th>Volts (lowest)</th><th>Amps (most)</th><th></th></tr></thead><tbody>${steps.map((s, i) => {
+      const d = r.done[i], now = i === r.i;
+      return `<tr class="${now ? "sel" : ""}"><td>${i + 1}. <b>${esc(s.name)}</b></td><td class="muted">${s.channels.length ? s.channels.length + " servos" : s.still && i ? "nothing more: held still" : "nothing"}</td>
+        ${d ? `<td>${d.volts}</td><td>${d.amps}</td><td class="ok">✓ ${d.held} held</td>`
+          : now && r.busy ? `<td colspan="3"><span class="spinner"></span> ${esc(r.said || "working…")}</td>`
+          : now ? `<td><input id="ramp-v" type="number" step="0.01" min="0" style="width:70px" placeholder="V"></td><td><input id="ramp-a" type="number" step="0.01" min="0" style="width:70px" placeholder="A"></td>
+              <td>${!s.still && r.held.length ? '<button id="ramp-rock">Rock again</button> ' : ""}<button id="ramp-next" class="primary">${last ? "Record and finish" : "Record, next step"}</button> <button id="ramp-stop">Stop</button>
+              <br><b>${s.still ? "Type the meter's reading with nothing moving." : "Type the PEAK: the most amps and the lowest volts while it rocks, not the reading once it has stopped. Rock again to watch it once more."}</b></td>`
+          : '<td colspan="3" class="muted">to come</td>'}</tr>`; }).join("")}</tbody></table>`;
+  const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
+  on("ramp-rock", () => rampDo(async () => { ramping.said = "rocking…"; drawRamp(); await drv.rock(startRamp.rock); }));
+  on("ramp-next", rampNext);
+  on("ramp-stop", () => $("alloff").click());
+  on("ramp-close", () => $("alloff").click());          // there at every step, and while it's working
+  const v = $("ramp-v"); if (v) { v.focus(); for (const el of [v, $("ramp-a")]) el.onkeydown = e => { if (e.key === "Enter") rampNext(); }; }
+}
+/** One piece of the ramp's work on the robot: anything going wrong switches everything off and ends it. */
+async function rampDo(fn) {
+  const me = ramping;
+  if (!me || me.busy) return;
+  me.busy = true; busy = true; drawRamp();
+  try { await fn(); }
+  catch (e) {
+    log(e.message, "bad");
+    if (ramping === me) { try { await drv.allOff(); tellApp("off"); } catch (e2) { /* the link has gone: ALL OFF is the app's too */ }
+      endRamp(); doing(`The power ramp stopped: ${e.message}. Everything was switched off; nothing recorded.`, "bad"); }
+  }
+  busy = false;
+  if (ramping === me) { me.busy = false; me.said = ""; drawRamp(); }
+}
+/** Enter the current step: its servos on, one at a time, then one rock of everything held. */
+const rampEnter = () => rampDo(async () => {
+  const me = ramping, s = startRamp.steps[me.i];
+  for (const ch of s.channels) {
+    if (ramping !== me) return;
+    me.said = `switching on ch ${ch} (${nameOf(ch) || "?"})…`; drawRamp();
+    const p = await drv.hold(ch);
+    if (p > 0) { me.held.push(ch); chan(ch).pos = p; chan(ch).found = true; tellApp("told", ch, p); tellApp("read", ch, p); }
+    else log(`ch ${ch}: no position came back, so it isn't held in the ramp`, "warn");
+  }
+  if (ramping === me && !s.still && me.held.length) { me.said = `rocking ${me.held.length} servos…`; drawRamp(); await drv.rock(startRamp.rock); }
+  render();
+});
+async function rampNext() {
+  const me = ramping;
+  if (!me || me.busy) return;
+  const volts = +$("ramp-v").value, amps = +$("ramp-a").value, s = startRamp.steps[me.i];
+  if (!(volts > 0) || $("ramp-a").value === "" || !(amps >= 0) || (me.held.length && !(amps > 0))) {
+    doing("Type the volts and the amps for this step first (the amps above 0 once anything is held).", "warn"); return; }
+  me.done.push({ name: s.name, held: me.held.length, still: !!s.still, volts, amps });
+  log(`ramp step ${me.i + 1} (${s.name}): ${me.held.length} held, ${volts} V, ${amps} A`, "ok");
+  const { rampSagged } = await import("../js/probecheck.js");
+  const sag = rampSagged(me.done, startRamp.sag), last = me.i === startRamp.steps.length - 1;
+  if (!sag && !last) { me.i++; doing(`Power ramp: step ${me.i + 1} of ${startRamp.steps.length}, ${startRamp.steps[me.i].name}.`); return rampEnter(); }
+  const why = sag ? `the volts fell to ${volts} at step ${me.i + 1} (${s.name}), from ${me.done[0].volts} with everything off` : "";
+  await rampDo(async () => { me.said = "switching everything off…"; drawRamp(); await drv.allOff(); tellApp("off"); });   // ALL OFF disarms it too
+  if (ramping !== me) return;
+  endRamp(); render();
+  doing(why ? `The power ramp STOPPED: ${why}. Everything is off.` : `The power ramp ran all ${me.done.length} steps. Everything is off.`, why ? "bad" : "ok");
+  tellFound("probeRamp", { rock: startRamp.rock, steps: me.done, stopped: why });
+}
+$("ramp-open").onclick = async () => {
+  if (busy || nudging || ramping || zeroing || !drv || !startRamp) return;
+  if (stopFirst && !(drv instanceof DemoDriver)) { doing("Try ALL OFF first (the stage's list, above): the ramp switches on every servo, so the stop is proved first.", "warn"); return; }
+  if (!startRamp.steps.some(s => s.channels.length)) { doing("No joint is on a channel in the drawing: nothing for the ramp to hold.", "warn"); return; }
+  ramping = { i: 0, held: [], done: [], busy: false, said: "" };
+  doing(`Power ramp: step 1 of ${startRamp.steps.length}, ${startRamp.steps[0].name}. Type what the meter shows at each step.`);
+  await rampDo(async () => { ramping.said = "everything off, then arming…"; drawRamp(); await drv.allOff(); tellApp("off");
+    if (!(await drv.arm(true))) throw new Error("the robot didn't arm its group moves"); });
+  if (!ramping) return;
+  $("ramp").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  await rampEnter();
+};
 $("read-ad").onclick = () => run(readAD, "Reading the sensors");
 async function readAD() {
   const res = await drv.ad();
   for (const { port, raw } of res) adInfo[port] = Object.assign(adInfo[port] || { name: "" }, { raw });
   if (window.parent !== window) window.parent.postMessage({ probeReadings: res, demo: drv instanceof DemoDriver, robot: Q.get("robot") }, location.origin);
   render();
+  if (!$("poll-ad").checked) {                                        // the button, not the every-second readings
+    doing(`Read ${res.length} sensor inputs: the readings are in the sensors' table, below the servos.`, "ok");
+    const t = [...$("parts").querySelectorAll("table")].pop(); if (t) t.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    tellFound("probeSensors", res);
+  }
 }
 setInterval(() => { if ($("poll-ad").checked && drv && drv.caps.ad && !busy) run(readAD); }, 1000);
 document.querySelectorAll("#jog button[data-d]").forEach(b => b.onclick = () => {
@@ -760,8 +1714,13 @@ $("off").onclick = () => run(async () => { await drv.off(sel); tellApp("off", se
 
 // keyboard
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && drv) { $("alloff").click(); return; }      // the stop, wherever the typing is
   if (e.target.tagName === "INPUT" && e.target.type !== "range") return;
-  if (e.key === "Escape" && drv) { $("alloff").click(); return; }
+  if (nudging) {                                    // only the nudge's answer takes keys while it runs
+    const a = { y: "yes", Enter: "yes", n: "no", a: "again" }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (a && nudging.answer) { nudging.answer(a); e.preventDefault(); }
+    return;
+  }
   if (!drv || sel === null) return;
   const step = +$("step").value * (e.shiftKey ? 5 : 1) * (drv.range.max > 300 ? 10 : 1);
   if (e.key === "ArrowRight") { moveTo((chan(sel).pos ?? drv.range.centre) + step); e.preventDefault(); }
@@ -808,13 +1767,13 @@ function show(which) {
 // The live view shows the Robot (drawn moving) or the Camera (a camera here, or a phone's stream), one at a time,
 // the choice remembered in this browser. The Robot is the demo robot when that's connected; otherwise (on Real, or
 // before connecting) a drawing of the robot as the probe last told it: each servo set, read or switched off moves it
-// (tellApp, below), never a sensor's made-up beam. The 3D model is the Control Room's Model tab.
+// (tellApp, below), and each sensor where it sits, its beam only as long as its last real reading (none until it's read). The 3D model is the Control Room's Model tab.
 let view = store.get("robot-probe:view") === "camera" ? "camera" : "robot";
 let mirror = null;
 function viewBot() {
   if (drv instanceof DemoDriver) return drv;
   const kind = $("outline").value in OUTLINES ? $("outline").value : "free";
-  if (!mirror || mirror.kind !== kind) { mirror = new DemoDriver(kind, wiring); mirror.portOf = {}; }
+  if (!mirror || mirror.kind !== kind) { mirror = new DemoDriver(kind, wiring); mirror.real = true; }
   return mirror;
 }
 function refreshView() {
@@ -863,7 +1822,7 @@ $("snap").onclick = () => {
 
 $("outline").onchange = () => {   // another kind of robot: its parts, each in order from 0 (the probe on its own)
   setWiring(defaultWiring($("outline").value), false);
-  if (drv instanceof DemoDriver) drv = new DemoDriver($("outline").value, wiring);
+  if (drv instanceof DemoDriver) { drv = new DemoDriver($("outline").value, wiring); layDemo(); }
 };
 
 // ------------------------------------------------------------------ save / load
@@ -876,6 +1835,7 @@ function findings() {
     channels: Object.entries(chans).map(([ch, c]) => ({ ch: +ch, found: c.found, pos: c.pos, name: nameOf(+ch),
       min: c.min, max: c.max, plus_means: c.plus, notes: c.notes })).filter(c => c.found || c.name || c.notes),
     ad: Object.entries(adInfo).map(([port, a]) => ({ port: +port, last: a.raw, name: partOn("sensors", +port) || a.name })),
+    nudge: Object.values(nudged),          // each joint's last nudge: where it started, what it read each way, how long
     snapshots: shots.map((s, i) => ({ file: `snap_${String(i + 1).padStart(3, "0")}_ch${s.ch ?? "x"}_${s.value ?? "x"}.jpg`, ch: s.ch, value: s.value, note: s.note, time: s.time })),
   };
 }
@@ -934,10 +1894,20 @@ function save() { store.set(KEY, { robot: $("robot-name").value, chans, adInfo, 
 // gives (changed in the variant's settings, not here); one with a spot on the drawing ("at") is drawn there, the
 // others are listed beside the drawing.
 let appSensors = null;
+let appBody = null;                                       // its variant's body drawing (the Control Room's): the live view is drawn from it
+let appExtras = [];                                       // its other add-ons the drawing places: [{name, addon, xy}]
 /** The parts to wire: the outline's servos (and the stage's), and the sensors: the add-ons' drawn ones when sent. */
 function partsNow(kind) {
   const p = RobotOutlines.parts(kind || $("outline").value, STAGE);
   return appSensors ? { servos: p.servos, sensors: appSensors.filter(x => x.at).map(x => x.at) } : p;
+}
+/** Where the live view draws a sensor, in words: on a humanoid, from its spot on the drawing (the outline's: 400 x
+ *  420, seen from the front, so the robot's right is on the left) and the way it points; else that it's drawn. */
+function whereDrawn(x) {
+  if (!x.xy || $("outline").value !== "humanoid") return "on the drawing";
+  const [px, py] = x.xy, side = px < 190 ? ", its right side" : px > 210 ? ", its left side" : ", the middle";
+  const part = py < 95 ? "on its head" : py > 205 ? "below its chest" : `on its chest, ${py < 132 ? "high" : py < 168 ? "half-way up" : "low"}`;
+  return `drawn ${part}${py < 95 ? "" : side}${x.points ? `; points ${x.points}` : ""}`;
 }
 /** The drawn sensors' ports, from their add-ons. */
 function sensorWiring() {
@@ -959,6 +1929,14 @@ window.addEventListener("message", e => {
   const r = e.origin === location.origin && e.source === window.parent && e.data && e.data.roost;
   if (!r || typeof r !== "object") return;
   if (Q.get("robot") && r.robot !== Q.get("robot")) return;   // the app has moved to another robot: this page is about to go
+  if ("stopFirst" in r) stopFirst = !!r.stopFirst;
+  if ("layoutFirst" in r) layoutFirst = !!r.layoutFirst;
+  if ("layout" in r) { startLayout = r.layout; layDemo(); showLayout(); }
+  if ("zero" in r) { if (zeroing) zeroNext = r.zero; else { startZero = r.zero; $("zero-open").hidden = !startZero; } }
+  if ("ramp" in r && !ramping) { startRamp = r.ramp; $("ramp-open").hidden = !startRamp; }
+  if (Array.isArray(r.nudged) && !nudging && !Object.keys(nudged).length) { for (const x of r.nudged) nudged[x.ch] = x; render(); }   // the last nudge's record
+  if ("extras" in r) appExtras = Array.isArray(r.extras) ? r.extras : [];
+  if ("body" in r) { appBody = r.body && typeof r.body === "object" ? r.body : null; refreshView(); }
   if ("sensors" in r) { appSensors = Array.isArray(r.sensors) ? r.sensors : null; if (!r.wiring) setWiring(wiring, false); refreshView(); }
   if (r.wiring) setWiring(r.wiring, false);
   if (FOLLOWS_APP && typeof r.connected === "boolean") followLink(r.connected);

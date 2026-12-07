@@ -29,7 +29,7 @@ def main():
     r = []
     body = [0, 1, 2, 3, 4, 6, 7, 8, 12, 13, 14, 18, 19, 20, 21, 22]          # the RoboNova's stock channels
     # the bytes, as probe.html's drivers send them today
-    r.append(check("Probe.bas: J, the channel, the value; O and the channel; Z",
+    r.append(check("Get-It-Working.bas: J, the channel, the value; O and the channel; Z",
                    commands.jog("probe", 2, 120, body) == bytes([74, 2, 120])
                    and commands.off("probe", 2, body) == bytes([79, 2]) and commands.all_off("probe") == b"Z"))
     r.append(check("SSC-32: #<ch>P<us>T300 and a return; P0 to switch off",
@@ -48,6 +48,48 @@ def main():
     r.append(check("refused: a channel the variant hasn't got (ch 10 on the stock RoboNova)",
                    refused(commands.jog, "probe", 10, 100, body) and refused(commands.off, "probe", 10, body)))
     r.append(check("...but the probe finding channels may reach it (stage 2)", commands.jog("probe", 10, 100, body, probe=True) == bytes([74, 10, 100])))
+    # proposal 0107: the probe's slow move, checked as a jog is; and the dialect's armed moves, as bytes
+    from dialects import probe as probe_dialect
+    r.append(check("the probe's nudge: P, the channel, 100 + the units; refused beyond 10, for 0, or a controller without one",
+                   commands.nudge("probe", 2, 5, body) == bytes([80, 2, 105]) and commands.nudge("probe", 2, -5, body) == bytes([80, 2, 95])
+                   and refused(commands.nudge, "probe", 2, 11, body) and refused(commands.nudge, "probe", 2, 0, body)
+                   and refused(commands.nudge, "ssc32", 3, 5, [3])))
+    r.append(check("the probe's arm and rock: Y and its two bytes (or two zeros to disarm), U and the units; a rock beyond 5 refused, and a controller without them",
+                   commands.arm("probe") == bytes([89, 165, 90]) and commands.arm("probe", False) == bytes([89, 0, 0]) and commands.rock("probe", 3) == bytes([85, 3])
+                   and refused(commands.rock, "probe", 6) and refused(commands.rock, "ssc32", 3) and refused(commands.arm, "ssc32")))
+    r.append(check("the probe's target and go: Q, the channel, the value, and M; a channel it hasn't or a value out of range refused, and a controller without them",
+                   commands.target("probe", 2, 100, body) == bytes([81, 2, 100]) and commands.go("probe") == bytes([77])
+                   and refused(commands.target, "probe", 10, 100, body) and refused(commands.target, "probe", 2, 300, body)
+                   and refused(commands.target, "ssc32", 3, 1500, [3]) and refused(commands.go, "ssc32")))
+    r.append(check("the probe's slow move (walk): W, the channel, the value; refused for a channel it hasn't, or a controller without one",
+                   commands.walk("probe", 2, 105, body) == bytes([87, 2, 105]) and refused(commands.walk, "probe", 10, 100, body)
+                   and refused(commands.walk, "probe", 2, 300, body) and refused(commands.walk, "ssc32", 3, 1500, [3])))
+    r.append(check("the probe's armed moves: arm (its two bytes, or none of them), pace, rock, target, go",
+                   probe_dialect.arm() == bytes([89, 165, 90]) and probe_dialect.arm(False) == bytes([89, 0, 0])
+                   and probe_dialect.pace(40) == bytes([86, 40]) and probe_dialect.rock(5) == bytes([85, 5])
+                   and probe_dialect.target(3, 100) == bytes([81, 3, 100]) and probe_dialect.go() == bytes([77])))
+
+    r.append(check("the probe's zero write test (a quick test): !, its step; a step it hasn't, a robot whose program hasn't the test, or a controller with none, refused",
+                   commands.zerotest("probe", "write") == bytes([33, 1]) and commands.zerotest("probe", "measure") == bytes([33, 2])
+                   and commands.zerotest("probe", "back") == bytes([33, 3]) and refused(commands.zerotest, "probe", "erase")
+                   and refused(commands.zerotest, "probe", 2) and refused(commands.zerotest, "probe", ["write"])
+                   and refused(commands.zerotest, "probe", "write", False) and refused(commands.zerotest, "ssc32", "write")))
+    r.append(check("the probe's stored move (proposal 0110): #, its number; one the robot's program hasn't, a number that isn't one, or a controller with none, refused",
+                   commands.run("probe", 2, 7) == bytes([35, 2]) and commands.run("probe", 2) == bytes([35, 2])
+                   and refused(commands.run, "probe", 8, 7) and refused(commands.run, "probe", 0, 7) and refused(commands.run, "probe", 1, 0)
+                   and refused(commands.run, "probe", 40) and refused(commands.run, "probe", True) and refused(commands.run, "ssc32", 1)))
+
+    def bad(fn, *a):
+        try:
+            fn(*a)
+            return False
+        except ValueError:
+            return True
+    r.append(check("...a rock over 5 units, or a pace over 100 ms, is refused", bad(probe_dialect.rock, 6) and bad(probe_dialect.rock, 0) and bad(probe_dialect.pace, 101)))
+    stray = set(b"CONNECT DISCONNECT OK ERROR 0123456789ABCDEF-\r\n")
+    r.append(check("...none of their letters is in the lines a Bluetooth module sends by itself (RoboNova proposal 0097)",
+                   not {probe_dialect.LETTERS[k] for k in ("pace", "walk", "arm", "rock", "target", "go", "nudge", "run", "zerotest")} & stray
+                   and not set(probe_dialect.ARM) & stray))
     r.append(check("refused: a value outside the controller's range, a channel it hasn't got, a controller there isn't",
                    refused(commands.jog, "probe", 2, 250, body) and refused(commands.jog, "maestro", 30, 1500, [30])
                    and refused(commands.jog, "nope", 2, 100, body) and refused(commands.jog, "probe", True, 100, body)))
@@ -62,7 +104,7 @@ def main():
     r.append(check("a move cut to the variant: ch 10 left out on stock, an unchanged frame dropped, blanks never sent",
                    commands.cut(frames, body, start) == [{0: 110}, {1: 90}]
                    and commands.cut(frames, body + [10], start) == [{0: 110, 10: 120}, {1: 90}]))
-    r.append(check("...as Probe.bas jogs, one entry per frame",
+    r.append(check("...as Get-It-Working.bas jogs, one entry per frame",
                    commands.move("probe", frames, body, start) == [bytes([74, 0, 110]), bytes([74, 1, 90])]))
     r.append(check("refused: a library move to a controller in microseconds (no conversion yet)",
                    refused(commands.move, "ssc32", frames, body, start)))

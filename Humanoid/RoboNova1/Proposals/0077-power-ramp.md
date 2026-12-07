@@ -122,3 +122,5 @@ Not marked yet: it loads the power and moves the robot, so no step will be settl
 - [ ] Compiled in roboBASIC (the maintainer's).
 - [ ] Run on Current, filmed with the meter; the figures typed in (the maintainer's).
 - [ ] The guide, the notes, the changelog, this proposal.
+- 2026-12-02: the shared proposal [0107](../../../Development/Proposals/0107-get-it-working-over-the-link.md) (Discussing) touches this: stages 2 and 3 over the link for a variant that talks back, one program for both. Nothing here changes until it's accepted.
+- 2026-12-03: the shared proposal [0109](../../../Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) (Discussing) touches this: a link assumed from stage 2 for every robot, so this program for a variant with no link would be parked. Nothing here changes until it's accepted.

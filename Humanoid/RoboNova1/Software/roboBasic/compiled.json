@@ -22,14 +22,20 @@
           "note": ""
         }
       },
-      "Probe": {
+      "Get-It-Working": {
         "compiled": {
-          "sha256": "fad2ec9216f4b0d50039f69d33886a8f4639cfa76cb728f5cde474c05038706d",
-          "date": "2026-12-02",
+          "sha256": "f220eb1b68759cfce9efd54842c0ff3528435e28ffc65c169d5637c5c9182f17",
+          "date": "2026-12-03",
           "note": ""
         }
       }
     }
   },
-  "on_robot": null
+  "on_robot": {
+    "program": "Get-It-Working",
+    "variant": "current",
+    "sha256": "ba1ea2096eeeed78a5c627bf7eebd7d7a3e1aa95908eb5b79e00c9481f21d69c",
+    "date": "2026-12-02",
+    "note": ""
+  }
 }

@@ -31,8 +31,8 @@
     "probe": {
       "py": "dialects/probe.py",
       "controller": true,
-      "label": "Probe.bas on a RoboNova MR-C3024",
-      "version": 1,
+      "label": "Get-It-Working.bas on a RoboNova MR-C3024",
+      "version": 6,
       "unit": "roboBASIC units (about 1 degree)"
     },
     "ssc32": {

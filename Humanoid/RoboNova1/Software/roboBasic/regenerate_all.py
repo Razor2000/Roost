@@ -13,7 +13,7 @@ The rule (Development/Coding-Standards.md): a made program is never edited by ha
                                  template asks, the say_/hear_/read_ routines for the variant: the shared
                                  maker, Software/Programming/robobasic/maker.py, proposal 0080 group E)
   - Routines.bas              <- Simulation/moves/routines.json (make_routines.py; its template kept here)
-  - Probe.bas                 <- make_probe.py
+  - Get-It-Working.bas        <- make_probe.py (it was Probe.bas until 2026-12-02: proposal 0107)
   - Safe-Idle.bas, the factory program: by hand, kept here and copied in
   - Mission/sessions-built.json    <- Mission/sessions.json + the programs (../../Software/Filming/make_sessions.py)
 What's downloaded goes in Programs/<variant>/ (proposal 0060): the programs robot.json's "programming":
@@ -44,7 +44,7 @@ import robots          # noqa: E402  (Software/robots.py: its variants, and whic
 import maker           # noqa: E402  (the shared roboBASIC maker: a template's say_/hear_/read_ routines for a variant)
 import gen_bas         # noqa: E402  (the library's moves into a program)
 import make_routines   # noqa: E402  (the course routines' template)
-import make_probe      # noqa: E402  (Probe.bas)
+import make_probe      # noqa: E402  (Get-It-Working.bas)
 
 
 def _robot():
@@ -78,7 +78,7 @@ def make_program(name, variant, rb=None):
     """One program, made for one variant: (its text, "\n" line ends; what it was made from, in words).
     ValueError if it can't be (a template asking for what the variant hasn't, a move not in the library)."""
     rb = rb or _robot()
-    if name == "Probe":
+    if name == make_probe.NAME:
         return make_probe.text(), "make_probe.py"
     if name == "Routines":
         tpl, order = make_routines.make()

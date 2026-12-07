@@ -228,7 +228,7 @@ def _letters():
     fed = []
     out = L.exchange(t, "?", on_line=fed.append)
     r.append(check("letters: another program answering the header stops it, saying which, and isn't fed",
-                   not out["ok"] and "Probe.bas" in out["why"] and fed == []))
+                   not out["ok"] and "Get-It-Working.bas" in out["why"] and fed == []))
     t = Scripted({"?": ["S LASER9", "D"]})
     out = L.exchange(t, "?", on_line=lambda ln: "unknown sensor" if L.sensor_of(ln) == "LASER9" else None)
     r.append(check("letters: on_line can stop it with its own reason (a sensor the mapping code doesn't know)",

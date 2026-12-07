@@ -237,6 +237,18 @@ def main():
     side = body.load(ex)
     r.append(check("the example humanoid has a side view (humanoid-side), sound, the up-and-down check met",
                    (side["views"].get("second") or {}).get("outline") == "humanoid-side" and not body.problems(side, "example", "humanoid")))
+    three = json.loads(json.dumps(side))                                 # a third view, from above (proposal 0111, step 2a)
+    three["views"]["third"] = {"outline": "humanoid-above", "from": "above"}
+    for q in three["parts"].values():
+        q["at"]["third"] = [q["at"]["main"][0], 210]
+    gap = json.loads(json.dumps(three))
+    del gap["parts"]["left knee"]["at"]["third"]
+    four = json.loads(json.dumps(three))
+    four["views"]["fourth"] = {"outline": "humanoid", "from": "front"}
+    r.append(check("a drawing may have a third view (front, side, above); a part with no spot on it is named, a fourth view refused",
+                   not body.problems(three, "example", "humanoid")
+                   and any("left knee" in x and "third" in x for x in body.problems(gap, "example", "humanoid"))
+                   and any("fourth" in x for x in body.problems(four, "example", "humanoid"))))
     slip = json.loads(json.dumps(side))
     slip["parts"]["left knee"]["at"]["second"][1] = 200                  # dragged above its hip on the side view
     said = body.updown_problems(slip, "example")

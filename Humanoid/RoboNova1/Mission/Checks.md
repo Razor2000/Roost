@@ -6,7 +6,7 @@ and before Its moves and the route. The stage table is in [`README.md`](README.m
 
 | Stage | Check | Program | What it proves | Guide |
 |---|---|---|---|---|
-| **3** | Power (the battery check) | `Power-Test.bas` | It holds still, sits, stands, leans and gets up without the voltage sagging; what it draws | [`Power-Test.md`](Power-Test.md) |
+| **3** | Power (the battery check) | `Power-Test.bas` | On its back throughout: it holds still, folds and straightens its legs, lifts them and moves its arms without the voltage sagging; what it draws | [`Power-Test.md`](Power-Test.md) |
 | **4** | Zero (the zero-point check) | `Zero-Check.bas` | The zero points are right: it stands level and upright, left matching right | below |
 | **5** | Calibrate, first the simple check | `Calibration-Simple.bas` | It walks and turns without falling, and roughly how far | below |
 | **5** | Calibrate, then the full routine | `Calibration.bas` | The real numbers: joints, body, steps, turns, speed, touch, the sensor | [`Calibration.md`](Calibration.md) |
@@ -72,6 +72,48 @@ load it can't hold, or a zero point that makes the pose fight itself.
 
 **Also keep the numbers:** in roboBASIC's *Set Zero Point* window, *Read* shows the stored
 values. A screenshot of it, saved beside the film, records them.
+
+### The zero points the controller holds (2026-12-06)
+
+Read off the maintainer's photo of the *Set Zero Point* window after **Write Settings**
+(`Media/016.jpg`, on the maintainer's PC), with the values it showed before, from the film
+of the same sitting (`Media/015.mp4`, about 23 s in). By where each box is **on the screen**:
+the window draws the robot facing you with its arms out.
+
+| Box on the screen | Screen's left side: before | written | Screen's right side: before | written |
+|---|---|---|---|---|
+| Shoulder (top, by the neck) | 99 | **99** | 100 | **100** |
+| Arm, the box nearer the body | 103 | **104** | 103 | **104** |
+| Arm, the box nearer the hand | 94 | **93** | 103 | **104** |
+| Leg, 1st from the top | 102 | **102** | 102 | **102** |
+| Leg, 2nd | 108 | **108** | 108 | **104** |
+| Leg, 3rd | 104 | **102** | 94 | **94** |
+| Leg, 4th | 95 | **95** | 100 | **100** |
+| Leg, 5th (the foot) | 98 | **98** | 100 | **100** |
+
+**The screen's right side is the robot's left** (the maintainer, 2026-12-06), so by channel:
+
+| | Left (the screen's right) | Right (the screen's left) |
+|---|---|---|
+| Shoulder pitch | ch 6: 100 | ch 12: 99 |
+| Shoulder roll | ch 7: 104 | ch 13: 104 |
+| Elbow | ch 8: 104 | ch 14: 93 |
+| Hip roll | ch 4: 102 | ch 22: 102 |
+| Hip pitch | ch 3: 104 | ch 21: 108 |
+| Knee | ch 2: 94 | ch 20: 102 |
+| Ankle pitch | ch 1: 100 | ch 19: 95 |
+| Ankle roll | ch 0: 100 | ch 18: 98 |
+
+Which box is which joint follows the robot's build, top to bottom (the shoulder box is the
+pitch servo, the arm's two the roll then the elbow; a leg's five the hip roll down to the ankle
+roll): taken from the picture, not checked by moving one.
+
+**The window shows 16 zeros; the controller has 24.** Channels 5, 9, 10, 11, 15, 16, 17 and
+23 have no box, so their zeros (the grips' among them) aren't read here. The zero write test
+(proposal 0110) writes 100 for ch 9, 10 and 11, as the maintainer agreed.
+
+This is the record of what's stored, not a pass of this stage: the stage's test is the film
+above.
 
 ## Stage 5: calibration, first the simple check
 

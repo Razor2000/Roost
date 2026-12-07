@@ -160,7 +160,8 @@ function rn_forearm_len() = 88.5; // elbow axis to fingertip, stock hand (drawin
 function rn_grip_len()    = 100;  // elbow axis to fingertip with the Hitec grip EST (manual photos)
 // Elbow axis to the grip servo's axis, at the hand end (ruler, 2026-11-26): the left grip 42, the
 // right one (which carries the dart launcher) 62. side: -1 left, +1 right.
-function rn_grip_drop(side) = side > 0 ? 62 : 42;
+// With a grip on the right hand too (2026-12-04) its servo is taken to sit as the left one's does: not measured.
+function rn_grip_drop(side) = rn_hand(side) == "dart" ? 62 : 42;
 function rn_hand_len(t)   = t == "grip" || t == "dart" ? rn_grip_len() : rn_forearm_len();
 function rn_has_grip()    = rn_left_hand() != "stock" || rn_right_hand() != "stock";
 function rn_hand_w()      = rn_has_grip() ? 38 : rn_arm_w(); // thumb sticks out inward

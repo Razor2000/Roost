@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" font-family="system-ui, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+  <title id="t">Position check: sat in the air (seen from its right side)</title>
+  <desc id="d">The robot is still held or hung by its body, clear of the table, seen from its right side with its front to the right. As if sat on a chair: both thighs point straight out ahead and level, the shins hang straight down, the feet are level. Its arms hang down. Its servos are on.</desc>
+  <rect width="520" height="330" fill="#ffffff"/>
+  <text x="14" y="22" font-weight="700" fill="#111827">Sat in the air: seen from its right side, servos ON, still held</text>
+
+  <!-- the table, well below the feet -->
+  <rect x="20" y="258" width="480" height="8" fill="#9ca3af"/>
+
+  <!-- held by the body: a hand (or a strap) -->
+  <rect x="236" y="28" width="30" height="20" rx="8" fill="#d1d5db" stroke="#6b7280"/>
+  <path d="M251 48 V56" stroke="#6b7280" stroke-width="4"/>
+
+  <!-- the robot from its right side (its front to the right): head, body -->
+  <rect x="236" y="54" width="30" height="24" rx="6" fill="#f59e0b" stroke="#92400e"/>
+  <rect x="232" y="80" width="38" height="68" rx="5" fill="#f59e0b" stroke="#92400e"/>
+
+  <!-- its arm hanging down, over its body -->
+  <path d="M251 92 L253 140" stroke="#92400e" stroke-width="15" stroke-linecap="round"/>
+  <path d="M251 92 L253 140" stroke="#fde68a" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- thigh straight ahead, shin straight down, the foot level with the ankle near its middle -->
+  <path d="M251 148 L301 148" stroke="#92400e" stroke-width="19" stroke-linecap="round"/>
+  <path d="M251 148 L301 148" stroke="#fbbf24" stroke-width="16" stroke-linecap="round"/>
+  <path d="M301 148 L301 198" stroke="#92400e" stroke-width="19" stroke-linecap="round"/>
+  <path d="M301 148 L301 198" stroke="#fbbf24" stroke-width="16" stroke-linecap="round"/>
+  <rect x="270" y="202" width="72" height="10" rx="3" fill="#f59e0b" stroke="#92400e"/>
+
+  <!-- the joints: shoulder; hip, knee, ankle -->
+  <g fill="#1f2937">
+    <circle cx="251" cy="92" r="5"/><circle cx="251" cy="148" r="6"/><circle cx="301" cy="148" r="6"/><circle cx="301" cy="198" r="6"/>
+  </g>
+
+  <!-- the lines to judge by: the thigh level, the shin straight down -->
+  <g stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4" fill="none">
+    <path d="M236 148 H334"/><path d="M301 136 V228"/>
+  </g>
+
+  <g fill="#111827">
+    <text x="290" y="42">1. Still held or hung by its body</text>
+    <text x="340" y="144">2. Thighs straight ahead,</text>
+    <text x="340" y="160">level</text>
+    <text x="352" y="194">3. Shins straight down,</text>
+    <text x="352" y="210">feet level</text>
+    <text x="20" y="152">4. Left leg matching right:</text>
+    <text x="20" y="168">from here one hides the other</text>
+    <text x="20" y="250">5. Nothing touches the table</text>
+  </g>
+
+  <!-- key -->
+  <g class="diagram-key" transform="translate(20,276)">
+    <rect x="0" y="0" width="480" height="44" fill="#f9fafb" stroke="#e5e7eb"/>
+    <rect x="10" y="9" width="22" height="12" fill="#f59e0b" stroke="#92400e"/><text x="38" y="20" fill="#111827">the robot</text>
+    <rect x="120" y="9" width="22" height="12" fill="#d1d5db" stroke="#6b7280"/><text x="148" y="20" fill="#111827">your hand or a strap, and the table</text>
+    <circle cx="21" cy="33" r="5" fill="#1f2937"/><text x="38" y="38" fill="#111827">a joint</text>
+    <path d="M190 33 H212" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/><text x="218" y="38" fill="#111827">the line a limb should lie along</text>
+  </g>
+</svg>

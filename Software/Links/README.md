@@ -10,7 +10,7 @@ per board, the letters would be copied each time.
 
 | Folder or file | What it is |
 |---|---|
-| [`dialects/`](dialects/) | What the bytes mean: [`letters.md`](dialects/letters.md) (one letter in, report lines out) with its code, `letters.py` and `letters.js` (one `exchange()` for the mapper and the Control Room), and each controller's own bytes for the probe and live commands: `probe.py` (Probe.bas on the MR-C3024), `ssc32.py` (an SSC-32), `maestro.py` (a Pololu Maestro); and `gcode.py`, an arm's G-code sent a line at a time, each after its `ok` |
+| [`dialects/`](dialects/) | What the bytes mean: [`letters.md`](dialects/letters.md) (one letter in, report lines out) with its code, `letters.py` and `letters.js` (one `exchange()` for the mapper and the Control Room), and each controller's own bytes for the probe and live commands: `probe.py` (Get-It-Working.bas on the MR-C3024), `ssc32.py` (an SSC-32), `maestro.py` (a Pololu Maestro); and `gcode.py`, an arm's G-code sent a line at a time, each after its `ok` |
 | [`transports/`](transports/) | What moves the bytes: `serial.py` and `serial.js` (a COM port or a paired Bluetooth module: the PC's side, and the page's Web Serial), `sim.py` (the simulated robot, for `run_robot.py --sim` and, in the page's Python, the demo robot), `demo.js` (the page's side of the demo robot); later Bluetooth LE and Wi-Fi (proposal 0027) |
 | [`links.py`](links.py) | Finds a transport or a dialect by name, from its file (never imported by name: `serial.py` mustn't hide pyserial) |
 | [`commands.py`](commands.py) | Every live command's bytes, only for the channels a variant has (proposal 0078): asks the controller's dialect for them. Behind `serve.py`'s `/api/command` |

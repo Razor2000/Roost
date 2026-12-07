@@ -1,5 +1,7 @@
 // One of the RoboNova's add-ons, a real part it can take (the format: ../../../../Software/addons.py).
 // Masses, from the old list of robot builds (proposal 0091): ESTIMATES until weighed.
+// Off the robot since 2026-11-29, and out of its URDF since 2026-12-04 (a grip is on that hand): its link, R_dart,
+// isn't in the model now, so a variant that fits it again wants the URDF made with it (robot.json "export_defines").
 {
   "id": "dart-launcher",
   "name": "Dart launcher (right hand, the owner's build)",

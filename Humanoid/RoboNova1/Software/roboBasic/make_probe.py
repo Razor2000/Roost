@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Write Probe.bas: the MR-C3024 side of the robot probe (probe.html).
+"""Write Get-It-Working.bas: the MR-C3024 side of the stages done over the link, lying down (proposal 0107):
+the robot probe (stage 2), the power ramp (stage 3) and the zero pose held (stage 4), in one program, so the
+stages step through with one download. It was Probe.bas until 2026-12-02; its dialect is still "probe".
 
     python make_probe.py --out F  # -> F (CRLF, like the other .bas files); regenerate_all.py writes each variant's
 
@@ -7,213 +9,116 @@ Generated because roboBASIC's manual only promises constant channel numbers for 
 (and doesn't say for SERVO / MOTOR), so the program dispatches with one line per channel.
 
 Protocol (4800 baud on ERX/ETX, the Bluetooth port). The PC sends a letter, sometimes
-followed by raw bytes; the probe answers with text lines and then "D":
-    ?             -> I PROBE MR-C3024 1                       who are you
+followed by raw bytes; the program answers with text lines and then "D":
+    ?             -> I PROBE MR-C3024 3                       who are you (the last number: this protocol's version)
     L             -> C <ch> <pos>  for ch 0-31                 list: position 10-190, 0 = nothing there
                                                                (or a servo that can't report: non-Hitec)
     G             -> G <port> <raw> for ports 0-7              all AD inputs
     H <ch>        -> H <ch> <pos>                              hold: switch on WHERE IT IS (no jump)
-    J <ch> <val>  -> J <ch> <val> <pos>                        jog: move to val (10-190), read back
+    J <ch> <val>  -> J <ch> <val> <pos>                        jog: move to val (10-190) at once, read back
     O <ch>        -> O <ch>                                    off: that servo goes limp
-    Z             -> Z                                         every servo off
-Nothing moves until the PC asks. The IR remote's Power key switches every servo off.
+    Z             -> Z                                         every servo off, and disarmed
+  Since version 2:
+    V <ms>        -> V <ms>                                    the pace of the slow moves: ms a unit (0-100; 40 at first)
+    W <ch> <val>  -> W <ch> <got to> <pos>                     walk: one servo towards val, a unit at a time at the
+                                                               pace (the manual's own slow move: SERVO in a loop with
+                                                               DELAY, p.91), from where it was last sent (or, not yet
+                                                               held, from where it reads); at most 20 units a command;
+                                                               pos 0 = nothing there, not moved
+    Y <165> <90>  -> Y 1                                       arm the three below (any other two bytes: Y 0, disarmed)
+    U <amount>    -> U <how many held>                         rock: EVERY HELD servo together, amount (1-5) up, back,
+                                                               down and back, a unit at a time (the power ramp's load)
+    Q <ch> <val>  -> Q <ch> <val>                              a held servo's target (nothing moves)
+    M             -> M <steps> <more>                          every held servo towards its target, together, a unit at
+                                                               a time, at most 5 units a command (the zero pose): the PC
+                                                               sends M again while more is 1; then the targets are forgotten
+    U, Q or M when not armed, or Q for a servo that isn't held -> X
+  Version 5 (proposal 0110, part B: stage 5's walks and turns, with no other program to download):
+    # <n>         -> R <n>                                     run stored move n (robot.json "programming":
+                                                               "stored_moves", in that order, from 1) to its end, from
+                                                               its standing pose; then each held servo's place is read
+                                                               back. Refused (X) when not armed, for a number it hasn't,
+                                                               or while any servo those moves drive isn't held
+  Version 6 (proposal 0110: the zero write test, a quick test to be replaced by the full write of its zeros; only
+  in the program once robot.json "programming": "zero_test" has "now", the six zeros the controller holds today):
+    ! 1           -> T 1                                       everything off; the test servo's stored zero written
+                                                               shifted (ZERO, with its group's other five as "now")
+    ! 2           -> T 2 <lay> <after SERVO> <after MOVE>      everything off; the test servo alone on where it reads,
+                                                               to 100 by SERVO, read, then by MOVE, read; off again
+    ! 3           -> T 3                                       everything off; the group's zeros written back as "now"
+    Each refused (X) when not armed; each leaves it disarmed, every servo off.
+  A stored move is the library's own subroutine (MOVE lines): nothing looks at the link or the remote until it
+  ends, so only the robot's switch stops one part-way.
+Nothing moves until the PC asks, and only a servo that is HELD (H, J or W: it answered with a position) is ever
+rocked or moved by U and M. Channel 16 is never one of them (the dart launcher's trigger, hazard G1).
+
+Stopping: every command is short (a walk at most 20 units, a rock at most 5 each way, a move 5 units), and the PC's Z
+is obeyed as soon as the one under way ends; the IR remote's Power key stops a slow move part-way. Version 2 looked
+for Z on the link at every unit of a slow move: on the robot (2026-12-02) each look took about 2 s (ERX waits that
+long for a byte before it gives up), so 5 units took 10 s. Version 3 doesn't look in the middle.
+
+Why arming, and these letters: the Bluetooth module sends its own lines when a link opens or drops ("CONNECT",
+"DISCONNECT", "OK", "ERROR", an address in hex: RoboNova proposal 0097). None of the letters V W Y U Q M is in
+them, and the arming bytes (165, 90) aren't text at all, so a stray line can't start a move of every servo.
 """
 
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-N = 32          # MOTORIN reads 0-31
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "Software", "Programming", "robobasic")))
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "Software")))
+sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "Simulation", "moves")))
+import jsonc   # noqa: E402
+import probe   # noqa: E402  (the shared maker: Software/Programming/robobasic/probe.py, since 2026-12-03)
+from probe import NAME, N, SERVOS, VERSION, WALK_MAX, NUDGE_MAX, ROCK_MAX, MOVE_MAX, ARM, PACE_MS   # noqa: E402, F401
+
+NEVER = (16,)   # never rocked or moved together: the dart launcher's trigger (Development/Hazard-Log.md, G1)
+GROUP = [c for c in range(SERVOS) if c not in NEVER]
+DIRS = ((1, 0, 0, 1, 0, 0), (1, 1, 1, 1, 1, 1), (0, 0, 0, 0, 0, 0), (0, 1, 1, 0, 1, 0))   # the RoboNova's servo directions
+
+
+def stored_moves():
+    """The moves kept in the program for stage 5 (robot.json "programming": "stored_moves"), by name, in the order
+    "#" counts them from 1."""
+    return list(jsonc.load(os.path.join(HERE, "..", "..", "robot.json")).get("programming", {}).get("stored_moves", []))
+
+
+def needs(moves):
+    """The servo channels those moves drive (every channel a frame of one sets), so the program can refuse to run
+    one while any is limp."""
+    import json
+    import gen_bas     # the library, and where it is
+    with open(gen_bas.LIB, encoding="utf-8") as f:
+        lib = {m["name"]: m for m in json.load(f)["moves"]}
+    used = set()
+    for name in moves:
+        for fr in lib[name]["frames"]:
+            servos = fr.get("servos", fr) if isinstance(fr, dict) else fr
+            used |= {ch for ch, v in enumerate(servos) if v is not None}
+    return sorted(used - set(NEVER))
+
+
+def zero_test():
+    """The zero write test (robot.json "programming": "zero_test"), or None while "now" isn't six numbers: writing
+    one servo's zero rewrites its whole group's, so the test stays out of the program until the zeros the
+    controller holds today are written down there (roboBASIC's Set Zero Point reads them; nothing of ours can)."""
+    z = jsonc.load(os.path.join(HERE, "..", "..", "robot.json")).get("programming", {}).get("zero_test") or {}
+    now = z.get("now")
+    return z if isinstance(now, list) and len(now) == 6 else None
 
 
 def text():
-    """Probe.bas's text (one "\n" per line): a function, so the Control Room makes it in one go (proposal 0096)."""
-    L = []
-    a = L.append
-    a("' Probe.bas: the robot probe's controller side (made by Software/roboBasic/make_probe.py).")
-    a("' GENERATED by make_probe.py: edit that, not this. Compiles in roboBASIC v2.72; not yet run on the robot.")
-    a("' Speaks: probe (Software/Links/dialects/probe.py: the probe page's bytes)")
-    a("' Answers the PC's probe page over Bluetooth (ERX/ETX, 4800 baud): which channels have a")
-    a("' servo, where each one is, the AD inputs, and moving or freeing one servo at a time.")
-    a("' Every servo starts OFF. The IR remote's Power key switches them all off again.")
-    a("' One operation per line: roboBASIC works left to right with no brackets.")
-    a("'================================================")
-    for v in ("Cmd", "Ch", "Val", "PosNow", "V", "D", "K", "A"):
-        a(f"DIM {v} AS BYTE")
-    a("")
-    a("PTP SETON")
-    a("PTP ALLON")
-    a("DIR G6A,1,0,0,1,0,0")
-    a("DIR G6B,1,1,1,1,1,1")
-    a("DIR G6C,0,0,0,0,0,0")
-    a("DIR G6D,0,1,1,0,1,0")
-    a("probe_start:")
-    a("MOTOROFF G24")
-    a("TEMPO 230")
-    a("LCDINIT")
-    a("PRINT &HFE,&H01")
-    a('PRINT "Robot probe"')
-    a("PRINT &HFE,&HC0")
-    a('PRINT "Servos off"')
-    a('MUSIC "CEG"')
-    a("")
-    a("main_loop:")
-    a("\tA = REMOCON(1)")
-    a("\tIF A = 16 THEN GOTO all_off")
-    a("\tERX 4800, Cmd, main_loop")
-    for letter, label in (("?", "c_who"), ("L", "c_list"), ("G", "c_ad"), ("H", "c_hold"),
-                          ("J", "c_jog"), ("O", "c_off"), ("Z", "all_off")):
-        a(f"\tIF Cmd = {ord(letter)} THEN GOTO {label}\t\t' {letter}")
-    a("\tGOTO main_loop")
-    a("")
-
-    def send_text(text):
-        for ch in text:
-            a(f"\tETX 4800, {ord(ch)}")
-
-    a("c_who:")
-    send_text("I PROBE MR-C3024 1")
-    a("\tGOSUB send_eol")
-    a("\tGOTO done")
-    a("")
-    a("c_list:\t\t\t\t' C <ch> <pos> for every channel")
-    for ch in range(N):
-        a(f"\tPosNow = MOTORIN({ch})")
-        a(f"\tCh = {ch}")
-        a("\tGOSUB send_c")
-    a("\tGOTO done")
-    a("")
-    a("c_ad:\t\t\t\t' G <port> <raw> for every AD input")
-    for p in range(8):
-        a(f"\tV = AD({p})")
-        a(f"\tCh = {p}")
-        a("\tGOSUB send_g")
-    a("\tGOTO done")
-    a("")
-    a("c_hold:\t\t\t\t' H <ch>: switch on where it is")
-    a("\tERX 4800, Ch, c_hold")
-    a("\tIF Ch > 31 THEN GOTO done")
-    a("\tGOSUB read_pos")
-    a("\tIF PosNow < 10 THEN GOTO c_hold_none\t' nothing to read: don't switch it on blind")
-    a("\tVal = PosNow")
-    a("\tGOSUB set_servo")
-    a("\tGOSUB motor_on")
-    a("c_hold_none:")
-    a("\tETX 4800, 72\t\t\t' H")
-    a("\tGOSUB send_ch_pos")
-    a("\tGOTO done")
-    a("")
-    a("c_jog:\t\t\t\t' J <ch> <val>: move one servo")
-    a("\tERX 4800, Ch, c_jog")
-    a("c_jog_val:")
-    a("\tERX 4800, Val, c_jog_val")
-    a("\tIF Ch > 31 THEN GOTO done")
-    a("\tIF Val < 10 THEN Val = 10")
-    a("\tIF Val > 190 THEN Val = 190")
-    a("\tGOSUB set_servo")
-    a("\tGOSUB motor_on")
-    a("\tDELAY 300")
-    a("\tGOSUB read_pos")
-    a("\tETX 4800, 74\t\t\t' J <ch> <val> <pos>")
-    a("\tETX 4800, 32")
-    a("\tV = Ch")
-    a("\tGOSUB send_num")
-    a("\tETX 4800, 32")
-    a("\tV = Val")
-    a("\tGOSUB send_num")
-    a("\tETX 4800, 32")
-    a("\tV = PosNow")
-    a("\tGOSUB send_num")
-    a("\tGOSUB send_eol")
-    a("\tGOTO done")
-    a("")
-    a("c_off:\t\t\t\t' O <ch>")
-    a("\tERX 4800, Ch, c_off")
-    a("\tIF Ch > 31 THEN GOTO done")
-    for ch in range(N):
-        a(f"\tIF Ch = {ch} THEN MOTOROFF {ch}")
-    a("\tETX 4800, 79")
-    a("\tETX 4800, 32")
-    a("\tV = Ch")
-    a("\tGOSUB send_num")
-    a("\tGOSUB send_eol")
-    a("\tGOTO done")
-    a("")
-    a("all_off:")
-    a("\tMOTOROFF G24")
-    a("\tETX 4800, 90\t\t\t' Z")
-    a("\tGOSUB send_eol")
-    a("done:")
-    a("\tETX 4800, 68\t\t\t' D")
-    a("\tGOSUB send_eol")
-    a("\tGOTO main_loop")
-    a("")
-    a("'================================================")
-    a("read_pos:\t\t\t\t' PosNow = MOTORIN(Ch)")
-    a("\tPosNow = 0")
-    for ch in range(N):
-        a(f"\tIF Ch = {ch} THEN PosNow = MOTORIN({ch})")
-    a("\tRETURN")
-    a("")
-    a("set_servo:\t\t\t\t' SERVO Ch, Val")
-    for ch in range(N):
-        a(f"\tIF Ch = {ch} THEN SERVO {ch}, Val")
-    a("\tRETURN")
-    a("")
-    a("motor_on:\t\t\t\t' MOTOR Ch")
-    for ch in range(N):
-        a(f"\tIF Ch = {ch} THEN MOTOR {ch}")
-    a("\tRETURN")
-    a("")
-    a("send_c:\t\t\t\t\t' C <ch> <pos>")
-    a("\tETX 4800, 67")
-    a("\tGOSUB send_ch_pos")
-    a("\tRETURN")
-    a("")
-    a("send_g:\t\t\t\t\t' G <port> <raw>")
-    a("\tETX 4800, 71")
-    a("\tETX 4800, 32")
-    a("\tK = V")
-    a("\tV = Ch")
-    a("\tGOSUB send_num")
-    a("\tETX 4800, 32")
-    a("\tV = K")
-    a("\tGOSUB send_num")
-    a("\tGOSUB send_eol")
-    a("\tRETURN")
-    a("")
-    a("send_ch_pos:\t\t\t\t' \" <ch> <pos>\" and end of line")
-    a("\tETX 4800, 32")
-    a("\tV = Ch")
-    a("\tGOSUB send_num")
-    a("\tETX 4800, 32")
-    a("\tV = PosNow")
-    a("\tGOSUB send_num")
-    a("\tGOSUB send_eol")
-    a("\tRETURN")
-    a("")
-    a("send_num:\t\t\t\t' V (0-255) as decimal digits")
-    a("\tIF V > 99 THEN")
-    a("\t\tD = V / 100")
-    a("\t\tD = D + 48")
-    a("\t\tETX 4800, D")
-    a("\tENDIF")
-    a("\tIF V > 9 THEN")
-    a("\t\tD = V / 10")
-    a("\t\tD = D MOD 10")
-    a("\t\tD = D + 48")
-    a("\t\tETX 4800, D")
-    a("\tENDIF")
-    a("\tD = V MOD 10")
-    a("\tD = D + 48")
-    a("\tETX 4800, D")
-    a("\tRETURN")
-    a("")
-    a("send_eol:")
-    a("\tETX 4800, 13")
-    a("\tETX 4800, 10")
-    a("\tRETURN")
-    return "\n".join(L) + "\n"
+    """Get-It-Working.bas's text for the RoboNova (one line ending a line), made by the shared maker, with its
+    stored moves' subroutines from the library (the same writer every other program's moves come through)."""
+    moves = stored_moves()
+    made = probe.text(never=NEVER, dirs=DIRS, made_by="Software/roboBasic/make_probe.py",
+                      never_note="Channel 16 (the dart trigger) is never moved with the others.",
+                      moves=moves, needs=needs(moves) if moves else (), zero_test=zero_test())
+    if moves:
+        import gen_bas
+        made = gen_bas.make(only=moves, into_text=made)[0]
+    return made
 
 
 def main():

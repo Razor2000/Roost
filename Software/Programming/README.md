@@ -54,7 +54,7 @@ A `"programming"` section in its `robot.json` (the RoboNova's: `../../Humanoid/R
 
 A program that talks on its link says what its bytes mean in a comment line at its top,
 `' Speaks: letters` (one of `Software/Links/dialects/`; proposal 0080, step A2e): `Mapping-Robot.bas`
-speaks letters, `Probe.bas` the probe's. One with no such line speaks none (it may still beep,
+speaks letters, `Get-It-Working.bas` the probe's. One with no such line speaks none (it may still beep,
 show the LCD or send status lines). A firmware build says the same in `firmware.json`'s
 `"speaks"` (the arms' G-code). The Program tab tags each, and Control's Identify
 says which one answered.

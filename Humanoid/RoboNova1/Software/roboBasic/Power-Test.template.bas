@@ -5,14 +5,19 @@
 ' it waits for any IR remote key (or any byte over Bluetooth): read the meter's peak current and
 ' lowest voltage, reset them, then press the key. After each test it sends the robot's own
 ' battery reading, "V <raw>" (volts = 10 x raw / 256), shown on the LCD too.
-' Fits in 50 x 50 cm: no walking, every move is on the spot (forward and back with the feet
-' still: a bow and the shoulder rolls). Starts and ends in the factory crouch (sit_down_pose: knees folded, arms by its sides), and
-' switches every servo off at the end. Take the dart launcher off first. Keep a hand near the
-' switch, and the supply leads slack: the get-ups roll the robot over.
+' THE ROBOT LIES ON ITS BACK THROUGHOUT (the maintainer, 2026-12-02): it never stands, so it can't
+' fall. Every move is one a standing robot makes, done in the air: the legs folded and straightened,
+' the legs lifted (the bow's pose), the shoulders and the arms. No get-ups: they roll it over. So it
+' measures what the servos draw holding and moving, not carrying the robot's weight: that waits
+' until the zero check shows it standing upright. Starts and ends folded (sit_down_pose: knees
+' folded, arms by its sides), and switches every servo off at the end. Take the dart launcher off
+' first. ITS SWITCH IS UNDER IT, out of reach: the stop is the bench supply's output, so run it
+' from the bench supply only, a hand on that. Keep the supply leads slack and clear of the legs.
 '
 ' GENERATED: Power-Test.bas = this template + the library moves it uses
 ' (Simulation/moves/gen_bas.py --into). Edit the template, then regenerate.
-' The first version (with walks) compiled and ran on the robot on 2026-11-19; this one is not yet compiled.
+' The version before this stood: on the robot on 2026-12-02 it stood leaning back, folded into its
+' bow and fell forward. This one is not yet compiled or run on the robot.
 ' Moves: the project's own (design_moves.py, Decision 0027).
 '================================================
 
@@ -41,7 +46,7 @@ LCDINIT
 PRINT &HFE,&H01
 PRINT "Power test"
 PRINT &HFE,&HC0
-PRINT "Crouch me"
+PRINT "Lay me on back"
 MUSIC "CEG"
 FOR K = 1 TO 5
 	MUSIC "C"
@@ -58,22 +63,22 @@ MOTOR 13
 MOTOR 14
 MOTOR 15
 DELAY 500
-GOSUB mv_sit_down_pose			' the crouch: knees folded, arms by its sides
+GOSUB mv_sit_down_pose			' folded: knees folded, arms by its sides (on its back, nothing carries weight)
 StepNo = 0
 
 '---- 1. Holding still -------------------------------------------------
 GOSUB wait_key
-GOSUB step_mark				' 1: crouched, held 10 s
+GOSUB step_mark				' 1: folded, held 10 s
 GOSUB hold_long
-GOSUB step_mark				' 2: stand up, held 10 s
+GOSUB step_mark				' 2: legs straightened (the standing pose, in the air), held 10 s
 SPEED 5
 GOSUB mv_standard_pose
 GOSUB hold_long
 
-'---- 2. Sit and stand, three times -------------------------------------
+'---- 2. Legs folded and straightened, three times ------------------------
 GOSUB wait_key
 FOR I = 1 TO 3
-	GOSUB step_mark			' 3-5: sit down, stand up
+	GOSUB step_mark			' 3-5: fold the legs, straighten them
 	DELAY HOLD
 	GOSUB mv_sit_down_pose
 	DELAY 1000
@@ -82,10 +87,10 @@ FOR I = 1 TO 3
 	GOSUB hold_read
 NEXT I
 
-'---- 3. Forward and back without a step: the feet never leave the floor ----
-' (no walking: the walks' balance is off on the robot, 2026-11-19; walking is the calibration's)
+'---- 3. The hips and the shoulders ----------------------------------------
+' (the bow's pose: standing, it folded the robot until it fell, 2026-12-02; on its back it lifts the legs)
 GOSUB wait_key
-GOSUB step_mark				' 6: bow forward, then back up
+GOSUB step_mark				' 6: legs lifted (the bow's pose), then back down
 DELAY HOLD
 SPEED 5
 GOSUB mv_bow_pose
@@ -112,21 +117,9 @@ SPEED 5
 GOSUB mv_standard_pose
 GOSUB hold_read
 
-'---- 5. Get-ups: the biggest load --------------------------------------
-GOSUB wait_key				' lay it FACE DOWN, arms by its sides
-GOSUB step_mark				' 10: get up from face down
-DELAY HOLD
-GOSUB mv_forward_standup
-GOSUB hold_read
-GOSUB wait_key				' lay it ON ITS BACK
-GOSUB step_mark				' 11: get up from its back
-DELAY HOLD
-GOSUB mv_backward_standup
-GOSUB hold_read
-
-'---- 6. Back to the crouch, servos off ---------------------------------
+'---- 5. Folded again, servos off (no get-ups: they roll it over) --------
 GOSUB wait_key
-GOSUB step_mark				' 12: crouch, then every servo off
+GOSUB step_mark				' 10: folded, then every servo off
 GOSUB mv_sit_down_pose
 DELAY 1000
 MOTOROFF G24

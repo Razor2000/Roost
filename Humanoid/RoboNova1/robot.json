@@ -36,10 +36,11 @@
   "servos": "Hitec HSR-8498HB (HMI), 16 standard plus add-ons",
 
   // What its model (the URDF) already weighs, and where each mount is (proposal 0091 step 4, Software/Simulation/physics/weights.py).
-  // The URDF is the robot as found: the left grip, the dart launcher and the four as-found sensors (tilt, LED pair, light, MaxSonar: proposal 0094) are in its weight, so a
+  // The URDF is the robot as it is now (made again 2026-12-04; until then as found, with the dart launcher on its right hand): a grip on each hand (an
+  // entry with "settings" says how the model has that add-on) and the four as-found sensors (tilt, LED pair, light, MaxSonar: proposal 0094) are in its weight, so a
   // variant without one has it taken off. A weight with no "at" of its own sits at its mount: a link of the URDF and a point
   // in its frame (metres; torso: x right, y forward, z up from the hip axis), from the old build list's estimates.
-  "model_includes": ["hitec-grip", "dart-launcher", "tilt-sensor", "led-pair", "light-sensor", "maxsonar-ez1", "ir-receiver", "bluetooth"],
+  "model_includes": [{"addon": "hitec-grip", "settings": {"hands": [{"side": "left"}, {"side": "right"}]}}, "tilt-sensor", "led-pair", "light-sensor", "maxsonar-ez1", "ir-receiver", "bluetooth"],
   "mounts_at": {
     "head": {"link": "torso", "point": [0.0, 0.01, 0.135]},
     "chest": {"link": "torso", "point": [0.0, 0.02, 0.08]},
@@ -112,8 +113,21 @@
     // proposal 0060: what's downloaded is in Programs/<variant>/; what makes it stays in sources
     "programs": "Programs",
     "sources": ["Software/roboBasic"],
+    // proposal 0110, part B: the moves kept in Get-It-Working.bas for stage 5, started from the Probe by number
+    // (from 1, in this order). Each starts and ends in the standing pose. The bows aren't here yet (the bow's
+    // pose holds until told to stand, and it fell from it on 2026-12-02).
+    "stored_moves": ["standard_pose", "forward_walk", "backward_walk", "left_turn", "right_turn", "left_shift", "right_shift"],
+    // proposal 0110, a quick test (to be replaced by the full write of its zeros): does a zero written to the
+    // controller (roboBASIC's ZERO) shift where SERVO and MOVE put a servo? On one servo, the left elbow (ch 8),
+    // lying down. A ZERO line writes its whole group (G6B: ch 6 to 11), so "now" must be that group's six zeros as
+    // the controller holds them today (roboBASIC: Set Zero Point, Read), in channel order: the test writes them
+    // back. While "now" is null the test isn't in Get-It-Working.bas. The numbers (the maintainer, 2026-12-06): ch 6, 7
+    // and 8 from the photo of that window after Write Settings (Mission/Checks.md, stage 4: the screen's right side is
+    // the robot's left arm); ch 9, 10 and 11 have no box there, and the maintainer agreed to 100 for them, so the
+    // test's write and its write-back both leave those three at 100, whatever they held.
+    "zero_test": {"channel": 8, "by": 10, "now": [100, 104, 104, 100, 100, 100]},
     "for_variants": {"every": ["Zero-Check", "Power-Test", "Calibration-Simple", "Calibration", "Routines", "Safe-Idle", "Owner-Safe-Start", "Overall-Template-v272-fixed"],
-                     "talks_back": ["Probe", "Mapping-Robot"]},
+                     "talks_back": ["Get-It-Working", "Mapping-Robot"]},
     "not_programs": ["MoveLibrary"],
     "regenerate": "Software/roboBasic/regenerate_all.py",
     "record": "Software/roboBasic/compiled.json",
@@ -189,11 +203,11 @@
                 "dark": [0.22, 0.22, 0.24, 1], "purple": [0.40, 0.08, 0.40, 1]},
     "link_colours": {"gold": ["hip", "ankle", "shoulder"], "dark": ["torso", "thumb", "dart"], "default": "black"},
     "bracket_colour": "gold",
-    "colour_meanings": {"gold": "the brackets, plates and the head", "black": "the servos and the hands", "dark": "the chest, a grip's thumb, the dart launcher"},
+    "colour_meanings": {"gold": "the brackets, plates and the head", "black": "the servos and the hands", "dark": "the chest and the grips' thumbs"},
     "colour_meanings_note": "what each colour stands for, in the 3D model's key (the viewer, urdf-viewer.html; every diagram has a key: Development/Coding-Standards.md)",
     "bracket_note": "the model's gold pieces (brackets, plates, the head) are exported as their own meshes and drawn in bracket_colour; link_colours colours the rest of each link (its servos, armour, hands)",
-    "export_defines": {"dart_loaded": "false"},
-    "export_note": "the dart launcher as it's carried: empty (a dart goes in only to fire it; loaded, its head hangs about 22 mm above the floor with the arms down, and would prop the robot up)",
+    "export_defines": {"dart_loaded": "false", "$rn_right_hand": "\"grip\""},
+    "export_note": "the right hand as it is now, a grip (the block model's own default is the dart launcher, as found: it came off 2026-11-29); dart_loaded matters only with the launcher on: empty, as it was carried (loaded, its head hangs about 22 mm above the floor with the arms down, and would prop the robot up)",
     "viewer_meshes": [
       {"file": "dart.stl", "defines": {"part": "\"dart\""}, "if_link_endswith": "_dart"},
       {"file": "R_dart_loaded.stl", "defines": {"part": "\"R_dart\"", "dart_loaded": "true"}, "if_link_endswith": "_dart"}
