@@ -57,7 +57,10 @@ def check(name, got, want):
 def main():
     r = []
     lines, moved = run(b"?")
-    r.append(check("? identifies itself", lines, ["I PROBE MR-C3024 5", "D"]))
+    sys.path.insert(0, HERE)
+    import make_probe
+    NOW = 6 if make_probe.zero_test() else 5      # the program as made today: version 6 once robot.json's zero test has its numbers
+    r.append(check("? identifies itself", lines, [f"I PROBE MR-C3024 {NOW}", "D"]))
     r.append(check("   ...and moves nothing", moved, {}))
 
     lines, _ = run(b"L")
@@ -89,7 +92,7 @@ def main():
     r.append(check("O 3 and Z", lines, ["O 3", "D", "Z", "D"]))
 
     lines, _ = run(b"XLQ"[:1] + b"?")
-    r.append(check("unknown letters ignored", lines, ["I PROBE MR-C3024 5", "D"]))
+    r.append(check("unknown letters ignored", lines, [f"I PROBE MR-C3024 {NOW}", "D"]))
 
     # ---- versions 2 and 3 (proposal 0107): the slow move, and the moves of every held servo, armed first.
     # No command looks at the link part-way (version 3: each look cost about 2 s on the robot), so each is short.
@@ -174,7 +177,6 @@ def main():
     # version 6 (proposal 0110): the zero write test, a quick test; in the program only once robot.json has the
     # controller's present zeros, so here it's made with pretend ones (the interpreter passes over the ZERO lines)
     import tempfile
-    import make_probe
     import probe
     r.append(check("no zero write test in the program while robot.json's \"now\" isn't six numbers (a ZERO line rewrites a whole group)",
                    (make_probe.zero_test() is None, "ZERO G6" in text5 or "c_zt" in text5) if make_probe.zero_test() is None else (True, False), (True, False)))
@@ -220,7 +222,7 @@ def main():
     r.append(check("no slow move reads the link part-way: ERX only in the main loop and where a command takes its bytes",
                    [l.strip() for l in text.split("\n") if l.strip().startswith("ERX") and not any(
                        l.strip().endswith(", " + lab) for lab in ("main_loop", "c_hold", "c_jog", "c_jog_val", "c_off", "c_pace", "c_walk", "c_walk_val",
-                                                                    "c_arm", "c_arm_2", "c_rock", "c_target", "c_target_val", "c_nudge", "c_nudge_val", "c_run"))], []))
+                                                                    "c_arm", "c_arm_2", "c_rock", "c_target", "c_target_val", "c_nudge", "c_nudge_val", "c_run", "c_zt"))], []))
     r.append(check("...and the zero write test reads it only for its step",
                    [l.strip() for l in text6.splitlines() if l.strip().startswith("ERX") and l.strip().endswith(", c_zt")], ["ERX 4800, Val, c_zt"]))
 

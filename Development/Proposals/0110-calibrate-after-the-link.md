@@ -170,6 +170,12 @@ left without a link.
   program until `robot.json`'s `"zero_test"` has `"now"`:** a `ZERO` line writes its whole
   group, so the test wants the six zeros the controller holds today for ch 6 to 11 (roboBASIC:
   Set Zero Point, Read), to write them back. *The six numbers are the maintainer's.*
+  **2026-12-06:** the maintainer's photo of the window gives 16 of the controller's zeros
+  (`Humanoid/RoboNova1/Mission/Checks.md`, stage 4), but not which side of the screen is the
+  left arm, and the window has no box for ch 9, 10 or 11. The maintainer, the same day: the
+  screen's right is the left arm, and 100 for the three with no box. So `"now"` is 100, 104,
+  104, 100, 100, 100 and the test is in `Get-It-Working.bas` (PC-tested); it writes 100 to ch 9
+  to 11 whatever they held. The program wants compiling and downloading again (4b).
 - [ ] **4b. `Get-It-Working.bas` compiled and downloaded again** (it says its compiled size:
   the controller holds 32 KB). *The maintainer's.*
 - [ ] **4c. The guides** (`Mission/Calibration.md`, `Mission/Checks.md`) and stage 5's list,

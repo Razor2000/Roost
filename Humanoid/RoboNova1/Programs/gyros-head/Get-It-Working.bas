@@ -7,6 +7,8 @@
 ' Stage 5 (proposal 0110): once armed and standing with every servo held, "# <n>" runs one stored
 ' move to its end (1 standard_pose, 2 forward_walk, 3 backward_walk, 4 left_turn, 5 right_turn, 6 left_shift, 7 right_shift).
 ' A stored move is NOT interrupted by Z or the remote: only its switch stops it part-way.
+' A quick test (proposal 0110): "! 1" writes ch 8's stored zero +10 (ZERO G6B, kept in the
+' controller), "! 2" measures where SERVO and MOVE put it, "! 3" writes the zeros back.
 ' Every servo starts OFF. Z from the PC, or the IR remote's Power key, switches them all off:
 ' the Power key in the middle of a slow move too; Z as soon as the command under way ends (each
 ' is short). Channel 16 (the dart trigger) is never moved with the others.
@@ -116,6 +118,7 @@ main_loop:
 	IF Cmd = 81 THEN GOTO c_target		' Q
 	IF Cmd = 77 THEN GOTO c_move		' M
 	IF Cmd = 35 THEN GOTO c_run		' #
+	IF Cmd = 33 THEN GOTO c_zt		' !
 	GOTO main_loop
 
 c_who:
@@ -136,7 +139,7 @@ c_who:
 	ETX 4800, 50
 	ETX 4800, 52
 	ETX 4800, 32
-	ETX 4800, 53
+	ETX 4800, 54
 	GOSUB send_eol
 	GOTO done
 
@@ -1060,6 +1063,79 @@ c_run:				' # <n>: run stored move n, from its standing pose, to its end
 	ETX 4800, 82			' R
 	ETX 4800, 32
 	V = Val
+	GOSUB send_num
+	GOSUB send_eol
+	GOTO done
+
+c_zt:				' ! <step>: the zero write test on ch 8 (1 write, 2 measure, 3 write back)
+	ERX 4800, Val, c_zt
+	IF Armed = 0 THEN GOTO refused
+	IF Val = 1 THEN GOTO zt_write
+	IF Val = 2 THEN GOTO zt_measure
+	IF Val = 3 THEN GOTO zt_back
+	GOTO refused
+zt_write:
+	MOTOROFF G24
+	GOSUB clear_all
+	ZERO G6B,100,104,114,100,100,100
+	DELAY 200
+	ETX 4800, 84			' T
+	ETX 4800, 32
+	V = 1
+	GOSUB send_num
+	GOSUB send_eol
+	GOTO done
+zt_back:
+	MOTOROFF G24
+	GOSUB clear_all
+	ZERO G6B,100,104,104,100,100,100
+	DELAY 200
+	ETX 4800, 84			' T
+	ETX 4800, 32
+	V = 3
+	GOSUB send_num
+	GOSUB send_eol
+	GOTO done
+zt_measure:				' T 2 <where it lay> <read after SERVO to the centre> <read after MOVE to the centre>
+	MOTOROFF G24
+	GOSUB clear_all
+	PosNow = MOTORIN(8)
+	IF PosNow < 10 THEN GOTO refused	' nothing to read: don't switch it on blind
+	Tgt = PosNow
+	SERVO 8, Tgt
+	MOTOR 8
+zt_walk:
+	IF Tgt = 100 THEN GOTO zt_there
+	IF Tgt < 100 THEN GOTO zt_up
+	Tgt = Tgt - 1
+	GOTO zt_step
+zt_up:
+	Tgt = Tgt + 1
+zt_step:
+	SERVO 8, Tgt
+	DELAY 20
+	GOTO zt_walk
+zt_there:
+	DELAY 500
+	N0 = MOTORIN(8)
+	SPEED 3
+	MOVE G6B,100,100,100,100,100,100
+	WAIT
+	DELAY 500
+	N1 = MOTORIN(8)
+	MOTOROFF G24
+	ETX 4800, 84			' T
+	ETX 4800, 32
+	V = 2
+	GOSUB send_num
+	ETX 4800, 32
+	V = PosNow
+	GOSUB send_num
+	ETX 4800, 32
+	V = N0
+	GOSUB send_num
+	ETX 4800, 32
+	V = N1
 	GOSUB send_num
 	GOSUB send_eol
 	GOTO done

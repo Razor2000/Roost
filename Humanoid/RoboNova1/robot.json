@@ -121,8 +121,11 @@
     // controller (roboBASIC's ZERO) shift where SERVO and MOVE put a servo? On one servo, the left elbow (ch 8),
     // lying down. A ZERO line writes its whole group (G6B: ch 6 to 11), so "now" must be that group's six zeros as
     // the controller holds them today (roboBASIC: Set Zero Point, Read), in channel order: the test writes them
-    // back. While "now" is null the test isn't in Get-It-Working.bas.
-    "zero_test": {"channel": 8, "by": 10, "now": null},
+    // back. While "now" is null the test isn't in Get-It-Working.bas. The numbers (the maintainer, 2026-12-06): ch 6, 7
+    // and 8 from the photo of that window after Write Settings (Mission/Checks.md, stage 4: the screen's right side is
+    // the robot's left arm); ch 9, 10 and 11 have no box there, and the maintainer agreed to 100 for them, so the
+    // test's write and its write-back both leave those three at 100, whatever they held.
+    "zero_test": {"channel": 8, "by": 10, "now": [100, 104, 104, 100, 100, 100]},
     "for_variants": {"every": ["Zero-Check", "Power-Test", "Calibration-Simple", "Calibration", "Routines", "Safe-Idle", "Owner-Safe-Start", "Overall-Template-v272-fixed"],
                      "talks_back": ["Get-It-Working", "Mapping-Robot"]},
     "not_programs": ["MoveLibrary"],
