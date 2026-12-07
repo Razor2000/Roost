@@ -88,7 +88,8 @@ def run_openscad(openscad, scad, out, defines, may_be_empty=False):
 def read_joint_table(openscad, scad):
     with tempfile.TemporaryDirectory() as tmp:
         echo = os.path.join(tmp, "joints.echo")
-        run_openscad(openscad, scad, echo, {"joint_list": "true", "servo_list": "false"})
+        # with the export's own settings: one that changes a hand (the RoboNova's right grip) changes the joints too
+        run_openscad(openscad, scad, echo, {**SPEC.get("export_defines", {}), "joint_list": "true", "servo_list": "false"})
         with open(echo, encoding="utf-8") as f:
             text = f.read()
     rows = re.findall(r'ECHO: "JOINT,([^"]*)"', text)

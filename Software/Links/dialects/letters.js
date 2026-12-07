@@ -25,7 +25,7 @@ export const isEnd = (line, letter, header = HEADER) => line === "D" || (letter 
 export function wrongProgram(line, letter, header = HEADER) {
   if (letter !== header || !line.startsWith("I ")) return "";
   return `the robot answered "${line}": it's running another program, not Mapping-Robot.bas` +
-    (line.startsWith("I PROBE") ? " (this one is Probe.bas: use the Probe tab)" : "");
+    (line.startsWith("I PROBE") ? " (this one is Get-It-Working.bas: use the Probe tab)" : "");
 }
 
 /** The sensor model an "S" or "S2" line names, else null. @param {string} line */

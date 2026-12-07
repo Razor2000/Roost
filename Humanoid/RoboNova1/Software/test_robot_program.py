@@ -153,22 +153,25 @@ def main():
     results.append(check("calibration: every key press used (none left over)", io["rx"], []))
 
     prog = Program(PWR)
-    io = {"rx": [ord("k")] * 7, "tx": [], "ad": {6: 150}, "remocon": 0}
+    io = {"rx": [ord("k")] * 5, "tx": [], "ad": {6: 150}, "remocon": 0}
     frames, _ = prog.run("power_test_start", io=io)
     lines = [l for l in bytes(io["tx"]).decode("ascii").split("\r\n") if l]
     steps = [int(l[2:]) for l in lines if l.startswith("N ")]
-    results.append(check("power test: tests 1-12 announced in order", steps, list(range(1, 13))))
+    results.append(check("power test: tests 1-10 announced in order", steps, list(range(1, 11))))
     results.append(check("power test: a battery reading after each test",
-                         sum(l == "V 150" for l in lines), 12))
+                         sum(l == "V 150" for l in lines), 10))
     results.append(check("power test: every key press used (none left over)", io["rx"], []))
     moving = [f for f in frames if f["set"]]
     crouch = LIB["sit_down_pose"]["frames"][-1]["servos"][0:5]     # sit_down_pose's left leg: knees folded
-    results.append(check("power test: starts and ends in the crouch",
+    results.append(check("power test: starts and ends folded (sit_down_pose)",
                          (moving[0]["raw"][0:5], moving[-1]["raw"][0:5]), (crouch, crouch)))
     text = open(PWR, encoding="utf-8").read()
     walks = [w for w in ("walk", "shift", "turn", "tumbling") if f"GOSUB mv_{w}" in text
              or any(f"GOSUB mv_{n}" in text for n in (f"forward_{w}", f"backward_{w}", f"left_{w}", f"right_{w}"))]
     results.append(check("power test: no walks, turns or tumbles (it stays on the spot)", walks, []))
+    # it lies on its back throughout (it fell from its bow, standing, on 2026-12-02): nothing that rolls it over or stands it up
+    results.append(check("power test: no get-ups (it stays on its back)", [n for n in LIB if "standup" in n and f"mv_{n}" in text], []))
+    results.append(check("power test: it says to lay it on its back", 'PRINT "Lay me on back"' in text, True))
     results.append(check("power test: every servo off at the end",
                          text.index("MOTOROFF G24") < text.index("Done: switch off"), True))
 

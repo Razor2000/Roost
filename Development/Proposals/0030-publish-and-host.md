@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress |
+| **Status** | Done 2026-12-02 |
 | **Opened** | 2026-11-19 (moved here from `NEXT-STEPS.md`, "Next: on the PC") |
 | **Robots** | Any |
 | **Where** | On the PC |
@@ -35,7 +35,7 @@ step as it's done; when they all are, mark it **Done** (`README.md`, "How a prop
   (Settings, General). Put the same address in place of `OWNER/REPO` in
   `.github/ISSUE_TEMPLATE/config.yml` (the "New issue" page's link to the proposals), and make
   the issue labels the forms use: `bug`, `idea`, `safety`.
-- [ ] **A hosted copy** (GitHub Pages): the simulation player's data (`player/data/*.json`,
+- [x] **A hosted copy** (GitHub Pages): the simulation player's data (`player/data/*.json`,
   21 MB, out of git) built when the site is published (a workflow running `export_sim.py`), or
   made in the browser. CI itself runs for the first time once the repository is on GitHub.
   2026-12-02: built with the workflow: `.github/workflows/pages.yml` publishes the repository as it is in git, plus
@@ -43,6 +43,8 @@ step as it's done; when they all are, mark it **Done** (`README.md`, "How a prop
   top opens the Control Room. Pages switched on (published by Actions) at https://razor2000.github.io/Roost/.
   PC-tested under a `/Roost/` prefix (the app, and all 11 of the player's sets; the player's balance view had an
   undefined name, fixed). Left: the workflow's first run once it's merged to `main`, and a look at the live site.
+  Later the same day: the workflow ran on `main` twice and passed; the live site answers (its front page, the
+  Control Room, the simulation player's page).
 
 ## Discussion
 

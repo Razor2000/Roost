@@ -26,7 +26,7 @@ layer and its own safety check, but can share everything below them.
 
 | Layer | Same for every robot? | Walking or driving robot | Arm | Status |
 |---|---|---|---|---|
-| 1. Controller drivers | Yes | RoboNova `Probe.bas`, SSC-32, Maestro | the same | **Done** (`Software/Control-Room/Robot-Probe/`) |
+| 1. Controller drivers | Yes | RoboNova `Get-It-Working.bas`, SSC-32, Maestro | the same | **Done** (`Software/Control-Room/Robot-Probe/`) |
 | 2. Body description: channels → joints, limits, geometry | Yes | `joint_map.csv`, URDF, robot profile | the same | Done for the RoboNova; the profile needs a general `joints` section |
 | 3. Moves: named keyframes + a safety check | The format, yes; the check, no | balance (will it tip over?) | reach, collisions, load | Library done; balance check done; the Moveo's and Thor's basic moves with a joint-limit check (`../Software/Arm/`, 2026-11-17); **reach, collision and load checks to write** |
 | 4. Tasks | No: one module per kind of robot | explore and map (`rnmap`) | touch a point, pick and place, map the workspace | Mobile done; **arm not started** |

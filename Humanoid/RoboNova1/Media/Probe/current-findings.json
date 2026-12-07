@@ -1,0 +1,259 @@
+{
+ "about": "Robot Probe findings (Software/Control-Room/Robot-Probe/probe.html). Positions in the controller's units.",
+ "robot": "Hitec RoboNova-1",
+ "controller": "probe",
+ "kind": "humanoid",
+ "units": "roboBASIC units (≈1°)",
+ "saved": "2026-12-03T01:00:10.140Z",
+ "wiring": {
+  "servos": {
+   "right hip roll": 22,
+   "right hip pitch": 21,
+   "right knee": 20,
+   "right ankle pitch": 19,
+   "right ankle roll": 18,
+   "right shoulder pitch": 12,
+   "right shoulder roll": 13,
+   "right elbow": 14,
+   "right grip": 15,
+   "left hip roll": 4,
+   "left hip pitch": 3,
+   "left knee": 2,
+   "left ankle pitch": 1,
+   "left ankle roll": 0,
+   "left shoulder pitch": 6,
+   "left shoulder roll": 7,
+   "left elbow": 8,
+   "left grip": 9
+  },
+  "sensors": {
+   "chest sensor": 3
+  }
+ },
+ "channels": [
+  {
+   "ch": 0,
+   "found": true,
+   "pos": 102,
+   "name": "left ankle roll",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 1,
+   "found": true,
+   "pos": 20,
+   "name": "left ankle pitch",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 2,
+   "found": true,
+   "pos": 182,
+   "name": "left knee",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 3,
+   "found": true,
+   "pos": 73,
+   "name": "left hip pitch",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 4,
+   "found": true,
+   "pos": 94,
+   "name": "left hip roll",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 6,
+   "found": true,
+   "pos": 107,
+   "name": "left shoulder pitch",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 7,
+   "found": true,
+   "pos": 75,
+   "name": "left shoulder roll",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 8,
+   "found": true,
+   "pos": 100,
+   "name": "left elbow",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 9,
+   "found": true,
+   "pos": 89,
+   "name": "left grip",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 12,
+   "found": true,
+   "pos": 100,
+   "name": "right shoulder pitch",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 13,
+   "found": true,
+   "pos": 85,
+   "name": "right shoulder roll",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 14,
+   "found": true,
+   "pos": 97,
+   "name": "right elbow",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 15,
+   "found": true,
+   "pos": 142,
+   "name": "right grip",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 18,
+   "found": true,
+   "pos": 104,
+   "name": "right ankle roll",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 19,
+   "found": true,
+   "pos": 30,
+   "name": "right ankle pitch",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 20,
+   "found": true,
+   "pos": 178,
+   "name": "right knee",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 21,
+   "found": true,
+   "pos": 79,
+   "name": "right hip pitch",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  },
+  {
+   "ch": 22,
+   "found": true,
+   "pos": 101,
+   "name": "right hip roll",
+   "min": null,
+   "max": null,
+   "plus_means": "",
+   "notes": ""
+  }
+ ],
+ "ad": [
+  {
+   "port": 0,
+   "last": 24,
+   "name": ""
+  },
+  {
+   "port": 1,
+   "last": 1,
+   "name": ""
+  },
+  {
+   "port": 2,
+   "last": 230,
+   "name": ""
+  },
+  {
+   "port": 3,
+   "last": 126,
+   "name": "chest sensor"
+  },
+  {
+   "port": 4,
+   "last": 131,
+   "name": ""
+  },
+  {
+   "port": 5,
+   "last": 135,
+   "name": ""
+  },
+  {
+   "port": 6,
+   "last": 159,
+   "name": ""
+  },
+  {
+   "port": 7,
+   "last": 253,
+   "name": ""
+  }
+ ],
+ "nudge": [],
+ "snapshots": []
+}

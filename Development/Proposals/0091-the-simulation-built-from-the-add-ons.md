@@ -230,7 +230,7 @@ once after 0089.
   the mount's 0.27); **7low waits for step 3** (the ESP32 head's low ToF isn't in its `simulate` yet);
   every variant of every robot works out a fit; a GPS fix and the as-found sensors named as not
   simulated. The simulator doesn't read fits yet (step 3).
-- [ ] **3. The simulator and the experiments by fit:** `SimRobot` takes a fit; `batch.py` jobs and
+- [x] **3. The simulator and the experiments by fit:** `SimRobot` takes a fit; `batch.py` jobs and
   fingerprints by fit; the old keys become generic add-ons (UWB, IR beacons, an overhead camera, a
   laser rangefinder on a pan servo, two angled sonars) and `sim-stages.json` goes; the decision
   record (Decision 0046). Every result stale once. *Needs judgement.* Split 2026-11-28 (36 files use

@@ -41,7 +41,7 @@ check("in order, ending with the two ROS 2 stages", s.map(x => x.key).join() ===
 s = readiness(rich, body, lib, all("simulated"));
 check("everything there, no stage robot-tested: the measured ones are guesses",
   ["overall", "weight", "body", "size", "power", "zeros", "ranges", "sensors", "moves"].every(k => state(s, k) === "guessed"));
-check("a guess says which stage measures it", /until 2 .+ and 5 Calibrate are robot-tested/.test(s.find(x => x.key === "size").why), s.find(x => x.key === "size").why);
+check("a guess says which stage measures it", /until 4 .+ and 5 Calibrate are robot-tested/.test(s.find(x => x.key === "size").why), s.find(x => x.key === "size").why);
 check("not good until Matches its simulation is robot-tested", state(s, "simcheck") === "missing" && !good(s));
 s = readiness(rich, body, lib, all("robot-tested"));
 check("every stage robot-tested: ready, and good", ["overall", "weight", "body", "size", "power", "zeros", "ranges", "sensors", "moves", "physics", "meshes", "simcheck"].every(k => state(s, k) === "ready") && good(s));
@@ -84,8 +84,8 @@ check("every step's stage, and every stage that measures it, is in READINESS_STA
   s.every(x => READINESS_STAGES.includes(x.stage) && x.by.length && x.by.every(k => READINESS_STAGES.includes(k))));
 check("every READINESS_STAGES stage has a step, found by stepsFrom", READINESS_STAGES.every(k => stepsFrom(s, k).length));
 const from = (/** @type {string} */ k) => stepsFrom(s, k).map(x => x.key).join();
-check("each Get it working stage's steps (proposal 0061): 1 overall size and weight, 2 the drawing and size, 3 power, 4 zeros, 5 size and sensors",
-  from("bringup") === "overall,weight" && from("language") === "body,size" && from("power") === "power" && from("zero") === "zeros"
+check("each Get it working stage's steps (proposal 0061): 1 overall size and weight, 2 the drawing, 3 power, 4 size and zeros, 5 size and sensors",
+  from("bringup") === "overall,weight" && from("language") === "body" && from("power") === "power" && from("zero") === "size,zeros"
   && from("calibrate") === "size,sensors,meshes" && from("limits") === "ranges",
   ["bringup", "language", "power", "zero", "calibrate", "limits"].map(k => k + ": " + from(k)).join("; "));
 

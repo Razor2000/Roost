@@ -21,8 +21,8 @@ confirm on the robot (the probe, Calibrate). Proposal
 find out at Bring-up: its size, weight and battery.
 
 **Its sensors** (from photos of it opened up, 2026-12-01, and the CDs' programs: [`Addons/`](Addons/README.md)):
-a gyro, an accelerometer, an infrared proximity sensor in the chest, the Remocon's IR sensor, a
-voice recognition board (on ETX/ERX) and a radio receiver (on PWM2) are on its Stock variant; light sensors (in both soles and the chest) are
+a gyro, an accelerometer, an infrared proximity sensor in the chest, the Remocon's IR sensor, the
+RoboNova's Bluetooth module (on ETX/ERX, in place of its voice board since 2026-12-03: the Control Room's link) and a radio receiver (on PWM2) are on its Stock variant; light sensors (in both soles and the chest) are
 found but not yet placed. Its controller's chip is labelled v2.5, a factory label: its firmware is probably 2.7x.
 
 | File | Its job | Written by |
@@ -32,6 +32,7 @@ found but not yet placed. Its controller's chip is labelled v2.5, a factory labe
 | [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe: the drawing's | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
 | [`body.json`](body.json) | Its body diagram (`../../Software/body.py`, proposal 0049): each part, what it hangs from, how it turns and how far; narrow ranges, every value a guess | typed (later saved: the Add a robot page) |
 | [`variants.json`](variants.json) | Its variants (stock only to start, Decision 0040) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
+| [`Programs/`](Programs/README.md) | What's downloaded onto it, per variant: `Get-It-Working.bas` for Stock (stages 2 to 4 over the Bluetooth link) | generated (`Software/roboBasic/regenerate_all.py`) |
 | [`Media/`](Media/README.md) | Its photos: opened up, 2026-12-01 (published without their location data) | the maintainer's |
 | [`Addons/`](Addons/README.md) | Its own parts, one add-on each: the gyro, accelerometer, IR proximity sensor, the Remocon's IR sensor and the voice board on Stock; the radio receiver and light sensors not yet placed | typed |
 | [`Proposals/`](Proposals/README.md) | Its own planned work | typed |

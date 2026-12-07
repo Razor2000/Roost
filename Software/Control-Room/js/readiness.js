@@ -126,10 +126,10 @@ export function readiness(rb, body, library, stages, fit = null) {
       ? measured("weight", "Its weight", true, ["bringup"], "robot", "", `the whole robot ${body.mass_g} g, `)
       : measured("weight", "Its weight", !!body, ["bringup"], "robot", "needs the body drawing",
         partsOf(body).some(p => p.mass_g > 0) ? "" : "no part weighed yet: "),
-    // 2 Native program control: the drawing signed off, then the joints' lengths
+    // 2 Native program control: the drawing signed off; the joints' lengths are 4 Zero's (measured once it's at its zeros)
     measured("body", "The body drawing", !!body, ["language"], "probe",
       "no body drawing (body.json): proposal 0049's Add a robot page makes one", body ? `${count(joints.length, "joint")}, ` : ""),
-    measured("size", "Its size", !!body && joints.length > 0 && joints.every(p => p.length_mm > 0), ["language", "calibrate"], "robot",
+    measured("size", "Its size", !!body && joints.length > 0 && joints.every(p => p.length_mm > 0), ["zero", "calibrate"], "robot",
       body ? "a joint in the drawing has no length" : "needs the body drawing"),
     // 3 Power: the ramp's results, or robot.json's estimates until then
     measured("power", "Its power", !!body, ["power"], "robot", "needs the body drawing",

@@ -7,11 +7,12 @@
 // robots/index.json entry; serve.py), or it downloads.
 import "../Robot-Probe/outlines.js";
 import "../key.js";                       // DiagramKey: the drawing's key
-import { $, esc, MAPPING, waitFor, loadingHTML, onPress } from "./util.js";
+import { $, esc, MAPPING, waitFor, loadingHTML, onPress, variantDrawing } from "./util.js";
 import { keep, forget, kept, canSave } from "./store.js";
 import { parseJsonc } from "./jsonc.js";
 import { state } from "./state.js";
 import { bridge } from "./bridge.js";
+import { currentStage, recordGood } from "./stagetodo.js";
 
 /** @type {{OUTLINES: Record<string, {lines: string[], slots: Record<string, number[]>}>, partKind: (n: string) => string,
  *   parts: (k: string) => {servos: string[], sensors: string[]}, defaultWiring: (k: string) => any, checkWiring: (w: any) => string[]}} */
@@ -32,13 +33,30 @@ export async function loadWiring(file, entry, kind) {
   return { wiring: RO.defaultWiring(kind), mine: false };
 }
 
+/** Must ALL OFF be tried before the probe may nudge? (proposal 0107) True while the robot's current stage has a
+ *  stop row with no good record yet: the Control Room moves nothing on the real robot until its stop is proved.
+ *  @param {any} summary */
+function stopFirst(summary) {
+  const st = currentStage(summary);
+  return !!st && (st.actions || []).some((/** @type {any} */ a) => a.do === "stop") && !recordGood("stop", st.stop);
+}
 /** The Probe tab's frame, to send it the wiring. */
 const probeWin = () => /** @type {HTMLIFrameElement} */ ($("probeFrame")).contentWindow;
 /** Tell the probe the chosen robot's wiring and whether the link is open (js/bridge.js): when it opens, when either
  *  changes, and when asked. Inside the app the probe has no Connect of its own: it connects and disconnects with the
  *  link (Sim: its own demo robot; Real: through the link, js/probelink.js). */
 const tellProbe = bridge(probeWin, ["robot", "connected", "summary"], s => ({ robot: s.robot.name, wiring: s.robot.wiring, connected: s.connected,
-  sensors: (s.summary && s.summary.sensors) || null }));   // [] once known to have none   // the variant's sensors, from its add-ons (proposal 0105)
+  sensors: (s.summary && s.summary.sensors) || null, extras: (s.summary && s.summary.drawn_addons) || [], stopFirst: stopFirst(s.summary) }));   // [] once known to have none   // the variant's sensors, from its add-ons (proposal 0105)
+// Its variant's body drawing too (proposal 0111): the probe's live view is drawn from it, so it shows this robot's own
+// joints and parts. Fetched (serve.py composes it), so sent by itself: when the probe says it's ready, and when the
+// robot, its variant or its summary changes. null for a robot with no drawing: the probe keeps its kind's picture.
+let bodyAsk = 0;
+async function tellProbeBody() {
+  const s = state.get(), n = ++bodyAsk, body = s.robot.folder ? await variantDrawing(s.robot.folder, s.variant.id) : null, w = probeWin();
+  if (w && n === bodyAsk) w.postMessage({ roost: { robot: s.robot.name, body: body || null } }, location.origin);
+}
+for (const c of /** @type {const} */ (["robot", "variant", "summary"])) state.on(c, tellProbeBody);
+window.addEventListener("message", e => { if (e.origin === location.origin && e.source === probeWin() && e.data && e.data.roost === "ready") tellProbeBody(); });
 document.addEventListener("roost:probe-back", () => tellProbe());   // the link test is done with the link: the probe takes it again
 
 // The side column's sensors (proposal 0105): the variant's, by name and port, with the last reading the probe read on

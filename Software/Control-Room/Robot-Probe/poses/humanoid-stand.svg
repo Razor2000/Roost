@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" font-family="system-ui, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+  <title id="t">Standing test (seen from its right side)</title>
+  <desc id="d">The robot stands on the table in its standing pose, knees bent, feet flat, with a hand close in front of it and a hand close behind it, ready to catch it. Its servos are on.</desc>
+  <rect width="520" height="330" fill="#ffffff"/>
+  <text x="14" y="22" font-weight="700" fill="#111827">Standing test: seen from its right side, servos ON</text>
+
+  <!-- the table -->
+  <rect x="20" y="236" width="480" height="10" fill="#9ca3af"/>
+
+  <!-- your hands, close in front and behind -->
+  <rect x="176" y="84" width="34" height="56" rx="12" fill="#d1d5db" stroke="#6b7280"/>
+  <rect x="292" y="84" width="34" height="56" rx="12" fill="#d1d5db" stroke="#6b7280"/>
+
+  <!-- the robot: head, body, arm, thigh, shin, foot flat with the ankle at its middle -->
+  <rect x="236" y="34" width="30" height="24" rx="6" fill="#f59e0b" stroke="#92400e"/>
+  <rect x="232" y="60" width="38" height="68" rx="5" fill="#f59e0b" stroke="#92400e"/>
+  <path d="M251 72 L255 122" stroke="#92400e" stroke-width="15" stroke-linecap="round"/>
+  <path d="M251 72 L255 122" stroke="#fde68a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M250 128 L268 177" stroke="#92400e" stroke-width="19" stroke-linecap="round"/>
+  <path d="M250 128 L268 177" stroke="#fbbf24" stroke-width="16" stroke-linecap="round"/>
+  <path d="M268 177 L247 222" stroke="#92400e" stroke-width="19" stroke-linecap="round"/>
+  <path d="M268 177 L247 222" stroke="#fbbf24" stroke-width="16" stroke-linecap="round"/>
+  <rect x="216" y="226" width="72" height="10" rx="3" fill="#f59e0b" stroke="#92400e"/>
+
+  <!-- the joints -->
+  <g fill="#1f2937">
+    <circle cx="251" cy="72" r="5"/><circle cx="250" cy="128" r="6"/><circle cx="268" cy="177" r="6"/><circle cx="247" cy="222" r="6"/>
+  </g>
+
+  <!-- the line to judge by: the body upright over the middle of the feet -->
+  <path d="M251 30 V252" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+
+  <g fill="#111827">
+    <text x="26" y="76">1. A hand close in front</text>
+    <text x="26" y="92">and one close behind:</text>
+    <text x="26" y="108">catch it, don't hold it</text>
+    <text x="340" y="76">2. Body upright, over</text>
+    <text x="340" y="92">the middle of its feet</text>
+    <text x="300" y="182">3. Knees bent the same,</text>
+    <text x="300" y="198">left matching right</text>
+    <text x="300" y="262">4. Both feet flat on the table</text>
+  </g>
+
+  <!-- key -->
+  <g class="diagram-key" transform="translate(20,276)">
+    <rect x="0" y="0" width="480" height="44" fill="#f9fafb" stroke="#e5e7eb"/>
+    <rect x="10" y="9" width="22" height="12" fill="#f59e0b" stroke="#92400e"/><text x="38" y="20" fill="#111827">the robot</text>
+    <rect x="120" y="9" width="22" height="12" fill="#d1d5db" stroke="#6b7280"/><text x="148" y="20" fill="#111827">your hands, and the table</text>
+    <circle cx="21" cy="33" r="5" fill="#1f2937"/><text x="38" y="38" fill="#111827">a joint</text>
+    <path d="M190 33 H212" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="6 4"/><text x="218" y="38" fill="#111827">the line its body should stand along</text>
+  </g>
+</svg>

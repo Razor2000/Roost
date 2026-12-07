@@ -223,6 +223,43 @@ def record_checks():
         r.append(check("...a sound one is written into the stage's notes, the other notes as they were, no status given",
                        after.get("talks", {}).get("stop") == stop and "status" not in after["talks"]
                        and {k: v for k, v in after.items() if k != "talks"} == {k: v for k, v in before_notes.items() if k != "talks"}))
+
+        # proposal 0107: the probe's findings saved, and a stage that marks itself from its records
+        findings = {"about": "x", "robot": "T", "saved": "2026-12-03T14:02:00Z", "channels": [{"ch": 2, "found": True, "pos": 140}], "ad": [{"port": 3, "last": 61}]}
+        where = serve.save_probe_findings(testbots.FOLDER, main, json.dumps(findings), repo=root)
+        r.append(check("the probe's findings are written to the robot's Media/Probe/, by variant",
+                       where == f"{testbots.FOLDER}/Media/Probe/{main}-findings.json" and serve.save_probe_findings(testbots.FOLDER, "", json.dumps(findings), repo=root) == where and json.load(open(os.path.join(root, where), encoding="utf-8")) == findings, where))
+        r.append(check("...findings that aren't findings, or for no such robot, are refused",
+                       refused_any(lambda: serve.save_probe_findings(testbots.FOLDER, main, '{"channels": 3}', repo=root))
+                       and refused_any(lambda: serve.save_probe_findings("Humanoid/Nobody", main, json.dumps(findings), repo=root))))
+        talker = next((v for v in jsonc.load(path)["variants"] if serve.robots_module.robot(testbots.FOLDER).talks_back(v)[0]), None)
+        if talker is None:
+            r.append(check("the test robot has a variant that talks back (for the stage that marks itself)", False))
+            return r
+        done = json.dumps({"stage": "language", "date": "2026-12-03"})
+
+        def not_marked(variant, text):
+            was = open(path, encoding="utf-8").read()
+            try:
+                serve.mark_stage_done(testbots.FOLDER, variant, text, repo=root)
+            except ValueError:
+                return open(path, encoding="utf-8").read() == was
+            return False
+        servos = {"date": "2026-12-03 14:03", "found": [0], "missing": [], "extra": []}
+        nudge = {"date": "2026-12-03 14:05", "by": 5, "moved": ["a"], "failed": [], "unconfirmed": []}
+        sensors = {"date": "2026-12-03 14:06", "read": [], "missing": []}
+        put = lambda key, value: serve.save_stage_record(testbots.FOLDER, talker, json.dumps({"stage": "language", "key": key, "value": value}), repo=root)   # noqa: E731
+        r.append(check("a stage isn't marked with no records, without a date, or one the probe doesn't record",
+                       not_marked(talker, done) and not_marked(talker, '{"stage": "language"}')
+                       and not_marked(talker, json.dumps({"stage": "talks", "date": "2026-12-03"}))))
+        put("stop", stop), put("servos", servos), put("sensors", sensors), put("nudge", {**nudge, "unconfirmed": ["a"]})
+        put("layout", {"date": "2026-12-03 14:03", "name": "T pose, on its front", "tolerance": 20, "off": []})
+        r.append(check("...nor while one record isn't good (a joint not confirmed)", not_marked(talker, done)))
+        put("nudge", nudge)
+        serve.mark_stage_done(testbots.FOLDER, talker, done, repo=root)
+        note = jsonc.load(path)["variants"][talker]["notes"]["language"]
+        r.append(check("...with every record good it's robot-tested with the date, its records kept",
+                       note.get("status") == "robot-tested" and note.get("date") == "2026-12-03" and note.get("nudge") == nudge and note.get("stop") == stop))
     return r
 
 

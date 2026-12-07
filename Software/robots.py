@@ -188,10 +188,14 @@ class Robot:
         fallen, absent_above, note), at (the part on the variant's drawing that names it, or None)}."""
         variant = variant or self.main()
         b = body.load(self, variant) or (body.load(self) if not self.variants().get(variant, {}).get("body") else None)
-        drawn = {}
-        for n, p in body.parts(b or {}).items():
+        drawn, parts = {}, body.parts(b or {})
+        for n, p in parts.items():
             if p.get("addon") and p.get("type") == "sensor":
                 drawn.setdefault(p["addon"], n)
+
+        def spot(a):       # where its part is on the drawing's main view, and the way it points (the probe's live view)
+            p = parts.get(drawn.get(a), {})
+            return {"xy": (p.get("at") or {}).get("main"), "points": p.get("points")}
         out = []
         for a, s in self.fitted(variant):
             im = addons.impact(a, s, self.data.get("kind"))
@@ -205,8 +209,17 @@ class Robot:
                 out.append({"addon": a["id"], "name": a.get("name", a["id"]) + (f" ({i + 1})" if len(pins) > 1 else ""),
                             "pin": pin, "port": int(m.group(1)) if m else None,
                             "gives": [g for g in gives if g in SENSES], "input": not gives,
-                            "simulated": bool(a.get("simulate")), "read": read, "at": drawn.get(a["id"])})
+                            "simulated": bool(a.get("simulate")), "read": read, "at": drawn.get(a["id"]), **spot(a["id"])})
         return out
+
+    def drawn_addons(self, variant=None):
+        """A variant's fitted add-ons that its drawing places but that aren't a joint or a sensor (a Bluetooth
+        module, a display): [{name (the part's), addon, xy (its place on the main view)}], for the probe's live view."""
+        variant = variant or self.main()
+        b = body.load(self, variant) or (body.load(self) if not self.variants().get(variant, {}).get("body") else None)
+        fitted = {a.get("id") for a, _ in self.fitted(variant)}
+        return [{"name": n, "addon": p["addon"], "xy": p["at"]["main"]} for n, p in body.parts(b or {}).items()
+                if p.get("addon") in fitted and p.get("type") in ("other", "controller", "battery") and (p.get("at") or {}).get("main")]
 
     def changed(self, variant):
         """The add-ons a variant adds, removes or sets up differently from the one it was made from:
@@ -521,6 +534,14 @@ class Robot:
                 "example": bool(self.data.get("example")), "main": self.main(), "variant": variant,
                 "variants": out, "steps": self.steps(variant), "now": now and now["key"],
                 "talks_back": talks, "talks_back_why": talks_why, "talks": self.talks(variant),
+                "layout": layout(self.data.get("kind", "")),      # its kind's start layout, or None (proposal 0107)
+                "ramp": ramp(self.data.get("kind", "")),          # its kind's power ramp, or None
+                "zero_poses": zero_poses(self.data.get("kind", "")),   # the pose its zeros are found in, or []
+                "zero_checks": zero_checks(self.data.get("kind", "")),  # the position checks that follow it, or []
+                "stand_test": stand_test(self.data.get("kind", "")),   # its standing test's words and picture, or None
+                "standing_pose": self.data.get("standard_pose"),       # its standing pose, a value a channel, or None
+                "zero_test": self.data.get("programming", {}).get("zero_test"),   # the zero write test (a quick test, proposal 0110): {channel, by, now}
+                "stored_moves": list(self.data.get("programming", {}).get("stored_moves", [])),   # kept in its Get-It-Working program, run by number from 1 (proposal 0110)
                 "ports": self.port_table(variant),
                 "links": lk, "links_why": lk_why, "controller": self.controller().get("name", ""),
                 "made_from": made_from or None, "made_into": self.made_into()}
@@ -592,6 +613,125 @@ def stages():
     return _stages
 
 
+LAYOUT_KEYS = ("name", "say", "joints", "unchecked", "tolerance", "free")
+
+
+def layout(kind):
+    """A kind's start layout (stages.json "layouts": how it's laid out by hand, servos off, before the stages done
+    lying down over its link), or None for a kind with none."""
+    return jsonc.load(STAGES).get("layouts", {}).get(kind)
+
+
+def zero_poses(kind):
+    """A kind's zero poses (stages.json "zero_poses": the pose stage 4 finds each joint's zero in), or []."""
+    return jsonc.load(STAGES).get("zero_poses", {}).get(kind, [])
+
+
+def zero_checks(kind):
+    """A kind's position checks (stages.json "zero_checks": the poses it's sent to from the zeros just found, each
+    judged by eye), or []."""
+    return jsonc.load(STAGES).get("zero_checks", {}).get(kind, [])
+
+
+def zero_pose_problems(root=None):
+    """What's wrong with the zero poses (check_all.py): a key, a name, its words, moved to, angles in degrees, a
+    picture that's there; the position checks: a key, a name, its words, angles in degrees, a picture that's there; the standing tests."""
+    bad, keys = [], ("key", "name", "how", "say", "joints", "image")
+    root = root or os.path.join(os.path.dirname(os.path.abspath(__file__)), "Control-Room")
+    for kind, poses in jsonc.load(STAGES).get("zero_poses", {}).items():
+        if not isinstance(poses, list) or not poses:
+            bad.append(f"the {kind}'s zero poses: should be a list of one or more")
+            continue
+        for p in poses:
+            at = f"the {kind}'s zero pose {p.get('key', '?') if isinstance(p, dict) else '?'}"
+            if not isinstance(p, dict) or set(p) != set(keys) or not all(isinstance(p[k], str) and p[k] for k in keys if k != "joints"):
+                bad.append(f"{at}: should be {{{', '.join(keys)}}}, each but joints text")
+                continue
+            if p["how"] != "move":
+                bad.append(f"{at}: how should be move")
+            if not isinstance(p["joints"], dict) or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in p["joints"].values()):
+                bad.append(f"{at}: joints should be {{the end of a part's name (or *): degrees}}")
+            if not os.path.isfile(os.path.join(root, *p["image"].split("/"))):
+                bad.append(f"{at}: its picture {p['image']} isn't in Software/Control-Room/")
+        if len({p.get("key") for p in poses if isinstance(p, dict)}) != len(poses):
+            bad.append(f"the {kind}'s zero poses: two share a key")
+    for kind, checks in jsonc.load(STAGES).get("zero_checks", {}).items():
+        if not isinstance(checks, list) or not checks:
+            bad.append(f"the {kind}'s position checks: should be a list of one or more")
+            continue
+        for c in checks:
+            at = f"the {kind}'s position check {c.get('key', '?') if isinstance(c, dict) else '?'}"
+            if not isinstance(c, dict) or set(c) != {"key", "name", "say", "joints", "image"} or not all(isinstance(c[k], str) and c[k] for k in ("key", "name", "say", "image")):
+                bad.append(f"{at}: should be {{key, name, say, joints, image}}, each but joints text")
+                continue
+            if not isinstance(c["joints"], dict) or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in c["joints"].values()):
+                bad.append(f"{at}: joints should be {{the end of a part's name (or *): degrees}}")
+            if not os.path.isfile(os.path.join(root, *c["image"].split("/"))):
+                bad.append(f"{at}: its picture {c['image']} isn't in Software/Control-Room/")
+        if len({c.get("key") for c in checks if isinstance(c, dict)}) != len(checks):
+            bad.append(f"the {kind}'s position checks: two share a key")
+        if kind not in jsonc.load(STAGES).get("zero_poses", {}):
+            bad.append(f"the {kind}'s position checks: it has no zero pose to run them from")
+    for kind, st in jsonc.load(STAGES).get("stand_tests", {}).items():
+        if not isinstance(st, dict) or set(st) != {"name", "say", "image"} or not all(isinstance(v, str) and v for v in st.values()):
+            bad.append(f"the {kind}'s standing test: should be {{name, say, image}}, each text")
+        elif not os.path.isfile(os.path.join(root, *st["image"].split("/"))):
+            bad.append(f"the {kind}'s standing test: its picture {st['image']} isn't in Software/Control-Room/")
+    return bad
+
+
+def stand_test(kind):
+    """A kind's standing test (stages.json "stand_tests": stage 4's last step over the link), or None."""
+    return jsonc.load(STAGES).get("stand_tests", {}).get(kind)
+
+
+def ramp(kind):
+    """A kind's power ramp (stages.json "ramps": stage 3's steps over the link), or None for a kind with none."""
+    return jsonc.load(STAGES).get("ramps", {}).get(kind)
+
+
+def ramp_problems():
+    """What's wrong with the power ramps (check_all.py): a rock of 1 to 5 units, a sag between 0 and 1, steps with a
+    name and what they hold, the first holding nothing (its volts are what a sag is measured from)."""
+    bad = []
+    for kind, r in jsonc.load(STAGES).get("ramps", {}).items():
+        at = f"the {kind}'s power ramp"
+        if not isinstance(r, dict) or set(r) != {"rock", "sag", "steps"}:
+            bad.append(f"{at}: should be {{rock, sag, steps}}")
+            continue
+        if not isinstance(r["rock"], int) or isinstance(r["rock"], bool) or not 1 <= r["rock"] <= 5:
+            bad.append(f"{at}: rock should be 1 to 5 units")
+        if not isinstance(r["sag"], (int, float)) or isinstance(r["sag"], bool) or not 0 < r["sag"] < 1:
+            bad.append(f"{at}: sag should be a fraction between 0 and 1")
+        steps = r["steps"] if isinstance(r["steps"], list) else []
+        if len(steps) < 2 or not all(isinstance(s, dict) and s.get("name") and isinstance(s.get("hold"), list) and set(s) <= {"name", "hold", "still"} for s in steps):
+            bad.append(f"{at}: steps should be two or more of {{name, hold: [...], still}}")
+        elif steps[0]["hold"]:
+            bad.append(f"{at}: its first step should hold nothing (a sag is measured from its volts)")
+    return bad
+
+
+def layout_problems():
+    """What's wrong with the start layouts (check_all.py, with the stages' actions): known fields, words, angles in
+    degrees, a tolerance, "free" one way or the other."""
+    bad = []
+    for kind, lay in jsonc.load(STAGES).get("layouts", {}).items():
+        at = f"the {kind}'s start layout"
+        if not isinstance(lay, dict) or not lay.get("name") or not lay.get("say"):
+            bad.append(f"{at}: needs a name and its words (say)")
+            continue
+        bad += [f"{at}: {k!r} isn't one of {', '.join(LAYOUT_KEYS)}" for k in lay if k not in LAYOUT_KEYS]
+        if not isinstance(lay.get("joints"), dict) or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in lay.get("joints", {}).values()):
+            bad.append(f"{at}: joints should be {{the end of a part's name (or *): degrees}}")
+        if not isinstance(lay.get("tolerance"), int) or isinstance(lay.get("tolerance"), bool) or not 1 <= lay["tolerance"] <= 90:
+            bad.append(f"{at}: tolerance should be 1 to 90 (the controller's units)")
+        if not all(v in (1, -1) for v in (lay.get("free") or {}).values()):
+            bad.append(f"{at}: free should be {{the end of a part's name: 1 or -1}}")
+        if not isinstance(lay.get("unchecked", []), list):
+            bad.append(f"{at}: unchecked should be a list of the ends of parts' names")
+    return bad
+
+
 def phases():
     """The four phases, in order: [{"key", "name", "stages": [their numbers]}]."""
     out = []
@@ -614,14 +754,56 @@ def applies(stage, kind):
 
 # What an add-on gives that it senses by (the What it can do card, proposal 0080; the probe's sensors, proposal 0105)
 SENSES = ("distance", "scan", "heading", "position", "touch", "tilt", "light")
-NOTE_KEYS = ("how", "was", "status", "date", "note", "program", "move", "script", "stop", "link")
+NOTE_KEYS = ("how", "was", "status", "date", "note", "program", "move", "script", "stop", "link", "servos", "layout", "nudge", "sensors", "ramp", "zeropose", "stand")
 # A stage's records (proposal 0106), the only note fields that aren't text: what the Control Room measured on the robot.
 # "stop": ALL OFF tried with the link open, and whether every servo went limp; "link": the five-minute link test.
+# The probe's (proposal 0107, stage 2 over the link), each against the variant's drawing and add-ons:
+# "servos": Find servos: the joints' channels that answered ("found"), the joints that didn't ("missing", by name) and
+# channels that answered with no joint on them ("extra"); "nudge": each joint moved "by" units each way and back, its
+# read-back following ("moved"), or not ("failed"), and the person's key press that it was the joint the drawing shows
+# (one not said yes to is "unconfirmed"); "sensors": each sensing add-on's port and reading ("read": {name, port, raw}),
+# and those that returned nothing, or 0 or 255 ("missing").
 RECORDS = {
     "stop": {"date": str, "how": str, "sent": str, "all_limp": bool},
     "link": {"date": str, "minutes": (int, float), "sent": int, "answered": int, "round_trip_ms": dict, "dropouts": int,
              "link": str, "stopped_early": bool},
+    "servos": {"date": str, "found": list, "missing": list, "extra": list},
+    # Find servos' readings against the kind's start layout (LAYOUTS below): the joints read further from it than its
+    # tolerance ("off": each in words, with what it reads and where the layout puts it)
+    "layout": {"date": str, "name": str, "tolerance": int, "off": list},
+    "nudge": {"date": str, "by": int, "moved": list, "failed": list, "unconfirmed": list},
+    "sensors": {"date": str, "read": list, "missing": list},
+    # the power ramp (stages.json "ramps"): each step done ({name, held, still, volts, amps}: how many servos were held, whether still, and
+    # what the person typed), how far it rocked them, and why it stopped early ("": it didn't)
+    "ramp": {"date": str, "rock": int, "steps": list, "stopped": str},
+    # the zero pose (stage 4 over the link; "pose": the kind's zero pose): each joint ({name, sent, read, zero}: its
+    # value in the pose, as nudged; where it read there; the zero that stands for), those that read further from it
+    # than the tolerance ("off", in words), and the position checks answered ("checks": {name, true}; kept, never
+    # what makes the record bad: one that isn't true may be the drawing's joint_map, not a zero)
+    "zeropose": {"date": str, "pose": str, "tolerance": int, "joints": list, "off": list, "checks": list},
+    # the standing test (stage 4's last step): each joint in its standing pose ({name, sent, read}), those reading
+    # further from where they were sent than the tolerance ("off"), and whether the person said it stood true
+    "stand": {"date": str, "stood": bool, "tolerance": int, "joints": list, "off": list},
 }
+# The record each kind of action leaves (js/stagetodo.js RECORD_OF says the same), and the probe's among them.
+RECORD_OF = {"stop": "stop", "readings": "link", "servos": "servos", "layout": "layout", "nudge": "nudge", "sensors": "sensors", "ramp": "ramp", "zeropose": "zeropose", "stand": "stand"}
+PROBE_RECORDS = ("servos", "nudge", "sensors", "ramp", "zeropose", "stand")
+# What makes a record bad: its row isn't done, and the stage can't mark itself (js/stagetodo.js recordGood says the same).
+RECORD_BAD = {"servos": ("missing",), "layout": ("off",), "nudge": ("failed", "unconfirmed"), "sensors": ("missing",), "ramp": ("stopped",), "zeropose": ("off",), "stand": ("off",)}
+
+
+def record_good(key, rec):
+    """Is a stage's record one its row counts as done? (the stop: every servo limp; the probe's: nothing missing,
+    failed or unconfirmed; the link test: it has one)."""
+    if not isinstance(rec, dict):
+        return False
+    if key == "stop":
+        return rec.get("all_limp") is True
+    if (key == "ramp" and not rec.get("steps")) or (key in ("zeropose", "stand") and not rec.get("joints")):
+        return False
+    if key == "stand" and rec.get("stood") is not True:
+        return False
+    return not any(rec.get(f) for f in RECORD_BAD.get(key, ()))
 
 
 def record_problems(key, rec):
@@ -656,6 +838,13 @@ ACTIONS = {
     "measure":  {"page": "model", "takes": ["step"], "about": "Enter values: the Measure dialog, on one Sim readiness step's values (proposal 0059)"},
     "confirm":  {"page": "", "about": "The stage's done button: robot-tested, once every row it \"leaves\" is met (proposal 0061)"},
     "stop":     {"page": "control", "about": "Try ALL OFF with the link open, and say whether every servo went limp: recorded in the stage's notes (proposal 0106)"},
+    "servos":   {"page": "control:probe", "about": "The probe's Find servos: every joint in the drawing answers on its channel; recorded (proposal 0107)"},
+    "layout":   {"page": "control:probe", "about": "Find servos' readings against the kind's start layout (stages.json \"layouts\"): every joint near where it puts it, before anything is nudged; recorded (proposal 0107)"},
+    "nudge":    {"page": "control:probe", "about": "The probe nudges each joint a little and back, its read-back following, and the person says it's the one the drawing shows; recorded (proposal 0107)"},
+    "sensors":  {"page": "control:probe", "about": "The probe's Read the sensors: every sensing add-on returns a value on its port; recorded (proposal 0107)"},
+    "ramp":     {"page": "control:probe", "about": "The probe's power ramp: more of the robot held a step at a time and rocked, the meter typed in at each; recorded, and the drawing's power written from it (proposal 0107)"},
+    "zeropose": {"page": "control:probe", "about": "The probe's zero pose: every servo to its zero while the robot is held, read back, trimmed and saved as the drawing's zeros; recorded (proposal 0107)"},
+    "stand":    {"page": "control:probe", "about": "The probe's standing test: its standing pose from the zeros just found, set on its feet with hands close; the person says whether it stands true; recorded (proposal 0107)"},
     "none":     {"page": "", "about": "No page yet"},
 }
 ACTION_FIELDS = ("do", "say", "program", "move", "script", "mode", "on", "check", "page", "step")
@@ -824,11 +1013,15 @@ def weights_problems(rb):
     where = f'{rb.name}: its robot.json'
     if "model_includes" in d:
         mi = d["model_includes"]
-        if not (isinstance(mi, list) and all(isinstance(i, str) for i in mi)):
-            bad.append(f'{where} "model_includes" should be a list of add-on ids')
+        ids = [i.get("addon") if isinstance(i, dict) else i for i in mi] if isinstance(mi, list) else None
+        if ids is None or not all(isinstance(i, str) for i in ids):
+            bad.append(f'{where} "model_includes" should be a list of add-on ids, or {{"addon": id, "settings": {{...}}}} for one the model has set up another way than its default')
         else:
             known = rb.addons()
-            bad += [f'{where} "model_includes": no add-on {i!r}' for i in mi if i not in known]
+            bad += [f'{where} "model_includes": no add-on {i!r}' for i in ids if i not in known]
+            for i in mi:
+                if isinstance(i, dict) and i.get("addon") in known:
+                    bad += addons.setting_problems(known[i["addon"]], i.get("settings") or {}, f'{where} "model_includes" {i["addon"]}')
     if "mounts_at" in d:
         ma = d["mounts_at"]
         if not isinstance(ma, dict):

@@ -2,11 +2,14 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Parked (2026-12-02) |
 | **Opened** | 2026-11-26 |
 | **Robots** | Cars (the Tamiya Baja King, the example car) |
 | **Area** | Simulation; mapping (the simulator's car) |
 | **Issue** | (none yet) |
+
+**Parked** (the maintainer, 2026-12-02: the real robot first). What would bring it back: a step on a
+real robot meeting the problem this simulates.
 
 One of a set of simulations to help with building robots (0062 to 0074), written 2026-11-26.
 
@@ -64,3 +67,4 @@ Simulated; robot-tested when the Baja King's turning circle is measured on the f
 ## Discussion
 
 - 2026-11-26, Claude: written at the maintainer's request.
+- 2026-12-02: parked by the maintainer with the rest of the set (0062 to 0074): the real robot first.

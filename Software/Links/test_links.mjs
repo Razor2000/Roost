@@ -83,7 +83,7 @@ function loopback() {
         head.ok && head.lines.join("|") === "S EZ1" && move.ok && move.lines.join("|") === "M W|A 0 112|T 100|D"
         && raw.join("|") === fed.join("|") && fed.length === 5);
   const wrong = await letters.exchange(t, "P", { header: "P" });
-  check("letters: another program on the header stops it and says which", !wrong.ok && wrong.why.includes("Probe.bas"));
+  check("letters: another program on the header stops it and says which", !wrong.ok && wrong.why.includes("Get-It-Working.bas"));
   const quiet = await letters.exchange(t, "X", { timeoutMs: 20 });
   check("letters: no D in time: not ok, timedOut, the lines so far", !quiet.ok && quiet.timedOut === true && quiet.lines.join("|") === "M X");
   const stopped = await letters.exchange(t, "W", { onLine: l => (l.startsWith("A ") ? "stop here" : "") });

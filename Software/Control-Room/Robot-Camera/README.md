@@ -9,7 +9,7 @@ internet, no libraries.
 
 | It does | How |
 |---|---|
-| **Records video** (MP4 in current Chrome, otherwise WebM) | The camera, with the overlay burned in, or the camera alone. Optional sound from the microphone for a commentary |
+| **Records video** (MP4 in current Chrome, otherwise WebM) | The camera, with the overlay burned in, or the camera alone. With sound from the microphone unless it's switched off (the robot announces its steps by beeps), taken as it is, without the browser's noise clean-up; REC says *+ sound* or *NO SOUND* while it records |
 | **Finds the robot** | Two coloured stickers on its head: a **front** colour and a **back** colour. Their middle is the robot's position; the line from back to front is its heading |
 | **Positions in cm** | Tap the arena's 4 corners and enter its size. The page works out the floor's perspective and shows a 25 cm grid |
 | **Overlay** | Robot name, stage, take, a caption, the clock or recording time, the path walked, a ring and heading arrow on the robot, its position |

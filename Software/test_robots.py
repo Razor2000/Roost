@@ -466,9 +466,72 @@ def _records():
     r.append(check("...and in a note they're allowed, checked; text elsewhere still required",
                    robots.note_problems("x", "humanoid", {"talks": {"stop": stop, "link": link}}) == []
                    and robots.note_problems("x", "humanoid", {"talks": {"stop": {"all_limp": "yes"}}}) != []))
+    # proposal 0107 (Decision 0054): for a robot that talks back, the stop and the probe are stage 2's
     talks = next(s for s in robots.stages() if s["key"] == "talks")
-    r.append(check("stage 8's second action is the stop (Try ALL OFF), opening Control", talks["actions"][1]["do"] == "stop"
-                   and robots.ACTIONS["stop"]["page"] == "control"))
+    lang = next(s for s in robots.stages() if s["key"] == "language")
+    r.append(check("stage 2's list over the link: the program, the stop (opening Control), then the probe's rows, its done button (the lengths are stage 4's, after its zeros)",
+                   [a["do"] for a in lang["actions"]] == ["upload", "stop", "servos", "layout", "nudge", "sensors", "film", "confirm"]
+                   and lang["leaves"] == {"body": "ready"} and next(s for s in robots.stages() if s["key"] == "zero")["leaves"] == {"zeros": "ready", "size": "documented"}
+                   and robots.ACTIONS["stop"]["page"] == "control" and all(robots.ACTIONS[k]["page"] == "control:probe" for k in robots.PROBE_RECORDS)))
+    r.append(check("...one that doesn't talk back keeps the show-me film (actions_without), with no row the link records",
+                   [a["do"] for a in lang["actions_without"]] == ["upload", "none", "film", "confirm"]
+                   and [a["do"] for a in robots.fill_actions(lang, {}, False)] == ["upload", "none", "film", "confirm"]))
+    power = next(s for s in robots.stages() if s["key"] == "power")
+    rmp = robots.ramp("humanoid")
+    r.append(check("stage 3 over the link: the stop, then the ramp in the probe; the native power program where it can't talk back; the humanoid's ramp sound",
+                   [a["do"] for a in power["actions"]] == ["none", "stop", "ramp", "film", "confirm"]
+                   and [a["do"] for a in power["actions_without"]] == ["upload", "film", "measure", "confirm"]
+                   and rmp["steps"][0]["hold"] == [] and rmp["steps"][-1].get("still") and robots.ramp_problems() == [] and robots.ramp("car") is None))
+    zero = next(s for s in robots.stages() if s["key"] == "zero")
+    zps = robots.zero_poses("humanoid")
+    zcs = robots.zero_checks("humanoid")
+    r.append(check("the humanoid's zero pose: the T pose only (moved to, nudged), with its words, angles and a picture that's there; then its position checks (arms down, arms forward, sat in the air), each with its picture; a kind with none has none",
+                   [(p["key"], p["how"]) for p in zps] == [("t", "move")] and zps[0]["joints"] == {"shoulder roll": 90, "*": 0}
+                   and [c["key"] for c in zcs] == ["down", "forward", "chair"] and zcs[2]["joints"] == {"hip pitch": 90, "knee": 90, "*": 0} and all(c["image"].endswith(f"humanoid-check-{c['key']}.svg") for c in zcs)
+                   and robots.zero_pose_problems() == [] and robots.zero_poses("car") == [] and robots.zero_checks("car") == []))
+    zrec = {"date": "2026-12-03 15:00", "pose": "T pose, hanging free", "tolerance": 6, "joints": [{"name": "left knee", "sent": 100, "read": 101}], "off": [],
+            "checks": [{"name": "Arms down", "true": True}]}
+    r.append(check("stage 4 over the link: the stop, the zero pose in the probe, then the lengths; the native zero check where it can't talk back; its record",
+                   [a["do"] for a in zero["actions"]] == ["none", "stop", "zeropose", "stand", "measure", "film", "confirm"]
+                   and [a["do"] for a in zero["actions_without"]] == ["upload", "none", "measure", "measure", "film", "confirm"]
+                   and robots.record_problems("zeropose", zrec) == [] and robots.record_good("zeropose", zrec)
+                   and not robots.record_good("zeropose", {**zrec, "off": ["left knee"]}) and not robots.record_good("zeropose", {**zrec, "joints": []})
+                   and robots.record_good("zeropose", {**zrec, "checks": [{"name": "Arms down", "true": False}]})        # a check that isn't true is kept, not what makes it bad
+                   and robots.record_problems("zeropose", {k: v for k, v in zrec.items() if k != "checks"}) == ["its zeropose needs 'checks'"]))
+    srec = {"date": "2026-12-03 15:20", "stood": True, "tolerance": 6, "joints": [{"name": "left knee", "sent": 140, "read": 141}], "off": []}
+    r.append(check("the standing test: the humanoid's words and picture (none for a car); its record good only when it stood true with nothing off",
+                   robots.stand_test("humanoid")["image"].endswith("humanoid-stand.svg") and robots.stand_test("car") is None
+                   and robots.record_problems("stand", srec) == [] and robots.record_good("stand", srec)
+                   and not robots.record_good("stand", {**srec, "stood": False}) and not robots.record_good("stand", {**srec, "off": ["left knee"]})))
+    ramp_rec = {"date": "2026-12-03 14:10", "rock": 3, "stopped": "", "steps": [{"name": "Everything off", "held": 0, "still": True, "volts": 6.1, "amps": 0.1}]}
+    r.append(check("...its record: sound, good run to its end, not good stopped early or with no steps",
+                   robots.record_problems("ramp", ramp_rec) == [] and robots.record_good("ramp", ramp_rec)
+                   and not robots.record_good("ramp", {**ramp_rec, "stopped": "the volts fell"}) and not robots.record_good("ramp", {**ramp_rec, "steps": []})))
+    r.append(check("...stage 8 keeps the link test, without the stop or the probe", "readings" in [a["do"] for a in talks["actions"]]
+                   and not {"stop", "probe", "servos"} & {a["do"] for a in talks["actions"]}))
+    servos = {"date": "2026-12-03 14:02", "found": [0, 1, 2], "missing": [], "extra": [16]}
+    nudge = {"date": "2026-12-03 14:05", "by": 5, "moved": ["left knee"], "failed": [], "unconfirmed": []}
+    sensors = {"date": "2026-12-03 14:06", "read": [{"name": "MaxSonar", "port": 3, "raw": 61}], "missing": []}
+    r.append(check("the probe's records: sound ones have no problems, in a note too",
+                   all(robots.record_problems(k, v) == [] for k, v in (("servos", servos), ("nudge", nudge), ("sensors", sensors)))
+                   and robots.note_problems("x", "humanoid", {"language": {"servos": servos, "nudge": nudge, "sensors": sensors}}) == []))
+    r.append(check("...a list that's text, a nudge with no size: each a problem",
+                   robots.record_problems("servos", {**servos, "missing": "none"}) != []
+                   and robots.record_problems("nudge", {k: v for k, v in nudge.items() if k != "by"}) != []))
+    lay = robots.layout("humanoid")
+    r.append(check("the humanoid's start layout: its words, a T pose (shoulder roll 90, the rest straight), a tolerance; no problems; a kind with none has none",
+                   lay["joints"] == {"shoulder roll": 90, "*": 0} and lay["say"] and lay["tolerance"] == 20 and robots.layout_problems() == []
+                   and robots.layout("car") is None))
+    laid = {"date": "2026-12-03 14:03", "name": lay["name"], "tolerance": 20, "off": []}
+    r.append(check("...its record: sound, good with nothing off, not good with a joint off",
+                   robots.record_problems("layout", laid) == [] and robots.record_good("layout", laid)
+                   and not robots.record_good("layout", {**laid, "off": ["left knee (reads 30, the layout 185)"]})))
+    r.append(check("a good record: the stop limp, nothing missing, failed or unconfirmed, a link test there at all",
+                   robots.record_good("stop", stop) and not robots.record_good("stop", {**stop, "all_limp": False})
+                   and robots.record_good("servos", servos) and not robots.record_good("servos", {**servos, "missing": ["left knee"]})
+                   and robots.record_good("nudge", nudge) and not robots.record_good("nudge", {**nudge, "unconfirmed": ["left knee"]})
+                   and not robots.record_good("nudge", {**nudge, "failed": ["left knee"]})
+                   and robots.record_good("sensors", sensors) and robots.record_good("link", link) and not robots.record_good("link", None)))
     return r
 
 
@@ -486,8 +549,9 @@ def main():
     r.append(check("stage 8 is Talks to the Control Room, needing Talks back; Handles and Launches things need a grip and a launcher",
                    keys[7] == "talks" and shared[7]["needs"] == "talks_back" and keys[14:16] == ["handles", "launches"]
                    and [shared[14]["needs"], shared[15]["needs"]] == ["grip", "launches"]))
-    r.append(check("stages 1 to 7 have one to-do list each, with no Connect: native programs (proposal 0095)",
-                   all(not s.get("actions_without") and all(a["do"] != "connect" for a in s["actions"]) for s in shared[:7])))
+    r.append(check("stages 1 to 7 have no Connect row, and one to-do list each but stages 2 to 4, done over the link where there is one (proposals 0095, 0107)",
+                   all(all(a["do"] != "connect" for a in s["actions"]) for s in shared[:7])
+                   and [s["key"] for s in shared[:7] if s.get("actions_without")] == ["language", "power", "zero"]))
     with tempfile.TemporaryDirectory() as tmp:
         rb = fake("humanoid", {"bringup": {"status": "robot-tested", "date": "2026-11-20"}, "language": {"how": "roboBASIC", "status": "simulated"}}, tmp)
         s = rb.stages()

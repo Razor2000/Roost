@@ -1,1 +1,1 @@
-sit_down_pose,standard_pose,bow_pose,shoulder_shrug_fwd,shoulder_shrug_bck,hans_up,forward_standup,backward_standup
+sit_down_pose,standard_pose,bow_pose,shoulder_shrug_fwd,shoulder_shrug_bck,hans_up

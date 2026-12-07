@@ -21,6 +21,10 @@
     "left grip": 9
   },
   "sensors": {
-    "chest sensor": 3
+    "chest sensor": 3,
+    "tilt sensor": 0,
+    "led pair": 1,
+    "light sensor": 2,
+    "ir receiver": 7
   }
 }
