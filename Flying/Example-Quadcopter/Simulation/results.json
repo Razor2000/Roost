@@ -9,9 +9,9 @@
  },
  "cells": {
   "desk_hop": {
-   "stock": "c824c5f09917f3f5",
-   "ok": "199e48312f4f2fc5",
-   "good": "4d6acda505f69fac"
+   "stock": "ca0d871a9d8ea166",
+   "ok": "56a63229675d1f09",
+   "good": "bded04ac9c1bb925"
   }
  },
  "kind": "flights",
@@ -171,7 +171,7 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.0,
-    "dy": 0.0002,
+    "dy": 0.0001,
     "dth": 30.04,
     "time_s": 1.0,
     "sx": 0.0,
@@ -184,7 +184,7 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.0,
-    "dy": 0.0001,
+    "dy": 0.0,
     "dth": 30.04,
     "time_s": 1.0,
     "sx": 0.0,
@@ -212,7 +212,7 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.0,
-    "dy": -0.0002,
+    "dy": -0.0001,
     "dth": -30.04,
     "time_s": 1.0,
     "sx": 0.0,
@@ -225,7 +225,7 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.0,
-    "dy": -0.0001,
+    "dy": -0.0,
     "dth": -30.04,
     "time_s": 1.0,
     "sx": 0.0,
@@ -334,7 +334,7 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": -0.0,
+    "dx": 0.0,
     "dy": -0.0,
     "dth": 0.0,
     "time_s": 1.0,
@@ -349,7 +349,7 @@
     "runs": 10,
     "dx": 0.0,
     "dy": 0.0,
-    "dth": -0.0,
+    "dth": 0.0,
     "time_s": 1.0,
     "sx": 0.0,
     "sth": 0.0,
@@ -376,7 +376,7 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.0,
-    "dy": -0.0,
+    "dy": 0.0,
     "dth": 0.0,
     "time_s": 3.0,
     "sx": 0.0,
@@ -419,8 +419,8 @@
  },
  "made_from": {
   "Software/Simulation/physics/flight.py": "12caf594b4f39232",
-  "Flying/Example-Quadcopter/Simulation/example-quadcopter.urdf": "e0cc05d505e9f26c",
-  "Flying/Example-Quadcopter/body.json": "3b995287b3e902bf",
+  "Flying/Example-Quadcopter/Simulation/example-quadcopter.urdf": "f776f7dd5f2037cb",
+  "Flying/Example-Quadcopter/body.json": "b669b1614d72b7b6",
   "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
   "Flying/Example-Quadcopter/quadcopter-example.json": "cdb4d1711af4cec6",
   "Flying/Example-Quadcopter/robot.json#thrust": "8fa79c8f46b4f6a7",
@@ -430,7 +430,7 @@
   "Flying/Example-Quadcopter/variants.json#variants.ok.addons": "df68134babb84b82",
   "Flying/Example-Quadcopter/variants.json#variants.good.addons": "b124e4b4cf9180b8"
  },
- "written": "2026-12-02 13:55",
+ "written": "2026-12-02 18:29",
  "settings": {
   "box_cm": [
    120,

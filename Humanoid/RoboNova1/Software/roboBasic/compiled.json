@@ -10,8 +10,22 @@
       },
       "Power-Test": {
         "compiled": {
-          "sha256": "bfc3db18b58ff425f0ff7b29228ea8aecae221526819df47863da762d1b1021d",
-          "date": "2026-11-19",
+          "sha256": "cc0f6908ab8d73a485f3cc6b9b6ab3aae54cd34e7977837bfce2aaa31651170f",
+          "date": "2026-12-02",
+          "note": ""
+        }
+      },
+      "Zero-Check": {
+        "compiled": {
+          "sha256": "45474116242d82b87769a30e39fc87947ffbe9c8a26d7fc3fd4beb6dee539ae8",
+          "date": "2026-12-02",
+          "note": ""
+        }
+      },
+      "Probe": {
+        "compiled": {
+          "sha256": "fad2ec9216f4b0d50039f69d33886a8f4639cfa76cb728f5cde474c05038706d",
+          "date": "2026-12-02",
           "note": ""
         }
       }

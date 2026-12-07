@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (by the maintainer 2026-12-01; lands with 0095 before the first commit, the stage numbers changed once; Done 2026-12-02: built 2026-12-01, PC-tested; the Hazard Log's lines written with the maintainer's OK) |
+| **Status** | Done 2026-12-02 (accepted by the maintainer 2026-12-01; landed with 0095 before the first commit, the stage numbers changed once; built 2026-12-01, PC-tested; the Hazard Log's lines written with the maintainer's OK) |
 | **Opened** | 2026-11-29 |
 | **Robots** | Any (every robot and demo robot) |
 | **Where** | On the PC |

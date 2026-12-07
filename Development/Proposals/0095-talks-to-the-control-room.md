@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (by the maintainer 2026-12-01; lands with 0093 before the first commit, the stage numbers changed once; Done with it 2026-12-02, PC-tested) |
+| **Status** | Done 2026-12-02 (accepted by the maintainer 2026-12-01; landed with 0093 before the first commit, the stage numbers changed once; PC-tested) |
 | **Opened** | 2026-11-29 |
 | **Robots** | Any (every robot and demo robot) |
 | **Where** | On the PC, then at the robot |

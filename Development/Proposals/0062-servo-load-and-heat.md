@@ -2,11 +2,14 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Parked (2026-12-02) |
 | **Opened** | 2026-11-26 |
 | **Robots** | Any with servos or motors in the physics (the RoboNova first; the arms and the spider later) |
 | **Area** | Simulation (the physics, `Software/Simulation/physics/`); the Model tab |
 | **Issue** | (none yet) |
+
+**Parked** (the maintainer, 2026-12-02: the real robot first). What would bring it back: a step on a
+real robot meeting the problem this simulates.
 
 One of a set of simulations to help with building robots (0062 to 0074), written 2026-11-26.
 Goes with [0046](0046-a-simulation-for-every-stage.md) (a simulation for every stage).
@@ -70,3 +73,4 @@ Simulated only; the heat model's two numbers are a guess until a servo is timed 
 
 - 2026-11-26, Claude: written at the maintainer's request, one of the simulations suggested for
   building robots.
+- 2026-12-02: parked by the maintainer with the rest of the set (0062 to 0074): the real robot first.

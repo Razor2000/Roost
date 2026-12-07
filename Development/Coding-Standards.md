@@ -72,6 +72,7 @@ Comments are kept true: change the comment in the same change as the code it des
 | Command-line options with `argparse`; paths built from the script's own folder (`HERE`, `REPO`), never the current directory | Scripts run from anywhere |
 | Run scripts with `-I` (isolated) where they don't need the venv's extras | Files lying around can't hijack imports |
 | 4-space indents, lines up to about 120 characters, `snake_case` names, constants in `CAPS` | Matches the existing code |
+| A file past about 1,000 lines (`serve.py`, `batch.py`) is split by job the next time it's changed for another reason, not in a pass of its own | A long file is hard to change safely; a split alone risks more than it saves |
 | Paths printed for people: tolerate other drives (`os.path.relpath` fails across drives on Windows) | A real bug, fixed in `gen_bas.py` |
 | No secrets, personal names, emails or home details in code, data or comments | The repository is public |
 

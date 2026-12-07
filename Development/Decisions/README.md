@@ -51,7 +51,7 @@ one "Superseded by NNNN". Don't edit history.
 | [0038](0038-roost-json-over-the-folders.md) | What the Roost shows is `roost.json` over the folders: a robot or variant taken out is listed there, nothing deleted | 2026-11-24 | Accepted (with proposal 0052) |
 | [0039](0039-one-body-drawing-one-growing-urdf.md) | A robot's body is one drawing (`body.json`), and its one URDF grows from it, blocks swapped for meshes | 2026-11-24 | Accepted (with proposals 0049 and 0002) |
 | [0040](0040-a-new-robot-starts-with-stock.md) | A new robot starts with its stock variant only; partly replaces 0036 | 2026-11-24 | Accepted (with proposal 0049) |
-| [0041](0041-the-model-tab-shows-what-the-link-says.md) | The Model tab shows what the link says, told and read; stage 7's test says when a simulation is good | 2026-11-24 | Accepted (with proposal 0054) |
+| [0041](0041-the-model-tab-shows-what-the-link-says.md) | The Model tab shows what the link says, told and read; stage 7's test says when a simulation is good | 2026-11-24 | Accepted (with proposal 0054) |
 | [0042](0042-a-stage-passes-when-its-sim-readiness-does.md) | A Get it working stage passes only when its Sim readiness does; Talks back changes how | 2026-11-26 | Accepted (with proposal 0061) |
 | [0043](0043-three-variants-for-a-demo-robot-stock-for-a-real-one.md) | Three variants for a demo robot (stock, ok, good), stock for a real one, and the RoboNova's stock, current and gyros-head; replaces 0036 | 2026-11-27 | Accepted |
 
@@ -64,6 +64,7 @@ one "Superseded by NNNN". Don't edit history.
 | [0050](0050-the-developers-check-never-reads-a-robot-the-app-can-change.md) | The developers' check never reads a robot the app can change: tests on frozen test robots, each robot's checks in the Control Room | 2026-12-01 | Accepted (2026-12-01, with proposal 0099) |
 | [0051](0051-programs-at-the-top-what-makes-them-below.md) | A robot's programs at the top of its folder, one folder per variant (`Programs/<variant>/`); what makes them stays in `Software/` | 2026-12-02 | Accepted (2026-12-02, with proposal 0060) |
 | [0052](0052-one-python-maker-run-in-the-page.md) | One program maker, in Python, run in the page by Pyodide on the hosted copy: no JavaScript port | 2026-12-02 | Accepted (2026-12-02, with proposal 0096) |
+| [0053](0053-proposals-only-for-features.md) | Proposals only for features, big changes and the maintainer's choices; a small change goes straight to a pull request with a changelog line | 2026-12-02 | Accepted (2026-12-02) |
 ## Template
 
 ```markdown

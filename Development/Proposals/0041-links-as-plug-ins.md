@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (by the maintainer 2026-11-28; built together with 0080 and 0087: 0080's **The work**) |
+| **Status** | In progress (accepted by the maintainer 2026-11-28; built together with 0080 and 0087: 0080's **The work**) |
 | **Opened** | 2026-11-19 |
 | **Robots** | Any |
 | **Where** | On the PC |
