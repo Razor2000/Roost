@@ -6,7 +6,7 @@
 | **Opened** | 2026-11-19 (moved here from `NEXT-STEPS.md`, "Next: on the robot") |
 | **Robots** | Humanoid/RoboNova1 |
 | **Where** | On the robot |
-| **Area** | The robot's add-ons; builds (`../../../Product/Features.md`) |
+| **Area** | The robot's add-ons; variants (`../../../Product/Features.md`) |
 | **Issue** | (none yet) |
 
 A planned piece of work, agreed by the maintainer when it was on the next-steps list. Tick each
@@ -18,7 +18,7 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 - [ ] **LCD backpack** (`Humanoid/RoboNova1/3D-Models/LCD-Backpack/`): measure the LCD with
   calipers, and the back cover's bottom screws, set the sizes, pick the fixing (clips, screws or
   strap), print the tray and bezel (and the plate, for clips), weigh it, and put its weight in
-  `builds.json`.
+  its add-on's `addon.json` (`../Addons/LCD-Display/`).
 
 ## Discussion
 

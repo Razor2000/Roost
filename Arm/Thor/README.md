@@ -1,6 +1,8 @@
 # Thor: a 3D-printed 6-axis robot arm (series 2)
 
-**Status: not started.** This folder will hold everything about the Thor for the shared
+**New here?** This is one of [Roost](../../README.md)'s robots. [Open it on the hosted copy](https://razor2000.github.io/Roost/Software/Control-Room/#robot/Arm/Thor) (nothing to install) to see its variants, stages and moves and drive its simulation; where it has got to is in the [robot table](../../README.md#the-robots); how robots, variants, add-ons and stages fit together, and how to work on it with the real robot, is in [the guide](../../Product/Guide.md).
+
+**Status: not started.** This folder holds everything about the Thor for the shared
 software (`../../Software/`): its profile, model, moves and notes, as `../../Humanoid/RoboNova1/` does for
 the RoboNova. The plan for the arms is [`../../Mission/Arms.md`](../../Mission/Arms.md).
 

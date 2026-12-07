@@ -1,8 +1,8 @@
 # Robot Probe: find out what a robot can do
 
-**Status (2026-11-12):** the page works with its built-in demo robot. `Get-It-Working.bas` passes its
-PC tests (`test_probe.py`, 11 checks) and compiles in roboBASIC v2.72. Neither has been
-run with the real robot yet.
+**Status:** PC-tested with its built-in demo robot, on its own and inside the Control Room (Control's Probe part).
+The RoboNova's side, `Get-It-Working.bas`, passes its PC tests (`test_probe.py`) and compiles in roboBASIC v2.72;
+what has run on the robot is in its stage notes (robot-tested, with a date).
 
 For any robot, old or new: connect to its controller, find which channels have a servo,
 move each one a little at a time while watching **live video**, and write down what each

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | In progress (accepted by the maintainer 2026-12-07; every step done but the RoboNova's `Mission/`, the maintainer's) |
 | **Opened** | 2026-12-07 (written at the maintainer's request, after the software's finished proposals were taken out) |
 | **Robots** | Every robot's folder; the RoboNova's most |
 | **Area** | The robots' folders and the shared software's READMEs (the project) |
@@ -83,15 +83,34 @@ proposals lists go back to saying what's actually open, which `NEXT-STEPS.md` an
 
 ## Open questions
 
-1. The RoboNova's 18 old *Accepted* proposals: decided one by one with the maintainer (keep, take out), or taken out
-   where the changelog shows them done and only the rest brought to the maintainer?
+1. ~~The RoboNova's 18 old *Accepted* proposals: decided one by one, or taken out where done?~~ Answered by the
+   survey (2026-12-07): none of the 18 has a step ticked, so none is shown done: all are kept, their stage numbers
+   and words brought up to date. Only 0094 (Done) and 0036 (Parked) are taken out.
 2. The RoboNova's `Mission/` pages are the series' story as planned: keep any as history for the films
    (`Mission/Filming.md`), or take them all out once what's current is elsewhere?
 
 ## The work
 
-Written once it's Accepted.
+- [x] **The robots' finished proposals out** (2026-12-07): the RoboNova's 0094 (Done) and 0036 (Parked), their files to the Recycle
+  Bin, their rows out of its `Proposals/README.md`, links to them made plain text; the other robots' (0026, 0039, 0040,
+  0044) are all open: kept. *Settled.* Touches: `Humanoid/RoboNova1/Proposals/`. Done when: `check_all.py --docs`
+  passes and no file links to them.
+- [x] **The old words out** (2026-12-07: the stage numbers by name in the RoboNova's `Mission/`, add-ons and
+  proposals, *Bring-up*, the old sensor stages 14 and 19, and `builds.json` in five places; *build* left where it's
+  plain English: the build pack, a firmware or program build, the spare-bracket joints' builds): *build* in the retired sense, *sensor stage*, and stage numbers from before 2026-12-01, in
+  every robot's folder and the shared READMEs (outside the changelog, the decisions and the timeline, which are history),
+  each replaced by the Glossary's word or today's stage (by its name, not only its number). *Needs judgement* (each place
+  read: some are history, some a part's name).
+- [x] **Frozen status lines** (2026-12-07; the Control Room's first day kept at the end of its README): the first lines of the Control Room's, the mapper's, the probe's, the camera's and the
+  physics' READMEs say what each is and its status today; the day's record of what was tried left to the changelog.
+  *Needs judgement.*
+- [x] **Each robot's README opens the same way** (2026-12-07, the six real robots: one *New here?* line opening it on
+  the hosted copy, the robot table and the guide): what it is, where its main variant is now, how to start; then its
+  history. *Needs judgement.*
+- [ ] **The RoboNova's `Mission/`:** kept, brought to the 18 stages, or taken out. *The maintainer's* (question 2). Also its `Obstacle-Course.md` table's *Stage* column (1-2, 2, 4), still
+  in the old scheme.
 
 ## Discussion
 
 - 2026-12-07, the maintainer: further cleanup of the robots' documents, after the software's finished proposals.
+- 2026-12-07, the maintainer: "accept proposal 0113 and start the robot cleanup".

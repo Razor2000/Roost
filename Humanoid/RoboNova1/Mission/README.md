@@ -101,7 +101,7 @@ test. Pass it before going on.
 | **15. Handles things** | On a variant with a grip (Current, gyros-head; greyed on Stock): grip, carry and place something light | To agree (no course test yet) |
 | **16. Launches things** | On a variant with the dart launcher (none now; greyed): launch a dart at a target, by hand only, set up as hazard G1 says | To agree (no course test yet) |
 | ***Hand over*** | | |
-| **17. Described in ROS 2** | Its model loads in RViz with every frame, generated from what stages 1-13 recorded, and its joints move from a recorded run (proposal 0050) | The launch test passes; RViz shows a recorded walk |
+| **17. Described in ROS 2** | Its model loads in RViz with every frame, generated from what the earlier stages recorded, and its joints move from a recorded run (proposal 0050) | The launch test passes; RViz shows a recorded walk |
 | **18. Runs in ROS 2** | slam_toolbox and Nav2 map and plan instead of `rnmap` (on the ESP32 head's variant, or with a Raspberry Pi companion) | Map arena E+ through ROS 2 |
 
 ### Its variants
@@ -120,9 +120,9 @@ LiFePO4 pack, SwivelHips, the ESP32 head, the low sensors, UWB) stay in `../Addo
 | gyros-head | current | two balance gyros (AD0 + AD4, AD2 + AD6), the compass, a turning head (pan servo on ch 10 with the dart launcher's Sharp IR, AD7) and a grip on each hand (9 and 15); the dart launcher off, the tilt sensor moved to AD5, the light sensor off | everything (ch 10, which its moves use) |
 
 **Where it gets hard:**
-- **Stage 9 (Route):** turning. With no hip yaw the robot turns by shuffling its feet and letting
+- **Stage 10 (Route):** turning. With no hip yaw the robot turns by shuffling its feet and letting
   them slip, so a "90° turn" is different on carpet, wood and tiles. The SwivelHips add-on fixes the cause (in no variant now).
-- **Stage 10 (Map):** heading. Every map error grows from a wrong idea of which way the robot is
+- **Stage 11 (Map):** heading. Every map error grows from a wrong idea of which way the robot is
   facing, so the first sensor worth adding for mapping is one that measures heading.
 
 **Try it in the simulator first.** `../../../Software/Mapping/` runs every sensor fit (each a variant) in a simulated

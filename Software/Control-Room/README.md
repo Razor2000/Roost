@@ -1,14 +1,9 @@
 # The Robot Control Room
 
-**Status (2026-11-14): built; PC-tested with the demo robot, not yet used with the real
-robot.** In Chrome, the demo robot mapped arena E in 143 moves (95 % covered, home within
-8 cm), exactly as the same code does on the PC. No console errors; works at phone width.
-`test_app.py` (the demo robot round Course 1 both ways, a quadcopter, the fly-through's runs, and that `app.py` loads with only the files the browser gets) and `test_serve.py` test its Python side and the server on the PC. The Connection tab and the stage,
-robot and arena pages were tested with the demo robot (Identify, Ping 5 of 5, the raw
-terminal; every profile and arena), with no console errors. The edit buttons and the
-fuller move library were tested the same day: a custom stage driven by the demo robot, an
-arena edited, checked, used and saved through `serve.py` (then removed), every move's frames;
-no horizontal scroll at phone width.
+**Status:** PC-tested with the demo robot (Chrome and Edge, on a PC and at phone width), and published as the
+hosted copy (<https://razor2000.github.io/Roost/>), which does everything but save, run experiments and reach a
+real robot (proposal 0112). What a real robot has done through it is in that robot's stage notes, robot-tested
+with a date. The first day's tests are at the end of this page.
 
 One page, `index.html`, that runs on a PC or a phone with nothing to install. It replaces the
 earlier Android-app plan (`../../Development/Decisions/0007-control-room.md`).
@@ -362,3 +357,14 @@ the Drive part show live readings between moves. It isn't in the robot programs 
 
 iPhones and Firefox have no Web Serial. On those, the demo robot, the simulation viewer, Film and the move
 library work; the real robot needs Wi-Fi (the ESP32 head of the esp32 variant, with a WebSocket).
+
+## The first tests (2026-11-14)
+
+In Chrome, the demo robot mapped arena E in 143 moves (95 % covered, home within
+8 cm), exactly as the same code does on the PC. No console errors; works at phone width.
+`test_app.py` (the demo robot round Course 1 both ways, a quadcopter, the fly-through's runs, and that `app.py` loads with only the files the browser gets) and `test_serve.py` test its Python side and the server on the PC. The Connection tab and the stage,
+robot and arena pages were tested with the demo robot (Identify, Ping 5 of 5, the raw
+terminal; every profile and arena), with no console errors. The edit buttons and the
+fuller move library were tested the same day: a custom stage driven by the demo robot, an
+arena edited, checked, used and saved through `serve.py` (then removed), every move's frames;
+no horizontal scroll at phone width.

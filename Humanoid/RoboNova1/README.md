@@ -1,5 +1,7 @@
 # RoboNova-1: from obstacle course to mapping
 
+**New here?** This is one of [Roost](../../README.md)'s robots. [Open it on the hosted copy](https://razor2000.github.io/Roost/Software/Control-Room/#robot/Humanoid/RoboNova1) (nothing to install) to see its variants, stages and moves and drive its simulation; where it has got to is in the [robot table](../../README.md#the-robots); how robots, variants, add-ons and stages fit together, and how to work on it with the real robot, is in [the guide](../../Product/Guide.md).
+
 **Series 1 of [Roost](../../README.md)** (Robots On One Software Tree), whose software is meant to control all of
 these home robots. The RoboNova's part: **get this kind of robot (a Hitec MR-C3024 humanoid)
 working in that software first.**
@@ -36,7 +38,7 @@ Its variants: stock; current (as it is now, 2026-11-29: a grip on each hand, the
 | You want to… | Go to |
 |---|---|
 | Understand the challenge and the plan | [`Humanoid/RoboNova1/Mission/`](Mission/) |
-| Get an old RoboNova working (stage 1, Bring-up) | [`Humanoid/RoboNova1/Proposals/`](Proposals/README.md) | **What's next for it, in order:** its planned work (on the robot, and its own files), one proposal each with its checklist |
+| Get an old RoboNova working (stage 1, Switch on) | [`Humanoid/RoboNova1/Proposals/`](Proposals/README.md) | **What's next for it, in order:** its planned work (on the robot, and its own files), one proposal each with its checklist |
 | [`Humanoid/RoboNova1/Getting-Started.md`](Getting-Started.md) |
 | Know what the stock robot can do, and measure it (stage 5, Calibrate) | [`Humanoid/RoboNova1/Mission/Stock-Robot.md`](Mission/Stock-Robot.md) |
 | Build the course and the mapping arena | [`Humanoid/RoboNova1/Mission/Obstacle-Course.md`](Mission/Obstacle-Course.md) |

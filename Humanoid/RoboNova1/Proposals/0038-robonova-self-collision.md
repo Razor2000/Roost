@@ -18,7 +18,7 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 Once the shared self-collision check ([0023](../../../Development/Proposals/0023-self-collision-check.md)) is built:
 
 - [ ] **Check it catches the dart launcher** (hazard G2): it should flag `sit_down_pose` on the
-  builds with the dart launcher.
+  variants with the dart launcher.
 - [ ] **Set `robot.json`'s `electrics.servo.idle_a`** from the measurement (about 0.05 A, not
   0.1), then queue the physics test ladder again (scheduled, never run directly: Decision 0019).
 

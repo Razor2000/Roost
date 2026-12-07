@@ -98,7 +98,7 @@ is from the maker's datasheet.
 | Option | Heading indoors | With the MR-C3024 | Verdict |
 |---|---|---|---|
 | **CMPS14** | Magnetic, fused with the gyro, tilt-compensated | Yes, as a CMPS03 | **Best for the head variant** |
-| **BNO085 breakout** (Adafruit #4754, about £20-25) | Can use the gyro alone (game rotation vector), so the servos' magnets don't upset it; drifts slowly | No: its protocol is too much for roboBASIC | **Best overall**, with the ESP32 head (stage 19) |
+| **BNO085 breakout** (Adafruit #4754, about £20-25) | Can use the gyro alone (game rotation vector), so the servos' magnets don't upset it; drifts slowly | No: its protocol is too much for roboBASIC | **Best overall**, with the ESP32 head (its own variant) |
 | **BNO055 breakout** | A gyro-based heading mode, by simple register reads | Maybe: the BNO055 is known for I2C timing trouble, which hand-driven pins may not cope with | Riskier than the CMPS14 |
 | **A bare magnetometer** (QMC5883L, HMC5883L, LIS3MDL) | Raw readings only | No: tilt correction and trigonometry, which roboBASIC can't do (whole numbers, no atan) | Avoid |
 | **CMPS12** | The CMPS14's BNO055-based predecessor | Like the CMPS14 | The CMPS14 replaces it |

@@ -68,7 +68,7 @@ pushed before the reading changes, and whether reading positions disturbs the se
 |---|---|---|
 | Walk a taped course by remote | **Yes** | Get it working |
 | Run a known course from a script | **Yes, short ones** | Open-loop: heading error from turns adds up; keep it to a few turns, or square it up against walls |
-| Detect a collision | **Probably** (servo positions) | Stage 10 (Map, by touch), to be tested |
+| Detect a collision | **Probably** (servo positions) | Stage 11 (Map, by touch), to be tested |
 | Avoid an obstacle it can't touch | **No** | Needs a distance sensor (the sensors variant) |
 | Map a space | **Only by touch**, roughly | No distance sensor, no heading, no maths on board |
 | Get up after a fall | Yes, if it knows it fell | Needs a tilt sensor to know; the get-up moves are stock |

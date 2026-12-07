@@ -111,7 +111,7 @@ Listed from memory (2026-11-12): check each project's current state before relyi
 - **The sensors, head and low-sensors variants** stay with `rnmap`. Nothing above runs on a roboBASIC robot over a slow
   serial link.
 - **The esp32-lidar variant:** try BreezySLAM inside `rnmap` first (no new platform).
-- **Stages 15 and 16 (ROS 2), with a Pi:** ROS 2 with slam_toolbox, Nav2 and explore_lite. The MR-C3024 or
+- **Stages 17 and 18 (ROS 2), with a Pi:** ROS 2 with slam_toolbox, Nav2 and explore_lite. The MR-C3024 or
   ESP32 stays the walking controller, driven by the same letter commands.
 
 ## Should the project use ROS 2 for everything?

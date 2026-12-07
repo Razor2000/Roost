@@ -26,7 +26,7 @@ Build them one at a time; each matches a stage in `README.md`.
 | **A** | Straight lane, 1 m × 300 mm, start box at one end | Two tape lines, a 120 mm start square | Distance per walk, drift, stopping on the line | 1-2 |
 | **A+** | 90° turn at the end of the lane | Tape | Turn accuracy: the robot must leave the turn inside the lane | 1-2 |
 | **B** | Three gates, 300 / 250 / 200 mm, 600 mm apart | Pairs of boxes | Walking straight through; the last one sideways (side-steps) | 2 |
-| **C** | One box (≥ 300 mm tall) somewhere in a lane, position **known** to the program | Box | Stage 9 (Route): walk round it by script. Stage 10 (Map, by touch): stop when an arm touches it | 2-3 |
+| **C** | One box (≥ 300 mm tall) somewhere in a lane, position **known** to the program | Box | Stage 10 (Route): walk round it by script. Stage 11 (Map, by touch): stop when an arm touches it | 2-3 |
 | **D** | Same, position **unknown** (someone else places it) | Box | Detect it with a sensor and get round it | 4 |
 | **E** | **The unknown space**: 1.5 × 1.5 m walled area, one 400 mm doorway (narrower later), 2-3 boxes inside placed by someone else | Cardboard walls ≥ 300 mm (opened-out boxes), weighted | Explore and map it, then return to the door | 6-7 |
 | E+ | Bigger or cluttered: 2 × 2 m, more boxes, a narrow passage, a dead end | | Exploring strategy, recovering from dead ends | 7-8 |
