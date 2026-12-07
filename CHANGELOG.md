@@ -6,6 +6,11 @@ tags), grouped as **Added**, **Changed**, **Fixed** and **Removed**. Why things 
 
 Add to the top entry as part of every change (`Development/README.md`, definition of done).
 
+## 2026-12-07
+
+**Added**
+- **Proposal 0114** (Discussing): a folder for every variant, Stock included, each with its own files and the rest inherited up its `from` line; a second robot of the same kind as a variant (the second RoboNova is Stock until its first sensor makes it RoboNova-1B); stages marked as each robot's own not carried between robots.
+
 ## 2026-12-02
 
 **Added**
