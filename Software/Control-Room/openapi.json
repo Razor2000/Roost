@@ -1988,6 +1988,75 @@
           }
         }
       }
+    },
+    "/api/addaddon": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Add an add-on: its folder in a robot's Addons/",
+        "description": "The Add an add-on page (proposal 0112): the body is Software/addaddon.py's answers ({robot, addon: the add-on's file, folder, about}, at most 500 kB; folder left out is made from its name). The reply: {problems, warnings, folder, files, impact}. With check=1 nothing is written. Without it the folder's addon.json and README.md are written, both new (any problem refuses it before anything is written).",
+        "parameters": [
+          {
+            "name": "check",
+            "in": "query",
+            "required": false,
+            "description": "1: say what it would write and what's wrong, write nothing",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The answers, as JSON, at most 500 kB",
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{problems, folder (Kind/Name), files (relative to the project: those written, or with check=1 those it would write)}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/addaddon/starts": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "What a new add-on can start from",
+        "description": "Every add-on in the Roost (Software/addaddon.py starts()): the generic ones, then each robot's own: [{from: \"generic\" or the robot, folder, addon: its file}].",
+        "responses": {
+          "200": {
+            "description": "The add-ons",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

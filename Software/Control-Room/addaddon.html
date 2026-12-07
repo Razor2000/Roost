@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add an Add-on</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .fields { display:flex; flex-wrap:wrap; gap:10px 16px; margin:10px 0; }
+  .fields label { display:flex; flex-direction:column; gap:4px; font-size:13px; }
+  .fields label.wide { flex:1 1 320px; }
+  .fields input, .fields select { min-width:0; }
+  select { font:inherit; color:var(--text); background:var(--input); border:1px solid var(--line); border-radius:8px; padding:5px 8px; }
+  textarea { font:12px/1.4 ui-monospace, Consolas, monospace; color:var(--text); background:var(--input); border:1px solid var(--line);
+    border-radius:8px; padding:6px 8px; width:100%; box-sizing:border-box; }
+  #about { font:inherit; }
+  .gives { display:flex; flex-wrap:wrap; gap:4px 14px; }
+  .gives label { display:flex; gap:6px; align-items:baseline; cursor:pointer; font-size:13px; }
+  .problems { margin:8px 0 0; padding-left:18px; color:var(--bad); font-size:13px; }
+  .warnings { margin:8px 0 0; padding-left:18px; color:var(--muted); font-size:13px; }
+  .note { background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:8px; padding:8px 10px; }
+  .two { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:12px; }
+  @media (max-width:820px) { .two { grid-template-columns:1fr; } }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { text-align:left; padding:3px 6px; border-bottom:1px solid var(--line); }
+  .nav { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+</style>
+</head>
+<body class="page">
+<p class="muted"><a href="index.html#home">← The Control Room</a></p>
+<h1>Add an add-on</h1>
+<p class="muted">A new add-on for one robot: a real part it can be fitted with, started from an add-on already in the Roost
+  (a generic one, or another robot's) and changed to suit. Every change is checked by <code>Software/addons.py</code>;
+  nothing is written until <b>Create</b>, which writes <code>Addons/&lt;Folder&gt;/addon.json</code> and a README in the
+  robot's folder. Its weight and power stay guesses until they're measured.</p>
+<div id="offline" class="note" style="display:none">Nothing can be checked or written from here (no <code>serve.py</code>):
+  run Roost on your PC to add an add-on. The hosted copy gets this page with proposal 0112's step A5.</div>
+<div class="card" id="main"><p class="loading">Reading the add-ons…</p></div>
+<script type="module" src="js/addaddon.js"></script>
+<script type="module" src="js/howto.js?page=addaddon"></script>
+</body>
+</html>

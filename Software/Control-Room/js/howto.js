@@ -159,6 +159,11 @@ const C = {
          "wrong, writing nothing (?check=1). Create sends the same answers, and the script writes every file new or none at " +
          "all. Until then the answers are kept in this browser only (localStorage), so a reload doesn't lose them.",
     links: [L.fetch, L.storage, ["addrobot.py", "Software/addrobot.py"], ["The page's design: proposal 0049", "Development/Proposals/0049-a-new-robot-drawn-from-its-kind.md"]] },
+  addaddon: { title: "A form and the file, each changing the other",
+    how: "The common fields have a form and the whole addon.json is beside it as text: a change to either rewrites the other. " +
+         "Each change sends the add-on to serve.py, which asks Software/addaddon.py (and addons.py's own checks) what's wrong and " +
+         "what fitting it would change, writing nothing (?check=1); Create writes its folder, every file new.",
+    links: [L.fetch, ["addaddon.py", "Software/addaddon.py"], ["The add-on format: addons.py", "Software/addons.py"], ["Proposal 0112", "Development/Proposals/0112-the-hosted-copy-does-everything.md"]] },
   machine: { title: "Reading the PC's load with no extra libraries",
     how: "machine.py asks each operating system in its own way (Windows through its system functions via ctypes, Linux from " +
          "/proc, macOS from sysctl) and leaves out anything it can't measure, rather than guessing.",
@@ -220,6 +225,7 @@ const PAGES = {
   glossary: { name: "Glossary", about: "What the project calls things, one meaning per word.", clever: ["glossary", "frames"] },
   mission: { name: "Mission", about: "What the project is for, drawn from Mission/README.md.", clever: ["frames"] },
   addrobot: { name: "Add a robot", about: "A new robot, step by step, from one of its kind's examples (or from a robot here, by a body change).", clever: ["addrobot", "server"] },
+  addaddon: { name: "Add an add-on", about: "A real part a robot can take, started from an add-on already in the Roost and changed to suit.", clever: ["addaddon", "server"] },
   machine: { name: "Machine", about: "This PC: its cores, memory, graphics card and how fast the simulations run.", clever: ["machine", "server"] },
   app: { name: "The Control Room", about: "The whole app: one page, nothing to install.", clever: ["pyodide", "serial", "offline", "nobuild", "server", "openapi", "busy", "state"] },
   start: { name: "Start", about: "Starts the Control Room's server on this PC.", clever: ["start", "server"] },
