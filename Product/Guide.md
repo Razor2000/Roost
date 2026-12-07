@@ -140,7 +140,8 @@ request, so everyone gets it.
 **1. Get a copy and set it up.** Fork <https://github.com/Razor2000/Roost> on GitHub and clone
 your fork. Install [uv](https://docs.astral.sh/uv/), then double-click `Development\Setup.bat`
 (Windows) or run `sh Development/setup.sh` (macOS, Linux). That makes the Python environment
-and turns on the checks. [Platforms](../Development/Platforms.md) has the details for each system.
+and turns on the checks. Windows is the PC-tested system and Linux is checked on GitHub; macOS has
+its scripts but hasn't been run or checked yet. [Platforms](../Development/Platforms.md) has the details for each system.
 
 **2. Start the Control Room.** Double-click `Software/Control-Room/Start-Control-Room.bat`
 (Windows; `.command` on macOS, `start-control-room.sh` on Linux) and open it in Chrome or Edge.
@@ -174,7 +175,8 @@ examples. It then appears in the variant dialog. A generic add-on that any robot
 The first checks the shared software; the second checks your robot (or open its **Checks** tab).
 
 **7. Send it back.** Commit your robot's folder (and any new add-on) on a branch, push it to your
-fork and open a pull request. The checks run on Windows, macOS and Linux, and the maintainer
+fork and open a pull request. The checks run on Windows and Linux (not macOS: Decision
+[0055](../Development/Decisions/0055-no-macos-in-ci.md)), and the maintainer
 reviews it and merges it. Once it's merged, it's on the hosted site for everyone. Leave other
 people's manuals and downloads in `Third-Party/` and anything you'd rather not publish in
 `Private/`: neither goes into git. Bigger changes to the shared software start as a

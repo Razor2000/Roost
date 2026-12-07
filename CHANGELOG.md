@@ -10,7 +10,6 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 
 **Added**
 - **A guide for new people** (`Product/Guide.md`): the Roost, robots, variants and add-ons; the 18 stages and what each needs; what the hosted copy and a copy on a PC can do (and the two gaps: no real robot from the hosted copy, no page to make an add-on); adding a robot or an add-on and sending it back. Linked from the README, `CONTRIBUTING.md`, `Product/README.md` and the Roost's Variants and add-ons card (in place of proposal 0048).
-
 - **Proposals 0112 and 0113** (Discussing): the hosted copy doing everything for the robots and add-ons it has (Real over Web Serial, changes kept in the browser and downloaded, checks and fit in the page, Add a robot to the end, an Add an add-on page), and the robots' documents brought up to date.
 
 **Removed**
