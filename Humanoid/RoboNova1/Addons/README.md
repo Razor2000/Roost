@@ -22,6 +22,7 @@ manuals or photos that survived:
 |---|---|---|---|
 | [Gyro](Gyro/) | Hitec HG-R01, GWS PG-03, Kondo KRG-1, Multiplex PK-3 (two in the gyros-head variant; two PG-03s here, not fitted) | 2 AD ports per gyro | `addon.json`, wiring drawing, 3 photos, PG-03 sheet, full gyro how-to PDF |
 | [IR-Distance-Sensor](IR-Distance-Sensor/) | Hitec/Multiplex sensor (Sharp GP2D12) | 1 AD port | official PDF sheet + 2 obstacle-avoiding walk programs |
+| [IR-Distance-Long-Range](IR-Distance-Long-Range/) | Sharp GP2Y0A02YK0F, 20-150 cm (the maintainer's own) | 1 AD port (a `pin` setting, default AD6) | `addon.json`, wiring drawing |
 | [Sonar-MaxSonar-EZ1](Sonar-MaxSonar-EZ1/) | Robonova MaxSonar EZ1 | 1 AD port (a `pin` setting, default AD3) | MaxBotix datasheet |
 | [Tilt-Sensor](Tilt-Sensor/) | Hitec tilt sensor + DIY version | AD0 (a `pin` setting) | Hitec spec sheet + 3 photos |
 | [Accelerometer](Accelerometer/) | Robonova 2-axis accelerometer #136064 | 2 AD ports | Hitec manual |
