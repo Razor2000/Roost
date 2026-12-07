@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress (accepted by the maintainer 2026-12-07; every step done but the RoboNova's `Mission/`, the maintainer's) |
+| **Status** | Done 2026-12-07 (accepted by the maintainer the same day) |
 | **Opened** | 2026-12-07 (written at the maintainer's request, after the software's finished proposals were taken out) |
 | **Robots** | Every robot's folder; the RoboNova's most |
 | **Area** | The robots' folders and the shared software's READMEs (the project) |
@@ -107,10 +107,16 @@ proposals lists go back to saying what's actually open, which `NEXT-STEPS.md` an
 - [x] **Each robot's README opens the same way** (2026-12-07, the six real robots: one *New here?* line opening it on
   the hosted copy, the robot table and the guide): what it is, where its main variant is now, how to start; then its
   history. *Needs judgement.*
-- [ ] **The RoboNova's `Mission/`:** kept, brought to the 18 stages, or taken out. *The maintainer's* (question 2). Also its `Obstacle-Course.md` table's *Stage* column (1-2, 2, 4), still
+- [x] **The RoboNova's `Mission/`** (2026-12-07, the maintainer: "bring them up to date"): the README's arc in
+  the four phases, its status pointing at `variants.json`, its variants as they are (Current without the dart launcher);
+  `Addons.md` by what each group does, which variant has each part, the results linked, not copied; the obstacle
+  course's elements on today's stages; `Stock-Robot.md` and `Strip-And-Rebuild.md` brought to Current and gyros-head;
+  the old variant names (sensors, head, esp32, power-hips) gone from `Mapping.md`, `Positioning.md` and the add-ons;
+  the RoboNova README's phase table to the 18 stages. kept, brought to the 18 stages, or taken out. *The maintainer's* (question 2). Also its `Obstacle-Course.md` table's *Stage* column (1-2, 2, 4), still
   in the old scheme.
 
 ## Discussion
 
 - 2026-12-07, the maintainer: further cleanup of the robots' documents, after the software's finished proposals.
 - 2026-12-07, the maintainer: "accept proposal 0113 and start the robot cleanup".
+- 2026-12-07, the maintainer (question 2): the `Mission/` pages brought up to date, not taken out.

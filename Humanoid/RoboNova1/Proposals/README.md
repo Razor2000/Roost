@@ -34,7 +34,7 @@ built is in the changelog and this robot's README, and the files are in git's hi
 | [0015](0015-lcd-backpack.md) | The LCD backpack | On the robot | Accepted |
 | [0016](0016-lifepo4-pack.md) | The LiFePO4 pack | On the robot | Accepted |
 | [0017](0017-low-sensors.md) | Low sensors (the low-sensors variant) | On the robot | Accepted |
-| [0018](0018-compass-stage-10.md) | A compass (the head variant) | On the robot | Accepted |
+| [0018](0018-compass-stage-10.md) | A compass, for Map and Find (on gyros-head) | On the robot | Accepted |
 | [0019](0019-course-1-route-mode.md) | Course 1 in route mode on the real robot | On the robot | Accepted |
 | [0020](0020-record-robobasic-download.md) | Record roboBASIC's download | On the robot | Accepted |
 | [0076](0076-show-me-probe.md) | The show-me probe: stage 2 for Stock, which doesn't talk back (each joint beeps its channel, then moves; filmed and ticked) (made as the probe's beeps build in the software's phase 6, 0080) | On the PC, then the robot | Discussing |

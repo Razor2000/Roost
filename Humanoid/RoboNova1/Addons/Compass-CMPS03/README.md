@@ -56,9 +56,9 @@ To build and test it on the bench:
 
 ## A compass to buy today: the CMPS14 (looked into 2026-11-15)
 
-**Verdict: a good compass for the head variant, and the easiest to fit to the stock MR-C3024.**
+**Verdict: a good compass for a turning-head variant (gyros-head), and the easiest to fit to the stock MR-C3024.**
 Two caveats: it's a magnetic compass, so the servo motors can upset it, and the I2C link from
-roboBASIC is untested. If the ESP32 head (the esp32 variant) is coming soon, skip it: the BNO085 planned
+roboBASIC is untested. If the ESP32 head (a variant of its own) is coming soon, skip it: the BNO085 planned
 there is cheaper and better indoors (`../Controller-Upgrade-ESP32/`). Not bought or tried: this
 is from the maker's datasheet.
 
@@ -74,7 +74,7 @@ is from the maker's datasheet.
 - **Calibrated at the factory;** background calibration can be switched on, and a calibration
   stored on the module (command sequences in the datasheet).
 - **Accuracy:** no figure for the module; the BNO080 chip is quoted at about 2° still and 3.5°
-  moving. That's in line with what the simulator assumes for the head variant (`rnmap/sim.py`
+  moving. That's in line with what the simulator assumes for a turning-head variant (gyros-head) (`rnmap/sim.py`
   `HEADING["compass"]`: ±3° noise and up to 4° of local bias).
 - **Price:** about $41 (RobotShop US), €48 (EU); the UK price wasn't checked.
 
@@ -97,7 +97,7 @@ is from the maker's datasheet.
 
 | Option | Heading indoors | With the MR-C3024 | Verdict |
 |---|---|---|---|
-| **CMPS14** | Magnetic, fused with the gyro, tilt-compensated | Yes, as a CMPS03 | **Best for the head variant** |
+| **CMPS14** | Magnetic, fused with the gyro, tilt-compensated | Yes, as a CMPS03 | **Best for a turning-head variant (gyros-head)** |
 | **BNO085 breakout** (Adafruit #4754, about £20-25) | Can use the gyro alone (game rotation vector), so the servos' magnets don't upset it; drifts slowly | No: its protocol is too much for roboBASIC | **Best overall**, with the ESP32 head (its own variant) |
 | **BNO055 breakout** | A gyro-based heading mode, by simple register reads | Maybe: the BNO055 is known for I2C timing trouble, which hand-driven pins may not cope with | Riskier than the CMPS14 |
 | **A bare magnetometer** (QMC5883L, HMC5883L, LIS3MDL) | Raw readings only | No: tilt correction and trigonometry, which roboBASIC can't do (whole numbers, no atan) | Avoid |

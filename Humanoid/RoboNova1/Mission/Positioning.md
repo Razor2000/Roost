@@ -18,17 +18,17 @@ the start door is the only "fix".
 
 | Option | Gives | Accuracy | Notes |
 |---|---|---|---|
-| **IMU** (BNO085) | Heading | About 1-2° over a run | The esp32 variant. The best single sensor for mapping |
-| **Compass** | Heading | A few degrees, plus a local bias | The head variant. Steel and motors upset it |
+| **IMU** (BNO085) | Heading | About 1-2° over a run | the ESP32 head. The best single sensor for mapping |
+| **Compass** | Heading | A few degrees, plus a local bias | a turning-head variant (gyros-head). Steel and motors upset it |
 | Wall alignment | Heading | Good in square rooms | From distance readings along a wall |
 | **LiDAR scan matching** | Position and heading | A few cm | The esp32-lidar variant. The best of this group |
 | Camera visual odometry or SLAM | Position and heading | Varies | Needs Pi- or phone-class computing |
 | Floor optical-flow sensor (PMW3901) | Slip, distance | ? | Experimental on a biped: the body bobs |
 | An old phone as the head | Position and heading (ARCore tracking) | Good | About 150 g: check it with the tip-over check |
 
-**Simulated:** IR on a pan servo + compass (the head variant) gets home within a median **14 cm**
-(22 cm at worst); LiDAR + IMU, **14 cm** (18 cm at worst). Without any heading sensor (head-no-compass):
-58 cm, and 155 cm in a bad run.
+**Simulated** (the numbers: [`../../../Software/Mapping/results/`](../../../Software/Mapping/results/), 30 runs each, with
+ranges): IR on a pan servo with a compass (as on gyros-head) gets home about as close as a LiDAR with an IMU; without
+any heading sensor it ends up several times further away, and much further in a bad run.
 
 ## 2. Base home unit: one hub at a known spot
 
@@ -75,7 +75,7 @@ on every step.
 
 **What inertial sensors are good for:**
 - **Heading (the gyro):** errors grow only with time, not time², and a gyro with a
-  magnetometer (BNO085) stays within a degree or two. This is why the IMU is the esp32 variant's
+  magnetometer (BNO085) stays within a degree or two. This is why the IMU is the ESP32 head's
   pick: heading is the mapping problem.
 - **Falls, bumps and slips:** sudden jolts are easy to see.
 - **Short gaps:** between other fixes, a fraction of a second at a time.

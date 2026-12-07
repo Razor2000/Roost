@@ -57,8 +57,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
   [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first),
-  [0112](Development/Proposals/0112-the-hosted-copy-does-everything.md) the hosted copy does everything for the robots and add-ons it has;
-  and [0113](Development/Proposals/0113-the-robots-documents-brought-up-to-date.md)'s last step (In progress): the RoboNova's `Mission/` pages kept, brought to the 18 stages, or taken out
+  [0112](Development/Proposals/0112-the-hosted-copy-does-everything.md) the hosted copy does everything for the robots and add-ons it has
 - [0053](Development/Proposals/0053-steps-a-cheaper-model-can-do.md) Steps a cheaper model can do: keep it or drop it
 - [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s Hazard Log line (G1, ch 16) and 0080's F4 (the stop's reach)
 

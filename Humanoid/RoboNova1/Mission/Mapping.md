@@ -21,7 +21,7 @@ dark, free floor light and unexplored areas grey.
 | Source | How | Error |
 |---|---|---|
 | **Move odometry** (every variant) | Each library move shifts the robot by a measured amount: `forward_walk` ≈ 10 cm (model; measure in stage 5, Calibrate). The PC adds them up | Grows with every move. Distance error is small; **turn error is large** (no hip yaw: turns slip) |
-| **Heading sensor** (the head variant, and those made from it) | Compass or IMU reads the real heading after every move; it replaces the guessed turn angle | Compass: a few degrees, upset by steel and motors. IMU (BNO085): about 1-2° over a run |
+| **Heading sensor** (gyros-head, and the variants made from it) | Compass or IMU reads the real heading after every move; it replaces the guessed turn angle | Compass: a few degrees, upset by steel and motors. IMU (BNO085): about 1-2° over a run |
 | **Walls** (any variant that sees distance) | Two distance readings along a wall give the wall's angle; walls in a room are usually square, so heading can be corrected against them | Good indoors |
 | **Scan matching** (the esp32-lidar variant) | Each 360° scan is fitted to the map so far | Good; the standard method |
 | **Markers** (a later camera variant) | A camera sees a printed tag at a known place | Exact, when one is in view |
@@ -51,7 +51,7 @@ shifted. A distance error of 5 % only shifts it 7.5 cm, along the direction of t
   obstacles**. Keep arena obstacles at least 30 cm tall, or add a second sensor tilted
   down.
 
-## How a run works (the head variant: stock controller + Bluetooth + pan servo)
+## How a run works (a turning-head variant such as gyros-head: stock controller + Bluetooth + pan servo)
 
 The robot and the PC take turns. **The PC decides; the robot moves and reports:**
 
@@ -80,7 +80,7 @@ PC (mapper)                                  Robot (MR-C3024, roboBASIC)
 - **Safety stays on the robot:** if the front sensor reads under about 15 cm, or the tilt
   sensor says it's falling, the robot stops or gets up by itself, whatever the PC sent.
 
-**The esp32 variant** moves the PC's job onto an ESP32 on the robot. It talks to the MR-C3024 the same
+**The ESP32 head** (a variant of its own) moves the PC's job onto an ESP32 on the robot. It talks to the MR-C3024 the same
 way (codes in on ERX, lines out on ETX), adds the IMU and ToF or LiDAR, and sends the map to
 a PC or phone over Wi-Fi to watch live.
 
@@ -92,12 +92,12 @@ The project's own `rnmap` (in `../../../Software/Mapping/`) is deliberately tiny
 - drives a stock controller over a 4,800-baud link.
 
 The established projects below assume more: usually a LiDAR, wheel odometry, and Linux or
-ROS 2. They become useful with the esp32 variant, when an ESP32 or a Raspberry Pi joins the robot.
+ROS 2. They become useful with the ESP32 head, when an ESP32 or a Raspberry Pi joins the robot.
 Listed from memory (2026-11-12): check each project's current state before relying on it.
 
 | Project | What it does | Where it fits |
 |---|---|---|
-| **slam_toolbox** (ROS 2) | 2D LiDAR SLAM: builds the map and corrects the position as it goes; the ROS 2 default | The esp32 variants, with a Pi companion and the LD06-class LiDAR |
+| **slam_toolbox** (ROS 2) | 2D LiDAR SLAM: builds the map and corrects the position as it goes; the ROS 2 default | the ESP32 head, with a Pi companion and the LD06-class LiDAR |
 | **Google Cartographer** (ROS / ROS 2) | 2D and 3D LiDAR SLAM | Same; a heavier alternative |
 | **Nav2 + explore_lite** (ROS 2) | Path planning and frontier exploration: the same idea as `rnmap/explorer.py`, industrial strength | With slam_toolbox, on the Pi |
 | **RTAB-Map** | Mapping from a camera, depth camera or LiDAR, with loop closure | A camera head, or an old phone as the head |
@@ -116,7 +116,7 @@ Listed from memory (2026-11-12): check each project's current state before relyi
 
 ## Should the project use ROS 2 for everything?
 
-**Not before the esp32 variant.** ROS 2 is the standard robot software platform, and from there it's
+**Not before the ESP32 head.** ROS 2 is the standard robot software platform, and from there it's
 worth adding (stages 17 and 18, Hand over). But on the stock controller it doesn't fit this robot, and much of what the project
 needs isn't in it. ROS 2 belongs alongside `rnmap`, not in place of it.
 
@@ -155,7 +155,7 @@ needs isn't in it. ROS 2 belongs alongside `rnmap`, not in place of it.
 - **Now, on Wi-Fi, if wanted:** Gazebo can load `Humanoid/RoboNova1/Simulation/urdf/robonova.urdf`
   for a physics check of the walking moves, beyond the static balance check. It needs Linux
   (or WSL on Windows) and a large download.
-- **The esp32 variants (ESP32 head with LiDAR and IMU, or a Pi companion):** a small **bridge** turns the
+- **The ESP32 head variants (ESP32 head with LiDAR and IMU, or a Pi companion):** a small **bridge** turns the
   robot's report lines into ROS messages. Then slam_toolbox, RViz and rosbag work on the real
   robot, and the two mappers can be compared on the same run:
 
@@ -194,5 +194,5 @@ needs isn't in it. ROS 2 belongs alongside `rnmap`, not in place of it.
    - a small program (only the library moves it needs) that takes move codes on ERX
    - after each move, sweeps the head and sends the report lines
    - keeps the fall and too-close safety rules.
-5. **The esp32 variant's firmware:** the mapper and the exploring code from steps 1-2, moved on
+5. **The ESP32 head's firmware:** the mapper and the exploring code from steps 1-2, moved on
    board, with the IMU and ToF or LiDAR.

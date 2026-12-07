@@ -19,19 +19,19 @@ robot:
 
 ## Elements
 
-Build them one at a time; each matches a stage in `README.md`.
+Build them one at a time; each tests one or more of the stages in `README.md` ("The stages").
 
 | | Element | Build | Tests | Stage |
 |---|---|---|---|---|
-| **A** | Straight lane, 1 m × 300 mm, start box at one end | Two tape lines, a 120 mm start square | Distance per walk, drift, stopping on the line | 1-2 |
-| **A+** | 90° turn at the end of the lane | Tape | Turn accuracy: the robot must leave the turn inside the lane | 1-2 |
-| **B** | Three gates, 300 / 250 / 200 mm, 600 mm apart | Pairs of boxes | Walking straight through; the last one sideways (side-steps) | 2 |
-| **C** | One box (≥ 300 mm tall) somewhere in a lane, position **known** to the program | Box | Stage 10 (Route): walk round it by script. Stage 11 (Map, by touch): stop when an arm touches it | 2-3 |
-| **D** | Same, position **unknown** (someone else places it) | Box | Detect it with a sensor and get round it | 4 |
-| **E** | **The unknown space**: 1.5 × 1.5 m walled area, one 400 mm doorway (narrower later), 2-3 boxes inside placed by someone else | Cardboard walls ≥ 300 mm (opened-out boxes), weighted | Explore and map it, then return to the door | 6-7 |
-| E+ | Bigger or cluttered: 2 × 2 m, more boxes, a narrow passage, a dead end | | Exploring strategy, recovering from dead ends | 7-8 |
-| Optional | Surface change (carpet tile), a 5 mm threshold (card strip), a gentle ramp (1:10) | | Robustness: falls and get-ups, slip | 4+ |
-| Optional | Printed markers (AprilTags) on the walls of E, at camera height | A4 printouts | Position fixes | 8 |
+| **A** | Straight lane, 1 m × 300 mm, start box at one end | Two tape lines, a 120 mm start square | Distance per walk, drift, stopping on the line | 5 (Calibrate), 10 (Route) |
+| **A+** | 90° turn at the end of the lane | Tape | Turn accuracy: the robot must leave the turn inside the lane | 5 (Calibrate), 10 (Route) |
+| **B** | Three gates, 300 / 250 / 200 mm, 600 mm apart | Pairs of boxes | Walking straight through; the last one sideways (side-steps) | 10 (Route) |
+| **C** | One box (≥ 300 mm tall) somewhere in a lane, position **known** to the program | Box | Stage 10 (Route): walk round it by script. Stage 11 (Map, by touch): stop when an arm touches it | 10, 11 |
+| **D** | Same, position **unknown** (someone else places it) | Box | Detect it with a sensor and get round it | 11 (Map), on a variant with a distance sensor |
+| **E** | **The unknown space**: 1.5 × 1.5 m walled area, one 400 mm doorway (narrower later), 2-3 boxes inside placed by someone else | Cardboard walls ≥ 300 mm (opened-out boxes), weighted | Explore and map it, then return to the door | 11 (Map), 12 (Find: the door) |
+| E+ | Bigger or cluttered: 2 × 2 m, more boxes, a narrow passage, a dead end | | Exploring strategy, recovering from dead ends | 11 (Map), 18 (Runs in ROS 2) |
+| Optional | Surface change (carpet tile), a 5 mm threshold (card strip), a gentle ramp (1:10) | | Robustness: falls and get-ups, slip | 6 (Its moves), 13 (Finds its limits) |
+| Optional | Printed markers (AprilTags) on the walls of E, at camera height | A4 printouts | Position fixes | 11, 12, on a variant with a camera |
 
 **Keep a "truth" drawing** of every layout (box positions to the nearest centimetre). It's
 what the robot's map is scored against.
@@ -60,7 +60,7 @@ truth drawing:
 | **Return error** | Distance from where it stops to the door, after it says it's back |
 | Time and falls | As for the course |
 
-A first good result for the head variant: 60 % coverage, wall error
+A first good result for a variant with a scanning head (gyros-head): 60 % coverage, wall error
 under 15 cm, every box found, back within 30 cm of the door.
 
 ## Running a trial

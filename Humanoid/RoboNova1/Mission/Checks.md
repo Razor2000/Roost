@@ -1,7 +1,7 @@
 # The pre-map stages: filmed checks that get the robot working
 
 Before the robot maps anything, three short stages (four programs) prove it works, each on film with its own
-program. They come after bring-up (stage 1, [`../Getting-Started.md`](../Getting-Started.md))
+program. They come after Switch on (stage 1, [`../Getting-Started.md`](../Getting-Started.md))
 and before Its moves and the route. The stage table is in [`README.md`](README.md), "The stages".
 
 | Stage | Check | Program | What it proves | Guide |

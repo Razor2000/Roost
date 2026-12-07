@@ -19,8 +19,8 @@ the feet don't slip; **measure** them on your floor in stage 5 (Calibrate).
 ## Moving
 
 The moves in the move library (`../Simulation/moves/library/`) are the robot's
-vocabulary: walks, turns, side-steps, get-ups, tumbles. All 60 are checked for tipping over;
-10 are flagged for a closer look.
+vocabulary: walks, turns, side-steps, get-ups, tumbles. Every one is checked for tipping over and run
+in the physics on each variant (the Control Room's Move library shows which pass).
 
 | Move | Distance per run (model) | Notes |
 |---|---|---|
@@ -60,7 +60,7 @@ pushed before the reading changes, and whether reading positions disturbs the se
 | Controller | MR-C3024, 7.37 MHz, roboBASIC | Fine for running moves and simple sensor rules |
 | Arithmetic | Whole numbers only (`BYTE` 0-255, `INTEGER`) | No trigonometry: dead reckoning and maps belong on a PC (or an ESP32 later) |
 | Program memory | Limited (roboBASIC shows the size when it compiles; the whole move library alone is about 5,000 lines) | Include only the library moves a program uses |
-| Links | PC programming cable; **ERX/ETX serial** (free on a stock robot) | ERX/ETX is the way out: a Bluetooth module (the sensors variant), or an ESP32 sending move commands (the esp32 variant) |
+| Links | PC programming cable; **ERX/ETX serial** (free on a stock robot) | ERX/ETX is the way out: a Bluetooth module (on Current), or an ESP32 sending move commands (the ESP32 head) |
 
 ## What the stock robot can and can't do
 
@@ -69,7 +69,7 @@ pushed before the reading changes, and whether reading positions disturbs the se
 | Walk a taped course by remote | **Yes** | Get it working |
 | Run a known course from a script | **Yes, short ones** | Open-loop: heading error from turns adds up; keep it to a few turns, or square it up against walls |
 | Detect a collision | **Probably** (servo positions) | Stage 11 (Map, by touch), to be tested |
-| Avoid an obstacle it can't touch | **No** | Needs a distance sensor (the sensors variant) |
+| Avoid an obstacle it can't touch | **No** | Needs a distance sensor (Current has the chest sonar) |
 | Map a space | **Only by touch**, roughly | No distance sensor, no heading, no maths on board |
 | Get up after a fall | Yes, if it knows it fell | Needs a tilt sensor to know; the get-up moves are stock |
 

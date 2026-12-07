@@ -26,10 +26,10 @@ The 18 stages every robot goes through, in four phases ([`Software/stages.json`]
 
 | Phase | Stages |
 |---|---|
-| Get it working | 1 bring-up, 2 its language (roboBASIC), 3 power, 4 zero, 5 calibrate, 6 its moves, 7 matches its simulation |
-| Use it | 8 dance, 9 route, 10 map (by touch on stock; by each variant's sensors), 11 find |
-| Use it advanced | 12 finds its limits, 13 advanced moves, 14 handles things (the grip, then the dart launcher) |
-| Hand over | 15 described in ROS 2 (its model and frames, generated), 16 runs in ROS 2 |
+| Get it working | 1 switch on, 2 native program control (roboBASIC), 3 power, 4 zero, 5 calibrate, 6 its moves, 7 matches its simulation, 8 talks to the Control Room |
+| Use it | 9 dance, 10 route, 11 map (by touch on stock; by each variant's sensors), 12 find |
+| Use it advanced | 13 finds its limits, 14 advanced moves, 15 handles things (the grips), 16 launches things (the dart launcher) |
+| Hand over | 17 described in ROS 2 (its model and frames, generated), 18 runs in ROS 2 |
 
 Its variants: stock; current (as it is now, 2026-11-29: a grip on each hand, the 2009 LCD (held off the robot) and four sensors, each its own add-on (tilt, LED pair, light, MaxSonar: proposal 0094), the IR receiver, the Bluetooth module); and gyros-head (current with two gyros, a compass, a turning head and the Bluetooth module).
 

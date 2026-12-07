@@ -39,7 +39,7 @@ manuals or photos that survived:
 | [Dart-Launcher](Dart-Launcher/) | Owner-built spring-loaded launcher for rigid printed darts, in place of the right thumb (**fitted to your robot**) | channel 16 (trigger) + 15 (aim) | README: what the program does, search results |
 | [Head-Pan-Tilt](Head-Pan-Tilt/) | Owner-built turning head (HSR-8498HB or Lynx pan/tilt) | 1-2 spare channels | README only |
 | [Speech-Module](Speech-Module/) | Quadravox QV306M1 sound chip (*ROBOT* magazine mod); Devantech SP03 | ETX/ERX + AD5 + servo socket for power; I2C | SP03 code + photo |
-| [Compass-CMPS03](Compass-CMPS03/) | Devantech CMPS03 compass; its successor the **CMPS14** recommended for the head variant, with alternatives (a CMPS14 here, not fitted) | I2C (2 I/O pins: PWM0 + PWM1) | roboBASIC code, notes, wiring drawing |
+| [Compass-CMPS03](Compass-CMPS03/) | Devantech CMPS03 compass; its successor the **CMPS14** recommended for a turning-head variant (gyros-head), with alternatives (a CMPS14 here, not fitted) | I2C (2 I/O pins: PWM0 + PWM1) | roboBASIC code, notes, wiring drawing |
 | [Voice-Recognition-VRbot](Voice-Recognition-VRbot/) | Veear VRbot voice recognition | serial | quick-start PDF + code |
 | [IR-Receiver](IR-Receiver/) | Hitec Remocon IR sensor, for the IR remote (**fitted on your robot**, as sold) | AD7 | `addon.json`, README (fitting, `REMOCON`, what it rules out), wiring drawing |
 | [Wireless-Controller-2.4GHz](Wireless-Controller-2.4GHz/) | Hitec 2.4 GHz wireless gamepad #136080 | ERX/ETX via adapter board | Hitec manual + roboBASIC template |
