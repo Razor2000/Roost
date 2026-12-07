@@ -9,8 +9,8 @@ that way, how to set up and run it on each system, and what doesn't run everywhe
 | System | Status |
 |---|---|
 | **Windows 11** | **PC-tested:** the development PC; `check_all.py` passes there |
-| **macOS** | **Not yet run.** The code follows the rules below and CI runs `check_all.py` on macOS from the first push (`.github/workflows/checks.yml`); the run files are checked for syntax only |
-| **Linux** | **Not yet run,** as macOS (CI: Ubuntu) |
+| **macOS** | **Not yet run.** The code follows the rules below, but CI doesn't run on macOS (Decision [0055](Decisions/0055-no-macos-in-ci.md)): Linux stands in for it; the run files are checked for syntax only |
+| **Linux** | **Not yet run.** The code follows the rules below and CI runs `check_all.py` on Ubuntu on every push (`.github/workflows/checks.yml`) |
 
 "PC-tested" with no system named means on Windows. On another system, name it:
 *PC-tested on Linux (Ubuntu 26.04, 2026-12-01)*.
@@ -71,7 +71,7 @@ and in: `sudo usermod -aG dialout $USER` (Debian, Ubuntu; `uucp` on Arch and Fed
 ## The standard
 
 For everyone changing the code. `check_all.py` ("Runs on Windows, macOS and Linux", and the
-link check) enforces the rules marked **checked**; CI runs it on all three systems.
+link check) enforces the rules marked **checked** on any system; CI runs it on Windows and Linux.
 
 1. **Paths are built, never typed.** `os.path.join` from the script's own folder (`HERE`,
    `REPO`), never the current directory, a drive letter or a backslash. A tool kept outside the
@@ -118,5 +118,5 @@ link check) enforces the rules marked **checked**; CI runs it on all three syste
 | [`Setup.bat`](Setup.bat), [`setup.sh`](setup.sh) | Set up a clone: Windows; macOS and Linux |
 | [`../Software/Control-Room/Start-Control-Room.bat`](../Software/Control-Room/Start-Control-Room.bat), [`.command`](../Software/Control-Room/Start-Control-Room.command), [`start-control-room.sh`](../Software/Control-Room/start-control-room.sh) | Start the Control Room: Windows, macOS, Linux |
 | [`../.gitattributes`](../.gitattributes) | Line endings per file type |
-| [`../.github/workflows/checks.yml`](../.github/workflows/checks.yml) | CI: `check_all.py` on Windows, macOS and Linux |
+| [`../.github/workflows/checks.yml`](../.github/workflows/checks.yml) | CI: `check_all.py` on Windows and Linux (not macOS: Decision 0055) |
 | [`../.vscode/`](../.vscode/) | The VS Code tasks pick `.venv\Scripts` on Windows and `.venv/bin` elsewhere ([`VS-Code.md`](VS-Code.md)) |
