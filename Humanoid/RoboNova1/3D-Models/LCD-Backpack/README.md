@@ -83,7 +83,7 @@ library shows it per variant:
 
 - **Not with the backpack on:** the four tumbles, which roll over it with their momentum.
 - **Lying on its back, and getting up from it, are fine:** in the physics simulation
-  (`Simulation/physics/`) `backward_standup` gets up on every build with the
+  (`Simulation/physics/`) `backward_standup` gets up on every variant (then called builds) with the
   backpack, pressing it against the floor with 8-11 N (about 1 kg). The move library shows
   those moves as valid with a warning. A sideways roll that wouldn't touch it at all was
   searched for (256 settings) and doesn't work on this robot.

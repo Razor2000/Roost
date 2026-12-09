@@ -5,7 +5,7 @@
 | **Status** | Discussing |
 | **Opened** | 2026-11-25 |
 | **Robots** | Humanoid/RoboNova1 |
-| **Area** | The robot's add-ons and its 3D models; builds (`../../../Product/Features.md`) |
+| **Area** | The robot's add-ons and its 3D models; variants (`../../../Product/Features.md`) |
 | **Issue** | (none yet) |
 
 ## The problem
@@ -39,7 +39,7 @@ A gyro (26-27 mm) needs the full strip, or overhangs it a little toward the shou
 
 ## Why it's worth it
 
-The gyros are for steadier walking (stage 3 and up). The Bluetooth module carries the
+The gyros are for steadier walking (Its moves, stage 6, and on). The Bluetooth module carries the
 Control Room's link (`../Addons/Bluetooth/`). The pods give the gyros the place Hitec and the
 forum builds used (flat on the shoulders, rigid with the body), and free the middle of the chest
 for the head pan, the first joint worth adding for mapping.
@@ -47,13 +47,13 @@ for the head pan, the first joint worth adding for mapping.
 ## What it would change
 
 - **The robot's folder only:** `../3D-Models/Shoulder-Pods/` (design, STLs, renders, README),
-  the pods' weight in `../Software/Simulation/moves/builds.json` as an add-on (`shoulder_pods`),
+  the pods as an add-on of their own (`../Addons/Shoulder-Pods/addon.json`, their weight and where they sit),
   and notes in `../Addons/Gyro/`, `../Addons/Bluetooth/` and the spare-bracket head pan.
 - **No shared software.**
 - **Safety:** no power or moving parts of their own, but they sit beside a turning head and above
   swinging arms. Check `../../../Development/Hazard-Log.md` (M10, pinch points and collisions).
 - **Weight:** perhaps 40-50 g in all, at the top of the robot, on top of the head pan's 60 g. The
-  balance checks see it once it's in `builds.json`.
+  balance checks see it once a variant has the add-on.
 
 ## How we'd know it works
 

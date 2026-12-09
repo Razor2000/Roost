@@ -1,7 +1,7 @@
 # Long-range IR distance sensor (Sharp GP2Y0A02YK0F)
 
-The long-range Sharp: one of four Sharp IR sensors in the maintainer's parts box (`Media/012.jpg`,
-`Media/013.jpg`, 2026-12-06), the one on a blue bracket with the **large square lens tubes**. The
+The long-range Sharp: one of four Sharp IR sensors in the maintainer's parts box ([photo 1](../../Media/2026-12-06/sharp-sensors-1.jpg),
+[photo 2](../../Media/2026-12-06/sharp-sensors-2.jpg), 2026-12-06), the one on a blue bracket with the **large square lens tubes**. The
 other three (two on blue brackets, one on the dart launcher) are the 10-80 cm kind, in
 [`../IR-Distance-Sensor/`](../IR-Distance-Sensor/). Identified from the photos; read the part code on
 the sticker on its back to confirm it.

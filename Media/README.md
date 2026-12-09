@@ -25,6 +25,20 @@ Linux):
 "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=1280,640 --screenshot="$PWD/roost-social-preview.png" "file:///$PWD/roost-social-preview.svg"
 ```
 
+## Videos: one setting for all
+
+Every video that goes into git is made smaller first, the same way (the maintainer, 2026-12-07): **720p,
+H.264, no sound**. H.264 plays in every browser (the phone's HEVC doesn't in Chrome), 720p keeps a meter's or
+a window's numbers readable, and no sound keeps the room and voices out of anything published. A 1-minute
+phone clip of about 150 MB becomes about 10 MB. With [ffmpeg](https://ffmpeg.org/):
+
+```bash
+ffmpeg -i original.mp4 -map 0:v:0 -vf "scale=-2:720" -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -an -map_metadata -1 -movflags +faststart small.mp4
+```
+
+(`-an`: no sound; `-map_metadata -1`: no phone details such as where it was taken; `+faststart`: it starts
+playing before it's all downloaded.) The original, with its sound, stays in a `Private/` folder.
+
 ## Videos from the maintainer (2026-11-14)
 
 Phone clips, 1080p HEVC with sound, for the mission's real footage ([`../Mission/Filming.md`](../Mission/Filming.md)).

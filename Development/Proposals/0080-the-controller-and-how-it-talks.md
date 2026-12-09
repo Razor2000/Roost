@@ -12,7 +12,7 @@
 ## The problem
 
 A robot's controller can be reached in several ways, and the software knows only one bit about
-them: **Talks back**, on or off ([0061](0061-get-it-working-step-by-step.md)). The RoboNova's
+them: **Talks back**, on or off (0061). The RoboNova's
 MR-C3024 shows how much more there is:
 
 - it **beeps** (`MUSIC`, the on-board buzzer): out only, heard by the person (or a microphone);
@@ -199,7 +199,7 @@ never sweep the Sharp.
 
 - **Each sensor part says how a program reads it,** per language, in the shared sensor models
   (`Software/sensors.json`, the same entry as its simulator model in
-  [0091](0091-the-simulation-built-from-the-add-ons.md): the maintainer, 2026-11-28), and an add-on
+  0091: the maintainer, 2026-11-28), and an add-on
   names its part: the routine that reads it
   (`AD(pin)`, twice and averaged; an I²C read for the compass), how a raw value becomes a distance or
   an angle, and its thresholds (the MaxSonar's *blocked below 3*, about 15 cm; the Sharp's *above

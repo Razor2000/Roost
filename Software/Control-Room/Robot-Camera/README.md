@@ -1,6 +1,6 @@
 # Robot Camera: film the robot, with a tracking overlay
 
-**Status (2026-11-14):** works with its built-in demo robot. It's tested in Chrome: tracking,
+**Status:** PC-tested with its built-in demo robot, in Chrome: tracking,
 the overlay, MP4 recording, and saving the track and fixes. Not yet used with a real camera on
 the real robot.
 

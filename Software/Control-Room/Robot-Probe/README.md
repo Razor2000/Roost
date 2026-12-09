@@ -1,8 +1,8 @@
 # Robot Probe: find out what a robot can do
 
-**Status (2026-11-12):** the page works with its built-in demo robot. `Get-It-Working.bas` passes its
-PC tests (`test_probe.py`, 11 checks) and compiles in roboBASIC v2.72. Neither has been
-run with the real robot yet.
+**Status:** PC-tested with its built-in demo robot, on its own and inside the Control Room (Control's Probe part).
+The RoboNova's side, `Get-It-Working.bas`, passes its PC tests (`test_probe.py`) and compiles in roboBASIC v2.72;
+what has run on the robot is in its stage notes (robot-tested, with a date).
 
 For any robot, old or new: connect to its controller, find which channels have a servo,
 move each one a little at a time while watching **live video**, and write down what each
@@ -57,7 +57,7 @@ shows the channel it's on, its position, min, max, what "+" does, notes and whet
 found; each sensor its AD port and reading. Click a row to jog that channel. Put a part on
 another channel from its list, or from *Is the…* under **Other channels** (every channel no
 part is on, with a name of its own) and **Other sensor inputs**. Which part is on which channel
-is the robot's **wiring** (where it's kept is still to settle: `../../../Development/Proposals/0001-one-robot-configuration.md`): saved with the findings, and in the Control Room it's
+is the robot's **wiring** (where it's kept is still to settle: proposal 0001): saved with the findings, and in the Control Room it's
 the robot's own, drawn in its ✎ dialog.
 
 **The demo robot** is the kind chosen, wired as the wiring says (each part in order from

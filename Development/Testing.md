@@ -15,7 +15,7 @@ when the change is only proposals, decisions or other docs.
 
 ## Two kinds of test
 
-Proposal [0099](Proposals/0099-tests-on-test-robots-checks-in-the-control-room.md), [Decision 0050](Decisions/0050-the-developers-check-never-reads-a-robot-the-app-can-change.md):
+Proposal 0099, [Decision 0050](Decisions/0050-the-developers-check-never-reads-a-robot-the-app-can-change.md):
 
 1. **Tests of the software, on test robots.** `check_all.py`'s tests run on the frozen test robots only
    ([`Software/Testbots/`](../Software/Testbots/README.md): one per kind, and the test RoboNova), never on a robot

@@ -39,7 +39,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 - **First:** [0107](Development/Proposals/0107-get-it-working-over-the-link.md) Get it working over the link, part A:
   stage 2 by the probe (the stop, Find servos, the nudge, the sensors), with `Get-It-Working.bas` (the probe's program under its new name, with a slow nudge: to compile and download)
 - [0055](Development/Proposals/0055-one-page-to-connect-probe-and-drive.md) Control, and
-  [0106](Development/Proposals/0106-the-stage-in-control-the-stop-and-the-link-tested.md) the stage in
+  0106 the stage in
   Control: *Try ALL OFF* and the five-minute link test, recorded
 - [0054](Development/Proposals/0054-a-model-page-for-every-robot.md) The Model tab: its check on Real
 - [0059](Development/Proposals/0059-measure-what-is-guessed.md) Measure what's guessed
@@ -57,6 +57,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
   [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first),
+  [0114](Development/Proposals/0114-real-add-ons-from-ideal-ones.md) real add-ons made from ideal ones (it changes 0112's add-on page),
   [0115](Development/Proposals/0115-a-folder-for-every-variant.md) a folder for every variant, and the second RoboNova as Stock until its first sensor
 - [0053](Development/Proposals/0053-steps-a-cheaper-model-can-do.md) Steps a cheaper model can do: keep it or drop it
 - [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s Hazard Log line (G1, ch 16) and 0080's F4 (the stop's reach)
@@ -106,6 +107,10 @@ the order agreed 2026-11-28, which older notes cite.
    [0032](Development/Proposals/0032-ros2-jazzy.md) ROS 2 Jazzy at stages 15 and 16
 2. [0090](Development/Proposals/0090-rules-the-tools-enforce-and-more-agents.md)'s agents and skills (Discussing)
 
+### The hosted copy does everything (proposal 0112)
+
+1. [0112](Development/Proposals/0112-the-hosted-copy-does-everything.md), accepted 2026-12-07: A1 (the Add an add-on page, on the PC) is built; next A2 (the browser's copy of saved files, *Download all*), A3 (`serve.py`'s routes in the page), then A4 and A5; A6 (Real on the hosted copy, after a one-time tick) and its Hazard Log line are the maintainer's
+
 ### Alongside any of these
 
 Accepted and standing on their own, done whenever there's room:
@@ -124,4 +129,4 @@ and [0035](Development/Proposals/0035-pytest-if-it-pays.md) pytest only if it pa
 The simulations to help with building robots, 0062 to 0074 (servo heat, brown-out, sensor noise,
 backlash, an arm's reach, missed steps, printed-part strength, falls, car handling, flying, hexapod
 gaits, the link, controller timing): good ideas, not now. Each comes back when a step on a real
-robot meets the problem it simulates. They're in [the proposals' table](Development/Proposals/README.md).
+robot meets the problem it simulates. Their files were taken out on 2026-12-07 and are in git's history.

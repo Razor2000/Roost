@@ -1,6 +1,6 @@
 # Physics simulation (MuJoCo)
 
-**Status (2026-11-14): built and calibrated against moves known to work; simulated only.**
+**Status: simulated** (built and calibrated against moves known to work on the robot, 2026-11-14).
 The balance check (`robot.json` paths.balance_check: every humanoid's, the RoboNova's included since 2026-11-28, is the shared `Software/Simulation/moves/balance.py`) is static: centre of mass over the feet, no
 momentum, and it can't follow anything on the floor. This adds gravity, momentum, the floor,
 friction, and the servos' strength and speed, on the same model (the robot's URDF, `robot.json` paths.urdf).

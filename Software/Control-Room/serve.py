@@ -25,6 +25,7 @@ against the tables by test_serve.py. In short:
     /api/body                             measured values into its body drawings (Software/body.py)
     /api/command                          a command's bytes for one variant's channels (Software/Links/commands.py; writes nothing)
     /api/addrobot                         a new robot's folder, from the Add a robot page (Software/addrobot.py; ?check=1 writes nothing)
+    /api/addaddon...                      a new add-on's folder, from the Add an add-on page (Software/addaddon.py; ?check=1 writes nothing)
     /api/roost                            what the Roost shows, over the folders (Software/roost.py)
     /api/checks...                        a robot's checks (Software/checks.py, proposal 0099): its fast ones run
                                           when its folder changed; the slow ones only queued
@@ -44,6 +45,7 @@ checked first, Software/body.py), or a variant's whole drawing (POST /api/body?w
 drawing's editor, checked with every drawing, its wiring and joint map first);
 a new robot's folder (POST /api/addrobot, the Add a robot page: Software/addrobot.py, which never
 overwrites a file and refuses the whole robot before writing anything);
+a new add-on's folder in a robot's Addons/ (POST /api/addaddon, the Add an add-on page: Software/addaddon.py, the same way);
 and the simulation player's recordings (POST /api/player/save), .mp4 or .webm into
 Media/Video/Simulation/. The experiments and programs routes change the queue, the experiments'
 definitions, the programs' templates and their record, each through its own engine's checks.
@@ -101,6 +103,7 @@ import robots as robots_module  # noqa: E402  (Software/robots.py: the robot fol
 import roost  # noqa: E402  (Software/roost.py: what the Roost shows, over the folders; nothing deleted)
 import body as body_module  # noqa: E402  (Software/body.py: a robot's body drawing, its rules)
 import addrobot  # noqa: E402  (Software/addrobot.py: a new robot's folder, from its kind's example)
+import addaddon  # noqa: E402  (Software/addaddon.py: a new add-on's folder in a robot's Addons/)
 sys.path.insert(0, os.path.join(REPO, "Software", "Links"))
 import commands  # noqa: E402  (Software/Links/commands.py: every command's bytes, for a variant's channels only)
 sys.path.insert(0, os.path.join(REPO, "Software", "Programming"))
@@ -1159,6 +1162,7 @@ def get_openapi(h, q):
 GET_ROUTES = {
     "/api/info": lambda h, q: (200, {"save": True, "server": "serve.py"}),   # can this copy write to the project?
     "/api/openapi.json": get_openapi,
+    "/api/addaddon/starts": lambda h, q: (200, addaddon.starts()),
     "/api/machine": lambda h, q: (200, machine.snapshot(alive=runner_alive() or None)),
     "/api/batch": lambda h, q: (200, batch_state()),
     "/api/batch/result": get_batch_result,
@@ -1377,6 +1381,25 @@ def post_addrobot(h, q):
     return 200, out
 
 
+def add_addon(text, repo=REPO, check=False):
+    """A new add-on's folder from the Add an add-on page's answers (Software/addaddon.py, proposal 0112).
+    check: only what it would write and what's wrong; else written, refused before anything is (ValueError)."""
+    answers = json.loads(text)
+    out = addaddon.plan(answers, repo)
+    if check:
+        return out
+    written = addaddon.create(answers, repo)
+    return dict(out, files=[os.path.relpath(w, repo).replace(os.sep, "/") for w in written])
+
+
+def post_addaddon(h, q):
+    """Add an add-on (the body: addaddon.py's answers); ?check=1 only says what it would write."""
+    out = add_addon(read_body(h, 500_000).decode("utf-8"), check=q.get("check") == "1")
+    if q.get("check") != "1":
+        print("added", out["folder"], flush=True)
+    return 200, out
+
+
 def post_command(h, q):
     """A command's bytes for one variant (the body: command() above). Writes nothing."""
     try:
@@ -1421,6 +1444,7 @@ POST_ROUTES = {
     "/api/body": post_body,
     "/api/command": post_command,
     "/api/addrobot": post_addrobot,
+    "/api/addaddon": post_addaddon,
     "/api/roost": post_roost,
     "/api/player/save": post_player_save,
     "/api/checks/queue": post_checks_queue,

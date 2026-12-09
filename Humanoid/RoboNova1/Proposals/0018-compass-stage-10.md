@@ -1,4 +1,4 @@
-# 0018: A compass for stage 12
+# 0018: A compass, for mapping and finding (stages 11 and 12)
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 
 ## The work
 
-- [ ] **A compass for stage 12, if staying on the stock controller:** the CMPS14
+- [ ] **A compass for Map and Find (stages 11 and 12), if staying on the stock controller:** the CMPS14
   (`Humanoid/RoboNova1/Addons/Compass-CMPS03/`). Bench-test `compass.bas` first, then add the I2C
   read and an `H` line to `Mapping-Robot.bas`. Skip it if the ESP32 head (BNO085) is coming soon.
   It needs no firmware change; only if hand-driven I2C proves unreliable is i-Bot's

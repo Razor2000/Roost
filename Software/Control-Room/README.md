@@ -1,14 +1,9 @@
 # The Robot Control Room
 
-**Status (2026-11-14): built; PC-tested with the demo robot, not yet used with the real
-robot.** In Chrome, the demo robot mapped arena E in 143 moves (95 % covered, home within
-8 cm), exactly as the same code does on the PC. No console errors; works at phone width.
-`test_app.py` (the demo robot round Course 1 both ways, a quadcopter, the fly-through's runs, and that `app.py` loads with only the files the browser gets) and `test_serve.py` test its Python side and the server on the PC. The Connection tab and the stage,
-robot and arena pages were tested with the demo robot (Identify, Ping 5 of 5, the raw
-terminal; every profile and arena), with no console errors. The edit buttons and the
-fuller move library were tested the same day: a custom stage driven by the demo robot, an
-arena edited, checked, used and saved through `serve.py` (then removed), every move's frames;
-no horizontal scroll at phone width.
+**Status:** PC-tested with the demo robot (Chrome and Edge, on a PC and at phone width), and published as the
+hosted copy (<https://razor2000.github.io/Roost/>), which does everything but save, run experiments and reach a
+real robot (proposal 0112). What a real robot has done through it is in that robot's stage notes, robot-tested
+with a date. The first day's tests are at the end of this page.
 
 One page, `index.html`, that runs on a PC or a phone with nothing to install. It replaces the
 earlier Android-app plan (`../../Development/Decisions/0007-control-room.md`).
@@ -333,6 +328,7 @@ http://127.0.0.1:8780/Software/Control-Room/.
 | `mission.html`, `mission.js` | The **Mission** tab: `../../Mission/README.md` drawn as a page |
 | `glossary.html`, `glossary.js` | The **Glossary** tab: `../../Development/Glossary.md` drawn as a page, with a box to find a word (hides the rows without it, marks the matches) |
 | `addrobot.html`, `js/addrobot.js` | **Add a robot** (proposal 0049): five steps, Kind (the examples and their variants, or `?from=<robot>&variant=` for a robot made from one by a body change), Body (the drawing it starts with, changed here: `js/bodyedit.js`; a **Front / Side** switch where the drawing has a side view; a part picked on the drawing or in the list, dragged to move it; its name, channel or port, what it hangs from, how it turns and *the other way*, its range, where it points, its length; **+ Add** a part hanging from the picked one, **Take off** with or keeping what hangs from it, **Mirror** a limb to the other side (names, drawing and roll/yaw turned round, channels moved by a number given); **a photo** of the robot drawn over (made smaller in the page, written into its folder at Create as `photo-front.jpg`, with a note that it's published); each part grey while it's the starting drawing's; kept unscaled, and sent with every length not typed scaled to its size), Controller, Size and weight, Check and create; each value grey while it's the example's, **Reset** to put it back; each change checked by `POST /api/addrobot?check=1` (nothing written), problems under their step; **Create** writes the folder (`Software/addrobot.py`) and opens its project page. The answers are kept in the browser until Create or *Start again*. On the hosted copy, step 5 gives `answers.json` to run on the PC. Opened from the Roost's ＋ box and a project page's *＋ New robot from this one*. With `?edit=<robot>&variant=<id>` (the ✎ dialog's *Change its drawing…*) it's only the drawing's editor, for a robot already here: its review (what's added, changed, taken off: `POST /api/body?whole=1&dry=1`) and **Accept and save**, checked as `check_all.py` checks it (its wiring and joint map must still agree). `test_addrobot_page.mjs`, `test_bodyedit.mjs` |
+| `addaddon.html`, `js/addaddon.js` | **Add an add-on** (proposal 0112, step A1): the robot (`?robot=`), an add-on to start from (`GET /api/addaddon/starts`), a form for the common fields and the whole file as text, each change checked (`POST /api/addaddon?check=1`), **Create** (`POST /api/addaddon`). Without `serve.py` it says it needs the PC. Its pure parts tested by `test_addaddon_page.mjs` |
 | `experiments.html`, `experiments.js` | The **Experiments** tab: what's scheduled, Start and Stop, progress, + New (the options, no name), the results a page at a time (`../Mapping/batch.py`; needs `serve.py`) |
 
 ## The robot side
@@ -362,3 +358,14 @@ the Drive part show live readings between moves. It isn't in the robot programs 
 
 iPhones and Firefox have no Web Serial. On those, the demo robot, the simulation viewer, Film and the move
 library work; the real robot needs Wi-Fi (the ESP32 head of the esp32 variant, with a WebSocket).
+
+## The first tests (2026-11-14)
+
+In Chrome, the demo robot mapped arena E in 143 moves (95 % covered, home within
+8 cm), exactly as the same code does on the PC. No console errors; works at phone width.
+`test_app.py` (the demo robot round Course 1 both ways, a quadcopter, the fly-through's runs, and that `app.py` loads with only the files the browser gets) and `test_serve.py` test its Python side and the server on the PC. The Connection tab and the stage,
+robot and arena pages were tested with the demo robot (Identify, Ping 5 of 5, the raw
+terminal; every profile and arena), with no console errors. The edit buttons and the
+fuller move library were tested the same day: a custom stage driven by the demo robot, an
+arena edited, checked, used and saved through `serve.py` (then removed), every move's frames;
+no horizontal scroll at phone width.

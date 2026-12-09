@@ -28,7 +28,7 @@ sensor can't erase by looking over it.
 
 ## The esp32-low variant: a low 8-zone time-of-flight sensor
 
-A VL53L5CX (the same as the esp32 variant's head), mounted low with its row of 8 zones looking ahead
+A VL53L5CX (the same as the ESP32 head), mounted low with its row of 8 zones looking ahead
 across 45°. It talks I2C, so it rides with the ESP32 head (`../Controller-Upgrade-ESP32/`): the
 ESP32 reads both, the head one and the low one. It's its own add-on, [`../Low-ToF/`](../Low-ToF/)
 (2026-11-29; it was the ESP32 head's `low_tof` setting).

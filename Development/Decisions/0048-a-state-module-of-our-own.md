@@ -1,6 +1,6 @@
 # 0048. The Control Room's shared choices live in a small module of its own, not a store library or a framework
 
-**Date:** 2026-12-01 · **Status:** Accepted (the maintainer's, with proposal [0075](../Proposals/0075-one-place-for-the-control-rooms-choices.md)); keeps [0016](0016-tooling-not-rust.md) and [0022](0022-web-pages-served-not-one-file.md)
+**Date:** 2026-12-01 · **Status:** Accepted (the maintainer's, with proposal 0075); keeps [0016](0016-tooling-not-rust.md) and [0022](0022-web-pages-served-not-one-file.md)
 
 ## Context
 The Control Room's tabs share a few choices: the robot and its variant, Sim or Real, whether the link is

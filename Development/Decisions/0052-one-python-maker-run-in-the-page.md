@@ -1,6 +1,6 @@
 # 0052. One program maker, in Python, run in the page on the hosted copy
 
-**Date:** 2026-12-02 · **Status:** Accepted (by the maintainer 2026-12-02; with proposal [0096](../Proposals/0096-native-programs-made-by-the-control-room.md), changed at the maintainer's word 2026-12-02); touches [0022](0022-web-pages-served-not-one-file.md)
+**Date:** 2026-12-02 · **Status:** Accepted (by the maintainer 2026-12-02; with proposal 0096, changed at the maintainer's word 2026-12-02); touches [0022](0022-web-pages-served-not-one-file.md)
 
 ## Context
 Proposal 0096 has the Control Room make a variant's native programs, and the hosted copy (no

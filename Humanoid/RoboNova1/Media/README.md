@@ -31,6 +31,20 @@ In `2026-11-19/`, **kept out of git** (`.gitignore`): phone clips, 1080p, no nar
 
 The fall in `002.mp4` is why the power test no longer walks (`../Mission/Power-Test.md`).
 
+## Clips and photos from 2026-12-02 to 2026-12-06: power, zero points, the Sharps
+
+The maintainer's, in git: each video made smaller by the project's one setting (720p, H.264, no sound:
+[`../../../Media/README.md`](../../../Media/README.md), "Videos"); the phone's originals, with their sound, stay
+on the maintainer's PC (`Media/Private/2026-12/`).
+
+| File | Shows |
+|---|---|
+| [`2026-12-02/power-test-meter.mp4`](2026-12-02/power-test-meter.mp4) | 53 s: the watt meter close up through the power test without walks ([`../Mission/Power-Test.md`](../Mission/Power-Test.md)) |
+| [`2026-12-04/power-test-lying-down.mp4`](2026-12-04/power-test-lying-down.mp4) | 26 s: the robot on the bench supply, lying down, beside the supply |
+| [`2026-12-06/zero-points.mp4`](2026-12-06/zero-points.mp4) | 45 s: roboBASIC's *Set Zero Point* window, the zero points it held (about 23 s in); the window is **Hitec's** (roboBASIC v2.72), filmed by the maintainer |
+| [`2026-12-06/zero-points.jpg`](2026-12-06/zero-points.jpg) | The same window after **Write Settings**: the values recorded in [`../Mission/Checks.md`](../Mission/Checks.md) (Hitec's window, as above) |
+| [`2026-12-06/sharp-sensors-1.jpg`](2026-12-06/sharp-sensors-1.jpg), [`-2.jpg`](2026-12-06/sharp-sensors-2.jpg) | The four Sharp IR sensors from the parts box: the long-range one ([`../Addons/IR-Distance-Long-Range/`](../Addons/IR-Distance-Long-Range/README.md)) and three 10-80 cm ones, one on the dart launcher |
+
 ## The course clips and videos
 
 The maintainer's clips (`001.mp4`-`005.mp4`: the manual, the case, the darts, the workbench,

@@ -58,7 +58,7 @@ the step and turn numbers. The current is measured separately, in [`Power-Test.m
 | 39-48 | Overhead, robot on the cross | 10 × `left_turn` | **Degrees per turn** and its spread: the number that matters most | Same |
 | 49-58 | Overhead, on the cross | 10 × `right_turn` (flagged: catcher ready) | Same | Same |
 | 59-61 | Side, 60 fps | A bow at SPEED 3, 8 and 15 | How fast SPEED really moves the servos (it's estimated now) | `Humanoid/RoboNova1/Simulation/moves/bas_moves.py` (speed model) |
-| 62 | Side, LCD in view | Arms straight forward, 30 s. **Press each hand back with the kitchen scale**, gently, rising to about 500 g | How hard a push must be before the servo reading (on the LCD) changes: does touch sensing work? | `Humanoid/RoboNova1/Mission/Stock-Robot.md` (stage 10, Map, by touch) |
+| 62 | Side, LCD in view | Arms straight forward, 30 s. **Press each hand back with the kitchen scale**, gently, rising to about 500 g | How hard a push must be before the servo reading (on the LCD) changes: does touch sensing work? | `Humanoid/RoboNova1/Mission/Stock-Robot.md` (stage 11, Map, by touch) |
 | 63 | Side, LCD in view | 40 s of distance readings. **Hold the board in front of the sensor at 20, 40, 60, 80, 100 cm**, about 5 s each, with the tape measure in shot | The sensor's real curve: reading vs distance | `Software/Mapping/rnmap/protocol.py` (sensor curves) |
 
 It finishes with `Calibration done`, standing.

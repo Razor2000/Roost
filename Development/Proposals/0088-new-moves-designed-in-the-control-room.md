@@ -9,7 +9,7 @@
 | **Area** | Control Room (the Move library's ＋ New move, a Move designer page); simulation (`Software/Simulation/moves/`); a robot's move designs file |
 | **Issue** | (none yet) |
 
-Builds on [0086](0086-the-example-humanoids-on-the-physics-check.md) (the block model, the shared
+Builds on 0086 (the block model, the shared
 balance check, the basic move designer and its searches in the physics). It is the **pose maker and
 gait wizard** of [0051](0051-the-hard-parts-made-simple.md), built on those engines.
 
