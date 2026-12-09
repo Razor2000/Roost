@@ -16,6 +16,7 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 
 - **Proposal 0112 accepted** (the maintainer, 2026-12-07: Real after a one-time tick, one set of changes until Forget, the add-on page on the PC first, Python only when it's used) **and its first step built: the Add an add-on page** (`addaddon.html`, `Software/addaddon.py`, `serve.py` `/api/addaddon`): a new add-on for a robot, started from one already in the Roost, changed in a form with the whole file beside it, checked as it's typed, written by **Create**; linked from the variant dialog's *＋ A new add-on…*. The guide's step 5 uses it.
 - **Proposal 0114** (Discussing): real add-ons made from ideal ones: each category an ideal add-on with an ideal model per family (for the demo robots), a part's numbers (its range, beam, noise) in `sensors.json`, and a robot's add-on made from its category, saying only what's real.
+- **Proposal 0115** (Discussing): a folder for every variant, Stock included, each with its own files and the rest inherited up its `from` line; a second robot of the same kind as a variant (the second RoboNova is Stock until its first sensor makes it RoboNova-1B); stages marked as each robot's own not carried between robots.
 
 **Removed**
 - **40 finished proposals taken out** of `Development/Proposals/` (the 26 done, 0062 to 0074 parked, 0045 declined): the planning history, kept in git; every link to them made plain text, their rows out of the proposals' table.

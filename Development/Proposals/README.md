@@ -160,6 +160,7 @@ aren't used again.
 | [0112](0112-the-hosted-copy-does-everything.md) | The hosted copy does everything for the robots and add-ons it has: Real over Web Serial, your changes kept in the browser and downloaded as files, checks and fit in the page, Add a robot to the end, and an Add an add-on page | Any robot | 2026-12-07 | Accepted (A1 done) |
 | [0113](0113-the-robots-documents-brought-up-to-date.md) | The robots' documents brought up to date: each robot's finished proposals out, its `Mission/` to the 18 stages and variants, the old words and frozen status lines gone, each README opening for a new person | Every robot | 2026-12-07 | Done 2026-12-07 |
 | [0114](0114-real-add-ons-from-ideal-ones.md) | Real add-ons made from ideal ones: a category (ideal models of each family, for the demo robots), the part's numbers in `sensors.json`, and a robot's add-on made from its category, saying only what's real | Any robot | 2026-12-07 | Discussing |
+| [0115](0115-a-folder-for-every-variant.md) | A folder for every variant, and a second robot of the same kind: each variant (Stock too) a folder with its own files, a file it hasn't got the one it was made from's; the second RoboNova is Stock until its first sensor makes it RoboNova-1B; stages marked as each robot's own aren't carried between robots | Any robot | 2026-12-07 | Discussing |
 
 ## Each robot's proposals
 
