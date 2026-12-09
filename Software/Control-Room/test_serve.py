@@ -596,6 +596,7 @@ def main():
     r += api_checks()
     r += command_checks()
     r += addrobot_checks()
+    r += addaddon_checks()
     r += drawing_checks()
     r += record_checks()
     print(f"\n{sum(r)} / {len(r)} passed")
@@ -683,6 +684,27 @@ def addrobot_checks():
                        made["parts"]["left knee"]["channel"] == 30 and "new sensor" in made["parts"]))
         none = serve.add_robot(json.dumps({"kind": "humanoid"}), repo=root, check=True)
         r.append(check("a check with no name yet says so, and names no folder", none["folder"] == "" and bool(none["problems"])))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return r
+
+
+def addaddon_checks():
+    """POST /api/addaddon (the Add an add-on page, proposal 0112): a check writes nothing and lists the files; a create
+    writes them; the same again is refused. In test_addrobot.py's temporary copy, never the project."""
+    sys.path.insert(0, os.path.join(REPO, "Software"))
+    import test_addrobot
+    r = []
+    root = test_addrobot.make_root()
+    try:
+        start = next(s for s in serve.addaddon.starts(root) if s["addon"]["id"] == "distance")["addon"]
+        answers = json.dumps({"robot": "Humanoid/Example-Humanoid", "addon": dict(start, id="page-sonar", name="Page Sonar", part="MaxBotix MB1010")})
+        chk = serve.add_addon(answers, repo=root, check=True)
+        r.append(check("Add an add-on's check: nothing wrong, nothing written, its two files named",
+                       chk["problems"] == [] and not os.path.exists(os.path.join(root, *chk["folder"].split("/"))) and len(chk["files"]) == 2, str(chk)[:300]))
+        out = serve.add_addon(answers, repo=root)
+        r.append(check("Add an add-on: writes them", all(os.path.isfile(os.path.join(root, f)) for f in out["files"]), str(out)[:300]))
+        r.append(check("... the same again is refused", raises(lambda: serve.add_addon(answers, repo=root))))
     finally:
         shutil.rmtree(root, ignore_errors=True)
     return r

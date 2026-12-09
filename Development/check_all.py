@@ -65,6 +65,7 @@ TESTS = ["Software/Mapping/test_batch.py",
          "Software/test_roost.py",
          "Software/test_body.py",
          "Software/test_addrobot.py",
+         "Software/test_addaddon.py",
          "Software/Links/test_commands.py",
          "Software/Links/test_links.py",
          "Software/test_ports.py",
@@ -581,7 +582,7 @@ def check_js_types():
                                if r.returncode == 0 else lines[:20])
 
 
-JS_TESTS = ["Software/Control-Room/Robot-Camera/test_breakdown.js", "Software/Control-Room/test_stagetodo.mjs", "Software/Control-Room/test_probecheck.mjs", "Software/Control-Room/test_sitemap.mjs", "Software/Control-Room/test_addrobot_page.mjs", "Software/Control-Room/test_bodyedit.mjs",
+JS_TESTS = ["Software/Control-Room/Robot-Camera/test_breakdown.js", "Software/Control-Room/test_stagetodo.mjs", "Software/Control-Room/test_probecheck.mjs", "Software/Control-Room/test_sitemap.mjs", "Software/Control-Room/test_addrobot_page.mjs", "Software/Control-Room/test_addaddon_page.mjs", "Software/Control-Room/test_bodyedit.mjs",
             "Software/Control-Room/test_home.mjs", "Software/Control-Room/test_bodyview.mjs",
             "Software/Control-Room/test_told.mjs", "Software/Control-Room/test_readiness.mjs",
             "Software/Control-Room/test_measure.mjs", "Software/Control-Room/test_key.mjs",

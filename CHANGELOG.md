@@ -14,6 +14,9 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 - **Proposals 0112 and 0113** (Discussing): the hosted copy doing everything for the robots and add-ons it has (Real over Web Serial, changes kept in the browser and downloaded, checks and fit in the page, Add a robot to the end, an Add an add-on page), and the robots' documents brought up to date.
 - **The new media, and one setting for videos** (the maintainer, 2026-12-07): 720p, H.264, no sound (`Media/README.md`, "Videos"; `Development/Coding-Standards.md`); the RoboNova's power-test and zero-point films (133, 66 and 112 MB made 9, 5 and 6 MB) and the zero-point and Sharp photos in `Humanoid/RoboNova1/Media/2026-12-0*/`, their references pointed there; the originals with sound in `Media/Private/2026-12/`.
 
+- **Proposal 0112 accepted** (the maintainer, 2026-12-07: Real after a one-time tick, one set of changes until Forget, the add-on page on the PC first, Python only when it's used) **and its first step built: the Add an add-on page** (`addaddon.html`, `Software/addaddon.py`, `serve.py` `/api/addaddon`): a new add-on for a robot, started from one already in the Roost, changed in a form with the whole file beside it, checked as it's typed, written by **Create**; linked from the variant dialog's *＋ A new add-on…*. The guide's step 5 uses it.
+- **Proposal 0114** (Discussing): real add-ons made from ideal ones: each category an ideal add-on with an ideal model per family (for the demo robots), a part's numbers (its range, beam, noise) in `sensors.json`, and a robot's add-on made from its category, saying only what's real.
+
 **Removed**
 - **40 finished proposals taken out** of `Development/Proposals/` (the 26 done, 0062 to 0074 parked, 0045 declined): the planning history, kept in git; every link to them made plain text, their rows out of the proposals' table.
 

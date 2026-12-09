@@ -57,7 +57,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
   [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first),
-  [0112](Development/Proposals/0112-the-hosted-copy-does-everything.md) the hosted copy does everything for the robots and add-ons it has
+  [0114](Development/Proposals/0114-real-add-ons-from-ideal-ones.md) real add-ons made from ideal ones (it changes 0112's add-on page)
 - [0053](Development/Proposals/0053-steps-a-cheaper-model-can-do.md) Steps a cheaper model can do: keep it or drop it
 - [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s Hazard Log line (G1, ch 16) and 0080's F4 (the stop's reach)
 
@@ -105,6 +105,10 @@ the order agreed 2026-11-28, which older notes cite.
    [0051](Development/Proposals/0051-the-hard-parts-made-simple.md) the hard parts made simple (all Discussing), then
    [0032](Development/Proposals/0032-ros2-jazzy.md) ROS 2 Jazzy at stages 15 and 16
 2. [0090](Development/Proposals/0090-rules-the-tools-enforce-and-more-agents.md)'s agents and skills (Discussing)
+
+### The hosted copy does everything (proposal 0112)
+
+1. [0112](Development/Proposals/0112-the-hosted-copy-does-everything.md), accepted 2026-12-07: A1 (the Add an add-on page, on the PC) is built; next A2 (the browser's copy of saved files, *Download all*), A3 (`serve.py`'s routes in the page), then A4 and A5; A6 (Real on the hosted copy, after a one-time tick) and its Hazard Log line are the maintainer's
 
 ### Alongside any of these
 

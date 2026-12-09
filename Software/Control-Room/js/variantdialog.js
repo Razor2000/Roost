@@ -88,7 +88,8 @@ export async function variantDialog(st, base, edit, dlg, done) {
       <div id="nvRedo" class="muted"></div>
       <div class="vdgrid">
         <div><h3>Fitted</h3><div id="nvFitted"></div></div>
-        <div><h3>Add</h3><input id="nvSearch" placeholder="search the add-ons" style="width:100%;box-sizing:border-box"><div id="nvAdd" class="vdadd"></div></div>
+        <div><h3>Add</h3><input id="nvSearch" placeholder="search the add-ons" style="width:100%;box-sizing:border-box"><div id="nvAdd" class="vdadd"></div>
+          <p class="muted"><a href="addaddon.html?robot=${encodeURIComponent(st.robot)}" title="A real part this robot can take, not listed here yet (the Add an add-on page)">＋ A new add-on…</a></p></div>
       </div>
       <div class="row"><label class="muted">Id <input id="nvId" ${edit ? `value="${esc(edit)}" disabled title="Its id stays: links and the simulator use it"` : 'placeholder="two-sonars"'}></label>
         <label class="muted" style="flex:1">Name <input id="nvName" ${edit ? `value="${esc(v.name || "")}"` : 'placeholder="Two sonars, angled"'} style="width:100%"></label></div>

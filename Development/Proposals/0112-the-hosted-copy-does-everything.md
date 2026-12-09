@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Accepted (the maintainer, 2026-12-07) |
 | **Opened** | 2026-12-07 (written at the maintainer's request) |
 | **Robots** | Any |
 | **Area** | The Control Room; the hosted copy (`../../Product/Features.md`, "The hosted copy") |
@@ -94,18 +94,47 @@ pull request is copying a zip in.
 
 ## Open questions
 
-1. Real from the public site: allowed for anyone, or behind a *"I've read the hazard log"* tick the first time?
-2. The browser's changes: per robot, or one set for the whole Roost? And how long kept (until downloaded,
-   or until *Forget*)?
-3. The Add an add-on page: built for the PC first (it writes files), then hosted?
-4. Pyodide's start-up for the checks (a few seconds, Decision 0052): acceptable on every project page, or only on
-   the Checks tab?
+Answered by the maintainer, 2026-12-07:
+
+1. **Real from the public site:** allowed after a one-time tick. The first time someone picks Real on the hosted
+   copy they tick *"I've read the hazard log and the robot's safety notes"*; the browser remembers it. *Try ALL OFF*
+   stays the first row of every stage. The Hazard Log gets a line for it.
+2. **The browser's changes:** one set for the whole Roost (one *Your changes* list), kept until *Forget*;
+   *Download all* gives one zip laid out like the repository.
+3. **The Add an add-on page:** built for the PC first (it writes files), then made to work on the hosted copy.
+4. **Pyodide's start-up:** only when it's used (the Checks tab opened, the budget bar shown), never on every
+   project page.
 
 ## The work
 
-Written once it's Accepted.
+- [x] **A1. The Add an add-on page, on the PC:** `addaddon.html` and `js/addaddon.js`: start from any add-on (a
+  generic one or a robot's own), change its name, part, weight, power, ports, what it gives and where it mounts
+  (the rest as its file text), checked by `Software/addons.py` as it's typed; **Create** writes
+  `<Kind>/<Name>/Addons/<Folder>/addon.json` and a README. The engine is `Software/addaddon.py` (`plan`, `create`,
+  as `addrobot.py` has), reached by `serve.py` `POST /api/addaddon` (`?check=1` writes nothing).
+  *Needs judgement* (which fields get a form, which stay as text). Done 2026-12-07, PC-tested: a form for the name, id, part,
+  type, weight, power, ports, needs, mounts, gives and folder; everything else (settings, simulate, program, `once`) in
+  the whole file beside it.
+- [ ] **A2. The browser's copy of saved files:** `js/store.js` keeps files by their path in the repository, read over
+  the published ones; a **Your changes** panel in the top bar lists them, with *Download all* (one zip laid out like
+  the repository, written by the page: no library) and *Forget*. *Needs judgement* (how the pages read through it).
+- [ ] **A3. The page's API without `serve.py`:** on the hosted copy, the `/api/` routes the pages need are answered in
+  the page: `serve.py`'s own route functions run by Pyodide, over the published files and the browser's copy (A2),
+  started only when a route is first asked (question 4); a POST writes into the browser's copy. Routes that start
+  programs (experiments, the robot's own code tests) say they need the PC. A decision record (*the hosted copy runs
+  `serve.py`'s routes in the page*), touching 0022 and 0052. *Needs judgement.*
+- [ ] **A4. Checks, fit, variants and stages on the hosted copy:** through A3, the Checks tab, the budget column and
+  bar, ✎ and ＋ New variant, a stage's status and Measure what's guessed, each tested under `/Roost/` with
+  `serve.py` stopped against the same answers with it running. *Needs judgement.*
+- [ ] **A5. Add a robot and Add an add-on, hosted:** step 5 and **Create** write into the browser's copy (A2), so
+  *Download all* gives the new folder. *Needs judgement.*
+- [ ] **A6. Real on the hosted copy, after a one-time tick** (question 1), and its Hazard Log line.
+  *The maintainer's* (it touches movement and the hazard log: written for their OK).
+- [ ] **A7. Robot-tested:** Real on the hosted copy on the RoboNova, a record kept and downloaded.
+  *The maintainer's.*
 
 ## Discussion
 
 - 2026-12-07, the maintainer: the hosted copy should let a person do everything for the robots and add-ons it
   includes; running it locally is for adding new robots and add-ons and merging them into the repository.
+- 2026-12-07, the maintainer: Accepted, with the four answers above.

@@ -118,6 +118,7 @@ The app is the **Robot Control Room**, which runs in a browser. The same files r
 | Edit a profile or an arena | ✓ kept in the browser, or downloaded | ✓ saved into the project |
 | Add a robot | Steps 1 to 4; step 5 gives an `answers.json` to run on a PC | ✓ the whole page: **Create** writes its folder |
 | Make, change or remove variants; change a stage's status | | ✓ |
+| Add an add-on (a real part a robot can take) | | ✓ the Add an add-on page: **Create** writes its folder |
 | A robot's checks (the Checks tab) | | ✓ |
 | Connect to a **real robot** (USB or Bluetooth) | Not yet | ✓ (Chrome or Edge) |
 | Run experiments (many simulated runs at once) | | ✓ |
@@ -127,8 +128,8 @@ already in the Roost, and run it on their own PC only to add new ones. Two gaps 
 
 - **The hosted site can't connect to a real robot yet**, so a friend with a RoboNova would still
   have to run it on their PC to drive it.
-- **There's no page for making a new add-on yet.** An add-on is a JSON file, written by hand
-  (below).
+- **Saving, the checks and the add-on page need the PC.** Variants, a stage's status, the
+  Checks tab and the Add an add-on page all write into, or read, a copy of the repository.
 
 Closing both is proposal [0112](../Development/Proposals/0112-the-hosted-copy-does-everything.md).
 
@@ -157,12 +158,15 @@ its project page.
 set each one up, and the budget bar shows the ports, mounts and current it would use, and what it
 would have to redo. Save writes it into the robot's `variants.json`.
 
-**5. Add an add-on.** For a real part your robot has, make a folder in its `Addons/` with an
-`addon.json` and a README (what it is, where it came from, how it's wired). The easiest start is
-to copy the nearest generic one from [`Software/Addons/`](../Software/Addons/README.md) and change
-its part, weight, power and ports; [`Software/addons.py`](../Software/addons.py) describes every
-field, and the RoboNova's [own add-ons](../Humanoid/RoboNova1/Addons/README.md) are worked
-examples. It then appears in the variant dialog. A generic add-on that any robot could use goes in
+**5. Add an add-on.** For a real part your robot has, open the **Add an add-on** page (the variant
+dialog's *＋ A new add-on…*): pick the robot, start from the nearest add-on already in the Roost (a
+generic one from [`Software/Addons/`](../Software/Addons/README.md), or another robot's), and change
+its name, part, weight, power, ports and what it gives; the whole file is beside the form for the
+rest, checked as you type. **Create** writes `Addons/<Folder>/addon.json` and a README into the
+robot's folder: add to the README what it is, where it came from and how it's wired.
+[`Software/addons.py`](../Software/addons.py) describes every field, and the RoboNova's
+[own add-ons](../Humanoid/RoboNova1/Addons/README.md) are worked examples. It then appears in the
+variant dialog. A generic add-on that any robot could use goes in
 `Software/Addons/` instead.
 
 **6. Check it.** Run the project's checks:
