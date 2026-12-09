@@ -6,6 +6,11 @@ tags), grouped as **Added**, **Changed**, **Fixed** and **Removed**. Why things 
 
 Add to the top entry as part of every change (`Development/README.md`, definition of done).
 
+## 2026-12-09
+
+**Fixed**
+- **The RoboNova's on-robot volt meter** (`Humanoid/RoboNova1/Addons/Battery-LiFePO4/`): the meter bought (item 13b) has two wires, red and black, so lead 6's drawing is now its own; lead 5's 5-wire drawing is marked as item 10's, the volt/amp meter not bought.
+
 ## 2026-12-07
 
 **Added**
