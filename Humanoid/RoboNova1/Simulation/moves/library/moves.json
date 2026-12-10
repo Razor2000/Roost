@@ -2022,17 +2022,17 @@
       "end": "own pose",
       "floor": false,
       "sets_trigger": false,
-      "check": {"result": "OK", "worst_margin_mm": 36.8, "at_line": 0},
+      "check": {"result": "OK", "worst_margin_mm": 36.0, "at_line": 0},
       "status": "simulated",
       "robot_tested": null,
       "notes": "",
-      "time_s": 7.3,
+      "time_s": 1.6,
       "auto_notes": "Every servo to 100, the zero-point pose: arms straight out sideways, knees bent (about 85 deg if the mapping is right). Hold the robot from behind: it may lean back.",
       "needs": [],
       "contacts": [],
-      "variants": {"stock": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 37.1}, "current": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 35.4}, "gyros-head": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 34.9}},
+      "variants": {"stock": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 37.8}, "current": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 36.0}, "gyros-head": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 35.5}},
       "frames": [
-        {"speed": 3, "servos": [100, 100, 100, 100, 100, null, 100, 100, 100, 100, null, null, 100, 100, 100, 100, null, null, 100, 100, 100, 100, 100, null], "hold_ms": 6000, "line": 0}
+        {"speed": 6, "servos": [100, 100, 100, 100, 100, null, 100, 100, 100, 100, null, null, 100, 100, 100, 100, null, null, 100, 100, 100, 100, 100, null], "hold_ms": 1000, "line": 0}
       ]
     },
     {
@@ -2136,6 +2136,30 @@
         {"speed": 3, "servos": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 97, null, null], "hold_ms": 500, "line": 0},
         {"speed": 3, "servos": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 121, null], "hold_ms": 1000, "line": 0},
         {"speed": 3, "servos": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 101, null], "hold_ms": 500, "line": 0}
+      ]
+    },
+    {
+      "name": "cal_arm_swing",
+      "aliases": [],
+      "origin": "calibration",
+      "source": "build_library.py (calibration moves)",
+      "used_by": ["Speed-Test.bas", "Calibration.bas"],
+      "start": "standard",
+      "end": "standard",
+      "floor": false,
+      "sets_trigger": false,
+      "check": {"result": "OK", "worst_margin_mm": 30.5, "at_line": 0},
+      "status": "simulated",
+      "robot_tested": null,
+      "notes": "",
+      "time_s": 3.1,
+      "auto_notes": "Both arms forward 90 and back, at the caller's SPEED (it has no SPEED line of its own): the speed test films it at SPEED 3, 6, 10 and 15.",
+      "needs": [],
+      "contacts": [],
+      "variants": {"stock": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 36.3}, "current": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 30.5}, "gyros-head": {"valid": true, "why": [], "warn": [], "check": "OK", "worst_margin_mm": 31.2}},
+      "frames": [
+        {"speed": null, "servos": [null, null, null, null, null, null, 190, null, null, null, null, null, 190, null, null, null, null, null, null, null, null, null, null, null], "hold_ms": 1000, "line": 0},
+        {"speed": null, "servos": [null, null, null, null, null, null, 100, null, null, null, null, null, 100, null, null, null, null, null, null, null, null, null, null, null], "hold_ms": 1000, "line": 0}
       ]
     },
     {

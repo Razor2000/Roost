@@ -287,6 +287,8 @@ CAL_NOTES = {
     "cal_wiggle_legs": "Each leg servo in turn +20 and back (ch 0-4, then 18-22). "
                        "HOLD THE ROBOT UP BY THE CHEST, legs hanging: standing, it would tip "
                        "(the balance check says so).",
+    "cal_arm_swing": "Both arms forward 90 and back, at the caller's SPEED (it has no SPEED line of its own): "
+                     "the speed test films it at SPEED 3, 6, 10 and 15.",
 }
 
 
@@ -747,8 +749,15 @@ def calibration_moves(robot, old):
     std = list(STANDARD_POSE)
     defs = {}
     zero = dict.fromkeys(BODY | {9, 15}, 100)
-    defs["cal_zero"] = [frame(std, zero, 3, 6000)]
+    # SPEED 6, held 1 s: the programs hold it after (the zero-point film of 2026-12-10 showed SPEED 3 and a 6 s
+    # hold here, plus the program's own, made the check mostly waiting).
+    defs["cal_zero"] = [frame(std, zero, 6, 1000)]
     defs["cal_arms_forward"] = [frame(std, {6: 190, 7: 30, 8: 100, 12: 190, 13: 30, 14: 100}, 3, 0)]
+    # The speed test's swing: both shoulders (ch 6, 12) forward 90 and back, at the CALLER's SPEED (no SPEED
+    # line of its own, unlike every other move), so filming it at SPEED 3, 6, 10 and 15 measures each one.
+    up = frame(std, {6: 190, 12: 190}, 8, 1000)
+    down = frame(up["raw"], {6: std[6], 12: std[12]}, 8, 1000)
+    defs["cal_arm_swing"] = [dict(f, speed_inherited=True) for f in (up, down)]
     for name, chans in (("cal_wiggle_arms", [6, 7, 8, 9, 12, 13, 14, 15]),
                         ("cal_wiggle_legs", [0, 1, 2, 3, 4, 18, 19, 20, 21, 22])):
         fr, prev = [], std
@@ -765,7 +774,8 @@ def calibration_moves(robot, old):
         prev = old.get(name, {})
         out.append({
             "name": name, "aliases": [], "origin": "calibration",
-            "source": "build_library.py (calibration moves)", "used_by": ["Calibration.bas"],
+            "source": "build_library.py (calibration moves)",
+            "used_by": ["Speed-Test.bas", "Calibration.bas"] if name == "cal_arm_swing" else ["Calibration.bas"],
             "start": "standard", "end": end_pose(frames[-1]["raw"]), "floor": False,
             "sets_trigger": False,
             "check": {"result": status, "worst_margin_mm": worst["margin_mm"], "at_line": 0},

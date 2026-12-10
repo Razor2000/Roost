@@ -6,6 +6,14 @@ tags), grouped as **Added**, **Changed**, **Fixed** and **Removed**. Why things 
 
 Add to the top entry as part of every change (`Development/README.md`, definition of done).
 
+## 2026-12-10
+
+**Changed**
+- **The RoboNova's checks are quicker, and a speed test measures SPEED** (from the zero-point film of 2026-12-10, where the robot moved about 4 to 6 times slower than the timing model expects): `mv_cal_zero` at SPEED 6, holding 1 s (it was SPEED 3 and 6 s, before the program's own hold); `Zero-Check.bas` and `Calibration-Simple.bas` hold about 4 s, not 10; their `SPEED` lines before library moves (which set their own) are gone; new `Speed-Test.bas` (stage 5, on its back) swings both arms at SPEED 3, 6, 10 and 15 with the new `mv_cal_arm_swing`, the one move that takes its caller's SPEED (`Mission/Checks.md`, "Stage 5: the speed test").
+
+**Fixed**
+- **The full calibration's speed steps (59-61)** ran all three bows at SPEED 8, because `mv_bow_pose` sets its own; they now use `mv_cal_arm_swing` at SPEED 3, 8 and 15.
+
 ## 2026-12-07
 
 **Added**

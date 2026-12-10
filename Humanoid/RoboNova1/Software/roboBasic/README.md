@@ -80,11 +80,12 @@ Owner-Safe-Start have changed since, so compile them again.
 | `Routines.bas` | The easy and medium course routines: IR key 1 = easy (stand up and show off), key 2 = medium (mood walks, the robot dance, kicks, rolls, handstand, push-ups; asks before each move: key 1 go, key 3 skip). Gets up after a fall with `HAS_TILT = 1`. Not yet compiled | `../../../../Mission/Courses.md` |
 | `Calibration.bas` | The filmed calibration routine: 63 announced steps that measure joints, body, steps, turns, speed, touch and the distance sensor | `../../Mission/Calibration.md` |
 | `Zero-Check.bas` | Stage 4 (Zero), the zero-point check: the standard pose front and side, then every servo at 100, with the leg servos' readings (`J` lines); crouched at both ends. Not yet compiled | `../../Mission/Checks.md` |
+| `Speed-Test.bas` | Stage 5 (Calibrate), the speed test: on its back, both arms forward and back at SPEED 3, 6, 10 and 15 (`mv_cal_arm_swing`, the one move that takes its caller's SPEED); folded at both ends. Not yet compiled | `../../Mission/Checks.md` |
 | `Calibration-Simple.bas` | Stage 5 (Calibrate), first part: the stance, the zero-point pose, three walks and three turns each way; crouched at both ends. Not yet compiled | `../../Mission/Checks.md` |
 | `Power-Test.bas` | The bench power test: 10 announced tests in a 50 × 50 cm space with the robot lying on its back throughout, so it can't fall (legs folded, straightened, folded and straightened three times, lifted, the shoulder rolls, the arms; no get-ups), pausing before each so the watt meter can be read and reset; starts and ends crouched, servos off at the end. Its first version compiled and ran on 2026-11-19; this one not yet | `../../Mission/Power-Test.md` |
 
 **The move lists** are in `Mapping-Robot.template.moves.txt`,
-`Calibration.template.moves.txt`, `Power-Test.template.moves.txt`, `Zero-Check.template.moves.txt`, `Calibration-Simple.template.moves.txt` and `Owner-Safe-Start.template.moves.txt` (the last written
+`Calibration.template.moves.txt`, `Power-Test.template.moves.txt`, `Zero-Check.template.moves.txt`, `Speed-Test.template.moves.txt`, `Calibration-Simple.template.moves.txt` and `Owner-Safe-Start.template.moves.txt` (the last written
 by `switch_program.py`). To add a move to a program, add it to its list and regenerate.
 
 ## `MoveLibrary.bas`: the move library (generated, not yet compiled)

@@ -1,1 +1,1 @@
-standard_pose,cal_zero,cal_wiggle_arms,cal_wiggle_legs,hans_up,sit_down_pose,forward_walk,backward_walk,left_shift,right_shift,left_turn,right_turn,bow_pose,cal_arms_forward
+standard_pose,cal_zero,cal_wiggle_arms,cal_wiggle_legs,hans_up,sit_down_pose,forward_walk,backward_walk,left_shift,right_shift,left_turn,right_turn,cal_arm_swing,cal_arms_forward
