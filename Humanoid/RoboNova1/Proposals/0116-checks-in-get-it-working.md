@@ -1,73 +1,102 @@
-# 0116: The four short checks inside Get-It-Working.bas
+# 0116: The short checks inside Get-It-Working.bas
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Accepted 2026-12-10 (the maintainer: "Accept 0116: N for Next, battery check waits, buttons included"). The protocol is settled (below); the build waits for PR #13, which adds the speed test |
 | **Opened** | 2026-12-10 |
 | **Robots** | The RoboNova's variants that talk back (Current, gyros-head); Stock keeps its own programs |
-| **Area** | The RoboNova's programs (`Software/roboBasic/make_probe.py`, the check templates), its filmed checks (`Mission/Checks.md`), and a small part of the Control Room's Probe |
+| **Area** | The RoboNova's programs (`Software/roboBasic/make_probe.py`, the check templates), its filmed checks (`Mission/Checks.md`), and the Control Room's Probe (`Software/Control-Room/Robot-Probe/`, the probe dialect) |
 | **Issue** | (none yet) |
 
 ## The problem
 
 The maintainer works from `Get-It-Working.bas`, the program the Control Room drives over Bluetooth
 (proposal [0107](../../../Development/Proposals/0107-get-it-working-over-the-link.md)). The filmed checks are
-still four separate programs: `Power-Test.bas`, `Zero-Check.bas`, `Speed-Test.bas` (added 2026-12-10) and
-`Calibration-Simple.bas`. Running one means downloading it over `Get-It-Working.bas`, and downloading it again
-afterwards to get the link back. Each download replaces the program on the robot and starts it at once. Each check
-is also a second copy of things `Get-It-Working.bas` already has: the step announcements, the battery reading and
-the wait for a key.
+still separate programs: `Zero-Check.bas`, `Speed-Test.bas` (added 2026-12-10) and `Calibration-Simple.bas`.
+Running one means downloading it over `Get-It-Working.bas`, and downloading it again afterwards to get the link
+back. Each download replaces the program on the robot and starts it at once. Each check is also a second copy of
+things `Get-It-Working.bas` already has: the step announcements, the battery reading and the wait for a key.
 
 ## The idea
 
-One download for everything before the full calibration. `Get-It-Working.bas` gains a command that runs one of the
-four checks from start to end:
+One download for stages 4 and 5's short checks. `Get-It-Working.bas` gains a command that runs one of three
+checks from start to end:
 
 | Command | Check | Its steps (unchanged) |
 |---|---|---|
-| `& 1` | The battery check (stage 3) | As `Power-Test.bas`, on its back |
-| `& 2` | The zero-point check (stage 4) | As `Zero-Check.bas` |
-| `& 3` | The speed test (stage 5) | As `Speed-Test.bas`, on its back |
-| `& 4` | The simple calibration (stage 5) | As `Calibration-Simple.bas` |
+| `& 1` | The zero-point check (stage 4) | As `Zero-Check.bas` |
+| `& 2` | The speed test (stage 5) | As `Speed-Test.bas`, on its back |
+| `& 3` | The simple calibration (stage 5) | As `Calibration-Simple.bas` |
 
 - **The same steps and announcements**: `STEP n` on the LCD, the beeps, and `N <n>` over the link. The camera
   page's filming sessions (`Mission/sessions.json`) stay as they are and follow a check run this way too.
-- **Its pauses wait for the PC:** the Probe's **Next** sends one letter, and the IR remote still works. `Z`, or the
-  remote's Power key, ends the check at its next pause, with every servo off.
+- **Its pauses wait for the PC:** the Probe's **Next** sends `N`, and the IR remote still works. **Stop** (`Z`),
+  or the remote's Power key, ends the check at its next pause, with every servo off.
 - **Armed first,** like every other command that moves more than one servo (`Y`). It is refused (`X`) when the
   robot isn't armed.
-- **At the end** every servo is off and it is back in the command loop, answering `D`. It does not stop at
+- **At the end** every servo is off, it is disarmed, and it is back in the command loop. It does not stop at
   "Done: switch off".
 - **One copy of each check:** each check's template keeps its steps between two markers, and `make_probe.py`
-  takes them from there into `Get-It-Working.bas`. Its labels get a prefix (`c2_` for the zero check), and its
+  takes them from there into `Get-It-Working.bas`. Its labels get a prefix (`c1_` for the zero check), and its
   `wait_key` becomes the link's wait. Stock's standalone programs are still made from the same templates, so a
   change to a check reaches both.
-- **The Probe gets a row of four buttons** (one for each check), with **Next** and **Stop**.
+- **The Probe gets a row of checks:** a button for each of the three, then **Next** and **Stop**.
 
-**For Current and gyros-head**, the four standalone programs go: `robot.json`'s `for_variants` lists them for Stock
-only, so `Programs/current/` and `Programs/gyros-head/` no longer have them. **Stock** keeps all four, because it has
-no Bluetooth module. **`Calibration.bas`** (the full routine, about 25 minutes, with camera moves and sensor steps)
-stays a program of its own for every variant.
+**For Current and gyros-head**, the three standalone programs go: `robot.json`'s `for_variants` lists them for Stock
+only, so `Programs/current/` and `Programs/gyros-head/` no longer have them. **Stock** keeps them, because it has
+no Bluetooth module.
+
+**What stays separate:**
+- **The battery check** (`Power-Test.bas`) stays a program of its own (the maintainer, 2026-12-10). It waits for
+  0107's power ramp (step B2a), which replaces it for a variant that talks back.
+- **`Calibration.bas`**, the full routine (about 25 minutes, with camera moves and sensor steps), stays a program of
+  its own for every variant.
+
+### The protocol (version 7), settled
+
+Added to `make_probe.py`'s description, and so to the probe dialect (`Software/Links/dialects/probe.py`):
+
+```
+? -> I PROBE MR-C3024 7
+& <n>         -> & <n>          run check n (1 zero check, 2 speed test, 3 simple calibration) from its start.
+                                Refused (X) when not armed, or for a number it hasn't
+   while it runs: N <k>         each step as it starts (the same line as the standalone program)
+                  V <raw>, J <ch> <pos>   its readings, as the standalone program sends them
+                  P <k>         paused before step k: waiting for Next or Stop
+   the PC sends:  N <k>         Next: go on to step k (any other byte, or a k that isn't the one waited for, is ignored)
+                  Z             Stop: every servo off, disarmed, then  Z
+   at its end:    every servo off, disarmed, then  D
+```
+
+- **Next is `N` followed by the step number as one byte**, not `N` alone. The Bluetooth module sends its own
+  `CONNECT` and `DISCONNECT` lines (proposal 0097), and those contain `N`. A lone `N` would take them as Next.
+  The byte after an `N` in those lines is a letter (69 or above), never a step number (1 to 13), so they are ignored.
+- **The IR remote:** any key is Next, and the Power key is Stop, both only at a pause. This is the same as the
+  standalone programs.
+- **During a step** nothing reads the link or the remote, as with a stored move (`#`). Only the robot's switch
+  stops a step part-way. Each step is short, like the standalone programs'.
+- **Its start** is that check's own: it reads where every servo is and switches them on there (`GETMOTORSET`), so
+  nothing jumps. It is in the crouch, or for the speed test on its back folded, as the check's guide says.
 
 ## Why it's worth it
 
-Stages 3 to 5 run with one download, and the robot is never left running a program that the Control Room can't
-talk to. It follows 0107's plan: one program for a robot that talks back, with Stock keeping today's lists.
+Stages 4 and 5's short checks run with one download, and the robot is never left running a program that the
+Control Room can't talk to. It follows 0107's plan: one program for a robot that talks back, with Stock keeping
+today's lists.
 
 ## What it would change
 
-- **The robot's:** `make_probe.py` (protocol version 7, the `&` command), the four check templates (markers
+- **The robot's:** `make_probe.py` (protocol version 7, the `&` command), the three check templates (markers
   around their steps), `test_probe.py`, `robot.json` (`for_variants`), `Mission/Checks.md`, `Programs/README.md`,
   `Software/roboBasic/README.md`, and `Mission/README.md`'s stage rows.
 - **Shared:** the Probe page (`Software/Control-Room/Robot-Probe/`) and the probe dialect
-  (`Software/Links/dialects/probe.py`), for the `&` command and Next. That part is small, but by the project's
-  rule it may want its own proposal in `Development/Proposals/` (open question 3).
-- **Overlaps:** 0107's step B2a drops the battery check for a variant that talks back once the power ramp is built.
-  Until then, the battery check lives here as `& 1`, and B2a then takes it out of `Get-It-Working.bas` instead.
+  (`Software/Links/dialects/probe.py`): the `&` command, the `P` line, Next and Stop. The maintainer included
+  them here (2026-12-10), so there is no separate proposal for them.
+- **Overlaps:** 0107's step B2a is unchanged: the battery check stays separate until the power ramp replaces it.
   Proposal [0110](../../../Development/Proposals/0110-calibrate-after-the-link.md) changes how the simple
-  calibration opens, and `& 4` follows its template, whichever is built first.
-- **Size:** `Get-It-Working.obj` is 19 KB today. The four checks add roughly 8 to 10 KB.
-  `Owner-Safe-Start.obj` (32 KB) already compiles and runs, so this should fit, but the first compile confirms it.
+  calibration opens, and `& 3` follows its template, whichever is built first.
+- **Size:** `Get-It-Working.obj` is 19 KB today. The three checks add roughly 6 to 8 KB. `Owner-Safe-Start.obj`
+  (32 KB) already compiles and runs, so this should fit, but the first compile confirms it.
 - **Safety:** no new moves or hardware. The same moves run in the same order, only started from the link and
   only once the robot is armed. A check can't run a dart move (hazard G1, already checked for automatic programs).
   A step that changes movement is never *Settled*.
@@ -75,8 +104,9 @@ talk to. It follows 0107's plan: one program for a robot that talks back, with S
 ## How we'd know it works
 
 - **PC-tested:** `test_probe.py` runs each `&` check in the roboBASIC reader. Each one must announce the same steps
-  as its standalone program, use each Next once, refuse to run unless armed, and end with every servo off and
-  back in the command loop. `test_robot_program.py` keeps testing Stock's standalone programs.
+  as its standalone program, take one `N <k>` for each pause, and ignore `CONNECT` and a wrong step number. It must
+  refuse to run unless armed, stop at a pause on `Z`, and end with every servo off and back in the command loop.
+  `test_robot_program.py` keeps testing Stock's standalone programs.
 - **Robot-tested:** each check run once from the Probe on the robot, and filmed with the camera page.
 
 ## Other ways
@@ -85,35 +115,33 @@ talk to. It follows 0107's plan: one program for a robot that talks back, with S
 - **The Control Room drives every step itself** (0110's way for stage 5): the PC sends each move as it's
   needed. This is better in the end, but it rewrites the checks rather than moving them. This proposal is the
   step before that, and 0110 can still replace the checks one at a time later.
-- **All five checks in one program** (the full calibration too): turned down by the maintainer (2026-12-10). It
+- **All the checks in one program** (the full calibration too): turned down by the maintainer (2026-12-10). It
   makes the program too large, and the full routine has its own camera moves and sensor steps.
-
-## Open questions
-
-1. **Which letter means Next?** Any byte would also take the Bluetooth module's own `CONNECT` and `DISCONNECT`
-   lines as a key press (proposal 0097). A single letter (`N`), with everything else ignored, is safer.
-2. **The battery check:** should it go into `Get-It-Working.bas` at all, or wait for 0107's power ramp and skip
-   straight to that?
-3. **The Probe's buttons:** a part of this proposal, or a proposal of their own in `Development/Proposals/`?
+- **The battery check inside too:** turned down by the maintainer (2026-12-10). It waits for the power ramp.
 
 ## The work
 
-- [ ] **Settle the protocol:** version 7, the `&` command, Next and Stop, and the answers, written into
-  `make_probe.py`'s description. *Needs judgement* (open questions 1 and 2).
-- [ ] **Markers in the check templates** around each check's steps, with Stock's standalone programs made exactly as
-  today. *Needs judgement* (where each check's start and end sit, and their shared routines).
-- [ ] **`make_probe.py` takes the four checks in,** with prefixed labels and the link's wait; `test_probe.py` tests
-  each one. *Needs judgement* (it moves the robot).
-- [ ] **The four standalone programs for Stock only:** `robot.json`'s `for_variants`, regenerated, and the docs
+- [x] **Settle the protocol:** version 7, the `&` command, Next and Stop, and the answers (above, 2026-12-10).
+- [ ] **Markers in the three check templates** around each check's steps, with Stock's standalone programs made
+  exactly as today. *Needs judgement* (where each check's start and end sit, and their shared routines). Waits for
+  PR #13 (`Speed-Test.template.bas`).
+- [ ] **`make_probe.py` takes the three checks in,** with prefixed labels and the link's wait; the protocol written
+  into its description; `test_probe.py` tests each one. *Needs judgement* (it moves the robot).
+- [ ] **The probe dialect and the Probe's row of checks,** with Next and Stop, enabled only when armed.
+  *Needs judgement* (the page's layout).
+- [ ] **The three standalone programs for Stock only:** `robot.json`'s `for_variants`, regenerated, and the docs
   (`Mission/Checks.md`, `Mission/README.md`, `Programs/README.md`, `Software/roboBasic/README.md`).
   *Settled.* Touches: those files and the regenerated `Programs/`. Done when: `check_all.py` passes and
-  `Programs/current/` has no `Zero-Check.bas`, `Speed-Test.bas`, `Power-Test.bas` or `Calibration-Simple.bas`.
-- [ ] **The Probe's row of checks,** with Next and Stop. *Needs judgement* (open question 3).
+  `Programs/current/` has no `Zero-Check.bas`, `Speed-Test.bas` or `Calibration-Simple.bas`, while
+  `Programs/stock/` still has all three.
 - [ ] **Compile `Get-It-Working.bas` in roboBASIC** and note its size. *The maintainer's.*
 - [ ] **Each check run once from the Probe on the robot, and filmed.** *The maintainer's.*
 
 ## Discussion
 
-- 2026-12-10, the maintainer: put the checks into `Get-It-Working.bas` and remove the individual programs; the four
+- 2026-12-10, the maintainer: put the checks into `Get-It-Working.bas` and remove the individual programs; the
   short ones only (the full calibration stays a program of its own); Stock keeps its separate programs; write it as
   a proposal first.
+- 2026-12-10, the maintainer: "Accept 0116: N for Next, battery check waits, buttons included." So: Next is `N`
+  (settled as `N` and the step number, so the Bluetooth module's own lines can't be taken for it); the battery
+  check stays a program of its own until 0107's power ramp; the Probe's buttons are part of this proposal.
