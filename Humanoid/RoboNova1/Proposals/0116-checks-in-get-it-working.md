@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted 2026-12-10 (the maintainer: "Accept 0116: N for Next, battery check waits, buttons included"). The protocol is settled (below); the build waits for PR #13, which adds the speed test |
+| **Status** | In progress. Accepted 2026-12-10 (the maintainer: "Accept 0116: N for Next, battery check waits, buttons included"); built the same day, PC-tested (branch `feat/0116-checks-in-get-it-working`). Left: the compile and the run on the robot, both the maintainer's |
 | **Opened** | 2026-12-10 |
 | **Robots** | The RoboNova's variants that talk back (Current, gyros-head); Stock keeps its own programs |
 | **Area** | The RoboNova's programs (`Software/roboBasic/make_probe.py`, the check templates), its filmed checks (`Mission/Checks.md`), and the Control Room's Probe (`Software/Control-Room/Robot-Probe/`, the probe dialect) |
@@ -122,19 +122,28 @@ today's lists.
 ## The work
 
 - [x] **Settle the protocol:** version 7, the `&` command, Next and Stop, and the answers (above, 2026-12-10).
-- [ ] **Markers in the three check templates** around each check's steps, with Stock's standalone programs made
-  exactly as today. *Needs judgement* (where each check's start and end sit, and their shared routines). Waits for
-  PR #13 (`Speed-Test.template.bas`).
-- [ ] **`make_probe.py` takes the three checks in,** with prefixed labels and the link's wait; the protocol written
-  into its description; `test_probe.py` tests each one. *Needs judgement* (it moves the robot).
-- [ ] **The probe dialect and the Probe's row of checks,** with Next and Stop, enabled only when armed.
-  *Needs judgement* (the page's layout).
-- [ ] **The three standalone programs for Stock only:** `robot.json`'s `for_variants`, regenerated, and the docs
+- [x] **Markers in the three check templates** around each check's steps, with Stock's standalone programs made
+  as before (2026-12-10). Each check's steps and its own routines are inside the markers. Its end (`check_end`) and
+  its wait for a key (`wait_key`) are outside, because `Get-It-Working.bas` has its own.
+- [x] **`make_probe.py` takes the three checks in** (2026-12-10). Their labels get the prefix `c<n>_`, each
+  `wait_key` becomes the link's pause, and the end goes back to the command loop. The shared maker
+  (`Software/Programming/robobasic/probe.py`) has the generic `&` command and the pause. `test_probe.py` tests each
+  check against Stock's own program: the same steps, readings and moves. It also tests the refusals, and that a pause
+  ignores `CONNECT` and another step's `N` and stops at `Z`.
+- [x] **The probe dialect and the Probe's row of checks** (2026-12-10): `check(n)` and `next_step(k)` in
+  `Software/Links/dialects/probe.py` and `commands.py`, `do: "check"` and `"next"` in `serve.py`, and
+  the robot's summary's `filmed_checks`. The Probe has a **Filmed checks** button and a panel with a button per
+  check, **Next** and **Stop**. The demo robot pauses before each step.
+- [x] **The three standalone programs for Stock only** (2026-12-10). A new third list, `no_link`, in `for_variants`
+  holds a variant's programs when it doesn't talk back. `make_sessions.py` finds a check's program in the first
+  variant that has one.
+  Was: **The three standalone programs for Stock only:** `robot.json`'s `for_variants`, regenerated, and the docs
   (`Mission/Checks.md`, `Mission/README.md`, `Programs/README.md`, `Software/roboBasic/README.md`).
   *Settled.* Touches: those files and the regenerated `Programs/`. Done when: `check_all.py` passes and
   `Programs/current/` has no `Zero-Check.bas`, `Speed-Test.bas` or `Calibration-Simple.bas`, while
   `Programs/stock/` still has all three.
-- [ ] **Compile `Get-It-Working.bas` in roboBASIC** and note its size. *The maintainer's.*
+- [ ] **Compile `Get-It-Working.bas` in roboBASIC** and note its size (2,559 lines; check that the longer labels,
+  such as `c3_simple_cal_start`, compile). *The maintainer's.*
 - [ ] **Each check run once from the Probe on the robot, and filmed.** *The maintainer's.*
 
 ## Discussion

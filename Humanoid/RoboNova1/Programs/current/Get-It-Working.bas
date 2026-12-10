@@ -9,6 +9,9 @@
 ' A stored move is NOT interrupted by Z or the remote: only its switch stops it part-way.
 ' A quick test (proposal 0110): "! 1" writes ch 8's stored zero +10 (ZERO G6B, kept in the
 ' controller), "! 2" measures where SERVO and MOVE put it, "! 3" writes the zeros back.
+' Filmed checks (RoboNova proposal 0116): once armed, "& <n>" runs one from its start, as its own
+' program does (1 zero-point check, 2 speed test, 3 simple calibration). At each pause
+' it says "P <k>" and goes on at "N <k>" or a remote key; Z or the remote's Power key ends it there.
 ' Every servo starts OFF. Z from the PC, or the IR remote's Power key, switches them all off:
 ' the Power key in the middle of a slow move too; Z as soon as the command under way ends (each
 ' is short). Channel 16 (the dart trigger) is never moved with the others.
@@ -33,6 +36,11 @@ DIM Key1 AS BYTE
 DIM Key2 AS BYTE
 DIM N0 AS BYTE
 DIM N1 AS BYTE
+DIM CkStop AS BYTE
+DIM StepNo AS BYTE
+DIM T10 AS BYTE
+DIM U1 AS BYTE
+DIM I AS BYTE
 DIM P0 AS BYTE
 DIM P1 AS BYTE
 DIM P2 AS BYTE
@@ -80,6 +88,7 @@ DIM Q20 AS BYTE
 DIM Q21 AS BYTE
 DIM Q22 AS BYTE
 DIM Q23 AS BYTE
+CONST HOLD = 3000
 
 PTP SETON
 PTP ALLON
@@ -119,6 +128,7 @@ main_loop:
 	IF Cmd = 77 THEN GOTO c_move		' M
 	IF Cmd = 35 THEN GOTO c_run		' #
 	IF Cmd = 33 THEN GOTO c_zt		' !
+	IF Cmd = 38 THEN GOTO c_chk		' &
 	GOTO main_loop
 
 c_who:
@@ -139,7 +149,7 @@ c_who:
 	ETX 4800, 50
 	ETX 4800, 52
 	ETX 4800, 32
-	ETX 4800, 54
+	ETX 4800, 55
 	GOSUB send_eol
 	GOTO done
 
@@ -1140,6 +1150,517 @@ zt_there:
 	GOSUB send_eol
 	GOTO done
 
+c_chk:				' & <n>: run filmed check n from its start
+	ERX 4800, Val, c_chk
+	IF Armed = 0 THEN GOTO refused
+	IF Val < 1 THEN GOTO refused
+	IF Val > 3 THEN GOTO refused
+	ETX 4800, 38			' &
+	ETX 4800, 32
+	V = Val
+	GOSUB send_num
+	GOSUB send_eol
+	CkStop = 0
+	StepNo = 0
+	IF Val = 1 THEN GOTO c1_zero_check_start		' zero-point check
+	IF Val = 2 THEN GOTO c2_speed_test_start		' speed test
+	IF Val = 3 THEN GOTO c3_simple_cal_start		' simple calibration
+	GOTO refused
+
+ck_wait:				' a check's pause: P <k>, then N <k> or a remote key goes on; Z or Power stops
+	V = StepNo
+	V = V + 1
+	ETX 4800, 80			' P
+	ETX 4800, 32
+	GOSUB send_num
+	GOSUB send_eol
+	PRINT &HFE,&HC0
+	PRINT "Next: PC or key "
+ck_wait_loop:
+	A = REMOCON(1)
+	IF A = 16 THEN GOTO ck_wait_stop	' the Power key
+	IF A > 0 THEN RETURN
+	ERX 4800, Cmd, ck_wait_loop
+	IF Cmd = 90 THEN GOTO ck_wait_stop	' Z
+	IF Cmd = 78 THEN GOTO ck_wait_next	' N
+	GOTO ck_wait_loop
+ck_wait_next:
+	ERX 4800, Cmd, ck_wait_loop
+	V = StepNo
+	V = V + 1
+	IF Cmd = V THEN RETURN
+	GOTO ck_wait_loop		' another step's number, or a letter: not for this pause
+ck_wait_stop:
+	CkStop = 1
+	RETURN
+
+ck_stop:				' stopped at a pause: every servo off, disarmed, Z
+	GOTO all_off
+ck_end:				' a check's end: every servo off, disarmed
+	MOTOROFF G24
+	GOSUB clear_all
+	GOTO done
+
+'---- filmed check 1: zero-point check ----
+c1_zero_check_start:
+TEMPO 230
+LCDINIT
+PRINT &HFE,&H01
+PRINT "Zero check"
+PRINT &HFE,&HC0
+PRINT "Crouch me"
+MUSIC "CEG"
+FOR K = 1 TO 5
+	MUSIC "C"
+	DELAY 1000
+NEXT K
+GETMOTORSET G24,1,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1,1,0
+DELAY 500
+SPEED 3
+MOTOR G6A
+MOTOR G6B
+MOTOR G6D
+MOTOR 12
+MOTOR 13
+MOTOR 14
+MOTOR 15
+DELAY 500
+GOSUB mv_sit_down_pose			' the crouch: knees folded, arms by its sides
+StepNo = 0
+
+'---- 1. Standard pose, FRONT view ---------------------------------------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+GOSUB c1_step_mark				' 1: stand, front view: feet flat, legs about 8 mm apart, level
+GOSUB mv_standard_pose
+GOSUB c1_hold_long
+GOSUB c1_legs_send
+
+'---- 2. Standard pose, SIDE view ----------------------------------------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+GOSUB c1_step_mark				' 2: stand, side view: upright, not leaning forward or back
+GOSUB c1_hold_long
+GOSUB c1_legs_send
+
+'---- 3. Every servo at 100: the zero-point pose (HOLD IT from behind) --
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+GOSUB c1_step_mark				' 3: every servo at 100, front view: arms level, left = right
+GOSUB mv_cal_zero
+GOSUB c1_hold_long
+GOSUB c1_step_mark				' 4: back to standard
+GOSUB mv_standard_pose
+GOSUB c1_hold_read
+
+'---- Back to the crouch, servos off -----------------------------------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+GOSUB c1_step_mark				' 5: crouch, then every servo off
+GOSUB mv_sit_down_pose
+DELAY 1000
+MOTOROFF G24
+GOSUB c1_hold_read
+
+PRINT &HFE,&H01
+PRINT "Done: servos off"
+MUSIC "FEDC"
+GOTO ck_end
+
+'================================================
+' the leg servos' own readings, "J <ch> <pos>" for ch 0-4 and 18-22
+c1_legs_send:
+	FOR Ch = 0 TO 4
+		GOSUB c1_joint_send
+	NEXT Ch
+	FOR Ch = 18 TO 22
+		GOSUB c1_joint_send
+	NEXT Ch
+	RETURN
+
+c1_joint_send:
+	V = MOTORIN(Ch)
+	ETX 4800, 74				' J <ch> <pos>
+	ETX 4800, 32
+	A = V
+	V = Ch
+	GOSUB c1_send_num
+	ETX 4800, 32
+	V = A
+	GOSUB c1_send_num
+	GOSUB c1_send_eol
+	RETURN
+
+'================================================
+' "STEP n": LCD, beeps (tens long and low, units short and high), and "N <n>" on ETX
+c1_step_mark:
+	StepNo = StepNo + 1
+	PRINT &HFE,&H01
+	PRINT "STEP "
+	PRINT FORMAT(StepNo,DEC)
+	ETX 4800, 78				' N <n>
+	ETX 4800, 32
+	V = StepNo
+	GOSUB c1_send_num
+	GOSUB c1_send_eol
+	T10 = StepNo / 10
+	U1 = StepNo MOD 10
+	IF T10 > 0 THEN
+		FOR K = 1 TO T10
+			MUSIC "C"			' tens: low C
+		NEXT K
+	ENDIF
+	DELAY 300
+	IF U1 > 0 THEN
+		FOR K = 1 TO U1
+			MUSIC "G"			' units: higher G
+		NEXT K
+	ENDIF
+	DELAY 500
+	RETURN
+
+' held still about 4 s, then the battery reading (10 s until the zero-point film of 2026-12-10: mostly waiting)
+c1_hold_long:
+	DELAY HOLD
+	DELAY 1000
+	GOSUB c1_batt_send
+	RETURN
+
+' held still, then the battery reading
+c1_hold_read:
+	DELAY HOLD
+	GOSUB c1_batt_send
+	RETURN
+
+' the robot's own battery reading: "V <raw>" on ETX and the LCD's second line
+c1_batt_send:
+	V = AD(6)
+	PRINT &HFE,&HC0
+	PRINT "Batt "
+	PRINT FORMAT(V,DEC)
+	PRINT "   "
+	ETX 4800, 86				' V <raw>
+	ETX 4800, 32
+	GOSUB c1_send_num
+	GOSUB c1_send_eol
+	RETURN
+
+' One operation per line (roboBASIC works left to right, no brackets).
+c1_send_num:					' V (0-255) as decimal digits
+	IF V > 99 THEN
+		D = V / 100
+		D = D + 48
+		ETX 4800, D
+	ENDIF
+	IF V > 9 THEN
+		D = V / 10
+		D = D MOD 10
+		D = D + 48
+		ETX 4800, D
+	ENDIF
+	D = V MOD 10
+	D = D + 48
+	ETX 4800, D
+	RETURN
+
+c1_send_eol:
+	ETX 4800, 13
+	ETX 4800, 10
+	RETURN
+
+
+'---- filmed check 2: speed test ----
+c2_speed_test_start:
+TEMPO 230
+LCDINIT
+PRINT &HFE,&H01
+PRINT "Speed test"
+PRINT &HFE,&HC0
+PRINT "Lay me on back"
+MUSIC "CEG"
+DELAY 2000
+GETMOTORSET G24,1,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1,1,0
+DELAY 500
+SPEED 3
+MOTOR G6A
+MOTOR G6B
+MOTOR G6D
+MOTOR 12
+MOTOR 13
+MOTOR 14
+MOTOR 15
+DELAY 500
+GOSUB mv_sit_down_pose			' folded: knees folded, arms by its sides
+StepNo = 0
+
+'---- 1. Legs straight, arms by its sides (still on its back) -----------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+GOSUB c2_step_mark				' 1: the standard pose, lying down
+GOSUB mv_standard_pose
+DELAY HOLD
+
+'---- 2-5. The arm swing at SPEED 3, 6, 10, 15: SIDE view --------------
+GOSUB c2_step_mark				' 2: arms swing at SPEED 3
+SPEED 3
+GOSUB mv_cal_arm_swing
+GOSUB c2_hold_read
+GOSUB c2_step_mark				' 3: arms swing at SPEED 6
+SPEED 6
+GOSUB mv_cal_arm_swing
+GOSUB c2_hold_read
+GOSUB c2_step_mark				' 4: arms swing at SPEED 10
+SPEED 10
+GOSUB mv_cal_arm_swing
+GOSUB c2_hold_read
+GOSUB c2_step_mark				' 5: arms swing at SPEED 15
+SPEED 15
+GOSUB mv_cal_arm_swing
+GOSUB c2_hold_read
+
+'---- Folded again, servos off ------------------------------------------
+GOSUB c2_step_mark				' 6: folded, then every servo off
+GOSUB mv_sit_down_pose
+DELAY 1000
+MOTOROFF G24
+GOSUB c2_hold_read
+
+PRINT &HFE,&H01
+PRINT "Done: servos off"
+MUSIC "FEDC"
+GOTO ck_end
+
+'================================================
+' "STEP n": LCD, beeps (tens long and low, units short and high), and "N <n>" on ETX
+c2_step_mark:
+	StepNo = StepNo + 1
+	PRINT &HFE,&H01
+	PRINT "STEP "
+	PRINT FORMAT(StepNo,DEC)
+	ETX 4800, 78				' N <n>
+	ETX 4800, 32
+	V = StepNo
+	GOSUB c2_send_num
+	GOSUB c2_send_eol
+	T10 = StepNo / 10
+	U1 = StepNo MOD 10
+	IF T10 > 0 THEN
+		FOR K = 1 TO T10
+			MUSIC "C"			' tens: low C
+		NEXT K
+	ENDIF
+	DELAY 300
+	IF U1 > 0 THEN
+		FOR K = 1 TO U1
+			MUSIC "G"			' units: higher G
+		NEXT K
+	ENDIF
+	DELAY 500
+	RETURN
+
+' held still, then the battery reading
+c2_hold_read:
+	DELAY HOLD
+	GOSUB c2_batt_send
+	RETURN
+
+' the robot's own battery reading: "V <raw>" on ETX and the LCD's second line
+c2_batt_send:
+	V = AD(6)
+	PRINT &HFE,&HC0
+	PRINT "Batt "
+	PRINT FORMAT(V,DEC)
+	PRINT "   "
+	ETX 4800, 86				' V <raw>
+	ETX 4800, 32
+	GOSUB c2_send_num
+	GOSUB c2_send_eol
+	RETURN
+
+' One operation per line (roboBASIC works left to right, no brackets).
+c2_send_num:					' V (0-255) as decimal digits
+	IF V > 99 THEN
+		D = V / 100
+		D = D + 48
+		ETX 4800, D
+	ENDIF
+	IF V > 9 THEN
+		D = V / 10
+		D = D MOD 10
+		D = D + 48
+		ETX 4800, D
+	ENDIF
+	D = V MOD 10
+	D = D + 48
+	ETX 4800, D
+	RETURN
+
+c2_send_eol:
+	ETX 4800, 13
+	ETX 4800, 10
+	RETURN
+
+
+'---- filmed check 3: simple calibration ----
+c3_simple_cal_start:
+TEMPO 230
+LCDINIT
+PRINT &HFE,&H01
+PRINT "Simple calib."
+PRINT &HFE,&HC0
+PRINT "Crouch me"
+MUSIC "CEG"
+FOR K = 1 TO 5
+	MUSIC "C"
+	DELAY 1000
+NEXT K
+GETMOTORSET G24,1,1,1,1,1,0,1,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1,1,0
+DELAY 500
+SPEED 3
+MOTOR G6A
+MOTOR G6B
+MOTOR G6D
+MOTOR 12
+MOTOR 13
+MOTOR 14
+MOTOR 15
+DELAY 500
+GOSUB mv_sit_down_pose			' the crouch: knees folded, arms by its sides
+StepNo = 0
+
+'---- 1. The stance: SIDE view --------------------------------------------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+GOSUB c3_step_mark				' 1: stand, held
+GOSUB mv_standard_pose
+GOSUB c3_hold_long
+GOSUB c3_step_mark				' 2: every servo at 100 (HOLD IT from behind)
+GOSUB mv_cal_zero
+GOSUB c3_hold_read
+GOSUB c3_step_mark				' 3: back to standard
+GOSUB mv_standard_pose
+GOSUB c3_hold_read
+
+'---- 2. Walks: OVERHEAD, heels on the start line -------------------------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+FOR I = 1 TO 3
+	GOSUB c3_step_mark			' 4-6: forward_walk
+	DELAY HOLD
+	GOSUB mv_forward_walk
+	GOSUB c3_hold_read
+NEXT I
+
+'---- 3. Turns: OVERHEAD, on the taped cross ------------------------------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+FOR I = 1 TO 3
+	GOSUB c3_step_mark			' 7-9: left_turn
+	DELAY HOLD
+	GOSUB mv_left_turn
+	GOSUB c3_hold_read
+NEXT I
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+FOR I = 1 TO 3
+	GOSUB c3_step_mark			' 10-12: right_turn (flagged by the balance check: catcher ready)
+	DELAY HOLD
+	GOSUB mv_right_turn
+	GOSUB c3_hold_read
+NEXT I
+
+'---- Back to the crouch, servos off -----------------------------------
+GOSUB ck_wait
+IF CkStop = 1 THEN GOTO ck_stop
+GOSUB c3_step_mark				' 13: crouch, then every servo off
+GOSUB mv_sit_down_pose
+DELAY 1000
+MOTOROFF G24
+GOSUB c3_hold_read
+
+PRINT &HFE,&H01
+PRINT "Done: servos off"
+MUSIC "FEDC"
+GOTO ck_end
+
+'================================================
+' "STEP n": LCD, beeps (tens long and low, units short and high), and "N <n>" on ETX
+c3_step_mark:
+	StepNo = StepNo + 1
+	PRINT &HFE,&H01
+	PRINT "STEP "
+	PRINT FORMAT(StepNo,DEC)
+	ETX 4800, 78				' N <n>
+	ETX 4800, 32
+	V = StepNo
+	GOSUB c3_send_num
+	GOSUB c3_send_eol
+	T10 = StepNo / 10
+	U1 = StepNo MOD 10
+	IF T10 > 0 THEN
+		FOR K = 1 TO T10
+			MUSIC "C"			' tens: low C
+		NEXT K
+	ENDIF
+	DELAY 300
+	IF U1 > 0 THEN
+		FOR K = 1 TO U1
+			MUSIC "G"			' units: higher G
+		NEXT K
+	ENDIF
+	DELAY 500
+	RETURN
+
+' held still about 4 s, then the battery reading (10 s until the zero-point film of 2026-12-10: mostly waiting)
+c3_hold_long:
+	DELAY HOLD
+	DELAY 1000
+	GOSUB c3_batt_send
+	RETURN
+
+' held still, then the battery reading
+c3_hold_read:
+	DELAY HOLD
+	GOSUB c3_batt_send
+	RETURN
+
+' the robot's own battery reading: "V <raw>" on ETX and the LCD's second line
+c3_batt_send:
+	V = AD(6)
+	PRINT &HFE,&HC0
+	PRINT "Batt "
+	PRINT FORMAT(V,DEC)
+	PRINT "   "
+	ETX 4800, 86				' V <raw>
+	ETX 4800, 32
+	GOSUB c3_send_num
+	GOSUB c3_send_eol
+	RETURN
+
+' One operation per line (roboBASIC works left to right, no brackets).
+c3_send_num:					' V (0-255) as decimal digits
+	IF V > 99 THEN
+		D = V / 100
+		D = D + 48
+		ETX 4800, D
+	ENDIF
+	IF V > 9 THEN
+		D = V / 10
+		D = D MOD 10
+		D = D + 48
+		ETX 4800, D
+	ENDIF
+	D = V MOD 10
+	D = D + 48
+	ETX 4800, D
+	RETURN
+
+c3_send_eol:
+	ETX 4800, 13
+	ETX 4800, 10
+	RETURN
+
+
 refused:				' not armed, or not held
 	ETX 4800, 88			' X
 	GOSUB send_eol
@@ -1545,6 +2066,16 @@ mv_standard_pose:
 	MOVE G6D,  99,  77, 140,  97, 101,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	RETURN
+'================================================
+' sit_down_pose: project; simulated; balance check OK +46 mm
+mv_sit_down_pose:
+	SPEED 6
+	MOVE G6A, 101,  82,  78, 172,  99,
+	MOVE G6D,  99,  82,  78, 172, 101,
+	MOVE G6B, 125,  24,  70,,,
+	MOVE G6C, 125,  24,  70,,,
 	WAIT
 	RETURN
 '================================================
@@ -2002,4 +2533,27 @@ mv_right_turn:
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
+	RETURN
+'================================================
+' cal_zero: calibration; simulated; balance check OK +36 mm
+mv_cal_zero:
+	SPEED 6
+	MOVE G6A, 100, 100, 100, 100, 100,
+	MOVE G6D, 100, 100, 100, 100, 100,
+	MOVE G6B, 100, 100, 100, 100,,
+	MOVE G6C, 100, 100, 100, 100,,
+	WAIT
+	DELAY 1000
+	RETURN
+'================================================
+' cal_arm_swing: calibration; simulated; balance check OK +30 mm
+mv_cal_arm_swing:
+	MOVE G6B, 190,,,,,
+	MOVE G6C, 190,,,,,
+	WAIT
+	DELAY 1000
+	MOVE G6B, 100,,,,,
+	MOVE G6C, 100,,,,,
+	WAIT
+	DELAY 1000
 	RETURN

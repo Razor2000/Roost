@@ -9,7 +9,7 @@ each program's `.obj` beside it when it compiles (kept out of git).
 | Folder | The variant | Its programs |
 |---|---|---|
 | `stock/` | Stock: as Hitec made it | `Zero-Check.bas`, `Speed-Test.bas`, `Power-Test.bas`, `Calibration-Simple.bas`, `Calibration.bas`, `Routines.bas`, `Safe-Idle.bas`, `Owner-Safe-Start.bas`, `Overall-Template-v272-fixed.bas` (the factory program) |
-| `current/` | Current: as it is now, with the Bluetooth module | Stock's, and `Get-It-Working.bas` and `Mapping-Robot.bas` (they answer over the Bluetooth module) |
+| `current/` | Current: as it is now, with the Bluetooth module | Stock's, but for `Zero-Check.bas`, `Speed-Test.bas` and `Calibration-Simple.bas` (kept inside `Get-It-Working.bas`, proposal 0116); and `Get-It-Working.bas` and `Mapping-Robot.bas` (they answer over the Bluetooth module) |
 | `gyros-head/` | Gyros, compass, turning head | as Current |
 
 Which programs a variant gets is in `../robot.json` (`"programming"`, `"for_variants"`). Until

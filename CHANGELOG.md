@@ -9,6 +9,7 @@ Add to the top entry as part of every change (`Development/README.md`, definitio
 ## 2026-12-10
 
 **Added**
+- **The filmed checks from the Probe** (proposal 0116, built; PC-tested): on Current and gyros-head, the zero-point check, the speed test and the simple calibration are kept in `Get-It-Working.bas` (version 7: `& <n>`, a pause `P <k>` that `N <k>` or a remote key ends, Z stops it there) and run from the Probe's *Filmed checks*, each from its template's lines between `'@CHECK_BEGIN` and `'@CHECK_END`, so a change reaches Stock's standalone programs too; Current and gyros-head no longer have those three programs (`for_variants`' new `no_link` list).
 - **Proposal 0116** (accepted by the maintainer the same day; its protocol settled): the short checks (zero point, speed test, simple calibration) inside `Get-It-Working.bas`, started from the Probe's row of checks, so they need no download of their own; their standalone programs kept for Stock only; the battery check waits for 0107's power ramp.
 
 **Changed**

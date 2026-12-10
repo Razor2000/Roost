@@ -116,6 +116,7 @@
         <button id="read-ad" disabled>Read the sensors</button>
         <button id="ramp-open" disabled hidden title="Stage 3: more of the robot held a step at a time and rocked a little, the meter's volts and amps typed in at each step. Lying in its start layout, after ALL OFF has been tried.">Power ramp</button>
         <button id="zero-open" disabled hidden title="Stage 4: read lying down with its servos off, switched on where it lies, lifted so every limb hangs free, moved to its zero pose only while you hold Move, each joint nudged by eye; then its position checks. Its zeros are saved from the pose.">Zero pose</button>
+        <button id="checks-open" disabled hidden title="Stages 4 and 5: the filmed checks kept in Get-It-Working.bas (the zero-point check, the speed test, the simple calibration), each run as its own program runs it; Next at each pause. Film it with the camera page.">Filmed checks</button>
         <label class="muted"><input id="poll-ad" type="checkbox"> every second</label>
         <label class="muted">step <select id="step"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label>
         <span id="units" class="muted"></span>
@@ -124,6 +125,7 @@
       <p class="note" id="doing" hidden style="border:1px solid #60a5fa;border-radius:6px;padding:6px 8px"></p>
       <div id="zero" hidden style="border:1px solid #60a5fa;border-radius:6px;padding:6px 8px;margin:6px 0"></div>
       <div id="ramp" hidden style="border:1px solid #60a5fa;border-radius:6px;padding:6px 8px;margin:6px 0"></div>
+      <div id="checks" hidden style="border:1px solid #60a5fa;border-radius:6px;padding:6px 8px;margin:6px 0"></div>
       <div class="row jog" id="jog">
         <strong id="sel-label">Pick a channel</strong>
         <button data-d="-10" disabled>−−</button><button data-d="-1" disabled>−</button>
@@ -312,6 +314,7 @@ class ProbeDriver {          // Software/Robot-Probe/Get-It-Working.bas on a Rob
     this.caps.group = this.version >= 2;                 // arm, then rock every held servo (the power ramp)
     this.caps.run = this.version >= 5;                   // stored moves, run by number (proposal 0110)
     this.caps.zerotest = this.version >= 6;              // the zero write test (a quick test, proposal 0110)
+    this.caps.checks = this.version >= 7;                // filmed checks, run by number (RoboNova proposal 0116)
     return l.slice(2);
   }
   /** One servo from where it is to v, a unit at a time (version 2: "W"). The reply's last number: where it reads. */
@@ -347,6 +350,28 @@ class ProbeDriver {          // Software/Robot-Probe/Get-It-Working.bas on a Rob
     if (p[0] !== "T") throw new Error("the robot refused the zero write test (not armed, or nothing to read on its servo)");
     return { lay: +p[2] || 0, servo: +p[3] || 0, move: +p[4] || 0 };
   }
+  /** Run filmed check n from its start (version 7: "&"; armed first). Each line it sends goes to onLine; at each
+   *  pause ("P <k>") onPause(k) is called, and it waits for next(k) or stopCheck(). Resolves true at its end, false
+   *  if it was stopped ("Z"); everything is off either way. A step can take minutes: it's given ten for each line. */
+  async check(n, onLine, onPause) {
+    this.s.bytes.length = 0;
+    await this.s.write(await this.b({ do: "check", value: n }));
+    let stopped = false;
+    for (;;) {
+      const l = await this.s.readLine(600000);
+      if (l === null) throw new Error("no word from the robot for ten minutes (is Get-It-Working.bas running?)");
+      log("< " + l);
+      if (l === "X") throw new Error("the robot refused the check (not armed, or a program without it: download Get-It-Working.bas again)");
+      if (l === "D") return !stopped;
+      if (l === "Z") stopped = true;
+      else if (/^P \d+$/.test(l)) onPause(+l.slice(2));
+      else onLine(l);
+    }
+  }
+  /** At a check's pause: go on to step k (the number must be the pause's). */
+  async next(k) { await this.s.write(await this.b({ do: "next", value: k })); }
+  /** Stop a check: Z, read at its next pause (nothing reads the link during a step). Its reply ends check(). */
+  async stopCheck() { await this.s.write(await this.b({ do: "all_off" })); }
   /** Where a held servo is to go when go() is sent (nothing moves; armed first). */
   async target(ch, v) {
     if (((await this.cmd(await this.b({ do: "target", channel: ch, value: v })))[0] || "")[0] !== "Q") throw new Error(`the robot refused a target for ch ${ch} (not armed, or not held)`);
@@ -416,7 +441,7 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   constructor(kind, wiring) {
     this.kind = kind in OUTLINES ? kind : "free";
     this.channels = 32; this.adPorts = 8; this.range = { min:10, max:190, centre:100, unit:"roboBASIC units (≈1°)" };
-    this.caps = { list:true, ad:true, readback:true, measures:true, group:true, run:true, zerotest:true };
+    this.caps = { list:true, ad:true, readback:true, measures:true, group:true, run:true, zerotest:true, checks:true };
     this.on = {}; this.roll = 0; this.spin = {};
     this.rewire(wiring);
   }
@@ -440,6 +465,18 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   async arm(on) { this.goal = {}; return !!on; }
   async run(n) { await sleep(1500); }                    // a stored move: the demo robot only waits it out
   async zerotest(step) { await sleep(800); return { lay: 100, servo: 100, move: 100 }; }   // the demo robot has no stored zeros: it answers its centre
+  /** A filmed check: the demo robot pauses before each step and only announces it (steps: how many it has). */
+  async check(n, onLine, onPause, steps = 3) {
+    this.stopped = false;
+    for (let k = 1; k <= steps; k++) {
+      await new Promise(go => { this.go = go; onPause(k); });
+      if (this.stopped) return false;
+      onLine(`N ${k}`); await sleep(1200);
+    }
+    return true;
+  }
+  async next(k) { if (this.go) { const go = this.go; this.go = null; go(); } }
+  async stopCheck() { this.stopped = true; await this.next(0); }
   async target(ch, v) { if (!this.on[ch]) throw new Error(`ch ${ch} isn't held`); this.goal[ch] = v; }
   async go() {                                           // 5 units a go, as the program does
     let more = false;
@@ -796,11 +833,12 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } cat
 
 function setStatus(t, cls) { $("status").textContent = t; $("status").className = cls || "muted"; }
 function connected(on) {
-  ["disconnect", "alloff", "find", "nudge", "nudge-rest", "read-ad", "ramp-open", "zero-open", "snap"].forEach(id => $(id).disabled = !on);
+  ["disconnect", "alloff", "find", "nudge", "nudge-rest", "read-ad", "ramp-open", "zero-open", "checks-open", "snap"].forEach(id => $(id).disabled = !on);
   $("connect").disabled = on; $("driver").disabled = on || !!$("driver").dataset.locked;
   if (on && !drv.caps.list) $("find").disabled = true;
-  if (!on) { endNudge(); endRamp(); endZero(); }
+  if (!on) { endNudge(); endRamp(); endZero(); endChecks(); }
   if (on && !drv.caps.group) $("ramp-open").disabled = $("zero-open").disabled = true;
+  if (on && !drv.caps.checks) $("checks-open").disabled = true;
   if (on && !drv.caps.ad) $("read-ad").disabled = true;
   enableJog();
 }
@@ -1028,6 +1066,12 @@ $("alloff").onclick = async () => {
   endNudge();                                    // a nudge under way stops here: nothing more is sent
   if (zeroing) { const there = zeroing.phase === "there", saved = zeroing.saved; endZero(); doing(there ? `Everything is off: the zero pose is over${saved ? "" : ", nothing saved"}.` : (saved ? "Everything is off: its zeros were saved before it stopped." : "The zero pose was stopped: everything off, nothing saved."), there && saved ? "ok" : "warn"); }
   if (ramping) { endRamp(); doing("The power ramp was stopped: nothing recorded. Power ramp starts it again from the first step.", "warn"); }
+  if (checking && checking.running) {                // the check is reading the link: Z goes out, and its reply ends it
+    checking.stopping = true; drawChecks(); log("ALL OFF: the check stops at its next pause", "bad");
+    try { await drv.stopCheck(); } catch (e) { log(e.message, "bad"); }
+    doing("ALL OFF sent: the check stops at its next pause, every servo off. During a step only the robot's switch stops it.", "warn");
+    return;
+  }
   busy = false;
   await run(async () => { await drv.allOff(); tellApp("off"); log("ALL OFF", "bad"); });
 };
@@ -1670,6 +1714,58 @@ async function rampNext() {
   doing(why ? `The power ramp STOPPED: ${why}. Everything is off.` : `The power ramp ran all ${me.done.length} steps. Everything is off.`, why ? "bad" : "ok");
   tellFound("probeRamp", { rock: startRamp.rock, steps: me.done, stopped: why });
 }
+// ------------------------------------------------------------------ filmed checks (RoboNova proposal 0116)
+// The checks kept in Get-It-Working.bas (stages 4 and 5), each run as its own program runs it: it announces each step
+// ("N <k>") and waits at each pause ("P <k>") for Next. The camera page follows it as it follows the program.
+/** The checks, from the Control Room (the robot's summary: filmed_checks): [{n, id, title, film, steps}], or []. */
+let filmedChecks = [];
+/** The check under way: {c (the check), step, paused (the step it waits before, or 0), running, stopping, said}, or
+ *  {c: null} with the list showing; null when the panel is closed. */
+let checking = null;
+function endChecks() { checking = null; drawChecks(); }
+function drawChecks() {
+  const box = $("checks"); box.hidden = !checking;
+  if (!checking) return;
+  const k = checking, c = k.c, stepText = n => (c && c.steps[String(n)]) || "";
+  box.innerHTML = `<button id="checks-close" style="float:right" ${k.running ? "disabled" : ""}>✕ Close</button>
+    <b>Filmed checks</b> <span class="muted">kept in Get-It-Working.bas: each runs as its own program does. Start the camera page's recording first.</span>
+    ${!c ? `<p class="warn" style="margin:4px 0"><b>It moves as the check's guide says</b> (Mission/Checks.md): crouched, or on its back for the speed test; a hand by its switch. ALL OFF stops it at its next pause; during a step only its switch does.</p>
+      <p style="margin:4px 0">${filmedChecks.map(x => `<button data-check="${x.n}" title="${esc(x.film)}">${esc(x.title)}</button>`).join(" ")}</p>`
+    : `<p style="margin:4px 0"><b>${esc(c.title)}</b> <span class="muted">${esc(c.film)}</span></p>
+      <p style="margin:4px 0">${k.stopping ? '<span class="spinner"></span> stopping at its next pause…'
+        : k.paused ? `Paused before <b>step ${k.paused}</b>: ${esc(stepText(k.paused))}`
+        : k.step ? `<span class="spinner"></span> Step ${k.step}: ${esc(stepText(k.step))}` : '<span class="spinner"></span> starting…'}</p>
+      <p style="margin:4px 0"><button id="checks-next" class="primary" ${k.paused && !k.stopping ? "" : "disabled"}>Next${k.paused ? `: step ${k.paused}` : ""}</button>
+        <button id="checks-stop" class="stop" ${k.running && !k.stopping ? "" : "disabled"}>Stop (ALL OFF)</button>
+        <span class="muted">${esc(k.said || "")}</span></p>`}`;
+  const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
+  on("checks-close", endChecks);
+  on("checks-stop", () => $("alloff").click());
+  on("checks-next", async () => { const p = checking.paused; checking.paused = 0; checking.step = p; drawChecks();
+    try { await drv.next(p); } catch (e) { log(e.message, "bad"); } });
+  box.querySelectorAll("button[data-check]").forEach(b => b.onclick = () => runCheck(+b.dataset.check));
+}
+async function runCheck(n) {
+  const c = filmedChecks.find(x => x.n === n);
+  if (!c || !drv || busy) return;
+  if (stopFirst && !(drv instanceof DemoDriver)) { doing("Try ALL OFF first (the stage's list, above): a check switches on every servo, so the stop is proved first.", "warn"); return; }
+  const me = checking = { c, step: 0, paused: 0, running: true, stopping: false, said: "" };
+  busy = true; drawChecks(); doing(`${c.title}: started.`);
+  let ended = false, err = null;
+  try {
+    if (!(await drv.arm(true))) throw new Error("the robot didn't arm");
+    ended = await drv.check(n, l => { if (/^N \d+$/.test(l)) { me.step = +l.slice(2); me.said = ""; }
+                                       else if (/^[VJ] /.test(l)) me.said = l; drawChecks(); },
+                            k => { me.paused = k; me.step = 0; drawChecks(); }, Object.keys(c.steps).length);
+  } catch (e) { err = e; log(e.message, "bad"); }
+  busy = false; tellApp("off");
+  if (checking !== me) return;
+  checking = { c: null };
+  drawChecks();
+  doing(err ? `${c.title} stopped: ${err.message}. Switch it off if it's still holding.` : ended ? `${c.title}: done, every servo off.` : `${c.title} was stopped: every servo off.`,
+        err ? "bad" : ended ? "ok" : "warn");
+}
+$("checks-open").onclick = () => { if (busy || nudging || ramping || zeroing || !drv || !filmedChecks.length) return; checking = { c: null }; drawChecks(); $("checks").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
 $("ramp-open").onclick = async () => {
   if (busy || nudging || ramping || zeroing || !drv || !startRamp) return;
   if (stopFirst && !(drv instanceof DemoDriver)) { doing("Try ALL OFF first (the stage's list, above): the ramp switches on every servo, so the stop is proved first.", "warn"); return; }
@@ -1934,6 +2030,7 @@ window.addEventListener("message", e => {
   if ("layout" in r) { startLayout = r.layout; layDemo(); showLayout(); }
   if ("zero" in r) { if (zeroing) zeroNext = r.zero; else { startZero = r.zero; $("zero-open").hidden = !startZero; } }
   if ("ramp" in r && !ramping) { startRamp = r.ramp; $("ramp-open").hidden = !startRamp; }
+  if (Array.isArray(r.checks)) { filmedChecks = r.checks; $("checks-open").hidden = !filmedChecks.length; }
   if (Array.isArray(r.nudged) && !nudging && !Object.keys(nudged).length) { for (const x of r.nudged) nudged[x.ch] = x; render(); }   // the last nudge's record
   if ("extras" in r) appExtras = Array.isArray(r.extras) ? r.extras : [];
   if ("body" in r) { appBody = r.body && typeof r.body === "object" ? r.body : null; refreshView(); }

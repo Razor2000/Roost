@@ -33,6 +33,9 @@ RB = robots.robot(os.path.relpath(REPO, robots.ROOT).replace(os.sep, "/"))
 BAS = os.path.join(PROGRAMS, "Mapping-Robot.bas")
 CAL = os.path.join(PROGRAMS, "Calibration.bas")
 PWR = os.path.join(PROGRAMS, "Power-Test.bas")
+# The filmed checks are programs of their own only for a variant without the link (Stock); the others keep them
+# inside Get-It-Working.bas (proposal 0116: test_probe.py tests them there)
+STOCK = os.path.join(os.path.dirname(PROGRAMS), "stock")
 ODO = Profile(jsonc.load(RB.path("profile")))
 # the moves as the library has them, so these tests follow the library (design_moves.py)
 LIB = {m["name"]: m for m in json.load(open(RB.path("library"), encoding="utf-8"))["moves"]}
@@ -178,7 +181,7 @@ def main():
     # The zero-point check (stage 4) and the simple calibration (stage 5's first part): the same shape.
     for name, start, keys, n_steps in (("Zero-Check", "zero_check_start", 4, 5),
                                        ("Calibration-Simple", "simple_cal_start", 5, 13)):
-        path = os.path.join(PROGRAMS, name + ".bas")
+        path = os.path.join(STOCK, name + ".bas")
         io = {"rx": [ord("k")] * keys, "tx": [], "ad": {6: 150}, "remocon": 0,
               "motorin": {0: 101, 18: 99}}
         frames, _ = Program(path).run(start, io=io)
@@ -199,7 +202,7 @@ def main():
 
     # The speed test: one key, then the arm swing at SPEED 3, 6, 10 and 15, each really at that SPEED
     # (the move takes its caller's SPEED), on its back throughout.
-    path = os.path.join(PROGRAMS, "Speed-Test.bas")
+    path = os.path.join(STOCK, "Speed-Test.bas")
     io = {"rx": [ord("k")], "tx": [], "ad": {6: 150}, "remocon": 0, "motorin": {}}
     frames, _ = Program(path).run("speed_test_start", io=io)
     lines = [l for l in bytes(io["tx"]).decode("ascii").split("\r\n") if l]

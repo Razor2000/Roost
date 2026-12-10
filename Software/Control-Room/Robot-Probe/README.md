@@ -42,9 +42,13 @@ snapshots. That's the raw material for its **robot profile**
    - Fill in its name, min and max (moves never go outside them), what "+" does, and any
      notes. Take snapshots at interesting points: each is labelled with the channel and
      value.
-6. **ALL OFF** (or Esc) switches every servo off. On the RoboNova, the IR remote's Power
+6. **Filmed checks** (a robot whose link program keeps some: the RoboNova's `Get-It-Working.bas`, version 7, RoboNova
+   proposal 0116): a button per check (the zero-point check, the speed test, the simple calibration). It arms the robot and
+   runs the check as its own program does. At each pause it says the step to come, and **Next** sends `N` and that step's
+   number, so the Bluetooth module's own `CONNECT` line can't be taken for it. ALL OFF stops it at its next pause.
+7. **ALL OFF** (or Esc) switches every servo off. On the RoboNova, the IR remote's Power
    key does too.
-7. **Save findings:** downloads the findings (JSON), the channel table (CSV) and the
+8. **Save findings:** downloads the findings (JSON), the channel table (CSV) and the
    snapshots (JPEG). Put them in `<Kind>/<Name>/Media/Probe/` (the robot's own folder) to have them read in a session. The
    snapshots are small; full videos are better copied over Wi-Fi.
 

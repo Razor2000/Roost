@@ -129,7 +129,10 @@ def build(robot_name=None):
                     "Each session's timeline: times in seconds since the last key press (see make_sessions.py).",
            "robot": rb.name, "sessions": []}
     for s in spec["sessions"]:
-        path = os.path.join(rb.programs_dir(), s["program"] + ".bas")       # its main variant's (proposal 0060)
+        # its main variant's (proposal 0060); else the first variant that has it as a program of its own (a check kept
+        # inside a variant's link program is one only for a variant without the link: RoboNova proposal 0116)
+        path = next((p for p in [os.path.join(rb.programs_dir(v), s["program"] + ".bas") for v in [rb.main(), *rb.variants()]]
+                     if os.path.isfile(p)), os.path.join(rb.programs_dir(), s["program"] + ".bas"))
         events, announced = timeline(Program, path, s["start"])
         steps = expand(s["steps"])
         if [st["n"] for st in steps] != announced:

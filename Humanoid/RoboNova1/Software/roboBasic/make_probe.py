@@ -49,6 +49,20 @@ followed by raw bytes; the program answers with text lines and then "D":
     Each refused (X) when not armed; each leaves it disarmed, every servo off.
   A stored move is the library's own subroutine (MOVE lines): nothing looks at the link or the remote until it
   ends, so only the robot's switch stops one part-way.
+  Version 7 (RoboNova proposal 0116: the filmed checks, with no other program to download):
+    & <n>         -> & <n>                                     run filmed check n (robot.json "programming": "checks",
+                                                               by their filming session, in that order, from 1) from
+                                                               its start, as its own program does: its lines
+                                                               (N <step>, V <raw>, J <ch> <pos>) as that one sends them,
+                     P <k>                                     at each pause: waiting before step k
+    N <k>         (at a pause)                                 go on to step k (anything else is ignored: the Bluetooth
+                                                               module's CONNECT has an N, then a letter, never a step)
+    Z             (at a pause) -> Z                            stop: every servo off, disarmed
+                  at its end   -> D                            every servo off, disarmed
+    Refused (X) when not armed, or for a number it hasn't. The IR remote: any key is Next, the Power key Stop,
+    at a pause only. During a step nothing reads the link or the remote, as in its own program.
+  Each check is its program's template between its '@CHECK_BEGIN and '@CHECK_END lines (checks() below), so a
+  change to a check reaches both its own program (Stock's, which has no link) and this one.
 Nothing moves until the PC asks, and only a servo that is HELD (H, J or W: it answered with a position) is ever
 rocked or moved by U and M. Channel 16 is never one of them (the dart launcher's trigger, hazard G1).
 
@@ -69,6 +83,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "Software", "Programming", "robobasic")))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "Software")))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "Simulation", "moves")))
+import re      # noqa: E402
 import jsonc   # noqa: E402
 import probe   # noqa: E402  (the shared maker: Software/Programming/robobasic/probe.py, since 2026-12-03)
 from probe import NAME, N, SERVOS, VERSION, WALK_MAX, NUDGE_MAX, ROCK_MAX, MOVE_MAX, ARM, PACE_MS   # noqa: E402, F401
@@ -108,16 +123,82 @@ def zero_test():
     return z if isinstance(now, list) and len(now) == 6 else None
 
 
+BEGIN, END = "'@CHECK_BEGIN", "'@CHECK_END"   # a check template's own lines, between these
+
+
+def _code_sub(line, fn):
+    """fn applied to a line's code: not inside its strings ("..."), not in its comment (from a ' outside one)."""
+    out, code, q = [], "", False
+    for i, ch in enumerate(line):
+        if ch == '"':
+            if not q:
+                out.append(fn(code))
+                code = ""
+            out.append(ch)
+            q = not q
+        elif q:
+            out.append(ch)
+        elif ch == "'":
+            return "".join(out) + fn(code) + line[i:]
+        else:
+            code += ch
+    return "".join(out) + fn(code)
+
+
+def checks():
+    """The filmed checks for Get-It-Working.bas (robot.json "programming": "checks", by filming session): for each,
+    {"title", "start", "lines", "dims", "consts", "moves"}, its template's own lines with its labels prefixed (c<n>_),
+    its pauses the link's, its end the probe's (probe.py text's checks)."""
+    robot = jsonc.load(os.path.join(HERE, "..", "..", "robot.json"))
+    ids = robot.get("programming", {}).get("checks", [])
+    if not ids:
+        return []
+    sessions = {x["id"]: x for x in jsonc.load(os.path.join(HERE, "..", "..", "Mission", "sessions.json"))["sessions"]}
+    out = []
+    for n, sid in enumerate(ids, 1):
+        sess = sessions[sid]
+        with open(os.path.join(HERE, sess["program"] + ".template.bas"), encoding="latin-1") as f:
+            tpl = f.read().replace("\r\n", "\n")
+        lines = tpl.split("\n")
+        a = next(i for i, l in enumerate(lines) if l.startswith(BEGIN))
+        b = next(i for i, l in enumerate(lines) if l.startswith(END))
+        own = lines[a + 1:b]
+        while own and own[0].startswith("'"):           # the marker's own comment
+            own.pop(0)
+        labels = {m.group(1) for l in own for m in [re.match(r"^(\w+):", l)] if m}
+        pre = f"c{n}_"
+        word = re.compile(r"\b(" + "|".join(sorted(labels, key=len, reverse=True)) + r")\b")
+        body = []
+        for line in own:
+            code = line.split("'", 1)[0]
+            if re.match(r"^\s*GOSUB\s+wait_key\b", code):
+                ind = re.match(r"^\s*", line).group(0)
+                body += [f"{ind}GOSUB {probe.CHECK_WAIT}", f"{ind}IF {probe.CHECK_FLAG} = 1 THEN GOTO {probe.CHECK_STOP}"]
+                continue
+            line = _code_sub(line, lambda c, w=word, p=pre: re.sub(r"\bcheck_end\b", probe.CHECK_END, w.sub(lambda x: p + x.group(1), c)))
+            body.append(line.replace('PRINT "Done: switch off"', 'PRINT "Done: servos off"'))
+        if any(re.search(r"\b(wait_key|check_end)\b", l.split("'", 1)[0]) for l in body):
+            raise ValueError(f"{sess['program']}: a wait_key or check_end left that isn't a GOSUB or GOTO line")
+        with open(os.path.join(HERE, sess["program"] + ".template.moves.txt"), encoding="utf-8") as f:
+            moves = [m.strip() for m in f.read().split(",") if m.strip()]
+        out.append({"title": sess["title"].lower(), "start": pre + sess["start"], "lines": body,
+                    "dims": re.findall(r"^DIM (\w+) AS BYTE", tpl, re.M),
+                    "consts": {k: int(v) for k, v in re.findall(r"^CONST (\w+) = (\d+)", tpl, re.M)},
+                    "moves": moves})
+    return out
+
+
 def text():
     """Get-It-Working.bas's text for the RoboNova (one line ending a line), made by the shared maker, with its
     stored moves' subroutines from the library (the same writer every other program's moves come through)."""
-    moves = stored_moves()
+    moves, chk = stored_moves(), checks()
     made = probe.text(never=NEVER, dirs=DIRS, made_by="Software/roboBasic/make_probe.py",
                       never_note="Channel 16 (the dart trigger) is never moved with the others.",
-                      moves=moves, needs=needs(moves) if moves else (), zero_test=zero_test())
-    if moves:
+                      moves=moves, needs=needs(moves) if moves else (), zero_test=zero_test(), checks=chk)
+    library = list(dict.fromkeys(moves + [m for c in chk for m in c["moves"]]))   # the stored moves, then the checks'
+    if library:
         import gen_bas
-        made = gen_bas.make(only=moves, into_text=made)[0]
+        made = gen_bas.make(only=library, into_text=made)[0]
     return made
 
 

@@ -59,7 +59,7 @@ def main():
     lines, moved = run(b"?")
     sys.path.insert(0, HERE)
     import make_probe
-    NOW = 6 if make_probe.zero_test() else 5      # the program as made today: version 6 once robot.json's zero test has its numbers
+    NOW = 7 if make_probe.checks() else 6 if make_probe.zero_test() else 5   # the program as made today: 7 with filmed checks (proposal 0116)
     r.append(check("? identifies itself", lines, [f"I PROBE MR-C3024 {NOW}", "D"]))
     r.append(check("   ...and moves nothing", moved, {}))
 
@@ -222,13 +222,62 @@ def main():
     r.append(check("no slow move reads the link part-way: ERX only in the main loop and where a command takes its bytes",
                    [l.strip() for l in text.split("\n") if l.strip().startswith("ERX") and not any(
                        l.strip().endswith(", " + lab) for lab in ("main_loop", "c_hold", "c_jog", "c_jog_val", "c_off", "c_pace", "c_walk", "c_walk_val",
-                                                                    "c_arm", "c_arm_2", "c_rock", "c_target", "c_target_val", "c_nudge", "c_nudge_val", "c_run", "c_zt"))], []))
+                                                                    "c_arm", "c_arm_2", "c_rock", "c_target", "c_target_val", "c_nudge", "c_nudge_val", "c_run", "c_zt",
+                                                                    "c_chk", "ck_wait_loop"))], []))   # a check's pause: never part-way through a step
     r.append(check("...and the zero write test reads it only for its step",
                    [l.strip() for l in text6.splitlines() if l.strip().startswith("ERX") and l.strip().endswith(", c_zt")], ["ERX 4800, Val, c_zt"]))
+
+    r += filmed_checks(make_probe)
 
     n = sum(r)
     print(f"\n{n} / {len(r)} passed")
     sys.exit(0 if n == len(r) else 1)
+
+
+def frames_lines(path, start, rx, servos=SERVOS):
+    """Run a program from a label on these bytes: (its lines, the places of every frame that moved something)."""
+    io = {"rx": list(rx), "tx": [], "ad": AD, "remocon": 0, "motorin": servos}
+    frames, _ = Program(path).run(start, io=io)
+    lines = [l for l in bytes(io["tx"]).decode("ascii").split("\r\n") if l]
+    return lines, [f["raw"] for f in frames if f["set"]]
+
+
+def filmed_checks(make_probe):
+    """Version 7 (proposal 0116): the filmed checks kept in it, each as its own program (Stock's) runs it."""
+    r, chk = [], make_probe.checks()
+    if not chk:
+        return [check("no filmed checks in robot.json: nothing to test", True, True)]
+    stock = os.path.join(os.path.dirname(PROGRAMS), "stock")
+    sessions = {x["title"].lower(): x for x in __import__("jsonc").load(os.path.join(REPO, "Mission", "sessions.json"))["sessions"]}
+    lines, moved = run(b"&" + bytes([1]))
+    r.append(check("& before arming: refused, nothing moves", (lines, moved), (["X", "D"], {})))
+    lines, moved = run(ARM + b"&" + bytes([len(chk) + 1]) + ARM + b"&" + bytes([0]))
+    r.append(check("& 0, or a number past its last check: refused", ([l for l in lines if l[0] in "X&"], moved), (["X", "X"], {})))
+    said = lambda ls: [l for l in ls if l[:2] in ("N ", "V ", "J ")]        # the lines its own program sends too
+    for n, c in enumerate(chk, 1):
+        sess = sessions[c["title"]]
+        last = max(int(k.split("-")[-1]) for k in sess["steps"])
+        own, own_moves = frames_lines(os.path.join(stock, sess["program"] + ".bas"), sess["start"], [ord("k")] * 20)
+        rx = ARM + b"&" + bytes([n]) + b"".join(b"N" + bytes([k]) for k in range(1, last + 1))   # Next for every step: a pause takes its own
+        lines, moves = frames_lines(BAS, "probe_start", rx)
+        after = lines[lines.index(f"& {n}"):]
+        pauses = [int(l[2:]) for l in after if l.startswith("P ")]
+        r.append(check(f"& {n} ({c['title']}): the same steps, readings and moves as {sess['program']}.bas, then D",
+                       (said(after), moves, after[-1]), (said(own), own_moves, "D")))
+        r.append(check("   ...pausing before step 1 first, and only before a step it then announces", (pauses[:1], all(f"N {k}" in after for k in pauses)), ([1], True)))
+    # at a pause: only N and that pause's own step goes on; the Bluetooth module's CONNECT (with its N) and another
+    # step's number don't; Z stops it there, everything off, and it's disarmed
+    lines, moves = frames_lines(BAS, "probe_start", ARM + b"&" + bytes([1]) + b"CONNECT 0012\r\nN" + bytes([2]) + b"N" + bytes([1]))
+    after = lines[lines.index("& 1"):]
+    r.append(check("a pause ignores CONNECT and another step's N, and goes on at its own", [l for l in after if l[:2] in ("P ", "N ")][:3], ["P 1", "N 1", "P 2"]))
+    lines, _ = frames_lines(BAS, "probe_start", ARM + b"&" + bytes([1]) + b"N" + bytes([1]) + b"Z" + b"&" + bytes([1]))
+    after = lines[lines.index("& 1"):]
+    r.append(check("Z at a pause: stopped there (Z, D), nothing more announced, and disarmed (& again: X)",
+                   ([l for l in after if l[:2] in ("P ", "N ") or l in ("Z", "D", "X")]), ["P 1", "N 1", "P 2", "Z", "D", "X", "D"]))
+    text = open(BAS, encoding="latin-1").read()
+    r.append(check("a check's text has no wait_key or check_end of its own program, and no dart move",
+                   [w for w in ("wait_key", "check_end", "mv_dart_load", "mv_dart_fire") if w in text.lower()], []))
+    return r
 
 
 if __name__ == "__main__":

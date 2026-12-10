@@ -20,6 +20,12 @@ VERSION_MOVES = 5   # with stored moves in it (the "#" command): what a program 
 RUN = "#"       # runs a stored move: not a letter in the lines a Bluetooth module sends by itself (as V W Y U Q M P)
 VERSION_ZERO = 6    # with the zero write test in it (the "!" command): a quick test, to be replaced by the full write
 ZTEST = "!"     # the zero write test's steps (as "#": not a letter a Bluetooth module sends by itself)
+VERSION_CHECKS = 7  # with filmed checks in it (the "&" command, RoboNova proposal 0116)
+CHECK = "&"     # runs a filmed check (as "#": not a letter a Bluetooth module sends by itself)
+NEXT = "N"      # at a check's pause, "N <k>": go on to step k. N alone is in "CONNECT", so the step's number must follow
+CHECK_WAIT, CHECK_STOP, CHECK_END = "ck_wait", "ck_stop", "ck_end"   # what a check's text calls: its pause (then
+CHECK_FLAG = "CkStop"                                                 # IF CkStop = 1 THEN GOTO ck_stop), and its end
+CHECK_STEP = "StepNo"   # the step a check is on: its pause says the next one
 ZERO_RANGE = (80, 120)   # what a ZERO line's values may be (roboBASIC's command manual, ZERO, for the MR-C3024)
 LIBRARY_MARK = "'@LIBRARY_MOVES@"   # where the robot's maker puts the stored moves' subroutines (writer.py make)
 WALK_MAX = 20   # units a walk goes in one command
@@ -32,7 +38,7 @@ DIRS = ((1, 0, 0, 1, 0, 0), (1, 1, 1, 1, 1, 1), (0, 0, 0, 0, 0, 0), (0, 1, 1, 0,
 
 
 def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py", never_note=None, moves=(), needs=(),
-         zero_test=None):
+         zero_test=None, checks=()):
     """Get-It-Working.bas's text (one "\n" per line): a function, so the Control Room makes it in one go (proposal 0096).
     never: the servo channels never rocked or moved together (the RoboNova's dart trigger, 16); dirs: the four DIR
     lines' values (G6A to G6D: the robot's servo directions, as its own programs set them); made_by: the file that
@@ -46,10 +52,22 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
     them today (read in roboBASIC: nothing here can read them)}. "! 1" writes the group's zeros with that one
     shifted (ZERO, kept in the controller's EEPROM), "! 3" writes them back as "now" says, and "! 2" measures:
     that servo alone, on where it reads, to its centre by SERVO, read, then by MOVE, read. Armed only; each ends
-    with every servo off."""
+    with every servo off.
+    checks (RoboNova proposal 0116): a robot's filmed checks, each {"title", "start": its first label, "lines": its
+    text, "dims": the BYTE variables it uses, "consts": {name: value}}, made by the robot's maker with every label
+    its own (prefixed), its pauses "GOSUB ck_wait" then "IF CkStop = 1 THEN GOTO ck_stop", its end "GOTO ck_end",
+    and its step counter StepNo (its "N <n>" lines). "& <n>" runs the n-th from its start, armed only; at each pause
+    it says "P <k>" and goes on at "N <k>" (k: the step about to start) or a remote key, and stops at Z or the
+    remote's Power key, every servo off. Its end: every servo off, disarmed, "D"."""
     group = [c for c in range(SERVOS) if c not in never]
     moves, needs = list(moves), [c for c in needs if c in group]
-    version = VERSION_ZERO if zero_test else VERSION_MOVES if moves else VERSION
+    checks = list(checks)
+    version = VERSION_CHECKS if checks else VERSION_ZERO if zero_test else VERSION_MOVES if moves else VERSION
+    consts = {}
+    for c in checks:
+        for k, v in c.get("consts", {}).items():
+            if consts.setdefault(k, v) != v:
+                raise ValueError(f"two checks give the constant {k} different values")
     if zero_test:
         zc, zby, znow = zero_test["channel"], zero_test["by"], list(zero_test["now"])
         zshift = [v + (zby if 6 * (zc // 6) + k == zc else 0) for k, v in enumerate(znow)]
@@ -73,18 +91,29 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
     if zero_test:
         a(f"' A quick test (proposal 0110): \"{ZTEST} 1\" writes ch {zc}'s stored zero {zby:+d} (ZERO {zg}, kept in the")
         a(f"' controller), \"{ZTEST} 2\" measures where SERVO and MOVE put it, \"{ZTEST} 3\" writes the zeros back.")
+    if checks:
+        a(f"' Filmed checks (RoboNova proposal 0116): once armed, \"{CHECK} <n>\" runs one from its start, as its own")
+        a("' program does (" + ", ".join(f"{i} {c['title']}" for i, c in enumerate(checks, 1)) + "). At each pause")
+        a(f"' it says \"P <k>\" and goes on at \"{NEXT} <k>\" or a remote key; Z or the remote's Power key ends it there.")
     a("' Every servo starts OFF. Z from the PC, or the IR remote's Power key, switches them all off:")
     a("' the Power key in the middle of a slow move too; Z as soon as the command under way ends (each")
     a("' is short)." + (" " + never_note if never_note else ""))
     a("' One operation per line: roboBASIC works left to right with no brackets.")
     a("'================================================")
-    for v in ("Cmd", "Ch", "Val", "PosNow", "V", "D", "K", "A",
-              "Armed", "StepMs", "Amt", "Tgt", "T1", "Busy", "Cnt", "Key1", "Key2", "N0", "N1"):
+    dims = ["Cmd", "Ch", "Val", "PosNow", "V", "D", "K", "A",
+            "Armed", "StepMs", "Amt", "Tgt", "T1", "Busy", "Cnt", "Key1", "Key2", "N0", "N1"]
+    if checks:
+        for v in [CHECK_FLAG, CHECK_STEP] + [d for c in checks for d in c.get("dims", [])]:
+            if v.lower() not in {d.lower() for d in dims}:
+                dims.append(v)
+    for v in dims:
         a(f"DIM {v} AS BYTE")
     for c in range(SERVOS):          # where each held servo was last sent (0: not held), and where it's to go (0: nowhere)
         a(f"DIM P{c} AS BYTE")
     for c in group:
         a(f"DIM Q{c} AS BYTE")
+    for k, v in consts.items():
+        a(f"CONST {k} = {v}")
     a("")
     a("PTP SETON")
     a("PTP ALLON")
@@ -109,7 +138,8 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
     for letter, label in (("?", "c_who"), ("L", "c_list"), ("G", "c_ad"), ("H", "c_hold"),
                           ("J", "c_jog"), ("O", "c_off"), ("Z", "all_off"),
                           ("V", "c_pace"), ("W", "c_walk"), ("P", "c_nudge"), ("Y", "c_arm"), ("U", "c_rock"), ("Q", "c_target"), ("M", "c_move")) \
-            + (((RUN, "c_run"),) if moves else ()) + (((ZTEST, "c_zt"),) if zero_test else ()):
+            + (((RUN, "c_run"),) if moves else ()) + (((ZTEST, "c_zt"),) if zero_test else ()) \
+            + (((CHECK, "c_chk"),) if checks else ()):
         a(f"\tIF Cmd = {ord(letter)} THEN GOTO {label}\t\t' {letter}")
     a("\tGOTO main_loop")
     a("")
@@ -447,6 +477,60 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
         reply("T", "2", "PosNow", "N0", "N1")
         a("\tGOTO done")
         a("")
+    if checks:
+        # A filmed check (version 7): its own program's steps, started from the link. Its pauses wait for the PC's
+        # "N <k>" (k the step about to start, so the Bluetooth module's CONNECT, with its N, isn't taken for it) or
+        # a remote key; Z or the Power key there ends it. Nothing reads the link during a step, as in its program.
+        a(f"c_chk:\t\t\t\t' {CHECK} <n>: run filmed check n from its start")
+        a("\tERX 4800, Val, c_chk")
+        a("\tIF Armed = 0 THEN GOTO refused")
+        a("\tIF Val < 1 THEN GOTO refused")
+        a(f"\tIF Val > {len(checks)} THEN GOTO refused")
+        reply(CHECK, "Val")
+        a(f"\t{CHECK_FLAG} = 0")
+        a(f"\t{CHECK_STEP} = 0")
+        for i, c in enumerate(checks, 1):
+            a(f"\tIF Val = {i} THEN GOTO {c['start']}\t\t' {c['title']}")
+        a("\tGOTO refused")
+        a("")
+        a(f"{CHECK_WAIT}:\t\t\t\t' a check's pause: P <k>, then N <k> or a remote key goes on; Z or Power stops")
+        a(f"\tV = {CHECK_STEP}")
+        a("\tV = V + 1")
+        a("\tETX 4800, 80\t\t\t' P")
+        a("\tETX 4800, 32")
+        a("\tGOSUB send_num")
+        a("\tGOSUB send_eol")
+        a("\tPRINT &HFE,&HC0")
+        a('\tPRINT "Next: PC or key "')
+        a(f"{CHECK_WAIT}_loop:")
+        a("\tA = REMOCON(1)")
+        a(f"\tIF A = 16 THEN GOTO {CHECK_WAIT}_stop\t' the Power key")
+        a("\tIF A > 0 THEN RETURN")
+        a(f"\tERX 4800, Cmd, {CHECK_WAIT}_loop")
+        a(f"\tIF Cmd = 90 THEN GOTO {CHECK_WAIT}_stop\t' Z")
+        a(f"\tIF Cmd = {ord(NEXT)} THEN GOTO {CHECK_WAIT}_next\t' {NEXT}")
+        a(f"\tGOTO {CHECK_WAIT}_loop")
+        a(f"{CHECK_WAIT}_next:")
+        a(f"\tERX 4800, Cmd, {CHECK_WAIT}_loop")
+        a(f"\tV = {CHECK_STEP}")
+        a("\tV = V + 1")
+        a("\tIF Cmd = V THEN RETURN")
+        a(f"\tGOTO {CHECK_WAIT}_loop\t\t' another step's number, or a letter: not for this pause")
+        a(f"{CHECK_WAIT}_stop:")
+        a(f"\t{CHECK_FLAG} = 1")
+        a("\tRETURN")
+        a("")
+        a(f"{CHECK_STOP}:\t\t\t\t' stopped at a pause: every servo off, disarmed, Z")
+        a("\tGOTO all_off")
+        a(f"{CHECK_END}:\t\t\t\t' a check's end: every servo off, disarmed")
+        a("\tMOTOROFF G24")
+        a("\tGOSUB clear_all")
+        a("\tGOTO done")
+        a("")
+        for i, c in enumerate(checks, 1):
+            a(f"'---- filmed check {i}: {c['title']} ----")
+            L.extend(c["lines"])
+            a("")
     a("refused:\t\t\t\t' not armed, or not held")
     a("\tETX 4800, 88\t\t\t' X")
     a("\tGOSUB send_eol")
@@ -549,7 +633,7 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
     a("\tETX 4800, 13")
     a("\tETX 4800, 10")
     a("\tRETURN")
-    if moves:
+    if moves or checks:
         a("")
         a("'================================================")
         a("' Its stored moves (generated below this line: don't edit them here)")

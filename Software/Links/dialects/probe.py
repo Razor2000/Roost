@@ -10,7 +10,8 @@ CHANNELS = 32
 MIN, MAX, CENTRE = 10, 190, 100
 UNIT = "roboBASIC units (about 1 degree)"
 MOVES = True                 # library moves are in its units, so it plays them
-VERSION = 6                  # 6: a program with the zero write test (a quick test, proposal 0110) does its steps.
+VERSION = 7                  # 7 (RoboNova proposal 0116): a program with filmed checks runs one by number, pausing for Next.
+                             # 6: a program with the zero write test (a quick test, proposal 0110) does its steps.
                              # 5 (proposal 0110): a program with stored moves runs one by number; one with none still says 4.
                              # 4: the whole nudge in one command. Since 2 (proposal 0107): pace, walk, and, once armed, rock, target and go; 3: every
                              # command short (a walk 20 units, a rock 5 each way, a go 5 units and asked again)
@@ -23,13 +24,17 @@ LETTERS = {"who": ord("?"), "list": ord("L"), "ad": ord("G"), "hold": ord("H"), 
            "pace": ord("V"), "walk": ord("W"), "arm": ord("Y"), "rock": ord("U"), "target": ord("Q"), "go": ord("M"),
            "nudge": ord("P"),      # version 4
            "run": ord("#"),        # version 5: a stored move, by number
-           "zerotest": ord("!")}   # version 6: the zero write test's steps
+           "zerotest": ord("!"),   # version 6: the zero write test's steps
+           "check": ord("&"),      # version 7: a filmed check, by number
+           "next": ord("N")}       # version 7, at a check's pause only: N and the step's number (N alone is in CONNECT)
 ARM = (165, 90)              # after "arm": the two bytes that arm rock, target and go (anything else disarms)
 PACE = (0, 100)              # ms a unit of a slow move
 ROCK = (1, 5)                # units each way
 NUDGE = 10                   # units a nudge goes at most, either way
 RUN = (1, 32)                # a stored move's number
 ZEROTEST = {"write": 1, "measure": 2, "back": 3}   # the zero write test's steps
+CHECK = (1, 9)               # a filmed check's number
+STEP = (1, 60)               # a check's step number
 ASKS = ("who", "list", "ad", "hold")      # "hold" takes a channel
 
 
@@ -91,6 +96,23 @@ def run(n):
     if not isinstance(n, int) or isinstance(n, bool) or not RUN[0] <= n <= RUN[1]:
         raise ValueError(f"a stored move's number is {RUN[0]} to {RUN[1]}")
     return bytes([LETTERS["run"], n])
+
+
+def check(n):
+    """Run filmed check n (the robot's own, kept in its program: its robot.json "checks" says which) from its start.
+    Armed only. It answers "& <n>", then its steps' lines; at each pause "P <k>" (send next_step(k) to go on, or
+    all_off() to stop: "Z"); at its end every servo is off and it says "D"."""
+    if not isinstance(n, int) or isinstance(n, bool) or not CHECK[0] <= n <= CHECK[1]:
+        raise ValueError(f"a filmed check's number is {CHECK[0]} to {CHECK[1]}")
+    return bytes([LETTERS["check"], n])
+
+
+def next_step(k):
+    """At a filmed check's pause ("P <k>"): go on to step k. Its number must match the pause's, so a stray N (as in
+    the Bluetooth module's own CONNECT line) isn't taken for it."""
+    if not isinstance(k, int) or isinstance(k, bool) or not STEP[0] <= k <= STEP[1]:
+        raise ValueError(f"a check's step is {STEP[0]} to {STEP[1]}")
+    return bytes([LETTERS["next"], k])
 
 
 def go():
