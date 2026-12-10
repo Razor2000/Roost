@@ -6,6 +6,11 @@ tags), grouped as **Added**, **Changed**, **Fixed** and **Removed**. Why things 
 
 Add to the top entry as part of every change (`Development/README.md`, definition of done).
 
+## 2026-12-10
+
+**Added**
+- **Proposal 0116** (Discussing): the four short checks (battery, zero point, speed test, simple calibration) inside `Get-It-Working.bas`, started from the Probe, so stages 3 to 5 need one download; their standalone programs kept for Stock only.
+
 ## 2026-12-07
 
 **Added**
