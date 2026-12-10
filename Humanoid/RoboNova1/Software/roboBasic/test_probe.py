@@ -146,14 +146,14 @@ def main():
 
     lines, seq = run(b"H" + bytes([3]) + b"Q" + bytes([3, 104]) + ARM + b"Q" + bytes([4, 110]) + b"Q" + bytes([3, 104])
                      + b"M", sent=True)
-    r.append(check("Q and M: no target before arming, or for a servo that isn't held; then it goes there a unit at a time",
-                   (lines[2:], seq), (["X", "D", "Y 1", "D", "X", "D", "Q 3 104", "D", "M 4 0", "D"], {3: [100, 101, 102, 103, 104]})))
+    r.append(check("Q and M: no target before arming, or for a servo that isn't held; then it goes there 3 units a step, never past it",
+                   (lines[2:], seq), (["X", "D", "Y 1", "D", "X", "D", "Q 3 104", "D", "M 2 0", "D"], {3: [100, 103, 104]})))
     lines, seq = run(hold23 + ARM + b"Q" + bytes([2, 142]) + b"Q" + bytes([3, 102]) + b"M" + b"M", sent=True)
     r.append(check("...several together, each stopping at its own target; the targets are then forgotten",
-                   (lines[-4:], seq), (["M 3 0", "D", "M 0 0", "D"], {2: [145, 144, 143, 142], 3: [100, 101, 102]})))
-    lines, seq = run(b"H" + bytes([3]) + ARM + b"Q" + bytes([3, 112]) + b"MMM", sent=True)
-    r.append(check("...5 units a command: it says there's more, and the PC sends M again until there isn't",
-                   (lines[-6:], seq), (["M 5 1", "D", "M 5 1", "D", "M 2 0", "D"], {3: list(range(100, 113))})))
+                   (lines[-4:], seq), (["M 1 0", "D", "M 0 0", "D"], {2: [145, 142], 3: [100, 102]})))
+    lines, seq = run(b"H" + bytes([3]) + ARM + b"Q" + bytes([3, 150]) + b"MMM", sent=True)
+    r.append(check("...21 units a command: it says there's more, and the PC sends M again until there isn't",
+                   (lines[-6:], seq), (["M 7 1", "D", "M 7 1", "D", "M 3 0", "D"], {3: list(range(100, 150, 3)) + [150]})))
 
     # version 5 (proposal 0110, part B): a stored move, run by number, only armed and with every servo its moves drive held
     legs_arms = (0, 1, 2, 3, 4, 6, 7, 8, 12, 13, 14, 18, 19, 20, 21, 22)

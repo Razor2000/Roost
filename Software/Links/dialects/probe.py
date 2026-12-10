@@ -14,7 +14,7 @@ VERSION = 7                  # 7 (RoboNova proposal 0116): a program with filmed
                              # 6: a program with the zero write test (a quick test, proposal 0110) does its steps.
                              # 5 (proposal 0110): a program with stored moves runs one by number; one with none still says 4.
                              # 4: the whole nudge in one command. Since 2 (proposal 0107): pace, walk, and, once armed, rock, target and go; 3: every
-                             # command short (a walk 20 units, a rock 5 each way, a go 5 units and asked again)
+                             # command short (a walk 20 units, a rock 5 each way, a go 21 units and asked again)
 
 # its letters: who, list the channels, read the ports, hold, jog, off, all off
 LETTERS = {"who": ord("?"), "list": ord("L"), "ad": ord("G"), "hold": ord("H"), "jog": ord("J"), "off": ord("O"),
@@ -116,7 +116,7 @@ def next_step(k):
 
 
 def go():
-    """Every held servo to its target, together, a unit at a time (the zero pose). Armed only."""
+    """Every held servo to its target, together, 3 units a step, 21 a command (the zero pose). Armed only."""
     return bytes([LETTERS["go"]])
 
 

@@ -777,7 +777,7 @@ c_target_val:
 	GOSUB send_eol
 	GOTO done
 
-c_move:				' M: every held servo to its target, together, a unit at a time
+c_move:				' M: every held servo to its target, together, 3 units a step
 	IF Armed = 0 THEN GOTO refused
 	Cnt = 0
 c_move_step:
@@ -788,11 +788,19 @@ c_move_step:
 	IF P0 > T1 THEN Busy = 1
 	IF P0 < T1 THEN P0 = P0 + 1
 	IF P0 > T1 THEN P0 = P0 - 1
+	IF P0 < T1 THEN P0 = P0 + 1
+	IF P0 > T1 THEN P0 = P0 - 1
+	IF P0 < T1 THEN P0 = P0 + 1
+	IF P0 > T1 THEN P0 = P0 - 1
 	IF P0 > 0 THEN SERVO 0, P0
 	T1 = Q1
 	IF T1 = 0 THEN T1 = P1
 	IF P1 < T1 THEN Busy = 1
 	IF P1 > T1 THEN Busy = 1
+	IF P1 < T1 THEN P1 = P1 + 1
+	IF P1 > T1 THEN P1 = P1 - 1
+	IF P1 < T1 THEN P1 = P1 + 1
+	IF P1 > T1 THEN P1 = P1 - 1
 	IF P1 < T1 THEN P1 = P1 + 1
 	IF P1 > T1 THEN P1 = P1 - 1
 	IF P1 > 0 THEN SERVO 1, P1
@@ -802,11 +810,19 @@ c_move_step:
 	IF P2 > T1 THEN Busy = 1
 	IF P2 < T1 THEN P2 = P2 + 1
 	IF P2 > T1 THEN P2 = P2 - 1
+	IF P2 < T1 THEN P2 = P2 + 1
+	IF P2 > T1 THEN P2 = P2 - 1
+	IF P2 < T1 THEN P2 = P2 + 1
+	IF P2 > T1 THEN P2 = P2 - 1
 	IF P2 > 0 THEN SERVO 2, P2
 	T1 = Q3
 	IF T1 = 0 THEN T1 = P3
 	IF P3 < T1 THEN Busy = 1
 	IF P3 > T1 THEN Busy = 1
+	IF P3 < T1 THEN P3 = P3 + 1
+	IF P3 > T1 THEN P3 = P3 - 1
+	IF P3 < T1 THEN P3 = P3 + 1
+	IF P3 > T1 THEN P3 = P3 - 1
 	IF P3 < T1 THEN P3 = P3 + 1
 	IF P3 > T1 THEN P3 = P3 - 1
 	IF P3 > 0 THEN SERVO 3, P3
@@ -816,11 +832,19 @@ c_move_step:
 	IF P4 > T1 THEN Busy = 1
 	IF P4 < T1 THEN P4 = P4 + 1
 	IF P4 > T1 THEN P4 = P4 - 1
+	IF P4 < T1 THEN P4 = P4 + 1
+	IF P4 > T1 THEN P4 = P4 - 1
+	IF P4 < T1 THEN P4 = P4 + 1
+	IF P4 > T1 THEN P4 = P4 - 1
 	IF P4 > 0 THEN SERVO 4, P4
 	T1 = Q5
 	IF T1 = 0 THEN T1 = P5
 	IF P5 < T1 THEN Busy = 1
 	IF P5 > T1 THEN Busy = 1
+	IF P5 < T1 THEN P5 = P5 + 1
+	IF P5 > T1 THEN P5 = P5 - 1
+	IF P5 < T1 THEN P5 = P5 + 1
+	IF P5 > T1 THEN P5 = P5 - 1
 	IF P5 < T1 THEN P5 = P5 + 1
 	IF P5 > T1 THEN P5 = P5 - 1
 	IF P5 > 0 THEN SERVO 5, P5
@@ -830,11 +854,19 @@ c_move_step:
 	IF P6 > T1 THEN Busy = 1
 	IF P6 < T1 THEN P6 = P6 + 1
 	IF P6 > T1 THEN P6 = P6 - 1
+	IF P6 < T1 THEN P6 = P6 + 1
+	IF P6 > T1 THEN P6 = P6 - 1
+	IF P6 < T1 THEN P6 = P6 + 1
+	IF P6 > T1 THEN P6 = P6 - 1
 	IF P6 > 0 THEN SERVO 6, P6
 	T1 = Q7
 	IF T1 = 0 THEN T1 = P7
 	IF P7 < T1 THEN Busy = 1
 	IF P7 > T1 THEN Busy = 1
+	IF P7 < T1 THEN P7 = P7 + 1
+	IF P7 > T1 THEN P7 = P7 - 1
+	IF P7 < T1 THEN P7 = P7 + 1
+	IF P7 > T1 THEN P7 = P7 - 1
 	IF P7 < T1 THEN P7 = P7 + 1
 	IF P7 > T1 THEN P7 = P7 - 1
 	IF P7 > 0 THEN SERVO 7, P7
@@ -844,11 +876,19 @@ c_move_step:
 	IF P8 > T1 THEN Busy = 1
 	IF P8 < T1 THEN P8 = P8 + 1
 	IF P8 > T1 THEN P8 = P8 - 1
+	IF P8 < T1 THEN P8 = P8 + 1
+	IF P8 > T1 THEN P8 = P8 - 1
+	IF P8 < T1 THEN P8 = P8 + 1
+	IF P8 > T1 THEN P8 = P8 - 1
 	IF P8 > 0 THEN SERVO 8, P8
 	T1 = Q9
 	IF T1 = 0 THEN T1 = P9
 	IF P9 < T1 THEN Busy = 1
 	IF P9 > T1 THEN Busy = 1
+	IF P9 < T1 THEN P9 = P9 + 1
+	IF P9 > T1 THEN P9 = P9 - 1
+	IF P9 < T1 THEN P9 = P9 + 1
+	IF P9 > T1 THEN P9 = P9 - 1
 	IF P9 < T1 THEN P9 = P9 + 1
 	IF P9 > T1 THEN P9 = P9 - 1
 	IF P9 > 0 THEN SERVO 9, P9
@@ -858,11 +898,19 @@ c_move_step:
 	IF P10 > T1 THEN Busy = 1
 	IF P10 < T1 THEN P10 = P10 + 1
 	IF P10 > T1 THEN P10 = P10 - 1
+	IF P10 < T1 THEN P10 = P10 + 1
+	IF P10 > T1 THEN P10 = P10 - 1
+	IF P10 < T1 THEN P10 = P10 + 1
+	IF P10 > T1 THEN P10 = P10 - 1
 	IF P10 > 0 THEN SERVO 10, P10
 	T1 = Q11
 	IF T1 = 0 THEN T1 = P11
 	IF P11 < T1 THEN Busy = 1
 	IF P11 > T1 THEN Busy = 1
+	IF P11 < T1 THEN P11 = P11 + 1
+	IF P11 > T1 THEN P11 = P11 - 1
+	IF P11 < T1 THEN P11 = P11 + 1
+	IF P11 > T1 THEN P11 = P11 - 1
 	IF P11 < T1 THEN P11 = P11 + 1
 	IF P11 > T1 THEN P11 = P11 - 1
 	IF P11 > 0 THEN SERVO 11, P11
@@ -872,11 +920,19 @@ c_move_step:
 	IF P12 > T1 THEN Busy = 1
 	IF P12 < T1 THEN P12 = P12 + 1
 	IF P12 > T1 THEN P12 = P12 - 1
+	IF P12 < T1 THEN P12 = P12 + 1
+	IF P12 > T1 THEN P12 = P12 - 1
+	IF P12 < T1 THEN P12 = P12 + 1
+	IF P12 > T1 THEN P12 = P12 - 1
 	IF P12 > 0 THEN SERVO 12, P12
 	T1 = Q13
 	IF T1 = 0 THEN T1 = P13
 	IF P13 < T1 THEN Busy = 1
 	IF P13 > T1 THEN Busy = 1
+	IF P13 < T1 THEN P13 = P13 + 1
+	IF P13 > T1 THEN P13 = P13 - 1
+	IF P13 < T1 THEN P13 = P13 + 1
+	IF P13 > T1 THEN P13 = P13 - 1
 	IF P13 < T1 THEN P13 = P13 + 1
 	IF P13 > T1 THEN P13 = P13 - 1
 	IF P13 > 0 THEN SERVO 13, P13
@@ -886,11 +942,19 @@ c_move_step:
 	IF P14 > T1 THEN Busy = 1
 	IF P14 < T1 THEN P14 = P14 + 1
 	IF P14 > T1 THEN P14 = P14 - 1
+	IF P14 < T1 THEN P14 = P14 + 1
+	IF P14 > T1 THEN P14 = P14 - 1
+	IF P14 < T1 THEN P14 = P14 + 1
+	IF P14 > T1 THEN P14 = P14 - 1
 	IF P14 > 0 THEN SERVO 14, P14
 	T1 = Q15
 	IF T1 = 0 THEN T1 = P15
 	IF P15 < T1 THEN Busy = 1
 	IF P15 > T1 THEN Busy = 1
+	IF P15 < T1 THEN P15 = P15 + 1
+	IF P15 > T1 THEN P15 = P15 - 1
+	IF P15 < T1 THEN P15 = P15 + 1
+	IF P15 > T1 THEN P15 = P15 - 1
 	IF P15 < T1 THEN P15 = P15 + 1
 	IF P15 > T1 THEN P15 = P15 - 1
 	IF P15 > 0 THEN SERVO 15, P15
@@ -900,11 +964,19 @@ c_move_step:
 	IF P16 > T1 THEN Busy = 1
 	IF P16 < T1 THEN P16 = P16 + 1
 	IF P16 > T1 THEN P16 = P16 - 1
+	IF P16 < T1 THEN P16 = P16 + 1
+	IF P16 > T1 THEN P16 = P16 - 1
+	IF P16 < T1 THEN P16 = P16 + 1
+	IF P16 > T1 THEN P16 = P16 - 1
 	IF P16 > 0 THEN SERVO 16, P16
 	T1 = Q17
 	IF T1 = 0 THEN T1 = P17
 	IF P17 < T1 THEN Busy = 1
 	IF P17 > T1 THEN Busy = 1
+	IF P17 < T1 THEN P17 = P17 + 1
+	IF P17 > T1 THEN P17 = P17 - 1
+	IF P17 < T1 THEN P17 = P17 + 1
+	IF P17 > T1 THEN P17 = P17 - 1
 	IF P17 < T1 THEN P17 = P17 + 1
 	IF P17 > T1 THEN P17 = P17 - 1
 	IF P17 > 0 THEN SERVO 17, P17
@@ -914,11 +986,19 @@ c_move_step:
 	IF P18 > T1 THEN Busy = 1
 	IF P18 < T1 THEN P18 = P18 + 1
 	IF P18 > T1 THEN P18 = P18 - 1
+	IF P18 < T1 THEN P18 = P18 + 1
+	IF P18 > T1 THEN P18 = P18 - 1
+	IF P18 < T1 THEN P18 = P18 + 1
+	IF P18 > T1 THEN P18 = P18 - 1
 	IF P18 > 0 THEN SERVO 18, P18
 	T1 = Q19
 	IF T1 = 0 THEN T1 = P19
 	IF P19 < T1 THEN Busy = 1
 	IF P19 > T1 THEN Busy = 1
+	IF P19 < T1 THEN P19 = P19 + 1
+	IF P19 > T1 THEN P19 = P19 - 1
+	IF P19 < T1 THEN P19 = P19 + 1
+	IF P19 > T1 THEN P19 = P19 - 1
 	IF P19 < T1 THEN P19 = P19 + 1
 	IF P19 > T1 THEN P19 = P19 - 1
 	IF P19 > 0 THEN SERVO 19, P19
@@ -928,11 +1008,19 @@ c_move_step:
 	IF P20 > T1 THEN Busy = 1
 	IF P20 < T1 THEN P20 = P20 + 1
 	IF P20 > T1 THEN P20 = P20 - 1
+	IF P20 < T1 THEN P20 = P20 + 1
+	IF P20 > T1 THEN P20 = P20 - 1
+	IF P20 < T1 THEN P20 = P20 + 1
+	IF P20 > T1 THEN P20 = P20 - 1
 	IF P20 > 0 THEN SERVO 20, P20
 	T1 = Q21
 	IF T1 = 0 THEN T1 = P21
 	IF P21 < T1 THEN Busy = 1
 	IF P21 > T1 THEN Busy = 1
+	IF P21 < T1 THEN P21 = P21 + 1
+	IF P21 > T1 THEN P21 = P21 - 1
+	IF P21 < T1 THEN P21 = P21 + 1
+	IF P21 > T1 THEN P21 = P21 - 1
 	IF P21 < T1 THEN P21 = P21 + 1
 	IF P21 > T1 THEN P21 = P21 - 1
 	IF P21 > 0 THEN SERVO 21, P21
@@ -942,11 +1030,19 @@ c_move_step:
 	IF P22 > T1 THEN Busy = 1
 	IF P22 < T1 THEN P22 = P22 + 1
 	IF P22 > T1 THEN P22 = P22 - 1
+	IF P22 < T1 THEN P22 = P22 + 1
+	IF P22 > T1 THEN P22 = P22 - 1
+	IF P22 < T1 THEN P22 = P22 + 1
+	IF P22 > T1 THEN P22 = P22 - 1
 	IF P22 > 0 THEN SERVO 22, P22
 	T1 = Q23
 	IF T1 = 0 THEN T1 = P23
 	IF P23 < T1 THEN Busy = 1
 	IF P23 > T1 THEN Busy = 1
+	IF P23 < T1 THEN P23 = P23 + 1
+	IF P23 > T1 THEN P23 = P23 - 1
+	IF P23 < T1 THEN P23 = P23 + 1
+	IF P23 > T1 THEN P23 = P23 - 1
 	IF P23 < T1 THEN P23 = P23 + 1
 	IF P23 > T1 THEN P23 = P23 - 1
 	IF P23 > 0 THEN SERVO 23, P23
@@ -955,7 +1051,7 @@ c_move_step:
 	Cnt = Cnt + 1
 	A = REMOCON(1)
 	IF A = 16 THEN GOTO all_off
-	IF Cnt < 5 THEN GOTO c_move_step
+	IF Cnt < 7 THEN GOTO c_move_step
 	GOTO c_move_said		' more to go: the PC sends M again
 c_move_there:
 	Q0 = 0

@@ -478,9 +478,9 @@ class DemoDriver {           // a pretend robot of the kind chosen, wired as its
   async next(k) { if (this.go) { const go = this.go; this.go = null; go(); } }
   async stopCheck() { this.stopped = true; await this.next(0); }
   async target(ch, v) { if (!this.on[ch]) throw new Error(`ch ${ch} isn't held`); this.goal[ch] = v; }
-  async go() {                                           // 5 units a go, as the program does
+  async go() {                                           // 21 units a go, as the program does
     let more = false;
-    for (const [c, v] of Object.entries(this.goal)) { const d = Math.max(-5, Math.min(5, v - this.pos[c])); this.pos[c] += d; if (this.pos[c] !== v) more = true; }
+    for (const [c, v] of Object.entries(this.goal)) { const d = Math.max(-21, Math.min(21, v - this.pos[c])); this.pos[c] += d; if (this.pos[c] !== v) more = true; }
     render(); await sleep(150);
     return more;
   }
@@ -1285,8 +1285,8 @@ let zeroing = null;
 let moveHeld = false;
 for (const ev of ["pointerup", "pointercancel", "mouseup", "keyup", "blur"]) addEventListener(ev, () => { moveHeld = false; }, true);
 document.addEventListener("visibilitychange", () => { moveHeld = false; });
-/** The most Move commands one journey may take (5 units each: more than the whole range). */
-const ZERO_MOVES = 80;
+/** The most Move commands one journey may take (21 units each: more than the whole range). */
+const ZERO_MOVES = 20;
 const zeroFresh = () => ({ pose: null, phase: "pick", busy: false, said: "", lay: {}, held: [], sent: {}, now: {}, read: {}, to: null, at: "", moved: 0, checks: {}, saved: false, stood: false, stoodTrue: false, ran: [] });
 /** The Control Room's newer plan, sent while a zero pose was under way (its Save changes the standing test's): taken up when it ends. */
 let zeroNext;

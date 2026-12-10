@@ -29,8 +29,8 @@ followed by raw bytes; the program answers with text lines and then "D":
     U <amount>    -> U <how many held>                         rock: EVERY HELD servo together, amount (1-5) up, back,
                                                                down and back, a unit at a time (the power ramp's load)
     Q <ch> <val>  -> Q <ch> <val>                              a held servo's target (nothing moves)
-    M             -> M <steps> <more>                          every held servo towards its target, together, a unit at
-                                                               a time, at most 5 units a command (the zero pose): the PC
+    M             -> M <steps> <more>                          every held servo towards its target, together, 3 units
+                                                               a step, at most 21 units a command (the zero pose): the PC
                                                                sends M again while more is 1; then the targets are forgotten
     U, Q or M when not armed, or Q for a servo that isn't held -> X
   Version 5 (proposal 0110, part B: stage 5's walks and turns, with no other program to download):

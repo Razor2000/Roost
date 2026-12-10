@@ -31,7 +31,8 @@ LIBRARY_MARK = "'@LIBRARY_MOVES@"   # where the robot's maker puts the stored mo
 WALK_MAX = 20   # units a walk goes in one command
 NUDGE_MAX = 10  # units a nudge goes, out and back
 ROCK_MAX = 5    # units a rock goes each way
-MOVE_MAX = 5    # units a move (M) goes in one command
+MOVE_UNITS = 3  # units a move (M) takes each servo in one step (the maintainer, 2026-12-10: 1 was painfully slow)
+MOVE_MAX = 21   # units a move (M) goes in one command: 7 steps, then the PC sends M again (let go: it stops within one)
 ARM = (165, 90)  # the two bytes after Y that arm U, Q and M
 PACE_MS = 40     # ms a unit at first: 5 units in 0.2 s
 DIRS = ((1, 0, 0, 1, 0, 0), (1, 1, 1, 1, 1, 1), (0, 0, 0, 0, 0, 0), (0, 1, 1, 0, 1, 0))   # the RoboNova's, if none is given
@@ -378,7 +379,7 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
     reply("Q", "Ch", "Val")
     a("\tGOTO done")
     a("")
-    a("c_move:\t\t\t\t' M: every held servo to its target, together, a unit at a time")
+    a(f"c_move:\t\t\t\t' M: every held servo to its target, together, {MOVE_UNITS} units a step")
     a("\tIF Armed = 0 THEN GOTO refused")
     a("\tCnt = 0")
     a("c_move_step:")
@@ -388,15 +389,16 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
         a(f"\tIF T1 = 0 THEN T1 = P{c}")
         a(f"\tIF P{c} < T1 THEN Busy = 1")
         a(f"\tIF P{c} > T1 THEN Busy = 1")
-        a(f"\tIF P{c} < T1 THEN P{c} = P{c} + 1")
-        a(f"\tIF P{c} > T1 THEN P{c} = P{c} - 1")
+        for _ in range(MOVE_UNITS):          # a unit at a time, so it never goes past its target
+            a(f"\tIF P{c} < T1 THEN P{c} = P{c} + 1")
+            a(f"\tIF P{c} > T1 THEN P{c} = P{c} - 1")
         a(f"\tIF P{c} > 0 THEN SERVO {c}, P{c}")
     a("\tIF Busy = 0 THEN GOTO c_move_there")
     a("\tDELAY StepMs")
     a("\tCnt = Cnt + 1")
     a("\tA = REMOCON(1)")
     a("\tIF A = 16 THEN GOTO all_off")
-    a(f"\tIF Cnt < {MOVE_MAX} THEN GOTO c_move_step")
+    a(f"\tIF Cnt < {MOVE_MAX // MOVE_UNITS} THEN GOTO c_move_step")
     a("\tGOTO c_move_said\t\t' more to go: the PC sends M again")
     a("c_move_there:")
     for c in group:
