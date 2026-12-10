@@ -67,11 +67,9 @@ GOSUB step_mark				' 1: standard pose (knee about 40 deg?)
 DELAY HOLD
 DELAY HOLD
 GOSUB step_mark				' 2: every servo at 100 (HOLD IT from behind)
-SPEED 3
 GOSUB mv_cal_zero
 DELAY HOLD
 GOSUB step_mark				' 3: back to standard
-SPEED 3
 GOSUB mv_standard_pose
 DELAY HOLD
 
@@ -139,21 +137,19 @@ NEXT I
 
 '---- 6. Speed: SIDE view, 60 fps if you can ---------------------------
 GOSUB wait_key
-GOSUB step_mark				' 59: bow at SPEED 3
+' mv_cal_arm_swing takes the SPEED set here (the bow, used until 2026-12-10, sets its own SPEED 8, so all
+' three bows ran at 8)
+GOSUB step_mark				' 59: arms swing at SPEED 3
 SPEED 3
-GOSUB mv_bow_pose
-GOSUB mv_standard_pose
+GOSUB mv_cal_arm_swing
 DELAY HOLD
-GOSUB step_mark				' 60: bow at SPEED 8
+GOSUB step_mark				' 60: arms swing at SPEED 8
 SPEED 8
-GOSUB mv_bow_pose
-GOSUB mv_standard_pose
+GOSUB mv_cal_arm_swing
 DELAY HOLD
-GOSUB step_mark				' 61: bow at SPEED 15
+GOSUB step_mark				' 61: arms swing at SPEED 15
 SPEED 15
-GOSUB mv_bow_pose
-SPEED 5
-GOSUB mv_standard_pose
+GOSUB mv_cal_arm_swing
 DELAY HOLD
 
 '---- 7. Touch: arms forward; push a hand with a kitchen scale ---------
@@ -280,17 +276,6 @@ mv_standard_pose:
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	RETURN
-'================================================
-' bow_pose: project; simulated; balance check OK +48 mm
-mv_bow_pose:
-	SPEED 8
-	MOVE G6A, 101,  57, 112, 175,  98,
-	MOVE G6D,  99,  57, 112, 175, 102,
-	MOVE G6B, 140,  22,  90,,,
-	MOVE G6C, 140,  22,  90,,,
-	WAIT
-	DELAY 1000
 	RETURN
 '================================================
 ' hans_up: project; simulated; balance check OK +48 mm
@@ -770,15 +755,15 @@ mv_right_turn:
 	WAIT
 	RETURN
 '================================================
-' cal_zero: calibration; simulated; balance check OK +37 mm
+' cal_zero: calibration; simulated; balance check OK +36 mm
 mv_cal_zero:
-	SPEED 3
+	SPEED 6
 	MOVE G6A, 100, 100, 100, 100, 100,
 	MOVE G6D, 100, 100, 100, 100, 100,
 	MOVE G6B, 100, 100, 100, 100,,
 	MOVE G6C, 100, 100, 100, 100,,
 	WAIT
-	DELAY 6000
+	DELAY 1000
 	RETURN
 '================================================
 ' cal_arms_forward: calibration; simulated; balance check OK +27 mm
@@ -905,4 +890,16 @@ mv_cal_wiggle_legs:
 	MOVE G6D,,,,, 101,
 	WAIT
 	DELAY 500
+	RETURN
+'================================================
+' cal_arm_swing: calibration; simulated; balance check OK +30 mm
+mv_cal_arm_swing:
+	MOVE G6B, 190,,,,,
+	MOVE G6C, 190,,,,,
+	WAIT
+	DELAY 1000
+	MOVE G6B, 100,,,,,
+	MOVE G6C, 100,,,,,
+	WAIT
+	DELAY 1000
 	RETURN

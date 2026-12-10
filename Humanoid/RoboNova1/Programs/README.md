@@ -8,7 +8,7 @@ each program's `.obj` beside it when it compiles (kept out of git).
 
 | Folder | The variant | Its programs |
 |---|---|---|
-| `stock/` | Stock: as Hitec made it | `Zero-Check.bas`, `Power-Test.bas`, `Calibration-Simple.bas`, `Calibration.bas`, `Routines.bas`, `Safe-Idle.bas`, `Owner-Safe-Start.bas`, `Overall-Template-v272-fixed.bas` (the factory program) |
+| `stock/` | Stock: as Hitec made it | `Zero-Check.bas`, `Speed-Test.bas`, `Power-Test.bas`, `Calibration-Simple.bas`, `Calibration.bas`, `Routines.bas`, `Safe-Idle.bas`, `Owner-Safe-Start.bas`, `Overall-Template-v272-fixed.bas` (the factory program) |
 | `current/` | Current: as it is now, with the Bluetooth module | Stock's, and `Get-It-Working.bas` and `Mapping-Robot.bas` (they answer over the Bluetooth module) |
 | `gyros-head/` | Gyros, compass, turning head | as Current |
 

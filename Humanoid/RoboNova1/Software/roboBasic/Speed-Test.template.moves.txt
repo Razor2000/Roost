@@ -1,0 +1,1 @@
+sit_down_pose,standard_pose,cal_arm_swing

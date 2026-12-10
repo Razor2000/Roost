@@ -68,10 +68,11 @@ Built from `design_moves.py, and the owner's moves from Simulation/moves/library
 | `kungfu_routine` | nothing (not called) | owner | own pose |  |  | OK +24 mm | simulated | 16.1 s |
 | `dart_load` | Owner-Safe-Start.bas keys 1 and 3 (its own dart_load routine) | dart launcher | own pose |  | moves it | OK +50 mm | simulated | 0.6 s |
 | `dart_fire` | Owner-Safe-Start.bas keys 1 and 3 (its own dart_load routine) | dart launcher | own pose |  | moves it | OK +50 mm | simulated | 0.6 s |
-| `cal_zero` | Calibration.bas | calibration | own pose |  |  | OK +37 mm | simulated | 7.3 s |
+| `cal_zero` | Calibration.bas | calibration | own pose |  |  | OK +36 mm | simulated | 1.6 s |
 | `cal_arms_forward` | Calibration.bas | calibration | own pose |  |  | OK +27 mm | simulated | 1.5 s |
 | `cal_wiggle_arms` | Calibration.bas | calibration | standard |  |  | OK +45 mm | simulated | 17.3 s |
 | `cal_wiggle_legs` | Calibration.bas | calibration | standard |  |  | TIPS -9 mm | needs review | 21.7 s |
+| `cal_arm_swing` | Speed-Test.bas, Calibration.bas | calibration | standard |  |  | OK +30 mm | simulated | 3.1 s |
 | `yaw_left` | Mapping-Robot.bas (HAS_YAW = 1) | SwivelHips | own pose |  |  | OK +9 mm | simulated | 2.5 s |
 | `yaw_right` | Mapping-Robot.bas (HAS_YAW = 1) | SwivelHips | standard |  |  | OK +9 mm | simulated | 2.5 s |
 | `jump_forward` | Mapping-Robot.bas (J) | project | standard |  |  | OK +30 mm | needs review | 2.6 s |
