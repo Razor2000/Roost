@@ -67,11 +67,9 @@ GOSUB step_mark				' 1: standard pose (knee about 40 deg?)
 DELAY HOLD
 DELAY HOLD
 GOSUB step_mark				' 2: every servo at 100 (HOLD IT from behind)
-SPEED 3
 GOSUB mv_cal_zero
 DELAY HOLD
 GOSUB step_mark				' 3: back to standard
-SPEED 3
 GOSUB mv_standard_pose
 DELAY HOLD
 
@@ -139,21 +137,19 @@ NEXT I
 
 '---- 6. Speed: SIDE view, 60 fps if you can ---------------------------
 GOSUB wait_key
-GOSUB step_mark				' 59: bow at SPEED 3
+' mv_cal_arm_swing takes the SPEED set here (the bow, used until 2026-12-10, sets its own SPEED 8, so all
+' three bows ran at 8)
+GOSUB step_mark				' 59: arms swing at SPEED 3
 SPEED 3
-GOSUB mv_bow_pose
-GOSUB mv_standard_pose
+GOSUB mv_cal_arm_swing
 DELAY HOLD
-GOSUB step_mark				' 60: bow at SPEED 8
+GOSUB step_mark				' 60: arms swing at SPEED 8
 SPEED 8
-GOSUB mv_bow_pose
-GOSUB mv_standard_pose
+GOSUB mv_cal_arm_swing
 DELAY HOLD
-GOSUB step_mark				' 61: bow at SPEED 15
+GOSUB step_mark				' 61: arms swing at SPEED 15
 SPEED 15
-GOSUB mv_bow_pose
-SPEED 5
-GOSUB mv_standard_pose
+GOSUB mv_cal_arm_swing
 DELAY HOLD
 
 '---- 7. Touch: arms forward; push a hand with a kitchen scale ---------

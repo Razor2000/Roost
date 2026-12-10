@@ -103,7 +103,7 @@ def make_program(name, variant, rb=None):
 
 # Hazard G1 (Development/Hazard-Log.md): the dart moves only behind a deliberate key, never in an automatic program.
 # One list, read by its checks too (Software/robot_checks.py).
-AUTOMATIC = ["Mapping-Robot", "Calibration", "Routines", "Power-Test", "Zero-Check", "Calibration-Simple"]
+AUTOMATIC = ["Mapping-Robot", "Calibration", "Routines", "Power-Test", "Zero-Check", "Calibration-Simple", "Speed-Test"]
 DART_MOVES = ("mv_dart_load", "mv_dart_fire")
 
 

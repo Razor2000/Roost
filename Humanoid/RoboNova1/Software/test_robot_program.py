@@ -197,6 +197,26 @@ def main():
             results.append(check("Zero-Check: the leg servos' readings, twice (front and side)",
                                  (len(legs), legs[0], legs[5]), (20, "J 0 101", "J 18 99")))
 
+    # The speed test: one key, then the arm swing at SPEED 3, 6, 10 and 15, each really at that SPEED
+    # (the move takes its caller's SPEED), on its back throughout.
+    path = os.path.join(PROGRAMS, "Speed-Test.bas")
+    io = {"rx": [ord("k")], "tx": [], "ad": {6: 150}, "remocon": 0, "motorin": {}}
+    frames, _ = Program(path).run("speed_test_start", io=io)
+    lines = [l for l in bytes(io["tx"]).decode("ascii").split("\r\n") if l]
+    results.append(check("Speed-Test: steps 1-6 announced in order",
+                         [int(l[2:]) for l in lines if l.startswith("N ")], list(range(1, 7))))
+    results.append(check("Speed-Test: every key press used (none left over)", io["rx"], []))
+    swing = LIB["cal_arm_swing"]["frames"][0]["servos"]
+    ups = [f for f in frames if f["set"] and [f["raw"][6], f["raw"][12]] == [swing[6], swing[12]]]
+    results.append(check("Speed-Test: the swings run at SPEED 3, 6, 10, 15", [f["speed"] for f in ups], [3, 6, 10, 15]))
+    moving = [f for f in frames if f["set"]]
+    results.append(check("Speed-Test: starts and ends folded (sit_down_pose)",
+                         (moving[0]["raw"][0:5], moving[-1]["raw"][0:5]), (crouch, crouch)))
+    text = open(path, encoding="utf-8").read()
+    results.append(check("Speed-Test: it says to lay it on its back", 'PRINT "Lay me on back"' in text, True))
+    results.append(check("Speed-Test: every servo off at the end",
+                         text.index("MOTOROFF G24") < text.index("Done: switch off"), True))
+
     n = sum(results)
     print(f"\n{n} / {len(results)} passed")
     sys.exit(0 if n == len(results) else 1)

@@ -6,7 +6,7 @@
 ' moves: switch ch 16 on first (MOTOR 16), and fire only on a deliberate key.
 ' Moves: the project's own, designed on the robot model (design_moves.py, Decision 0027),
 ' and the maintainer's own 2009 moves; each move's origin is in its comment line.
-' 82 moves. Status: see Simulation/moves/library/README.md.
+' 83 moves. Status: see Simulation/moves/library/README.md.
 '
 '================================================
 ' standard_pose: project; simulated; balance check OK +50 mm
@@ -3169,15 +3169,15 @@ mv_dart_fire:
 	DELAY 300
 	RETURN
 '================================================
-' cal_zero: calibration; simulated; balance check OK +37 mm
+' cal_zero: calibration; simulated; balance check OK +36 mm
 mv_cal_zero:
-	SPEED 3
+	SPEED 6
 	MOVE G6A, 100, 100, 100, 100, 100,
 	MOVE G6D, 100, 100, 100, 100, 100,
 	MOVE G6B, 100, 100, 100, 100,,
 	MOVE G6C, 100, 100, 100, 100,,
 	WAIT
-	DELAY 6000
+	DELAY 1000
 	RETURN
 '================================================
 ' cal_arms_forward: calibration; simulated; balance check OK +27 mm
@@ -3304,6 +3304,18 @@ mv_cal_wiggle_legs:
 	MOVE G6D,,,,, 101,
 	WAIT
 	DELAY 500
+	RETURN
+'================================================
+' cal_arm_swing: calibration; simulated; balance check OK +30 mm
+mv_cal_arm_swing:
+	MOVE G6B, 190,,,,,
+	MOVE G6C, 190,,,,,
+	WAIT
+	DELAY 1000
+	MOVE G6B, 100,,,,,
+	MOVE G6C, 100,,,,,
+	WAIT
+	DELAY 1000
 	RETURN
 '================================================
 ' yaw_left: SwivelHips; simulated; balance check OK +9 mm
