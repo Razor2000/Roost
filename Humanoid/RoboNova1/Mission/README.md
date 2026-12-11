@@ -38,7 +38,7 @@ at each step, and how: [`Filming.md`](../../../Mission/Filming.md).
 [`../../../Mission/`](../../../Mission/README.md).
 
 **Where it has got to:** each variant's status on every stage (PC-tested, simulated, robot-tested with a date) is
-in [`../variants.json`](../variants.json), shown on its project page in the Control Room and in the
+in [`../Variants/`](../Variants/), shown on its project page in the Control Room and in the
 [robot table](../../../README.md#the-robots). The numbers on these pages come from the simulation model
 (`../Simulation/`) until a stage measures them on the robot; simulated rankings are provisional until then.
 
@@ -76,7 +76,7 @@ All three are PC-tested; what has run on the robot is in its stage notes (`Calib
 The 18 stages every robot goes through ([`../../../Software/stages.json`](../../../Software/stages.json),
 proposal 0048), in their four **phases**, and how the RoboNova does each. New hardware isn't a stage:
 it makes a **variant** (below), which goes through the stages again where its add-ons change them.
-Its variants and their notes on each stage, with their status, are [`../variants.json`](../variants.json);
+Its variants and their notes on each stage, with their status, are in [`../Variants/`](../Variants/);
 the simulator runs each variant as its add-ons say (`../../../Software/Mapping/rnmap/fit.py`). Each stage has a
 test. Pass it before going on.
 

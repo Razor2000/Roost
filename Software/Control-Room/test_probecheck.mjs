@@ -1,7 +1,7 @@
 // Tests js/probecheck.js (proposal 0107): the probe's answers against the variant's drawing and add-ons, as the
 // records of stage 2 over the link.
 //     node Software/Control-Room/test_probecheck.mjs
-import { NUDGE_BY, HOLD_JUMP, jointsOf, sensorsOf, servosRecord, sensorsRecord, nudgeWays, nudgeFollowed, holdAgrees, nudgeResults, nudgeRecord, probeSignoff, layoutExpect, layoutRecord, rampSteps, rampSagged, rampRecord, rampPower, ZERO_TOLERANCE, zeroPlan, zeroRecord, zeroChanges, standPlan, standRecord } from "./js/probecheck.js";
+import { NUDGE_BY, HOLD_JUMP, jointsOf, sensorsOf, servosRecord, sensorsRecord, nudgeWays, nudgeFollowed, holdAgrees, nudgeResults, nudgeRecord, probeSignoff, layoutExpect, layoutRecord, rampSteps, rampSagged, rampRecord, rampPower, rampBrownout, ZERO_TOLERANCE, zeroPlan, zeroRecord, zeroChanges, standPlan, standRecord, RANGE_STILL, RANGE_SHORT, rangePlan, rangeRecord } from "./js/probecheck.js";
 import { rows, recordGood, recordText } from "./js/stagetodo.js";
 
 let passed = 0, failed = 0;
@@ -95,6 +95,14 @@ const ran = { rock: 3, stopped: "", steps: [{ name: "Everything off", held: 0, s
 check("a sag: the last step's volts more than the fraction below the first's", !rampSagged(ran.steps, 0.15) && rampSagged([{ volts: 6 }, { volts: 5.0 }], 0.15) && !rampSagged([{ volts: 6 }], 0.15));
 const rr = rampRecord(ran, D);
 check("the ramp's record is good run to its end; not when it stopped, or has no steps", recordGood("ramp", rr) && !recordGood("ramp", { ...rr, stopped: "the volts fell" }) && !recordGood("ramp", { ...rr, steps: [] }));
+const hard = rampSteps(nova, { ...rdef, steps: [...rdef.steps.slice(0, 3), { name: "Harder", hold: [], rock: 5, times: 3 }] });
+check("a step's own rock and times; the ramp's rock and once otherwise", hard[1].rock === 3 && hard[1].times === 1 && hard[3].rock === 5 && hard[3].times === 3, JSON.stringify(hard));
+const rrAd = rampRecord({ rock: 3, stopped: "", steps: [{ ...ran.steps[0], rock: 3, times: 1, ad: [] }, { ...ran.steps[1], rock: 5, times: 3, ad: [{ port: 6, raw: 150 }] }] }, D);
+check("the record keeps a step's own rock and times and its AD readings, and nothing for the ramp's own",
+  !("rock" in rrAd.steps[0]) && !("times" in rrAd.steps[0]) && !("ad" in rrAd.steps[0]) && rrAd.steps[1].rock === 5 && rrAd.steps[1].times === 3 && rrAd.steps[1].ad[0].raw === 150, JSON.stringify(rrAd));
+check("a brown-out: the rock refused (it forgot it was armed), or no reply and then its name again; not a link that's gone",
+  rampBrownout("the robot refused to rock its held servos (not armed)", false) && rampBrownout("no reply (is Get-It-Working.bas running?)", true)
+  && !rampBrownout("no reply (is Get-It-Working.bas running?)", false) && !rampBrownout("the port closed", true));
 const pw = rampPower(rr);
 check("the drawing's power from it: holding (its held-still step), the most, its step from 1, the volts then; none from one that stopped",
   !!pw && pw.hold_a === 0.6 && pw.max_a === 2.4 && pw.max_step === 3 && pw.volts_at_max === 5.7 && pw.steps.length === 4 && rampPower({ ...rr, stopped: "x" }) === null
@@ -150,10 +158,29 @@ check("the standing test's record: good when it stood true with every reading ne
   && recordText("stand", sr).includes("it stood true, 1 joint in its standing pose"));
 check("the zero pose in words", recordText("zeropose", zr).includes("T pose, hanging free: 2 joints held at their zeros, each reading within 6 of it") && recordText("zeropose", zbad).includes("READING MORE THAN 6 OUT: left knee"));
 
+// the range check (stage 4, before the zero pose): each joint moved by hand end to end, servos off, read at each
+const rbody = { parts: { "left knee": { type: "servo", channel: 2, range_deg: [-45, 45] }, "right knee": { type: "servo", channel: 20 }, "head pan": { type: "servo" } } };
+check("the range check's joints: every one on a channel, with the drawing's range_deg if it has one",
+  JSON.stringify(rangePlan(rbody)) === '[{"name":"left knee","channel":2,"deg":[-45,45]},{"name":"right knee","channel":20,"deg":null}]' && rangePlan(null).length === 0);
+const rg = rangeRecord([{ name: "left knee", channel: 2, a: 140, b: 52, deg: [-45, 45] }, { name: "right knee", channel: 20, a: 60, b: 150, deg: null }], D);
+check("its record: each joint's two ends, lowest first, in the controller's units; nothing off or narrow when each moved its drawing's range",
+  JSON.stringify(rg.joints) === '[{"name":"left knee","channel":2,"min":52,"max":140},{"name":"right knee","channel":20,"min":60,"max":150}]'
+  && rg.off.length === 0 && rg.narrow.length === 0 && recordGood("range", rg) && RANGE_STILL === 3 && RANGE_SHORT === 15, JSON.stringify(rg));
+const rbad = rangeRecord([{ name: "left knee", channel: 2, a: 100, b: 102 }, { name: "right knee", channel: 20, a: 0, b: 120 }, { name: "head pan", channel: 1, a: null, b: null }], D);
+check("...a joint that didn't move (its ends within 3), or read nothing at an end, is off, in words, and the record isn't good; none read isn't good",
+  rbad.off.join("; ") === "left knee (both ends read 100 to 102: it didn't move); right knee (read only one end); head pan (read nothing)"
+  && rbad.joints[1].min === 120 && rbad.joints[2].min === null && !recordGood("range", rbad) && !recordGood("range", rangeRecord([], D)), JSON.stringify(rbad));
+const rnar = rangeRecord([{ name: "left knee", channel: 2, a: 70, b: 130, deg: [-45, 45] }, { name: "right knee", channel: 20, a: 10, b: 120, deg: null }], D);
+check("...one short of the drawing's range by more than 15, or reaching the controller's limit, is narrow, in words: kept, never what makes it bad",
+  rnar.narrow[0] === "left knee: 60 units, the drawing says 90°" && rnar.narrow[1].includes("reached the controller's limit") && rnar.off.length === 0
+  && recordGood("range", rnar) && rangeRecord([{ name: "k", channel: 2, a: 60, b: 136, deg: [-45, 45] }], D).narrow.length === 0, JSON.stringify(rnar));
+check("the range check in words", recordText("range", rg) === `${D}: 2 joints moved by hand end to end and read at each`
+  && recordText("range", rbad).includes("NOT READ AT BOTH ENDS: left knee") && recordText("range", rnar).includes("short of the drawing: left knee: 60 units"));
+
 // in the stage's list, and in words
 const language = { key: "language", n: "2", name: "Native program control", actions: [
   { do: "upload", page: "program" }, { do: "stop", page: "control" }, { do: "servos", page: "control:probe" }, { do: "nudge", page: "control:probe" },
-  { do: "sensors", page: "control:probe" }, { do: "measure", step: "size", page: "model" }, { do: "confirm", page: "" }] };
+  { do: "sensors", page: "control:probe" }, { do: "measure", step: "size", page: "model" }, { do: "film", page: "film" }] };
 const r0 = rows(language);
 check("stage 2's rows: the probe's open the Probe part, each with its record; the measure row carries its step",
   r0.map(x => x.here).join() === ",this,probe,probe,probe,," && r0.map(x => x.record).join() === ",stop,servos,nudge,sensors,," && r0[5].step === "size");

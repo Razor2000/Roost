@@ -1,15 +1,16 @@
 // Tests for js/readiness.js (proposal 0054): a robot's Sim readiness. Each step is missing until its
-// files are there, a guess until the stage that measures it is robot-tested (documented, if its values
-// all come from a document), ready after; the ROS 2
-// steps wait for proposal 0050. Checked on made-up robots and on the test robots' files (Software/Testbots/, proposal
+// files are there, a guess until the stage that collects it (stages.json "information", proposal 0117) is
+// robot-tested (documented, if its values all come from a document), ready after; from another physical robot, its
+// own figures documented at most; the ROS 2 steps wait for proposal 0050. Checked on made-up robots and on the test robots' files (Software/Testbots/, proposal
 // 0099: a drawing and nothing else; the test RoboNova: a URDF and a move library; each kind's). Then the
 // gate (proposal 0061): a stage's "leaves" met only by values recorded as measured or documented.
 // Run: node Software/Control-Room/test_readiness.mjs (check_all.py does).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readiness, good, stepsFrom, gate, gateOpen, VALUES, READINESS_STAGES, STATES } from "./js/readiness.js";
-import { robotStages, mainNotes } from "./js/stages.js";
+import { readiness as readiness0, good, stepsFrom, gate, gateOpen, VALUES, readinessStages, STATES } from "./js/readiness.js";
+import { robotStages, mainNotes, stageList } from "./js/stages.js";
+import { fromParts } from "./js/variantsfile.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, "..", "..");
@@ -19,11 +20,23 @@ function check(name, ok, detail) {
   ok ? passed++ : failed++;
 }
 const jsonc = f => JSON.parse(fs.readFileSync(path.join(REPO, f), "utf8").split("\n").filter(l => !l.trim().startsWith("//")).join("\n"));
+/** A robot's variants as one file, from its folder (an absolute path): robot.json's "variants" and each
+ *  Variants/<Folder>/variant.json (js/variantsfile.js fromParts, as Software/robots.py file()). */
+const variantsOf = (dir, rb) => {
+  const top = path.join(dir, rb.paths.variants), byId = {};
+  for (const f of fs.existsSync(top) ? fs.readdirSync(top) : []) {
+    if (fs.existsSync(path.join(top, f, "variant.json"))) byId[f.toLowerCase()] = JSON.parse(fs.readFileSync(path.join(top, f, "variant.json"), "utf8").split("\n").filter(l => !l.trim().startsWith("//")).join("\n"));
+  }
+  return fromParts(rb, byId);
+};
 const shared = jsonc("Software/stages.json");
 const state = (steps, key) => (steps.find(s => s.key === key) || {}).state;
+const INFO = shared.information;
+/** readiness() with the information list, as the robot's summary sends it (where each is from: this robot). */
+const readiness = (rb, body, lib, stages, fit = null, info = INFO) => readiness0(rb, body, lib, stages, fit, info);
 
-// made-up robots: every stage at one status
-const all = status => robotStages(shared, Object.fromEntries(shared.phases.flatMap(p => p.stages).map(s => [s.key, { status }])), "humanoid");
+// made-up robots: every stage at one status (as a stage's status is worked out: here simply given)
+const all = status => stageList(shared).map(s => ({ ...s, status }));
 const body = { parts: { torso: { type: "body" },
   knee: { type: "servo", channel: 0, parent: "torso", axis: "pitch", range_deg: [-45, 45], length_mm: 50, mass_g: 60 },
   eye: { type: "sensor", port: 0, parent: "torso", points: "forward" } } };
@@ -36,7 +49,13 @@ check("a robot with nothing: the drawing missing, and everything that needs it",
 check("meshes are optional, the ROS 2 steps not built yet", state(s, "meshes") === "optional" && state(s, "ros2model") === "later" && state(s, "ros2") === "later");
 check("no fit for the robot: its sensors' simulation not built yet", state(s, "simulated") === "later" && /no fit/.test(s.find(x => x.key === "simulated").why));
 check("every step has a mark, a why, a stage and a page", s.every(x => STATES[x.state] && x.why && x.stage && x.page));
-check("in order, ending with the two ROS 2 stages", s.map(x => x.key).join() === "overall,weight,body,size,power,zeros,ranges,sensors,simulated,moves,physics,meshes,simcheck,ros2model,ros2");
+check("in the stages' order, each item at the stage that collects it, ending with the two ROS 2 stages",
+  s.map(x => x.key).join() === "overall,weight,battery,body,servos,addons,compiled,power,zeros,ranges,size,calibration,sensors,meshes,moves,simulated,physics,simcheck,link,ros2model,ros2",
+  s.map(x => x.key).join());
+check("every information item is a step, named as the list names it", Object.entries(INFO).every(([k, it]) => s.find(x => x.key === k && x.name === it.name)));
+check("what nothing collects yet says what will (proposal 0117), and doesn't hold its simulations back",
+  /once proposal 0117's check is built/.test(s.find(x => x.key === "calibration").why) && s.find(x => x.key === "calibration").counts === false
+  && /Calibrate/.test(s.find(x => x.key === "calibration").why), s.find(x => x.key === "calibration").why);
 
 s = readiness(rich, body, lib, all("simulated"));
 check("everything there, no stage robot-tested: the measured ones are guesses",
@@ -44,7 +63,26 @@ check("everything there, no stage robot-tested: the measured ones are guesses",
 check("a guess says which stage measures it", /until 4 .+ and 5 Calibrate are robot-tested/.test(s.find(x => x.key === "size").why), s.find(x => x.key === "size").why);
 check("not good until Matches its simulation is robot-tested", state(s, "simcheck") === "missing" && !good(s));
 s = readiness(rich, body, lib, all("robot-tested"));
-check("every stage robot-tested: ready, and good", ["overall", "weight", "body", "size", "power", "zeros", "ranges", "sensors", "moves", "physics", "meshes", "simcheck"].every(k => state(s, k) === "ready") && good(s));
+check("every stage robot-tested: ready, and good", ["overall", "weight", "body", "servos", "addons", "size", "power", "zeros", "ranges", "sensors", "moves", "physics", "meshes", "simcheck"].every(k => state(s, k) === "ready") && good(s),
+  JSON.stringify(s.filter(x => x.state !== "ready").map(x => [x.key, x.state])));
+check("...the servo setup's and the moves' new checks named as still to come", /each servo's type/.test(s.find(x => x.key === "servos").why)
+  && /which of them this variant can run/.test(s.find(x => x.key === "moves").why));
+check("...its ranges collected at 4 Zero, how far under load at 13 Finds its limits", s.find(x => x.key === "ranges").stage === "zero"
+  && /under load: 13 Finds its limits/.test(s.find(x => x.key === "ranges").why), s.find(x => x.key === "ranges").why);
+
+// an item from another physical robot (proposal 0115's unit; Decision 0056)
+const from2 = Object.fromEntries(Object.entries(INFO).map(([k, it]) => [k, { ...it, same_unit: false, unit: "RoboNova-1", tested: "2026-12-03" }]));
+s = readiness(rich, body, lib, all("robot-tested"), null, from2);
+check("from another robot, its own figures (its power, its zeros) are documented at most, saying from where",
+  state(s, "power") === "documented" && /from RoboNova-1 \(robot-tested there 2026-12-03\), not yet measured on this one/.test(s.find(x => x.key === "power").why)
+  && state(s, "zeros") === "documented", s.find(x => x.key === "power").why);
+check("...the design's checked on each robot (its ranges, the drawing) too", state(s, "ranges") === "documented" && state(s, "body") === "documented");
+check("...the design's alone (its sensors placed, its moves) as the other has it", state(s, "sensors") === "ready" && state(s, "moves") === "ready"
+  && /the design's, as RoboNova-1 has it/.test(s.find(x => x.key === "sensors").why), s.find(x => x.key === "sensors").why);
+s = readiness(rich, body, lib, all("not started").map(x => x.key === "power" ? { ...x, other_unit: { unit: "RoboNova-1", status: "robot-tested" } } : x),
+  null, { ...INFO });
+check("a stage note with another robot's record (other_unit): what it collects from there is documented at most",
+  state(s, "power") !== "ready" && (state(s, "power") !== "documented" || /RoboNova-1/.test(s.find(x => x.key === "power").why)), s.find(x => x.key === "power").why);
 s = readiness(rich, body, lib, all("robot-tested"), { not_simulated: [] });
 check("every sensing add-on modelled: its sensors simulated ready, and good", state(s, "simulated") === "ready" && good(s));
 s = readiness(rich, body, lib, all("robot-tested"), { not_simulated: ["wrist-ir", "gps"] });
@@ -77,17 +115,18 @@ s = readiness(rich, { ...body, mass_g: 1480, measured: { mass_g: "kitchen scale,
 check("the whole robot weighed (the drawing's mass_g): Its weight documented, saying how much",
   state(s, "weight") === "documented" && /the whole robot 1480 g, from kitchen scale/.test(s.find(x => x.key === "weight").why), s.find(x => x.key === "weight").why);
 
-// the stages Sim readiness depends on, which the project page links to Model
-check("READINESS_STAGES is exactly the ten stages", [...READINESS_STAGES].sort().join() === "bringup,calibrate,language,limits,moves,power,ros2,ros2model,simcheck,zero",
-  READINESS_STAGES.join());
-check("every step's stage, and every stage that measures it, is in READINESS_STAGES",
-  s.every(x => READINESS_STAGES.includes(x.stage) && x.by.length && x.by.every(k => READINESS_STAGES.includes(k))));
-check("every READINESS_STAGES stage has a step, found by stepsFrom", READINESS_STAGES.every(k => stepsFrom(s, k).length));
+// the stages Sim readiness depends on, which the project page links to Model: read from the information list
+const RS = readinessStages(INFO);
+check("readinessStages: each item's collecting stage and those that check it again, and those of the other steps",
+  [...RS].sort().join() === "bringup,calibrate,language,moves,power,ros2,ros2model,simcheck,talks,zero", RS.join());
+check("every step's stage, and every stage that measures it, is in it",
+  s.every(x => RS.includes(x.stage) && x.by.length && x.by.every(k => RS.includes(k))));
+check("every one of those stages has a step, found by stepsFrom", RS.every(k => stepsFrom(s, k).length));
 const from = (/** @type {string} */ k) => stepsFrom(s, k).map(x => x.key).join();
-check("each Get it working stage's steps (proposal 0061): 1 overall size and weight, 2 the drawing, 3 power, 4 size and zeros, 5 size and sensors",
-  from("bringup") === "overall,weight" && from("language") === "body" && from("power") === "power" && from("zero") === "size,zeros"
-  && from("calibrate") === "size,sensors,meshes" && from("limits") === "ranges",
-  ["bringup", "language", "power", "zero", "calibrate", "limits"].map(k => k + ": " + from(k)).join("; "));
+check("each Get it working stage's steps (proposal 0117's table): 1 overall size, weight, battery; 2 the drawing, servo setup, add-ons, what's on it; 3 power; 4 zeros, ranges, size; 5 calibration, size, sensors",
+  from("bringup") === "overall,weight,battery" && from("language") === "body,servos,addons,compiled" && from("power") === "power" && from("zero") === "zeros,ranges,size"
+  && from("calibrate") === "size,calibration,sensors,meshes" && from("moves") === "moves" && from("talks") === "link",
+  ["bringup", "language", "power", "zero", "calibrate", "moves", "talks"].map(k => k + ": " + from(k)).join("; "));
 
 // the gate (proposal 0061, Decision 0042): judged from the values, never from the stages' statuses
 const leaves = Object.fromEntries(shared.phases.flatMap(p => p.stages).filter(x => x.leaves).map(x => [x.key, x.leaves]));
@@ -118,18 +157,18 @@ check("no sensors on the variant: nothing in the way", gateOpen(g), JSON.stringi
 check("no drawing: every row unmet, and a step with no values isn't met", !gateOpen(gate(null, { weight: "documented" }))
   && /needs the body drawing/.test(gate(null, { weight: "documented" })[0].why) && !gateOpen(gate(body, { moves: "ready" })));
 check("a stage with no leaves isn't held back", gateOpen(gate(body, undefined)));
-check("every step a stage's \"leaves\" names (stages.json) has values, and asks for ready or documented",
-  Object.values(leaves).every(l => Object.entries(l).every(([k, w]) => VALUES[k] && (w === "ready" || w === "documented"))),
+check("every item a stage's \"leaves\" names (stages.json) has values (or says nothing collects it yet: its moves), and asks for ready or documented",
+  Object.values(leaves).every(l => Object.entries(l).every(([k, w]) => (VALUES[k] || /nothing collects it yet/.test(gate(body, { [k]: w })[0].why)) && (w === "ready" || w === "documented"))),
   JSON.stringify(leaves));
 
 // the test robots (Software/Testbots/, proposal 0099: never a robot the app can change), each given its variant's fit
 // (fits.json's shape: what matters here is not_simulated) rather than reading the real robots' fits.json
 const TB = "Software/Testbots/";
 function real(folder, fit = { not_simulated: [] }, notes = null, only = null) {
-  const rb0 = jsonc(folder + "/robot.json"), vf = jsonc(folder + "/" + rb0.paths.variants);
+  const rb0 = jsonc(folder + "/robot.json"), vf = variantsOf(path.join(REPO, folder), rb0);
   const rb = only ? { ...rb0, paths: Object.fromEntries(Object.entries(rb0.paths).filter(([k]) => only.includes(k))) } : rb0;
-  const stages = robotStages(shared, notes || mainNotes(vf), rb.kind || "");
   const b = rb.paths.body ? jsonc(folder + "/" + rb.paths.body) : null;
+  const stages = robotStages(shared, notes || mainNotes(vf), rb.kind || "", { body: b, example: !!rb.example });
   const l = rb.paths.library && fs.existsSync(path.join(REPO, folder, rb.paths.library)) ? jsonc(folder + "/" + rb.paths.library).moves : null;
   return { rb, steps: readiness(rb, b, l, stages, fit) };
 }

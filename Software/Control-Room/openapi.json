@@ -357,7 +357,7 @@
           "Experiments"
         ],
         "summary": "Queue every combination: every robot's every variant (nothing runs)",
-        "description": "Every arena and mode, and every robot's every variant (its variants.json), 30 runs each, as one set of options.",
+        "description": "Every arena and mode, and every robot's every variant (its Variants/ folders), 30 runs each, as one set of options.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Note"
@@ -958,6 +958,43 @@
         }
       }
     },
+    "/api/robot/variants": {
+      "get": {
+        "tags": [
+          "Robots"
+        ],
+        "summary": "A robot's variants, as one file",
+        "description": "Software/robots.py file() (proposal 0115): {about, mass_g, move_channels, main, variants: {id: {name, from, addons, notes, ...}}}, made from robot.json's \"variants\" and each Variants/<Folder>/variant.json, in robot.json's \"order\". A page can't list the folders alone; on the hosted copy it reads them by their ids (js/variantsfile.js).",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Its variants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
     "/api/robot/addons": {
       "get": {
         "tags": [
@@ -1004,7 +1041,7 @@
           "Files"
         ],
         "summary": "Make a new variant of a robot, from one it has, or change one",
-        "description": "The body is {id, name, from, addons: [{addon, settings}], about}. With edit=<a variant's id> (proposal 0052) that variant is changed instead: its name, about and add-ons from the body (each left as it is if not sent), its id, what it was made from and its notes kept; stock keeps its add-ons, and so does a variant the move library or the simulator stands for (build, sim). Checked with the whole variants file as check_all.py does (the add-ons there, fitting the robot and its controller's ports, settings in range), then written into the robot's variants file. With dry=1 it's only checked, and the reply says what the variant would redo.",
+        "description": "The body is {id, name, from, addons: [{addon, settings}], about}. With edit=<a variant's id> (proposal 0052) that variant is changed instead: its name, about and add-ons from the body (each left as it is if not sent), its id, what it was made from and its notes kept; stock keeps its add-ons, and so does a variant the move library or the simulator stands for (build, sim). Checked with all its variants as check_all.py does (the add-ons there, fitting the robot and its controller's ports, settings in range), then written into the variant's variant.json (Variants/<Folder>/: a new one's folder made). With dry=1 it's only checked, and the reply says what the variant would redo.",
         "parameters": [
           {
             "name": "robot",
@@ -1180,7 +1217,7 @@
           "Files"
         ],
         "summary": "Put measured or documented values into a robot's body drawings",
-        "description": "With whole=1, a variant's whole drawing from the drawing's editor (proposal 0049): the body is {variant (stock if left out), drawing (the whole body.json)}, checked as check_all.py checks every drawing (sound; only its add-ons' parts beyond stock's; the main variant's giving its wiring.json and joint_map.csv exactly) and written one part to a line; the reply says which parts were added, changed (and which fields) or taken off. Otherwise the Measure dialog's save (proposal 0059). The body is {changes: [{variants: [ids], part, field, value, how, source}]}: field length_mm (a part's) or mass_g (the whole robot's: no part), value a number above 0, how measured or documented, source where it came from (a ruler and the date, the manual's page). Each variant's drawing (stock's is robot.json's paths.body, any other's its body in variants.json) has only that part's line, or its weight line, rewritten, with the part's measured or documented saying where the value came from. Each drawing is checked as check_all.py does (Software/body.py) before anything is written. With dry=1 nothing is written, and the reply gives each change's old value.",
+        "description": "With whole=1, a variant's whole drawing from the drawing's editor (proposal 0049): the body is {variant (stock if left out), drawing (the whole body.json)}, checked as check_all.py checks every drawing (sound; only its add-ons' parts beyond stock's; the main variant's giving its wiring.json and joint_map.csv exactly) and written one part to a line; the reply says which parts were added, changed (and which fields) or taken off. Otherwise the Measure dialog's save (proposal 0059). The body is {changes: [{variants: [ids], part, field, value, how, source}]}: field length_mm (a part's) or mass_g (the whole robot's: no part), value a number above 0, how measured or documented, source where it came from (a ruler and the date, the manual's page). Each variant's drawing (stock's is robot.json's paths.body, any other's its body in its variant.json) has only that part's line, or its weight line, rewritten, with the part's measured or documented saying where the value came from. Each drawing is checked as check_all.py does (Software/body.py) before anything is written. With dry=1 nothing is written, and the reply gives each change's old value.",
         "parameters": [
           {
             "name": "robot",
@@ -1324,7 +1361,7 @@
           "Files"
         ],
         "summary": "Make one of a robot's variants its main one",
-        "description": "The variant the Roost shows for the robot (proposal 0052): written as \"main\" in its variants file. Not one taken out of the Roost.",
+        "description": "The variant the Roost shows for the robot (proposal 0052): written as \"main\" in its robot.json \"variants\". Not one taken out of the Roost.",
         "parameters": [
           {
             "name": "robot",
@@ -1768,7 +1805,7 @@
           "Files"
         ],
         "summary": "Record what the Control Room measured at a stage",
-        "description": "Proposal 0106: the stop tried (\"stop\": ALL OFF sent with the link open, and whether every servo went limp) or the five-minute link test (\"link\": round trips and dropouts), written into the variant's notes on that stage, checked first. Never a status: robot-tested stays the stage's done button.",
+        "description": "Proposals 0106 and 0117: one record written into the variant's notes on a stage, checked first: the stop tried (\"stop\": ALL OFF sent with the link open, and whether every servo went limp), the five-minute link test (\"link\": round trips and dropouts), the probe's (\"servos\", \"layout\", \"nudge\", \"sensors\", \"ramp\", \"range\", \"zeropose\", \"stand\"), or the stage's run record (\"run\": {date, status, note, how}: what was run, when and how it went). Never a status: a stage's status is worked out from its records, its run record and the information it collects (Decision 0056).",
         "parameters": [
           {
             "name": "robot",
@@ -1821,6 +1858,7 @@
                       "nudge",
                       "sensors",
                       "ramp",
+                      "range",
                       "zeropose",
                       "stand"
                     ]
@@ -1832,69 +1870,6 @@
               }
             }
           }
-        },
-        "responses": {
-          "200": {
-            "description": "Where it was written",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          }
-        }
-      }
-    },
-    "/api/stage-done": {
-      "post": {
-        "tags": [
-          "Files"
-        ],
-        "summary": "Mark a stage robot-tested from its records",
-        "description": "Proposal 0107 (Decision 0054): a stage whose list has the probe's rows marks itself, on a variant that talks back, once every recorded row has a good record (the stop made every servo limp; nothing missing, failed or unconfirmed). Checked again here; refused otherwise, nothing written. The page checks the stage's Sim readiness gate before asking.",
-        "parameters": [
-          {
-            "name": "robot",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "examples": [
-                "Humanoid/RoboNova1"
-              ]
-            }
-          },
-          {
-            "name": "variant",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "examples": [
-                "current"
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {
-                "stage": "language",
-                "date": "2026-12-03"
-              }
-            }
-          },
-          "description": "{stage, date (YYYY-MM-DD)}"
         },
         "responses": {
           "200": {
@@ -1971,6 +1946,77 @@
             }
           },
           "description": "The findings, as the probe's own Save findings writes them"
+        },
+        "responses": {
+          "200": {
+            "description": "Where it was written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/probe-log": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Save a debug log from the probe",
+        "description": "Every line of a probe flow (the power ramp, the range check), with each command's bytes and how long each reply took, saved when it ends: the robot's Media/Probe/Logs/<date>/<time>-<kind>-<variant>.log, kept out of git (the maintainer, 2026-12-10).",
+        "parameters": [
+          {
+            "name": "robot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "Humanoid/RoboNova1"
+              ]
+            }
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "current"
+              ]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "examples": [
+                "power-ramp"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "14:02:00.120  power-ramp: Hitec RoboNova-1 (Humanoid/RoboNova1), variant current\n14:02:00.300  > 3f\n"
+            }
+          },
+          "description": "The log's text, a line to each entry"
         },
         "responses": {
           "200": {

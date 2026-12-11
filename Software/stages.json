@@ -4,7 +4,7 @@
 // in four phases (Get it working, Use it, Use it advanced, Hand over). Shared by every robot. New
 // hardware isn't a stage: it makes a variant (add-ons, Software/Addons/), which goes through the
 // stages again where its add-ons change them. Each robot's variants and their notes on these stages
-// are in its folder (its variants.json, named in robot.json "paths": "variants"). Read by
+// are in its folder (a folder each, Variants/<Folder>/variant.json: robot.json "paths": "variants"). Read by
 // Software/robots.py and the Control Room's Home tab. May carry // comments (Software/jsonc.py, Decision 0029).
 // Each stage's "actions" (proposal 0047) are what its step on a robot's project page offers, in order,
 // each opening one page set up for it (Software/robots.py ACTIONS says each kind); "{program}",
@@ -19,16 +19,22 @@
   // The power ramp (proposal 0107, B2; the steps a first guess, the maintainer's to change): stage 3 for a robot that
   // talks back, lying in its start layout. Each step holds more of it ("hold": the starts of the parts' names it
   // adds, "*" every joint left; what earlier steps held stays held), then rocks every held servo "rock" units each
-  // way and back; "still": true rocks nothing (what it draws holding). The person types the volts and amps at each
-  // step. "sag": it stops (ALL OFF) when the volts fall this fraction below the first step's. The step that drew
-  // the most gives the drawing's power figures (Software/body.py "power").
+  // way and back ("rock" on a step overrides the ramp's, 1 to 5, the most Get-It-Working.bas takes; "times": how
+  // many rocks in a row, 1 to 5, for a load held long enough to sag a tired pack); "still": true rocks nothing (what
+  // it draws holding). The person types the volts and amps at each step; the probe also reads the AD ports at each
+  // step, and a controller that resets part-way (a brown-out) stops it and says at which step. "sag": it stops (ALL
+  // OFF) when the volts fall this fraction below the first step's. The step that drew the most gives the drawing's
+  // power figures (Software/body.py "power"). The right leg and the harder rock added 2026-12-10 (the maintainer: the
+  // RoboNova may have power problems; the first ramp only rocked 3 units).
   "ramps": {
     "humanoid": {"rock": 3, "sag": 0.15,
                  "steps": [{"name": "Everything off", "hold": [], "still": true},
                            {"name": "Left arm", "hold": ["left shoulder", "left elbow", "left grip"]},
                            {"name": "Both arms", "hold": ["right shoulder", "right elbow", "right grip"]},
                            {"name": "Arms and left leg", "hold": ["left hip", "left knee", "left ankle"]},
+                           {"name": "Arms and both legs", "hold": ["right hip", "right knee", "right ankle"]},
                            {"name": "Everything", "hold": ["*"]},
+                           {"name": "Everything, rocked harder three times", "hold": [], "rock": 5, "times": 3},
                            {"name": "Everything, held still", "hold": [], "still": true}]}
   },
   // The zero pose (the maintainer, 2026-12-03; proposal 0107, part C): the pose stage 4 finds each joint's zero in,
@@ -92,27 +98,53 @@
                  "tolerance": 20,
                  "free": {"knee": 1, "hip pitch": -1}}
   },
+  // The information each stage collects (proposal 0117, Decision 0056): what its simulations are made from, one item
+  // each, signed off on the Model tab's Sim readiness (js/readiness.js reads this list, through the robot's summary:
+  // Software/robots.py information()). "whose": "design" (the same on every robot of the kind as fitted: a variant made
+  // from another has it as that one has it) or "robot" (each physical robot measures its own: from another robot, a
+  // "unit" in proposal 0115's sense, it's never more than documented, "from RoboNova-1, not yet measured on this one").
+  // "checked_per_robot": the design's, but checked on every robot (a second one wired differently changes its own).
+  // "stage": the stage that collects it (a stage's "leaves" name only items here); "checked_again": stages that check it
+  // again before it's ready; "under_load": the stage that finds how far it goes under load (13, Finds its limits).
+  // "where": where it lives. Items nothing collects yet (proposal 0117's new checks) say so on Sim readiness.
+  "information": {
+    "overall": {"name": "Its overall size", "whose": "robot", "stage": "bringup", "where": "body.json size_mm"},
+    "weight": {"name": "Its weight", "whose": "robot", "stage": "bringup", "where": "body.json mass_g"},
+    "battery": {"name": "Its battery pack", "whose": "robot", "stage": "bringup", "where": "robot.json power, and its battery add-on"},
+    "body": {"name": "The body drawing", "whose": "design", "checked_per_robot": true, "stage": "language", "where": "body.json: joints, channels, parents"},
+    "servos": {"name": "Its servo setup", "whose": "design", "checked_per_robot": true, "stage": "language", "where": "body.json joints (channel, axis) and robot.json controller"},
+    "addons": {"name": "Its add-ons and their sensors' ports", "whose": "design", "stage": "language", "where": "variant.json addons"},
+    "power": {"name": "Its power", "whose": "robot", "stage": "power", "where": "body.json power"},
+    "zeros": {"name": "Its zeros", "whose": "robot", "stage": "zero", "where": "body.json each joint's zero"},
+    "ranges": {"name": "Its ranges", "whose": "design", "checked_per_robot": true, "stage": "zero", "under_load": "limits", "where": "body.json range_deg, from the range check"},
+    "size": {"name": "Its size", "whose": "design", "checked_per_robot": true, "stage": "zero", "checked_again": ["calibrate"], "where": "body.json each joint's length_mm"},
+    "calibration": {"name": "Its calibration", "whose": "robot", "stage": "calibrate", "where": "calibration.json: each move's step length, turn and veer"},
+    "sensors": {"name": "Its sensors placed", "whose": "design", "stage": "calibrate", "where": "body.json each sensor's points"},
+    "moves": {"name": "Its moves", "whose": "design", "stage": "moves", "where": "the move library (Moves/), each move's needs"},
+    "link": {"name": "Its link", "whose": "robot", "stage": "talks", "where": "the link test's record (round trip, dropouts)"},
+    "compiled": {"name": "What's on its controller", "whose": "robot", "stage": "language", "where": "compiled.json, at each download"}
+  },
   "phases": [
     {"key": "working", "name": "Get it working", "stages": [
-      // Get it working's first five (proposal 0061, Decision 0042). Each stage's "leaves" is the Sim
-      // readiness steps it must leave, and the state each must reach ("ready" or "documented"): its
-      // "confirm" (the done button) waits until every one is met by the values the body drawing
-      // records as measured or documented (js/readiness.js gate()). Up to stage 7 each is done by a
-      // native program (proposal 0095): the robot shows what it does, it's filmed, and the person ticks
-      // what they saw. "actions_without", where a later stage has one, is its to-do list for a robot
+      // Each stage's "leaves" (proposal 0061; proposal 0117) is the information items it collects ("information", above),
+      // and the state each must reach ("ready" or "documented"). A stage's status is worked out, never set (Decision
+      // 0056, Software/robots.py stage_status): robot-tested once every item it leaves is met by values measured on this
+      // robot and every record its actions leave is good; a stage that leaves nothing gets its status from its run
+      // record. Up to stage 7 each is done by a native program (proposal 0095): the robot shows what it does, it's
+      // filmed, and the person ticks what they saw. "actions_without", where a later stage has one, is its to-do list for a robot
       // that doesn't talk back (Software/robots.py talks_back()).
       {"key": "bringup", "name": "Switch on", "applies": "all",
-       "test": "It switches on, and the person says so (its done button); its overall size and its weight entered, measured",
+       "test": "It switches on; its overall size and its weight entered, measured",
        "actions": [{"do": "none", "say": "Power in (a charged pack or a bench supply: your choice), then switch it on: lights, servos holding or limp as its controller starts, nothing hot"},
                    {"do": "measure", "step": "overall", "say": "Its overall height, width and depth"},
                    {"do": "measure", "step": "weight", "say": "Its weight, on a scale"},
-                   {"do": "film"}, {"do": "confirm", "say": "It switches on"}],
+                   {"do": "film"}],
        "leaves": {"overall": "ready", "weight": "ready"}},
       // the probe: a program in its own language, run lying down so a wrong move can't make it fall. A robot that
       // talks back does it over its link, from Control (proposal 0107, Decision 0054): the stop first, then its own
       // answers are the evidence, each row recorded as it's done (Software/robots.py RECORDS), nothing nudged until it lies
-      // in its kind's start layout ("layouts", above: Find servos' readings say so), and the stage marks
-      // itself once they're all in and its "leaves" are met. One that doesn't talk back shows itself on film, ticked
+      // in its kind's start layout ("layouts", above: Find servos' readings say so); it's robot-tested
+      // once they're all good and its "leaves" are met. One that doesn't talk back shows itself on film, ticked
       // by the person ("actions_without": the show-me probe).
       {"key": "language", "name": "Native program control", "applies": "all",
        "test": "A probe program in its own language (roboBASIC, G-code, an Arduino sketch, its flight controller's set-up) downloaded and run; with the robot in its safe position (lying down), every motor and sensor shows itself: over its link (each joint answers, moves a little and reads back, and is the one the drawing shows; each sensor returns a value), or on film where it can't talk back; the body drawing signed off; the Program tab records what's on it",
@@ -122,58 +154,60 @@
                    {"do": "layout", "say": "In its start layout: every joint reads near where the layout puts it"},
                    {"do": "nudge", "say": "Nudge each joint a little and back, and say it's the one the drawing shows"},
                    {"do": "sensors", "say": "Read the sensors: every one its add-ons give returns a value"},
-                   {"do": "film", "say": "Film it, for the series: the probe's answers are the record"},
-                   {"do": "confirm", "say": "Every joint and sensor answered"}],
+                   {"do": "film", "say": "Film it, for the series: the probe's answers are the record"}],
        "actions_without": [{"do": "upload", "program": "{program}", "say": "The show-me probe onto it: each channel beeps its number (or shows it), then moves a little, slowly, and back"},
                    {"do": "none", "say": "Lay it down: its safe position for the probe (a humanoid lying on a mat with its switch in reach, a car on a stand, propellers off)"},
-                   {"do": "film", "say": "Film it with sound, then tick each joint: it moved, it's the joint the drawing says, it went the way the drawing says"},
-                   {"do": "confirm", "say": "Every joint shown on film"}],
-       "leaves": {"body": "ready"}},
+                   {"do": "film", "say": "Film it with sound, then tick each joint: it moved, it's the joint the drawing says, it went the way the drawing says"}],
+       "leaves": {"body": "ready", "servos": "ready"}},
       {"key": "power", "name": "Power", "applies": "all",
        "test": "The most it can draw found, going up slowly to its maximum a step at a time (what it's powered from is the person's choice): what it draws holding and at most, at which step and the voltage then, recorded; it warns before it's low",
        // A robot that talks back does it lying in its start layout, over its link (proposal 0107, B2): the ramp
        // ("ramps", above) holds more of it a step at a time and rocks what's held, the meter typed in at each
-       // step; its record gives the drawing its power figures, and the stage marks itself. One that doesn't keeps
+       // step; its record gives the drawing its power figures. One that doesn't keeps
        // the native power program on film ("actions_without").
-       "actions": [{"do": "none", "say": "Its stage 2 program is still on it (nothing to download); lay it in its start layout, a watt meter or the bench supply's display where you can read it"},
+       "actions": [{"do": "none", "say": "Its stage 2 program is still on it (nothing to download); lay it in its start layout, a watt meter or the bench supply's display where you can read it, and a bench supply's current limit above the most it may draw (3 A or more for a humanoid: a limit it reaches sags the volts just as a tired pack does)"},
                    {"do": "stop", "say": "Try ALL OFF before anything moves: the ramp switches on every servo"},
                    {"do": "ramp", "say": "The power ramp: more of it held at each step, rocked a little, the volts and amps typed in"},
-                   {"do": "film", "say": "Film it, the meter in shot, for the series: the ramp's record is the evidence"},
-                   {"do": "confirm", "say": "Its power found"}],
+                   {"do": "film", "say": "Film it, the meter in shot, for the series: the ramp's record is the evidence"}],
        "actions_without": [{"do": "upload", "program": "{program}", "say": "The power ramp, on a timer, beeping each step's number"},
                    {"do": "film", "say": "Film the watt meter close up, filling the frame"},
-                   {"do": "measure", "step": "power", "say": "The most it drew, at which step, and the voltage then, read off the film"},
-                   {"do": "confirm", "say": "Its power found"}],
+                   {"do": "measure", "step": "power", "say": "The most it drew, at which step, and the voltage then, read off the film"}],
        "leaves": {"power": "ready"}},
       {"key": "zero", "name": "Zero", "applies": "all",
        "test": "Every joint at its zero, or homed; left matches right; each joint's zero recorded; then its joints' lengths measured (they can't be measured truly before its joints are at their zeros: the maintainer, 2026-12-03)",
        // A robot that talks back does it over its link (proposal 0107, part C), with the program stage 2 put on it:
-       // lying on its front, servos off, every joint is read; they're switched on where they read; lifted so every
+       // first the range check (the maintainer, 2026-12-10): lying on its front, servos off, each joint is moved by hand
+       // to one end of its travel and the other, and read at each (nothing is powered). Then, lying on its front,
+       // servos off, every joint is read; they're switched on where they read; lifted so every
        // limb hangs free, it goes to its zero pose ("zero_poses", above) only while the Move button is held, and each
        // joint is nudged by eye; then the position checks ("zero_checks"), still held. Each joint's zero is saved
        // from its value in the pose. Nothing stands by itself. One that can't talk back keeps its
        // native zero-check program and the zeros typed in ("actions_without").
        "actions": [{"do": "none", "say": "Its stage 2 program is still on it (nothing to download); somewhere to hang it by its body, or a hand to hold it up"},
                    {"do": "stop", "say": "Try ALL OFF before anything moves: the zero pose switches on every servo"},
+                   {"do": "range", "say": "The range check (in the Probe): lying on its front, servos off, each joint moved by hand to one end and the other, read at each"},
                    {"do": "zeropose", "say": "The zero pose (in the Probe): read lying down with its servos off, switched on where it lies, lifted, moved to its T pose while you hold Move, each joint nudged by eye; then its position checks, and save its zeros"},
                    {"do": "stand", "say": "The standing test (in the Probe's Zero pose, after Save: Go to the standing test, still held): its standing pose from the new zeros, your hands close around it; say whether it stands true"},
                    {"do": "measure", "step": "size", "say": "Its joints' lengths, measured now its joints are at their zeros: the ones still guessed"},
-                   {"do": "film"}, {"do": "confirm", "say": "Every joint at its zero"}],
+                   {"do": "film"}],
        "actions_without": [{"do": "upload", "program": "{program}"},
                    {"do": "none", "say": "Check its stance by eye: every joint at its zero, left matching right"},
                    {"do": "measure", "step": "zeros", "say": "Each joint's zero, typed in"},
                    {"do": "measure", "step": "size", "say": "Its joints' lengths, measured now it stands at its zeros: the ones still guessed"},
-                   {"do": "film"}, {"do": "confirm", "say": "Every joint at its zero"}],
-       "leaves": {"zeros": "ready", "size": "documented"}},
+                   {"do": "film"}],
+       // the ranges from the range check (proposal 0117): its record is the measurement, the drawing's at least documented
+       "leaves": {"zeros": "ready", "size": "documented", "ranges": "documented"}},
       {"key": "calibrate", "name": "Calibrate", "applies": "all",
        "test": "Its real movement measured against its model, and the model corrected; first, the zeros checked still right",
        "actions": [{"do": "upload", "program": "{program}"}, {"do": "film", "say": "Film it: its steps and turns, measured from the film"},
-                   {"do": "check", "check": "compare", "say": "Measured against its model, and the model corrected"}, {"do": "confirm", "say": "Calibrated"}],
+                   {"do": "check", "check": "compare", "say": "Measured against its model, and the model corrected"}],
        "leaves": {"size": "ready", "sensors": "ready"}},
       {"key": "moves", "name": "Its moves", "applies": "all",
        "test": "Every move in its library checked (balance, self-collision) and run on the robot without a fall or a hit",
        "actions": [{"do": "check", "check": "balance"}, {"do": "upload", "program": "{program}", "say": "Its moves onto it, each started from its remote or its program"},
-                   {"do": "film", "say": "Each move in the library, in turn, filmed"}]},
+                   {"do": "film", "say": "Each move in the library, in turn, filmed"}],
+       // which moves this variant can run, signed off once each is run (proposal 0117: not collected yet)
+       "leaves": {"moves": "ready"}},
       // How close counts as matching (proposal 0054, Decision 0041; the maintainer, 2026-11-25): the
       // robot's run lands inside the range of 30 simulated runs of the same script (each with its own
       // seed) for where it ended, its heading and how long it took, and each joint reads back within

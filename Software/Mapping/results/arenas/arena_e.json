@@ -1,7 +1,7 @@
 {
  "arena": "arena_e",
  "name": "E: 1.5 x 1.5 m, three boxes",
- "written": "2026-12-02 18:33",
+ "written": "2026-12-10 12:47",
  "total_runs": 1620,
  "rows": [
   {
@@ -10,7 +10,7 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "map",
@@ -322,7 +322,7 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "route",
@@ -338,7 +338,7 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "find",
@@ -354,7 +354,7 @@
    "variant": "ok",
    "name": "OK",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "map",
@@ -666,7 +666,7 @@
    "variant": "ok",
    "name": "OK",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "route",
@@ -682,7 +682,7 @@
    "variant": "ok",
    "name": "OK",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "find",
@@ -698,7 +698,7 @@
    "variant": "good",
    "name": "Good",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "map",
@@ -1010,7 +1010,7 @@
    "variant": "good",
    "name": "Good",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "route",
@@ -1026,7 +1026,7 @@
    "variant": "good",
    "name": "Good",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "find",
@@ -2748,7 +2748,7 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "map",
@@ -3060,7 +3060,7 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "route",
@@ -3076,7 +3076,7 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "find",
@@ -3092,7 +3092,7 @@
    "variant": "ok",
    "name": "OK",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "map",
@@ -3404,7 +3404,7 @@
    "variant": "ok",
    "name": "OK",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "route",
@@ -3420,7 +3420,7 @@
    "variant": "ok",
    "name": "OK",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {}
    },
    "mode": "find",
@@ -3436,7 +3436,7 @@
    "variant": "good",
    "name": "Good",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {
      "takeoff": "fails in the physics (0 of 10 runs pass)",
      "fly_forward": "fails in the physics (0 of 10 runs pass)",
@@ -3462,7 +3462,7 @@
    "variant": "good",
    "name": "Good",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {
      "takeoff": "fails in the physics (0 of 10 runs pass)",
      "fly_forward": "fails in the physics (0 of 10 runs pass)",
@@ -3488,7 +3488,7 @@
    "variant": "good",
    "name": "Good",
    "physics": {
-    "written": "2026-12-02 18:29",
+    "written": "2026-12-10 12:44",
     "left_out": {
      "takeoff": "fails in the physics (0 of 10 runs pass)",
      "fly_forward": "fails in the physics (0 of 10 runs pass)",
@@ -3514,311 +3514,15 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 14:01",
+    "written": "2026-12-10 12:47",
     "left_out": {}
    },
    "mode": "map",
-   "runs": 30,
-   "done": 0,
-   "done_range": [
-    0.0,
-    0.114
-   ],
-   "task": "mapped 95% and got home",
-   "reached_end": null,
-   "end_range": null,
-   "finished": 6,
-   "finished_range": [
-    0.095,
-    0.373
-   ],
-   "bumps_range": [
-    41,
-    98
-   ],
-   "coverage": 0.563,
-   "bumps": 65.2,
-   "home_cm": 123.0,
-   "boxes_found": 1.3,
-   "boxes": 3,
-   "minutes": 57.0,
-   "wall_cm": 27.0,
-   "phantom_cm": 12.3,
-   "fingerprint": "77a03c5c6902dc2d",
+   "runs": 0,
+   "fingerprint": "979f4187f779c8ab",
    "seeds": 30,
    "max_moves": 800,
-   "each": [
-    {
-     "seed": 1,
-     "done": false,
-     "why": "mapped 71%; stopped 129 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.714,
-     "bumps": 41
-    },
-    {
-     "seed": 2,
-     "done": false,
-     "why": "mapped 59%; stopped 175 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.586,
-     "bumps": 53
-    },
-    {
-     "seed": 3,
-     "done": false,
-     "why": "mapped 58%; stopped 157 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.577,
-     "bumps": 57
-    },
-    {
-     "seed": 4,
-     "done": false,
-     "why": "mapped 55%; stopped 123 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.545,
-     "bumps": 58
-    },
-    {
-     "seed": 5,
-     "done": false,
-     "why": "mapped 14%; stopped 91 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.143,
-     "bumps": 36
-    },
-    {
-     "seed": 6,
-     "done": false,
-     "why": "mapped 66%",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.661,
-     "bumps": 50
-    },
-    {
-     "seed": 7,
-     "done": false,
-     "why": "mapped 64%; stopped 138 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.638,
-     "bumps": 55
-    },
-    {
-     "seed": 8,
-     "done": false,
-     "why": "mapped 60%; stopped 91 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.603,
-     "bumps": 90
-    },
-    {
-     "seed": 9,
-     "done": false,
-     "why": "mapped 93%; stopped 149 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.929,
-     "bumps": 22
-    },
-    {
-     "seed": 10,
-     "done": false,
-     "why": "mapped 51%; stopped 118 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.511,
-     "bumps": 77
-    },
-    {
-     "seed": 11,
-     "done": false,
-     "why": "mapped 50%; stopped 85 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.501,
-     "bumps": 80
-    },
-    {
-     "seed": 12,
-     "done": false,
-     "why": "mapped 53%; stopped 124 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.527,
-     "bumps": 54
-    },
-    {
-     "seed": 13,
-     "done": false,
-     "why": "mapped 38%; stopped 123 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.384,
-     "bumps": 88
-    },
-    {
-     "seed": 14,
-     "done": false,
-     "why": "mapped 44%; stopped 49 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.441,
-     "bumps": 82
-    },
-    {
-     "seed": 15,
-     "done": false,
-     "why": "mapped 44%; stopped 152 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.437,
-     "bumps": 104
-    },
-    {
-     "seed": 16,
-     "done": false,
-     "why": "mapped 73%; stopped 127 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.73,
-     "bumps": 45
-    },
-    {
-     "seed": 17,
-     "done": false,
-     "why": "mapped 56%; stopped 148 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.559,
-     "bumps": 58
-    },
-    {
-     "seed": 18,
-     "done": false,
-     "why": "mapped 35%; stopped 171 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.351,
-     "bumps": 115
-    },
-    {
-     "seed": 19,
-     "done": false,
-     "why": "mapped 76%",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.762,
-     "bumps": 48
-    },
-    {
-     "seed": 20,
-     "done": false,
-     "why": "mapped 62%; stopped 101 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.619,
-     "bumps": 80
-    },
-    {
-     "seed": 21,
-     "done": false,
-     "why": "mapped 48%; stopped 51 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.476,
-     "bumps": 79
-    },
-    {
-     "seed": 22,
-     "done": false,
-     "why": "mapped 55%; stopped 79 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.549,
-     "bumps": 64
-    },
-    {
-     "seed": 23,
-     "done": false,
-     "why": "mapped 52%; stopped 124 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.522,
-     "bumps": 59
-    },
-    {
-     "seed": 24,
-     "done": false,
-     "why": "mapped 59%; stopped 138 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.589,
-     "bumps": 45
-    },
-    {
-     "seed": 25,
-     "done": false,
-     "why": "mapped 64%; stopped 159 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.635,
-     "bumps": 46
-    },
-    {
-     "seed": 26,
-     "done": false,
-     "why": "stopped 206 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.974,
-     "bumps": 23
-    },
-    {
-     "seed": 27,
-     "done": false,
-     "why": "mapped 45%; stopped 161 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.451,
-     "bumps": 98
-    },
-    {
-     "seed": 28,
-     "done": false,
-     "why": "mapped 50%; stopped 175 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.496,
-     "bumps": 73
-    },
-    {
-     "seed": 29,
-     "done": false,
-     "why": "mapped 61%; stopped 130 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.612,
-     "bumps": 70
-    },
-    {
-     "seed": 30,
-     "done": false,
-     "why": "mapped 37%; stopped 167 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.37,
-     "bumps": 106
-    }
-   ]
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
   },
   {
    "arena": "arena_e",
@@ -3826,15 +3530,15 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 14:01",
+    "written": "2026-12-10 12:47",
     "left_out": {}
    },
    "mode": "route",
    "runs": 0,
-   "fingerprint": "522438ee643cc79c",
+   "fingerprint": "0e1a98f8d3ad77d7",
    "seeds": 30,
    "max_moves": 800,
-   "note": "arena_e has no route"
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
   },
   {
    "arena": "arena_e",
@@ -3842,15 +3546,15 @@
    "variant": "stock",
    "name": "Stock",
    "physics": {
-    "written": "2026-12-02 14:01",
+    "written": "2026-12-10 12:47",
     "left_out": {}
    },
    "mode": "find",
    "runs": 0,
-   "fingerprint": "e0ca8cc034ae5e53",
+   "fingerprint": "fbceb5e7867815e7",
    "seeds": 30,
    "max_moves": 800,
-   "note": "arena_e has no finish"
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
   },
   {
    "arena": "arena_e",
@@ -3858,359 +3562,65 @@
    "variant": "current",
    "name": "Current",
    "physics": {
-    "written": "2026-12-02 14:01",
+    "written": "2026-12-10 12:47",
     "left_out": {}
    },
    "mode": "map",
-   "runs": 30,
-   "done": 0,
-   "done_range": [
-    0.0,
-    0.114
-   ],
-   "task": "mapped 95% and got home",
-   "reached_end": null,
-   "end_range": null,
-   "finished": 29,
-   "finished_range": [
-    0.833,
-    0.994
-   ],
-   "bumps_range": [
-    3,
-    47
-   ],
-   "coverage": 0.689,
-   "bumps": 27.1,
-   "home_cm": 59.1,
-   "boxes_found": 1.9,
-   "boxes": 3,
-   "minutes": 25.7,
-   "wall_cm": 25.1,
-   "phantom_cm": 11.1,
-   "fingerprint": "d90f087313d1213e",
+   "runs": 0,
+   "fingerprint": "131b50fbcc9ed090",
    "seeds": 30,
    "max_moves": 800,
-   "each": [
-    {
-     "seed": 1,
-     "done": false,
-     "why": "mapped 94%; stopped 95 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.937,
-     "bumps": 13
-    },
-    {
-     "seed": 2,
-     "done": false,
-     "why": "mapped 41%; stopped 59 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.414,
-     "bumps": 11
-    },
-    {
-     "seed": 3,
-     "done": false,
-     "why": "mapped 84%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.841,
-     "bumps": 36
-    },
-    {
-     "seed": 4,
-     "done": false,
-     "why": "mapped 80%; stopped 81 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.801,
-     "bumps": 25
-    },
-    {
-     "seed": 5,
-     "done": false,
-     "why": "mapped 62%; stopped 116 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.619,
-     "bumps": 19
-    },
-    {
-     "seed": 6,
-     "done": false,
-     "why": "mapped 37%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.37,
-     "bumps": 2
-    },
-    {
-     "seed": 7,
-     "done": false,
-     "why": "mapped 52%; stopped 96 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.52,
-     "bumps": 40
-    },
-    {
-     "seed": 8,
-     "done": false,
-     "why": "mapped 56%; stopped 85 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.564,
-     "bumps": 7
-    },
-    {
-     "seed": 9,
-     "done": false,
-     "why": "mapped 50%; stopped 31 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.504,
-     "bumps": 1
-    },
-    {
-     "seed": 10,
-     "done": false,
-     "why": "mapped 76%; stopped 35 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.758,
-     "bumps": 21
-    },
-    {
-     "seed": 11,
-     "done": false,
-     "why": "mapped 60%; stopped 121 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.596,
-     "bumps": 13
-    },
-    {
-     "seed": 12,
-     "done": false,
-     "why": "mapped 52%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.515,
-     "bumps": 2
-    },
-    {
-     "seed": 13,
-     "done": false,
-     "why": "mapped 58%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.584,
-     "bumps": 27
-    },
-    {
-     "seed": 14,
-     "done": false,
-     "why": "mapped 79%; stopped 45 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.788,
-     "bumps": 27
-    },
-    {
-     "seed": 15,
-     "done": false,
-     "why": "mapped 44%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.436,
-     "bumps": 3
-    },
-    {
-     "seed": 16,
-     "done": false,
-     "why": "mapped 62%; stopped 49 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.616,
-     "bumps": 45
-    },
-    {
-     "seed": 17,
-     "done": false,
-     "why": "mapped 80%; stopped 54 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.797,
-     "bumps": 26
-    },
-    {
-     "seed": 18,
-     "done": false,
-     "why": "mapped 81%; stopped 46 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.806,
-     "bumps": 39
-    },
-    {
-     "seed": 19,
-     "done": false,
-     "why": "mapped 64%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.642,
-     "bumps": 7
-    },
-    {
-     "seed": 20,
-     "done": false,
-     "why": "mapped 78%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.783,
-     "bumps": 39
-    },
-    {
-     "seed": 21,
-     "done": false,
-     "why": "mapped 92%; stopped 166 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.917,
-     "bumps": 59
-    },
-    {
-     "seed": 22,
-     "done": false,
-     "why": "mapped 70%; stopped 39 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.704,
-     "bumps": 19
-    },
-    {
-     "seed": 23,
-     "done": false,
-     "why": "mapped 86%; stopped 55 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.859,
-     "bumps": 47
-    },
-    {
-     "seed": 24,
-     "done": false,
-     "why": "mapped 60%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.598,
-     "bumps": 28
-    },
-    {
-     "seed": 25,
-     "done": false,
-     "why": "mapped 87%; stopped 124 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.868,
-     "bumps": 37
-    },
-    {
-     "seed": 26,
-     "done": false,
-     "why": "mapped 72%; stopped 140 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.716,
-     "bumps": 49
-    },
-    {
-     "seed": 27,
-     "done": false,
-     "why": "mapped 50%; stopped 70 cm from the start",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.497,
-     "bumps": 15
-    },
-    {
-     "seed": 28,
-     "done": false,
-     "why": "mapped 90%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.905,
-     "bumps": 43
-    },
-    {
-     "seed": 29,
-     "done": false,
-     "why": "mapped 84%",
-     "finished": true,
-     "reached_end": false,
-     "coverage": 0.843,
-     "bumps": 26
-    },
-    {
-     "seed": 30,
-     "done": false,
-     "why": "mapped 87%; stopped 82 cm from the start",
-     "finished": false,
-     "reached_end": false,
-     "coverage": 0.871,
-     "bumps": 88
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
+  },
+  {
+   "arena": "arena_e",
+   "robot": "robonova1",
+   "variant": "current",
+   "name": "Current",
+   "physics": {
+    "written": "2026-12-10 12:47",
+    "left_out": {}
+   },
+   "mode": "route",
+   "runs": 0,
+   "fingerprint": "58bd346f4ba5da91",
+   "seeds": 30,
+   "max_moves": 800,
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
+  },
+  {
+   "arena": "arena_e",
+   "robot": "robonova1",
+   "variant": "current",
+   "name": "Current",
+   "physics": {
+    "written": "2026-12-10 12:47",
+    "left_out": {}
+   },
+   "mode": "find",
+   "runs": 0,
+   "fingerprint": "b9e91801279a303e",
+   "seeds": 30,
+   "max_moves": 800,
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
+  },
+  {
+   "arena": "arena_e",
+   "robot": "robonova1",
+   "variant": "gyros-head",
+   "name": "Gyros, compass, turning head",
+   "physics": {
+    "written": "2026-12-10 12:47",
+    "left_out": {
+     "right_turn": "fails in the physics (3 of 10 runs pass)"
     }
-   ]
-  },
-  {
-   "arena": "arena_e",
-   "robot": "robonova1",
-   "variant": "current",
-   "name": "Current",
-   "physics": {
-    "written": "2026-12-02 14:01",
-    "left_out": {}
-   },
-   "mode": "route",
-   "runs": 0,
-   "fingerprint": "f6d1dc818a1337ae",
-   "seeds": 30,
-   "max_moves": 800,
-   "note": "arena_e has no route"
-  },
-  {
-   "arena": "arena_e",
-   "robot": "robonova1",
-   "variant": "current",
-   "name": "Current",
-   "physics": {
-    "written": "2026-12-02 14:01",
-    "left_out": {}
-   },
-   "mode": "find",
-   "runs": 0,
-   "fingerprint": "3f170ef716ffafa9",
-   "seeds": 30,
-   "max_moves": 800,
-   "note": "arena_e has no finish"
-  },
-  {
-   "arena": "arena_e",
-   "robot": "robonova1",
-   "variant": "gyros-head",
-   "name": "Gyros, compass, turning head",
-   "physics": {
-    "written": "2026-12-02 14:01",
-    "left_out": {}
    },
    "mode": "map",
    "runs": 0,
-   "fingerprint": "4733d1ffbcae8de0",
+   "fingerprint": "2b9e1ba66ab0a5d3",
    "seeds": 30,
    "max_moves": 800,
-   "note": "refused: its get-up get_up fails in the physics (6 of 10 runs pass): a fall could never be recovered"
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
   },
   {
    "arena": "arena_e",
@@ -4218,15 +3628,17 @@
    "variant": "gyros-head",
    "name": "Gyros, compass, turning head",
    "physics": {
-    "written": "2026-12-02 14:01",
-    "left_out": {}
+    "written": "2026-12-10 12:47",
+    "left_out": {
+     "right_turn": "fails in the physics (3 of 10 runs pass)"
+    }
    },
    "mode": "route",
    "runs": 0,
-   "fingerprint": "051f2c06e3b19a8d",
+   "fingerprint": "791a79ea71cae9a6",
    "seeds": 30,
    "max_moves": 800,
-   "note": "refused: its get-up get_up fails in the physics (6 of 10 runs pass): a fall could never be recovered"
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
   },
   {
    "arena": "arena_e",
@@ -4234,15 +3646,17 @@
    "variant": "gyros-head",
    "name": "Gyros, compass, turning head",
    "physics": {
-    "written": "2026-12-02 14:01",
-    "left_out": {}
+    "written": "2026-12-10 12:47",
+    "left_out": {
+     "right_turn": "fails in the physics (3 of 10 runs pass)"
+    }
    },
    "mode": "find",
    "runs": 0,
-   "fingerprint": "4073b0f94c28729a",
+   "fingerprint": "04ae48192130a677",
    "seeds": 30,
    "max_moves": 800,
-   "note": "refused: its get-up get_up fails in the physics (6 of 10 runs pass): a fall could never be recovered"
+   "note": "refused: its get-up get_up fails in the physics (0 of 10 runs pass): a fall could never be recovered"
   }
  ],
  "made_from": {
@@ -4280,10 +3694,10 @@
   "Flying/Example-Quadcopter/variants.json#variants.good.addons": "b124e4b4cf9180b8",
   "Flying/Example-Quadcopter/variants.json#variants.ok.addons": "df68134babb84b82",
   "Flying/Example-Quadcopter/variants.json#variants.stock.addons": "4f53cda18c2baa0c",
-  "Flying/Example-Quadcopter/Simulation/results.json": "653ab03ebb6c2265",
-  "Car/Example-Car/Simulation/results.json": "42367d440bbe245f",
+  "Flying/Example-Quadcopter/Simulation/results.json": "c9d40d1add79d394",
+  "Car/Example-Car/Simulation/results.json": "5370436bcd76b481",
   "Hexapod/Example-Spider/Simulation/results.json": "ed2e228fb50616e6",
   "Humanoid/RoboNova1/robonova1.json": "78bc5b7c74f8c620",
-  "Humanoid/RoboNova1/Simulation/physics/results.json": "c6597938df1b2b18"
+  "Humanoid/RoboNova1/Simulation/physics/results.json": "7f5b3909c636d0fb"
  }
 }

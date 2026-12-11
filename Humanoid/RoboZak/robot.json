@@ -85,7 +85,7 @@
   },
   "paths": {
     "gamepad": "gamepad.json",
-    "variants": "variants.json",
+    "variants": "Variants",
     "profile": "robozak.json",
     "wiring": "wiring.json",
     "body": "body.json",
@@ -222,10 +222,15 @@
       ]
     },
     "regenerate": "Software/roboBasic/regenerate_all.py",
-    "record": "Software/roboBasic/compiled.json",
     "tool": "C:\\Program Files (x86)\\roboBASIC v2.72\\rbv2.exe",
     "how": "In roboBASIC: Compile, then Download (or Run All). Downloading replaces the program on the robot, and it starts at once: robot lying down or held, hand near the switch."
   },
   // made by a program, never typed: its wiring from its drawing (proposal 0105)
-  "generated": [{"path": "wiring.json", "made_by": "../../Software/body.py"}]
+  "generated": [{"path": "wiring.json", "made_by": "../../Software/body.py"}],
+  "variants": {
+    "about": "RoboZak: its stock variant only (Decision 0040), built as the humanoid demo robot's stock variant, its notes on the shared stages made from it, every stage not started.",
+    "mass_g": 1630,
+    "main": "stock",
+    "order": ["stock"]
+  }
 }

@@ -32,23 +32,26 @@ def _addons():
     import robots
     r = []
     with tempfile.TemporaryDirectory() as tmp:
-        path = os.path.join(tmp, "variants.json")
+        path = os.path.join(tmp, "variant.json")
 
         def write(addons, note):
             with open(path, "w", encoding="utf-8") as f:
-                json.dump({"variants": {"stock": {"addons": addons, "notes": {"x": note}}}}, f)
+                json.dump({"name": "Stock", "addons": addons, "notes": {"x": note}}, f)
         write([], "a")
-        empty = fingerprint.section(path, "variants.stock.addons")
+        empty = fingerprint.section(path, "addons")
         write([], "b")
-        r.append(check("a variant's add-ons, by a dotted section: its notes changing leaves it as it was",
-                       fingerprint.section(path, "variants.stock.addons") == empty == b"[]"))
+        r.append(check("a variant's add-ons, its variant.json's section: its notes changing leaves it as it was",
+                       fingerprint.section(path, "addons") == empty == b"[]"))
         write([{"addon": "ir-receiver"}], "b")
-        r.append(check("...a first add-on counts", fingerprint.section(path, "variants.stock.addons") != empty))
-        r.append(check("...and a variant not there is null", fingerprint.section(path, "variants.gone.addons") == b"null"))
+        r.append(check("...a first add-on counts", fingerprint.section(path, "addons") != empty))
 
     rb = robots.robot(testbots.FOLDER)
-    stock = testbots.FOLDER + "/variants.json#variants.stock.addons"
-    current = testbots.FOLDER + "/variants.json#variants.current.addons"
+    stock = testbots.FOLDER + "/Variants/Stock/variant.json#addons"
+    current = testbots.FOLDER + "/Variants/Current/variant.json#addons"
+    r.append(check("a variant's add-ons are named by its folder (proposal 0115), and shown as its add-ons",
+                   freshness._name(stock) == "test_nova stock's add-ons"
+                   and freshness._name(testbots.FOLDER + "/variants.json#variants.stock.addons") == "test_nova stock's add-ons",
+                   freshness._name(stock)))
     r.append(check("the add-on lists a result stands for: each variant's, named from the top",
                    rb.addon_sections(variant="stock") == [stock]))
     r.append(check("...or one variant's alone (a row by variant, step 3b of proposal 0091)",
@@ -61,7 +64,7 @@ def _addons():
     real, fps = batch.named_hash, ["a1", "b2"]
     try:                                         # a variant's add-ons change: only its own row's fingerprint does
         before = {v: batch.row_fingerprint(fps, "testnova", v) for v in ("stock", "current")}
-        batch.named_hash = lambda name: "changed" if name.endswith("variants.stock.addons") else real(name)
+        batch.named_hash = lambda name: "changed" if name.replace(os.sep, "/").endswith(stock) else real(name)
         batch._stands.clear()
         after = {v: batch.row_fingerprint(fps, "testnova", v) for v in ("stock", "current")}
     finally:
@@ -79,7 +82,7 @@ def _addons():
     r.append(check("a cell changes with whether its variant can do the move",
                    cells.cell("c0", mv, "stock", "", True) != cells.cell("c0", mv, "stock", "", False)))
     r.append(check("the common part of a cell leaves the add-ons out (they count per variant), and a variant's share has its weights",
-                   any(".addons" in n for n in cells.made_from(rb)) and cells.stands(rb, "stock") != cells.stands(rb, "current")))
+                   stock in cells.made_from(rb) and cells.stands(rb, "stock") != cells.stands(rb, "current")))
     r.append(check("the reason says whose add-ons", freshness._changed({}, {stock: "1"}) == ["test_nova stock's add-ons changed"]))
     return r
 
@@ -91,6 +94,24 @@ def check(name, ok, detail=""):
 
 def main():
     r = []
+    # the no-model robot's copy is made again when what it was copied from changed (another branch's, in another
+    # format: 2026-12-11); tried on a copy of its own, so the registered one isn't pulled from under another test
+    stale_rel = "Software/Mapping/out/test_nomodel_stale"
+    stale = os.path.join(testbots.robots.ROOT, *stale_rel.split("/"))
+    testbots.nomodel(stale_rel, register_it=False)
+    with open(os.path.join(stale, "variants.json"), "w") as f:        # a file left by another format
+        f.write("{}")
+    man = os.path.join(stale, "robot.json")
+    data = json.load(open(man, encoding="utf-8"))
+    good = data["test_made_from"]
+    with open(man, "w", encoding="utf-8") as f:
+        json.dump({**data, "test_made_from": "another branch"}, f)
+    testbots.nomodel(stale_rel, register_it=False)
+    again = json.load(open(man, encoding="utf-8"))
+    r.append(check("the no-model robot's copy is made again, whole, once what it was copied from has changed; kept while it hasn't",
+                   again["test_made_from"] == good and not os.path.exists(os.path.join(stale, "variants.json"))
+                   and "urdf" not in again["paths"] and testbots.nomodel(stale_rel, register_it=False) == stale_rel, again.get("test_made_from")))
+    shutil.rmtree(stale)                                              # its own copy, never in git
     real_experiments, real_code = batch.EXPERIMENTS, list(batch.CODE)
     testbots.use()                           # the RoboNova is refused in the arena (its get-ups fail): its test twin runs
     with tempfile.TemporaryDirectory() as tmp:

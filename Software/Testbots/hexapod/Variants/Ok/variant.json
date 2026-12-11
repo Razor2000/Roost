@@ -1,0 +1,27 @@
+// One of Test hexapod (frozen from Example hexapod (spider), 2026-12-01)'s variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "OK",
+  "from": "stock",
+  "about": "A scanning sensor, a compass, a better battery",
+  "addons": [{"addon": "scanner"}, {"addon": "compass"}, {"addon": "battery"}],
+  "notes": {
+    "bringup": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "language": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "power": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "zero": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "calibrate": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "moves": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "simcheck": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "dance": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "route": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "map": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "find": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "limits": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "advmoves": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "handles": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "ros2model": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-24", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}},
+    "ros2": {"note": "Demo robot: marked robot-tested so it's ready to use straight away (Decision 0035); it has never run on a real robot", "run": {"date": "2026-11-21", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}}
+  }
+}

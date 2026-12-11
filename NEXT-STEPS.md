@@ -57,8 +57,9 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
   [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first),
-  [0114](Development/Proposals/0114-real-add-ons-from-ideal-ones.md) real add-ons made from ideal ones (it changes 0112's add-on page),
-  [0115](Development/Proposals/0115-a-folder-for-every-variant.md) a folder for every variant, and the second RoboNova as Stock until its first sensor
+  [0114](Development/Proposals/0114-real-add-ons-from-ideal-ones.md) real add-ons made from ideal ones (it changes 0112's add-on page)
+- [0117](Development/Proposals/0117-what-each-stage-collects.md) step 3, the new checks that collect what nothing collects yet (servo setup, which moves a variant can run, battery at rest, the link's figures): until the moves are, stage 6 can't be robot-tested on a real robot
+- The second RoboNova through stage 1 as Stock ([0115](Development/Proposals/0115-a-folder-for-every-variant.md), the maintainer's)
 - [0053](Development/Proposals/0053-steps-a-cheaper-model-can-do.md) Steps a cheaper model can do: keep it or drop it
 - [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s Hazard Log line (G1, ch 16) and 0080's F4 (the stop's reach)
 

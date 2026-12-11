@@ -51,7 +51,7 @@ and sx, and the drawing's length_mm. Not scaled: turns, times, ranges. The mass,
 the demo's times s cubed, rounded to 10 g. Every number stays a guess until measured.
 
 Written: robot.json, the profile (<folder in lower case>.json), body.json, wiring.json (from the
-drawing), variants.json (stock only, every stage not started), moves.json (an arm's), README.md,
+drawing), Variants/Stock/variant.json (stock only, every stage not started; robot.json "variants" says what's about all its variants), moves.json (an arm's), README.md,
 Proposals/README.md and Programs/stock/README.md (its programs' folder: proposal 0060); then Software/Mapping/robots/index.json again, and, in the repository,
 README.md's robot table. A humanoid made from a demo with a block model (proposal 0086) also gets its
 simulation, made again from its own scaled drawing: its block URDF (block_urdf.py), joint map, where its add-ons' weights sit,
@@ -373,11 +373,11 @@ def _plan(answers, root, info=None):
     out = {}
     d_summary = answers.get("summary") or f"a {kind}, made from the demo robot"
     line = (controller or {}).get("name") or "unknown yet"
-    paths = {"variants": "variants.json", "profile": profile_file, "wiring": "wiring.json", "body": "body.json",
+    paths = {"variants": "Variants", "profile": profile_file, "wiring": "wiring.json", "body": "body.json",
              "programs": "Programs"}                                  # Programs/<variant>/ (proposal 0060)
     if "arm_moves" in dpaths:
         paths["arm_moves"] = "moves.json"
-    dv = jsonc.load(os.path.join(ddir, dpaths["variants"]))
+    dv = drb.file()
     if origin and mass is None:                                      # the robot's it's made from, scaled
         mass_g = round(orb.file().get("mass_g", 0) * (size / o_size) ** 3, -1)
     else:
@@ -420,7 +420,6 @@ def _plan(answers, root, info=None):
         h = basic_moves.Humanoid(nrb, b)
         robot["standard_pose"] = list(h.std)
         library_step = round(step * s * 2) / 2                # its library is made below, once its variants are
-    out[f"{rel}/robot.json"] = _dump(robot)
     for path, text in sim.items():
         out[f"{rel}/{path}"] = text
 
@@ -453,9 +452,12 @@ def _plan(answers, root, info=None):
     vfile = {"about": (f"{name}: its stock variant only (Decision 0040), built as the {kind} demo robot's "
                        f"{built_as} variant, its notes on the shared stages made from it, every stage not started."),
              "mass_g": mass_g, "main": "stock", "variants": {"stock": stock}}
-    head = [f"// {name}'s variants: stock only, as a new robot starts (Decision 0040), made by Software/addrobot.py from",
-            f"// the {kind} demo robot's ({demo_name}). Every stage is not started: its notes keep only how it is done."]
-    out[f"{rel}/variants.json"] = robots.dumps(vfile, head)
+    head = [f"// {name}'s stock variant, its only one as a new robot starts (Decision 0040), made by Software/addrobot.py",
+            f"// from the {kind} demo robot's ({demo_name}). Every stage is not started: its notes keep only how it is done.",
+            "// Its id is this folder's name in small letters; what's about all its variants is robot.json's \"variants\"."]
+    robot["variants"] = {k: vfile[k] for k in ("about", "mass_g", "main")} | {"order": ["stock"]}
+    out[f"{rel}/robot.json"] = _dump(robot)
+    out[f"{rel}/Variants/{robots.folder_name('stock')}/{robots.VARIANT_FILE}"] = robots.dumps_variant(stock, head)
     if sim:
         lib = h.library(library_step, nrb.with_file(vfile))   # what each of its variants can do with each move
         sim[paths["library"]] = json.dumps(lib, indent=1) + chr(10)
@@ -500,7 +502,8 @@ def _readme(name, kind, rel, profile_file, controller, arm, demo_name):
             ("wiring.json", "Which channel and AD port each part is on, for the probe: the drawing's", "made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing)"),
             ("body.json", f"Its body diagram (`{up}Software/body.py`, proposal 0049): each part, what it hangs from, how it turns "
                           "and how far; narrow ranges, every value a guess", "typed (later saved: the Add a robot page)"),
-            ("variants.json", "Its variants (stock only to start, Decision 0040) and their notes on the shared stages", "typed, or saved (✎ Robot, Stages)")]
+            ("Variants/Stock/variant.json", "Its variants, a folder each (stock only to start, Decision 0040; proposal 0115), and their notes on the shared stages; "
+                                            "what's about all of them is robot.json's `\"variants\"`", "typed, or saved (✎ Robot, Stages)")]
     if arm:
         rows.append(("moves.json", "Its basic moves, as the demo arm's", "typed"))
     table = "\n".join(f"| [`{f}`]({f}) | {job} | {who} |" for f, job, who in rows)

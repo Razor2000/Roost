@@ -8,8 +8,8 @@ Written by `matrix.py` (MuJoCo, `physics.py`), each variant on the weights its a
 | `arch_stretch` | up | up | up |
 | `arm_breathe` | up | up | up |
 | `arm_circles` | up | up | up |
-| `back_tumbling` | standing | standing | - |
-| `backward_standup` | stands | stands | stands |
+| `back_tumbling` | on its back | on its back | - |
+| `backward_standup` | **fails** | **fails** | **fails** |
 | `backward_walk` | up | up | up |
 | `begin_pushup` | on its front | on its front | on its front |
 | `bendover` | up | up | up |
@@ -25,7 +25,7 @@ Written by `matrix.py` (MuJoCo, `physics.py`), each variant on the weights its a
 | `dance_disco` | up | up | up |
 | `dance_party` | up | up | up |
 | `dance_robot` | up | up | up |
-| `dance_sway` | **FALLS** | **FALLS** | **FALLS** |
+| `dance_sway` | up | **FALLS** | **FALLS** |
 | `dance_victory` | up | up | up |
 | `dart_aim` | - | - | - |
 | `dart_fire` | - | - | - |
@@ -37,7 +37,7 @@ Written by `matrix.py` (MuJoCo, `physics.py`), each variant on the weights its a
 | `foot_up` | up | up | up |
 | `forward_punch` | up | up | up |
 | `forward_standup` | stands | stands | stands |
-| `forward_tumbling` | standing | standing | - |
+| `forward_tumbling` | on its back | on its back | - |
 | `forward_walk` | up | up | up |
 | `grab` | - | up | up |
 | `handstanding` | standing | standing | standing |
@@ -53,7 +53,7 @@ Written by `matrix.py` (MuJoCo, `physics.py`), each variant on the weights its a
 | `left_forward` | up | up | up |
 | `left_shift` | up | up | up |
 | `left_shoot` | up | up | up |
-| `left_tumbling` | standing | standing | - |
+| `left_tumbling` | on its back | on its back | - |
 | `left_turn` | up | up | up |
 | `leg_glide` | up | up | up |
 | `leg_touch` | up | up | up |
@@ -62,12 +62,12 @@ Written by `matrix.py` (MuJoCo, `physics.py`), each variant on the weights its a
 | `rapid_armfwd` | up | up | up |
 | `rapid_armout` | up | up | up |
 | `rapid_cong` | up | up | up |
-| `righ_tumbling` | standing | standing | - |
+| `righ_tumbling` | on its back | on its back | - |
 | `right_attack` | up | up | up |
 | `right_forward` | up | up | up |
 | `right_shift` | up | up | up |
 | `right_shoot` | up | up | up |
-| `right_turn` | up | up | up |
+| `right_turn` | up | up | **FALLS** |
 | `shoulder_shrug_bck` | up | up | up |
 | `shoulder_shrug_fwd` | up | up | up |
 | `sit_down_pose` | up | up | up |
@@ -88,4 +88,4 @@ Written by `matrix.py` (MuJoCo, `physics.py`), each variant on the weights its a
 | `yaw_left` | - | - | - |
 | `yaw_right` | - | - | - |
 
-**Falls or failed get-ups per variant:** Stock 3, Current 3, Gyros, compass, turning head 3
+**Falls or failed get-ups per variant:** Stock 3, Current 4, Gyros, compass, turning head 5

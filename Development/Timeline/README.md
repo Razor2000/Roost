@@ -27,7 +27,7 @@ Then run:
 
 - **Decisions** (`../Decisions/NNNN-*.md`): each one's date and title, on the software track
   unless overridden.
-- **The robot's variants** (`Humanoid/RoboNova1/variants.json`): each one not yet robot-tested, as a planned item on the robot track (they were the build ladder until proposal 0091).
+- **The robot's variants** (`Humanoid/RoboNova1/Variants/`): each one not yet robot-tested, as a planned item on the robot track (they were the build ladder until proposal 0091).
 - **The code's size**, measured each time `make_timeline.py` runs and kept by day in
   `metrics-measured.json`. Days before 2026-11-15 are estimates in `timeline.json` (today's size
   of each file, counted from the day it was created).

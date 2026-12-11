@@ -1,0 +1,21 @@
+// One of Thor's variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "Stock",
+  "about": "As built from its plans, no sensors",
+  "addons": [],
+  "notes": {
+    "bringup": {"how": "Its stepper supply in, switched on; its overall size and weight measured"},
+    "language": {"how": "G-code over USB: its GRBL fork answers, and each axis jogs a little from the PC, the table clear"},
+    "power": {"how": "Stepper supply under load"},
+    "zero": {"how": "Homing"},
+    "calibrate": {"how": "Reach and repeatability, measured against its model"},
+    "moves": {"how": "Its moves, through the G-code driver (proposal 0025)", "note": "its basic moves (moves.json) checked against its joint limits, 2026-11-17; never run on the arm", "run": {"status": "PC-tested", "how": "typed by hand before 2026-12-11"}},
+    "simcheck": {"how": "Matches its simulation: a G-code script run on the arm's model and on the arm, compared"},
+    "limits": {"how": "Finds its limits: top speed and acceleration of each joint, heaviest load"},
+    "advmoves": {"how": "Faster, continuous paths"},
+    "route": {"how": "A fixed pick and place; touch this point"},
+    "map": {"how": "Touch: a switch on the gripper finds the table"}
+  }
+}

@@ -52,7 +52,7 @@ one "Superseded by NNNN". Don't edit history.
 | [0039](0039-one-body-drawing-one-growing-urdf.md) | A robot's body is one drawing (`body.json`), and its one URDF grows from it, blocks swapped for meshes | 2026-11-24 | Accepted (with proposals 0049 and 0002) |
 | [0040](0040-a-new-robot-starts-with-stock.md) | A new robot starts with its stock variant only; partly replaces 0036 | 2026-11-24 | Accepted (with proposal 0049) |
 | [0041](0041-the-model-tab-shows-what-the-link-says.md) | The Model tab shows what the link says, told and read; stage 7's test says when a simulation is good | 2026-11-24 | Accepted (with proposal 0054) |
-| [0042](0042-a-stage-passes-when-its-sim-readiness-does.md) | A Get it working stage passes only when its Sim readiness does; Talks back changes how | 2026-11-26 | Accepted (with proposal 0061) |
+| [0042](0042-a-stage-passes-when-its-sim-readiness-does.md) | A Get it working stage passes only when its Sim readiness does; Talks back changes how | 2026-11-26 | Accepted (with proposal 0061); replaced by 0056 |
 | [0043](0043-three-variants-for-a-demo-robot-stock-for-a-real-one.md) | Three variants for a demo robot (stock, ok, good), stock for a real one, and the RoboNova's stock, current and gyros-head; replaces 0036 | 2026-11-27 | Accepted |
 
 | [0044](0044-results-go-stale-with-their-variants-add-ons.md) | Saved results also go out of date when the add-ons of the variants they stand for change; adds to 0031 | 2026-11-28 | Accepted |
@@ -67,6 +67,7 @@ one "Superseded by NNNN". Don't edit history.
 | [0053](0053-proposals-only-for-features.md) | Proposals only for features, big changes and the maintainer's choices; a small change goes straight to a pull request with a changelog line | 2026-12-02 | Accepted (2026-12-02) |
 | [0054](0054-get-it-working-over-the-link.md) | A robot that talks back gets working over its link (stage 2 the probe, stage 3 a ramp lying down, stage 4 the zero pose held), and those stages mark themselves once every row is recorded on the robot | 2026-12-02 | Accepted (2026-12-02) |
 | [0055](0055-no-macos-in-ci.md) | No macOS in CI: Windows and Linux only, Linux standing in for macOS (GitHub's macOS machines stalled until the time limit) | 2026-12-07 | Accepted (2026-12-07) |
+| [0056](0056-statuses-from-information-and-a-folder-for-every-variant.md) | A stage's status is worked out from the information it collects, never signed off or inherited; every variant a folder that says which robot it is, inheriting information (another robot's as documented) | 2026-12-11 | Accepted (2026-12-11) |
 
 ## Template
 

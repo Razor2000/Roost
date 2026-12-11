@@ -17,6 +17,7 @@
 // sameElsewhere, measureChanges) need no page: test_measure.mjs tests them alone.
 import { esc, robotDir } from "./util.js";
 import { fetchJsonc } from "./jsonc.js";
+import { fetchVariants, fetchOwnDrawing } from "./variantsfile.js";
 import "../Robot-Probe/outlines.js";
 import { state } from "./state.js";
 
@@ -226,17 +227,17 @@ export function typedProblem(groups, typed, body) {
   return "";
 }
 
-/** Every variant's own drawing, by id (stock's is robot.json's "paths": "body"). @returns {Promise<Record<string, {name: string, body: any}>>} */
+/** Every variant's own drawing, by id (stock's is robot.json's "paths": "body", another's its folder's body.json:
+ *  fetchOwnDrawing). @returns {Promise<Record<string, {name: string, body: any}>>} */
 async function loadDrawings() {
   const rb = state.get().robot.rb || {}, paths = rb.paths || {}, dir = robotDir(), out = /** @type {Record<string, {name: string, body: any}>} */ ({});
   /** @type {any} */
   let vs = { variants: {} };
-  if (paths.variants) { try { vs = await fetchJsonc(dir + paths.variants); } catch (e) { /* no variants file */ } }
+  if (paths.variants) { try { vs = await fetchVariants(state.get().robot.folder, dir, rb); } catch (e) { /* no variants */ } }
   const ids = Object.keys(vs.variants || {});
   for (const id of ids.length ? ids : ["stock"]) {
-    const rel = id === "stock" ? paths.body : ((vs.variants || {})[id] || {}).body;
-    if (!rel) continue;
-    try { out[id] = { name: ((vs.variants || {})[id] || {}).name || id, body: await fetchJsonc(dir + rel) }; } catch (e) { /* not drawn */ }
+    const body = await fetchOwnDrawing(state.get().robot.folder, dir, rb, id);
+    if (body) out[id] = { name: ((vs.variants || {})[id] || {}).name || id, body };
   }
   return out;
 }

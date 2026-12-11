@@ -47,7 +47,7 @@ check("the same part at the same value on another drawing can be changed with it
 check("a weight is its own variant's", sameElsewhere(drawings, measureRows(body, "weight")[0], "stock").length === 0);
 
 // the real drawings
-const stock = read("Software/Testbots/test_nova/body.json"), cur = read("Software/Testbots/test_nova/body-current.json");
+const stock = read("Software/Testbots/test_nova/body.json"), cur = read("Software/Testbots/test_nova/Variants/Current/body.json");
 check("the RoboNova's current drawing: every length measured or from the manual now (2026-11-26), the weight too",
   measureRows(cur, "size").length === 0 && measureRows(cur, "weight").length === 0, measureRows(cur, "size").map(r => r.part).join());
 const roll = { part: "left shoulder roll", field: "length_mm", unit: "mm", now: 20, from: "left shoulder pitch" };

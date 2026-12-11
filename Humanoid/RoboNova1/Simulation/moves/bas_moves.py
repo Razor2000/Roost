@@ -20,8 +20,10 @@ _ROBOT_DIR = os.path.normpath(os.path.join(_HERE, "..", ".."))
 _ROBOT = jsonc.load(os.path.join(_ROBOT_DIR, "robot.json"))
 SETUP = reader.setup(_ROBOT)
 # its main variant's programs, as downloaded (proposal 0060: Programs/<variant>/): what the program tests run. Not read
-# from robot.json's paths, so its sections stay ROBOT_SECTIONS below (the player's data is fingerprinted by them)
-PROGRAMS = os.path.join(_ROBOT_DIR, "Programs", jsonc.load(os.path.join(_ROBOT_DIR, "variants.json")).get("main", "stock"))
+# from robot.json's paths, so its sections stay ROBOT_SECTIONS below (the player's data is fingerprinted by them). Its
+# main variant is robot.json "variants" "main" (proposal 0115), read apart as variants.json was, outside those sections
+with open(os.path.join(_ROBOT_DIR, "robot.json"), encoding="utf-8") as _f:
+    PROGRAMS = os.path.join(_ROBOT_DIR, "Programs", (jsonc.loads(_f.read()).get("variants") or {}).get("main", "stock"))
 # The robot.json sections read here: the player's data (export_sim.py) is fingerprinted by them
 # (Decision 0031), so a new one read here goes in this list too (test_freshness.py checks).
 ROBOT_SECTIONS = reader.SECTIONS

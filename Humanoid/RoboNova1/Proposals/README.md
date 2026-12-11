@@ -50,6 +50,7 @@ built is in the changelog and this robot's README, and the files are in git's hi
 
 | # | Proposal | Where | Status |
 |---|---|---|---|
+| [0118](0118-two-robonovas.md) | Two RoboNovas in one folder: Current and gyros-head are RoboNova-1, Stock is RoboNova-1B (the second, from spare parts); Stock's history moved onto Current; Current's drawing and compile record in its folder (its part of 0115) | On the PC, then the robot | Accepted (the maintainer, 2026-12-11, with 0115); built 2026-12-11, PC-tested; the second RoboNova through stage 1 as Stock is the maintainer's |
 | [0098](0098-why-its-get-ups-fail.md) | Why its get-ups fail in the physics (the front one leans on the dart launcher; the back roll stops on its head) and how to fix them, so it can have arena runs (Decision 0047) | On the PC | In progress |
 | [0038](0038-robonova-self-collision.md) | The RoboNova's self-collisions, and its servos' idle current | On the PC | Accepted |
 | [0033](0033-reference-map.md) | A reference map | On the PC and the course | Accepted |

@@ -1,5 +1,0 @@
-{
-  "about": "The test robot's one variant (Software/Mapping/test_physics_ready.py).",
-  "main": "stock",
-  "variants": {"stock": {"name": "Stock", "about": "the test robot", "addons": [], "notes": {}}}
-}

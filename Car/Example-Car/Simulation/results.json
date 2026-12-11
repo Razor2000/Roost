@@ -24,24 +24,24 @@
  },
  "cells": {
   "forward_back": {
-   "stock": "deb4ff07d9e2a21c",
-   "ok": "2a9a4ccf507516b9",
-   "good": "75e0f73ea5066c30"
+   "stock": "bd931c48e1e239b0",
+   "ok": "0a10b2524c957ce7",
+   "good": "c9100a17941472fd"
   },
   "full_lock_left": {
-   "stock": "52df6b92daa7ce41",
-   "ok": "2f30d377fbd8790a",
-   "good": "f308539e94b88a92"
+   "stock": "6f2b40047b87b59a",
+   "ok": "9628c5ac67c20383",
+   "good": "dcc347651d9aaa60"
   },
   "full_lock_right": {
-   "stock": "80364de6c81f62fd",
-   "ok": "9a9c5ae7c8427a0c",
-   "good": "8f418b16e2defd57"
+   "stock": "2158d06852906a72",
+   "ok": "a41f0bfdcaf4c8cc",
+   "good": "3b3ea23c58075780"
   },
   "stop_from_top": {
-   "stock": "f78ac6f39ecce911",
-   "ok": "3d45cdbbbfa3cbf0",
-   "good": "f4a8c80c599599ab"
+   "stock": "8de4569cfe106036",
+   "ok": "0b38fd5492f2c9d7",
+   "good": "b278bbe59dab85e1"
   }
  },
  "kind": "drives",
@@ -550,7 +550,7 @@
  "made_from": {
   "Software/Simulation/physics/drive.py": "3f9fe2e8afbcc412",
   "Car/Example-Car/Simulation/example-car.urdf": "00be02eb60f67421",
-  "Car/Example-Car/body.json": "4a614d7f8de86b2f",
+  "Car/Example-Car/body.json": "72747962d2ac49be",
   "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
   "Car/Example-Car/car-example.json": "3fe165304940952f",
   "Car/Example-Car/robot.json#drive": "b9f6b49023a0ba80",
@@ -559,7 +559,7 @@
   "Car/Example-Car/variants.json#variants.ok.addons": "df68134babb84b82",
   "Car/Example-Car/variants.json#variants.good.addons": "b124e4b4cf9180b8"
  },
- "written": "2026-12-02 18:29",
+ "written": "2026-12-10 12:44",
  "settings": {
   "upright": 0.7,
   "profile_share": 0.25

@@ -1,0 +1,13 @@
+// One of Hitec RoboNova-1's variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "Gyros, compass, turning head",
+  "from": "current",
+  "about": "Current with two balance gyros (gyro 1 on AD0 + AD4, gyro 3 on AD2 + AD6), the CMPS compass on I2C, a head that turns (a pan servo on ch 10 carrying the dart launcher's Sharp IR, on AD7) and a Hitec grip on each hand (ch 9 and 15), the dart launcher off. Kept: the LCD (held off the robot, as on Current), the LED pair (AD1), the MaxSonar (AD3), the tilt sensor (moved to AD5) and the Bluetooth module; the light sensor comes off, as no AD port is left, and so does the IR remote's receiver (AD7 goes to the Sharp IR), so this variant can't be driven by the remote",
+  "addons": [{"addon": "hitec-grip", "settings": {"hands": [{"side": "left"}, {"side": "right"}]}}, {"addon": "lcd-backpack", "settings": {"on_robot": false}}, {"addon": "tilt-sensor", "settings": {"pin": "AD5"}}, {"addon": "led-pair"}, {"addon": "maxsonar-ez1"}, {"addon": "bluetooth"}, {"addon": "gyro"}, {"addon": "cmps-compass"}, {"addon": "scanning-head", "settings": {"sensor": "ir"}}],
+  "notes": {
+    "handles": {"how": "Handles things: a grip on each hand picks up and places something light (no dart launcher)"},
+    "map": {"how": "Maps by turning its head: the Sharp IR on the pan servo, the compass for heading", "note": "IR on a pan servo + compass, stock body (no SwivelHips)", "run": {"status": "simulated", "how": "typed by hand before 2026-12-11"}}
+  }
+}

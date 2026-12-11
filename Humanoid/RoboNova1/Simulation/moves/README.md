@@ -10,7 +10,7 @@ move says what it needs (`"needs"`: what an add-on gives, as `"dart"` or a grip 
 contacts it uses (`"contacts"`), constants in `build_library.py` (`NEEDS`, `CONTACTS`). A variant's weight and
 what it takes come from its add-ons (`../../../../Software/Simulation/physics/weights.py`: each add-on's
 `impact`, with the model's own parts in `robot.json` `"model_includes"` and the places of the mounts in
-`"mounts_at"`). `build_library.py` gives every move, for every variant of the robot (`../../variants.json`):
+`"mounts_at"`). `build_library.py` gives every move, for every variant of the robot (`../../Variants/`):
 valid or not, why, warnings (a head servo put back to centre, lying on the LCD backpack), and the balance
 check redone with that variant's weight, in the move's `"variants"`. The physics simulation runs every move on
 every variant too (`../physics/`, `matrix.py`). An add-on with its own link in the model (`"own_link": true`: the

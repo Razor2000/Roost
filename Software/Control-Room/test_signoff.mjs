@@ -43,7 +43,7 @@ check("the change: measured, no part, true, this variant only", c.field === "cha
 check("once written, The body drawing's gate row is met",
   gate({ ...body, measured: { channels: c.source } }, { body: "ready" })[0].met && !gate(body, { body: "ready" })[0].met);
 
-const cur = read("Software/Testbots/test_nova/body-current.json"), stock = read("Software/Testbots/test_nova/body.json");
+const cur = read("Software/Testbots/test_nova/Variants/Current/body.json"), stock = read("Software/Testbots/test_nova/body.json");
 check("the RoboNova's Stock: its 16 servos to tick, no sensors", signoffItems(stock).filter(i => i.kind === "joint").length === 16
   && !signoffItems(stock).some(i => i.kind === "sensor"), String(signoffItems(stock).length));
 check("...Current: more joints (the grip, the dart launcher) and its sensor", signoffItems(cur).filter(i => i.kind === "joint").length > 16

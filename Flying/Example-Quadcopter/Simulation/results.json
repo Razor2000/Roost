@@ -9,9 +9,9 @@
  },
  "cells": {
   "desk_hop": {
-   "stock": "ca0d871a9d8ea166",
-   "ok": "56a63229675d1f09",
-   "good": "bded04ac9c1bb925"
+   "stock": "8c6c0fd0072d7b34",
+   "ok": "618b42dae4e2ce17",
+   "good": "0664335f10ee698c"
   }
  },
  "kind": "flights",
@@ -420,7 +420,7 @@
  "made_from": {
   "Software/Simulation/physics/flight.py": "12caf594b4f39232",
   "Flying/Example-Quadcopter/Simulation/example-quadcopter.urdf": "f776f7dd5f2037cb",
-  "Flying/Example-Quadcopter/body.json": "b669b1614d72b7b6",
+  "Flying/Example-Quadcopter/body.json": "ac8f001b956e4eb7",
   "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
   "Flying/Example-Quadcopter/quadcopter-example.json": "cdb4d1711af4cec6",
   "Flying/Example-Quadcopter/robot.json#thrust": "8fa79c8f46b4f6a7",
@@ -430,7 +430,7 @@
   "Flying/Example-Quadcopter/variants.json#variants.ok.addons": "df68134babb84b82",
   "Flying/Example-Quadcopter/variants.json#variants.good.addons": "b124e4b4cf9180b8"
  },
- "written": "2026-12-02 18:29",
+ "written": "2026-12-10 12:44",
  "settings": {
   "box_cm": [
    120,

@@ -7,7 +7,7 @@ turns up "unused" on eBay). The manual and Hitec support also list these as work
 - **Multiplex PK-3**
 
 **Status (2026-11-27): two GWS PG-03s here, not fitted yet.** Its add-on file is
-[`addon.json`](addon.json): two gyros in the gyros-head variant (`../../variants.json`): gyro 1
+[`addon.json`](addon.json): two gyros in the gyros-head variant (`../../Variants/Gyros-Head/variant.json`): gyro 1
 (AD0 + AD4) where the tilt sensor was (it moves to AD5), gyro 3 (AD2 + AD6) in place of the light sensor. The
 10 g a gyro is an estimate until they're weighed.
 

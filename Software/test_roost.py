@@ -33,13 +33,15 @@ def refused(fn):
 
 
 def robot(root, folder, variants, main="stock", example=False):
-    """A made-up robot folder: its robot.json and variants.json."""
+    """A made-up robot folder: its robot.json and its variants, a folder each (written by robots.py save_file).
+    Returns its stock variant.json's path."""
     d = os.path.join(root, *folder.split("/"))
     os.makedirs(d, exist_ok=True)
-    json.dump({"name": folder.split("/")[1], "kind": folder.split("/")[0].lower(), "example": example,
-               "paths": {"variants": "variants.json"}}, open(os.path.join(d, "robot.json"), "w"))
-    json.dump({"main": main, "variants": variants}, open(os.path.join(d, "variants.json"), "w"))
-    return os.path.join(d, "variants.json")
+    with open(os.path.join(d, "robot.json"), "w", encoding="utf-8") as f:
+        json.dump({"name": folder.split("/")[1], "kind": folder.split("/")[0].lower(), "example": example,
+                   "paths": {"variants": "Variants"}}, f)
+    roost.robots.Robot.at(folder, root).save_file({"main": main, "variants": variants})
+    return os.path.join(d, "Variants", "Stock", "variant.json")
 
 
 def main():

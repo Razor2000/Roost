@@ -77,13 +77,13 @@ def main():
     rec = checks.load_record(FOLDER)
     r.append(check("the record is out of git (out/checks), with a snapshot of the folder at the pass",
                    os.path.isfile(checks.record_path(FOLDER)) and rec["checks"]["variants"]["last_pass"]
-                   and "variants.json" in rec["snapshots"][rec["checks"]["variants"]["last_pass_snapshot"]]))
+                   and "Variants/Stock/variant.json" in rec["snapshots"][rec["checks"]["variants"]["last_pass_snapshot"]]))
     r.append(check("nothing changed since: not stale", not checks.changed_since(FOLDER)))
 
-    # ---- made to fail: a note with a status that isn't a status word, a move whose variants are wrong
-    vpath = os.path.join(dst, "variants.json")
+    # ---- made to fail: a run record with a status that isn't a status word, a move whose variants are wrong
+    vpath = os.path.join(dst, "Variants", "Stock", "variant.json")
     v = jsonc.load(vpath)
-    v["variants"]["stock"].setdefault("notes", {})["bringup"] = {"status": "works great"}   # not a status word
+    v.setdefault("notes", {})["bringup"] = {"run": {"status": "works great"}}   # not a status word
     write(vpath, json.dumps(v, indent=2))
     lpath = rb.path("library")
     lib = jsonc.load(lpath)
@@ -99,7 +99,7 @@ def main():
                    "; ".join(var["why"])[:150]))
     r.append(check("since when (today), and the change since its last pass: the save, and the file",
                    var["since"] and var["since"][:4].isdigit() and "saved in the app: a note on stock" in var["change"]
-                   and any("variants.json" in c for c in var["change"]), str(var["change"])))
+                   and any("variant.json" in c for c in var["change"]), str(var["change"])))
     mvs = by["variant-moves"]
     r.append(check("the library check fails, naming the move it holds back", mvs["state"] == "failed" and mv["name"] in mvs["stops"]["moves"], str(mvs["why"])[:300]))
     imp = st["impact"]

@@ -19,7 +19,7 @@
     }
   },
   "upstream": "https://github.com/AngelLM/Thor",
-  "paths": {"variants": "variants.json", "profile": "thor.json", "firmware": "firmware.json", "arm_moves": "moves.json"},
+  "paths": {"variants": "Variants", "profile": "thor.json", "firmware": "firmware.json", "arm_moves": "moves.json"},
   // Its own code's tests, run as its checks in the Control Room (Software/checks.py, proposal 0099).
   "tests": ["test_thor_gcode.py"],
 
@@ -38,5 +38,11 @@
                 "note": "Asgard's: M3 S0-255 (spindle PWM). Which end is open depends on how the gripper servo is fitted: check before gripping anything"},
     "gcode": {"ready": true, "feed_deg_min": 600, "start": ["G90"], "home": "$H",
               "note": "G90: absolute positions. feed_deg_min is an ESTIMATE kept slow (10 deg/s) for the first runs. Home ($H) before any move: the steppers don't know where they are at power-up"}
+  },
+  "variants": {
+    "about": "The Thor arm's variants: the sensors an arm can take, as real parts.",
+    "mass_g": 3000,
+    "main": "stock",
+    "order": ["stock"]
   }
 }

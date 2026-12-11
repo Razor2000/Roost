@@ -66,8 +66,8 @@ all:
 
 **The Control Room's Program tab** (`../../../../Software/Programming/`) does the same from the browser: it changes a
 program's settings (its template's `CONST` lines) and regenerates, checks for roboBASIC keywords used as
-names, opens a program in roboBASIC, and records what was compiled and what's on the robot in
-`compiled.json`. Press *It compiled* or *It's on the robot* there after each compile or download.
+names, opens a program in roboBASIC, and records what was compiled and what's on the robot in the
+variant's own `compiled.json` (`../../Variants/<Folder>/`, proposal 0115). Press *It compiled* or *It's on the robot* there after each compile or download.
 
 `Humanoid/RoboNova1/Software/test_robot_program.py` runs the mission programs on the PC with pretend
 sensors and checks every line they send. **Compiled in roboBASIC v2.72 (2026-11-12):**

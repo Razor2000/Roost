@@ -142,15 +142,16 @@ export function nudgeRecord(body, results, by, date) {
 // ---------------------------------------------------------------- the power ramp (stages.json "ramps")
 /** The ramp's steps for this drawing: each step's name, the channels it switches on (the joints whose names start
  *  with one of its "hold", "*" every joint left; one an earlier step holds isn't taken again) and whether it's
- *  held still (nothing rocked). @param {any} body @param {any} ramp
- *  @returns {{name: string, channels: number[], still: boolean}[]} */
+ *  held still (nothing rocked), how far it rocks (its own "rock", else the ramp's) and how many times in a row (1
+ *  unless it says). @param {any} body @param {any} ramp
+ *  @returns {{name: string, channels: number[], still: boolean, rock: number, times: number}[]} */
 export function rampSteps(body, ramp) {
   if (!ramp || !body) return [];
   const left = jointsOf(body).filter(j => j.channel != null);
   return (ramp.steps || []).map((/** @type {any} */ s) => {
     const take = left.filter(j => (s.hold || []).some((/** @type {string} */ h) => h === "*" || j.name.startsWith(h)));
     for (const j of take) left.splice(left.indexOf(j), 1);
-    return { name: s.name, channels: take.map(j => /** @type {number} */ (j.channel)), still: !!s.still };
+    return { name: s.name, channels: take.map(j => /** @type {number} */ (j.channel)), still: !!s.still, rock: s.rock || ramp.rock, times: s.times || 1 };
   });
 }
 
@@ -158,10 +159,17 @@ export function rampSteps(body, ramp) {
  *  @param {{volts: number}[]} steps @param {number} sag */
 export const rampSagged = (steps, sag) => steps.length > 1 && steps[steps.length - 1].volts < steps[0].volts * (1 - sag);
 
-/** The ramp as a record: the steps done ({name, held, still, volts, amps}), how far it rocked, why it stopped early ("").
- *  @param {{rock: number, steps: any[], stopped: string}} result @param {string} date */
-export const rampRecord = (result, date) => ({ date, rock: result.rock, steps: result.steps.map(s => ({ name: s.name, held: s.held, still: !!s.still, volts: s.volts, amps: s.amps })),
+/** The ramp as a record: the steps done ({name, held, still, volts, amps}; a step's own rock and times where it had
+ *  them, and the AD ports read at it, "ad": [{port, raw}], where they were), how far it rocked, why it stopped early
+ *  ("": it didn't; a brown-out says the step it reset at). @param {{rock: number, steps: any[], stopped: string}} result @param {string} date */
+export const rampRecord = (result, date) => ({ date, rock: result.rock, steps: result.steps.map(s => ({ name: s.name, held: s.held, still: !!s.still, volts: s.volts, amps: s.amps,
+  ...(s.rock && s.rock !== result.rock ? { rock: s.rock } : {}), ...(s.times > 1 ? { times: s.times } : {}), ...(Array.isArray(s.ad) && s.ad.length ? { ad: s.ad } : {}) })),
   stopped: result.stopped || "" });
+
+/** Was a failure part-way through the ramp the controller resetting (a brown-out)? The program forgets it was armed
+ *  when it restarts, so it refuses the rock; or it stopped answering, and answers its name again now.
+ *  @param {string} error what the failed command threw @param {boolean} answersNow whether "?" is answered after it */
+export const rampBrownout = (error, answersNow) => /not armed/.test(error) || (/no reply/.test(error) && answersNow);
 
 /** The drawing's power figures from a ramp that ran to its end (Software/body.py "power"): what it drew held still
  *  (its last still step with servos held), the most it drew, at which step (from 1) and the volts then; with the
@@ -173,6 +181,50 @@ export function rampPower(rec) {
   rec.steps.forEach((/** @type {any} */ s, /** @type {number} */ i) => { if (s.amps > rec.steps[top].amps) top = i; });
   if (!still || !(still.amps > 0) || !(rec.steps[top].amps > 0)) return null;
   return { hold_a: still.amps, max_a: rec.steps[top].amps, max_step: top + 1, volts_at_max: rec.steps[top].volts, steps: rec.steps };
+}
+
+// ---------------------------------------------------------------- the range check (stage 4, before the zero pose)
+/** How close a joint's two ends may read before it's taken as not moved (the controller's units). */
+export const RANGE_STILL = 3;
+/** How far short of the drawing's range (range_deg's span; about 1 unit a degree on the RoboNova's controller) a
+ *  joint's span may be before it's said to be narrow. */
+export const RANGE_SHORT = 15;
+
+/** The range check for this drawing (the maintainer, 2026-12-10): every joint on a channel, moved by hand with the
+ *  servos off to one end of its travel and the other, and read at each. "deg": the drawing's range_deg
+ *  ([lo, hi]), if it has one. @param {any} body
+ *  @returns {{name: string, channel: number, deg: number[] | null}[]} */
+export function rangePlan(body) {
+  const parts = (body && body.parts) || {};
+  return jointsOf(body).filter(j => j.channel != null).map(j => {
+    const r = parts[j.name].range_deg;
+    return { name: j.name, channel: /** @type {number} */ (j.channel), deg: Array.isArray(r) && r.length === 2 ? [+r[0], +r[1]] : null };
+  });
+}
+
+/** The range check as a record: each joint's two ends ({name, channel, min, max}, in the controller's units: they
+ *  become degrees once its zero is known), those that read nothing at an end or whose ends are within RANGE_STILL
+ *  of each other ("off", in words: it didn't move, or wasn't moved), and those short of the drawing's range by
+ *  more than RANGE_SHORT, or reading at the controller's own limit ("narrow", in words: kept, never what makes the
+ *  record bad). @param {{name: string, channel: number, a: number | null, b: number | null, deg?: number[] | null}[]} joints
+ *  a and b: the two ends as read (0 or null: nothing) @param {string} date @param {number} [min] @param {number} [max] the controller's limits */
+export function rangeRecord(joints, date, min = 10, max = 190) {
+  /** @type {string[]} */
+  const off = [], narrow = [];
+  const out = joints.map(j => {
+    const a = j.a || null, b = j.b || null;
+    const lo = a == null || b == null ? (a ?? b) : Math.min(a, b), hi = a == null || b == null ? (a ?? b) : Math.max(a, b);
+    if (a == null || b == null) off.push(`${j.name} (read ${a == null && b == null ? "nothing" : "only one end"})`);
+    else if (hi - lo <= RANGE_STILL) off.push(`${j.name} (both ends read ${lo} to ${hi}: it didn't move)`);
+    else {
+      const want = j.deg ? j.deg[1] - j.deg[0] : null;
+      const limit = lo <= min || hi >= max;
+      if (want != null && want - (hi - lo) > RANGE_SHORT) narrow.push(`${j.name}: ${hi - lo} units, the drawing says ${want}°` + (limit ? `, and it reached the controller's limit (${lo <= min ? min : max})` : ""));
+      else if (limit) narrow.push(`${j.name}: it reached the controller's limit (reads ${lo} to ${hi}; the controller goes ${min} to ${max}), so it may go further`);
+    }
+    return { name: j.name, channel: j.channel, min: lo, max: hi };
+  });
+  return { date, joints: out, off, narrow };
 }
 
 // ---------------------------------------------------------------- the zero pose (stage 4 over the link)

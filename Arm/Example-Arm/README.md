@@ -22,7 +22,7 @@ folder to `Arm/<Name>/`, take out `"example": true`, set its joints, G-code lett
 | [`body.json`](body.json) | **Its body diagram** (`../../Software/body.py`, proposal 0049): each part on the arm outline, what it hangs from, how it turns and how far (narrow ranges, every value a guess); the template a new arm starts from. Gives `wiring.json` exactly (`check_all.py`) | typed (later saved: the Add a robot page) |
 | [`Simulation/example-arm.urdf`](Simulation/example-arm.urdf) | Its block model for the physics, upright at zero, made from `body.json` (`../../Software/Simulation/urdf/block_urdf.py`). Its servos, desk and payloads are `robot.json` `"physics"`; it moves in `../../Software/Simulation/physics/arm_physics.py`, clamped to a desk (proposal 0085) | generated: never edit |
 | `Simulation/results.md`, `results.json` | Its move check: each move on each variant, `pick_place` at 0, 50 and 100 g (`../../Software/Simulation/physics/matrix.py`; the Experiments tab's + Move check; scheduled, not run yet) | generated |
-| [`variants.json`](variants.json) | Its variants (made from the generic add-ons, `../../Software/Addons/`) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
+| [`Variants/`](Variants/) | Its variants, a folder each (`variant.json`; robot.json's `"variants"` says what's about all of them) (made from the generic add-ons, `../../Software/Addons/`) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
 
 ```bash
 .venv/Scripts/python.exe Software/Arm/arm_moves.py Arm/Example-Arm               # check its moves

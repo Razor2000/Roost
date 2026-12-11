@@ -6,7 +6,7 @@
 // the Roost shows), ＋ (a new variant from it), and Take out / Put back.
 //
 // Nothing is deleted: a variant taken out is listed in roost.json (Software/roost.py), its notes kept in
-// its variants file, and shown here greyed, to put back. Stock, the main one and one a variant still in
+// its folder, and shown here greyed, to put back. Stock, the main one and one a variant still in
 // the Roost was made from can't be taken out (the button says why). What it reads is serve.py's
 // /api/robot (js/project.js readRobot); without serve.py (the hosted copy) only the tree, no buttons.
 import { $, esc } from "./util.js";
@@ -126,7 +126,7 @@ export async function showVariants(fresh = false) {
   each("new", id => variantDialog(S, id, "", dlg, () => showVariants(true)));
   each("main", async id => { try { await makeMain(S.robot, id); showVariants(true); } catch (e) { fail(e); } });
   each("out", async id => {
-    if (!confirm(`Take ${vs[id].name || id} out of the Roost? Nothing is deleted: its notes stay in the variants file, and it can be put back here.`)) return;
+    if (!confirm(`Take ${vs[id].name || id} out of the Roost? Nothing is deleted: its notes stay in its folder, and it can be put back here.`)) return;
     try { await roostPost({ robot: S.robot, variant: id, removed: true }); if (state.get().variant.id === id) state.set({ variant: { ...state.get().variant, id: S.main } }); showVariants(true); } catch (e) { fail(e); }
   });
   each("back", async id => { try { await roostPost({ robot: S.robot, variant: id, removed: false }); showVariants(true); } catch (e) { fail(e); } });

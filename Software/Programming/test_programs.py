@@ -130,15 +130,25 @@ def main():
                    p.variant == "current" and os.path.basename(p.folder) == "current"
                    and p.template("Mapping-Robot").replace(os.sep, "/").endswith("Software/roboBasic/Mapping-Robot.template.bas")))
     r.append(check("refuses a variant it hasn't", refused(programs.Programs, testbots.FOLDER, "no-such-variant")))
+    r.append(check("the record is the variant's own: its folder's compiled.json (proposal 0115)",
+                   p.record_path.replace(os.sep, "/").endswith("/Variants/Current/compiled.json")))
     with tempfile.TemporaryDirectory() as d:
         t = programs.Programs(testbots.FOLDER)
-        t.folder, t.sources, t.record_path = p.folder, p.sources, os.path.join(d, "compiled.json")
+        t.folder, t.sources, t.record_path = p.folder, p.sources, os.path.join(d, "current.json")
         t.mark("Probe", "downloaded", today="2026-12-02")
+        mine = json.load(open(t.record_path, encoding="utf-8"))
         other = programs.Programs(testbots.FOLDER, "current")
-        other.variant, other.record_path = "stock", t.record_path
-        r.append(check("the record is kept by variant: another variant's program isn't shown as on the robot",
+        other.variant, other.record_path = "stock", os.path.join(d, "stock.json")
+        r.append(check("the record is kept by variant: another variant's program isn't its, nor shown as on the robot",
                        t.state("Probe")["on_robot"] and not other.state("Probe")["on_robot"]
-                       and other.state("Probe")["compiled"] is None))
+                       and other.state("Probe")["compiled"] is None and set(mine) == {"programs", "on_robot"}))
+        other._unit_records = lambda: {t.record_path: json.load(open(t.record_path, encoding="utf-8"))}   # the same robot
+        r.append(check("what's on the robot is its unit's: another variant of the same robot sees it, made for that one",
+                       other.record()["on_robot"]["variant"] == "current" and not other.state("Probe")["on_robot"]))
+        other.mark("Probe", "downloaded", today="2026-12-03")
+        r.append(check("...and a download on it clears it from the other's record (one program on a robot)",
+                       json.load(open(t.record_path, encoding="utf-8"))["on_robot"] is None
+                       and other.state("Probe")["on_robot"] and "Probe" in json.load(open(t.record_path, encoding="utf-8"))["programs"]))
 
     # ---- made for a variant, now (proposal 0096): make, check, write, remake; a stand-in maker, a temporary folder
     class Maker:

@@ -68,16 +68,17 @@ def main():
     meas = mt.measure()
     r.append(check("measuring the code works", meas["python_lines"] > 1000 and meas["checks"] >= 10, str(meas)))
 
-    # a robot-tested stage (a variant's own notes) shows on the robot track with its date; others don't
+    # a robot-tested stage (a variant's own notes, its status worked out: Decision 0056) shows on the robot track with its
+    # date; others don't. Dance leaves nothing, so its run record says it
     real = mt.robots.Robot.variants
-    mt.robots.Robot.variants = lambda self: {"stock": {"notes": {"bringup": {"status": "robot-tested", "date": "2026-12-01"},
-                                                                 "language": {"status": "simulated"}}}}
+    mt.robots.Robot.variants = lambda self: {"stock": {"notes": {"dance": {"run": {"status": "robot-tested", "date": "2026-12-01"}},
+                                                                 "language": {"run": {"status": "simulated"}}}}}
     try:
         st = mt.stages()
     finally:
         mt.robots.Robot.variants = real
     r.append(check("a robot-tested stage is on the timeline, dated from its variant's notes",
-                   st and all(e["track"] == "robot" and e["date"] == "2026-12-01" and "stage 1" in e["title"] for e in st)
+                   st and all(e["track"] == "robot" and e["date"] == "2026-12-01" and "stage 9" in e["title"] for e in st)
                    and len(st) == len(mt.robots.names()), f"{len(st)} entries"))
 
     print(f"\n{sum(r)}/{len(r)} passed")

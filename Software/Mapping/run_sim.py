@@ -88,7 +88,7 @@ def main():
     ap.add_argument("--robot", default=None,
                     help="robot profile: a name in robots/index.json (e.g. robonova1, car-example) or a .json path; moves, size, "
                          "variants (default: the default robot's, roost.json)")
-    ap.add_argument("--variant", help="one of the robot's variants (its variants.json), run from its add-ons "
+    ap.add_argument("--variant", help="one of the robot's variants (its Variants/ folders), run from its add-ons "
                     "(default: its main one)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--max-moves", type=int, default=400)

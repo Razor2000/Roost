@@ -58,7 +58,7 @@ The gap between green and red is the position error.
 ### Experiments: many runs, scheduled, kept (`batch.py`)
 
 An **experiment** (`experiments/<name>.json`) lists arenas, **variants** (`"robonova1/current"`: a
-robot with one of its `variants.json` variants), optionally **what ifs** (`"whatifs": [{"robot",
+robot with one of its variants), optionally **what ifs** (`"whatifs": [{"robot",
 "name", "addons": [{"addon", "settings"?}]}]`: a robot with add-ons its variants don't have
 together; the name is lower-case letters, digits and dashes, not one of its variants'; proposal
 0091), modes (`map`, `route`, `find`), seeds and a move limit; `batch.py` runs every combination on
@@ -172,7 +172,7 @@ explorer ──move──► robot (simulated, or real later) ──report lines
 themselves are the 18 in `../stages.json`; mapping is stage 11, Map, with Route and Find beside it).
 The simulator's own keys (`"6"`, `"7L"`, ...) went in step 3c of proposal 0091: the experiments, the tables, the saved
 results, `run_sim.py` and the Control Room's demo robot are all by variant (a robot's own variant, its name from its
-`variants.json`), each run from its **fit**, worked out from its add-ons. The Control Room's page can't read the robots'
+`variant.json`), each run from its **fit**, worked out from its add-ons. The Control Room's page can't read the robots'
 folders, so it gets every variant's fit from [`fits.json`](fits.json), **generated** by `make_fits.py` (a test fails when
 it's out of date; run `make_fits.py` after changing a variant's add-ons). A row saved before runs were by variant (only
 its old stage) is out of date, and a rerun runs its robot's every variant. `batch.py tables` rewrites every table from its

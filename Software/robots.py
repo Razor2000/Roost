@@ -12,7 +12,7 @@ The engines (Software/Mapping, Software/Simulation, ...) are shared; what belong
     rb = robots.robot("Humanoid/RoboNova1")  # or robots.robot(): the ROBOT env var, else roost.json's "default"
     rb.path("urdf")                          # an absolute path, from robot.json's "paths"
     rb.variants()                            # its variants: stock, and each made from another with add-ons
-    rb.stages("sonar")                       # every stage with that variant's status (its main one if left out)
+    rb.stages("sonar")                       # every stage with that variant's status, worked out (its main one if left out)
     rb.data["physics"]["loaded"]             # any other setting
     robots.names()                           # every robot with a robot.json
 
@@ -29,13 +29,18 @@ writer: **typed** (by the maintainer), **saved** (by the Control Room, through s
     profile           the mapper's description: size, moves, sensors    typed (or saved: ✎ Robot)
     wiring            which channel and AD port each part is on         made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing)
     body              its body diagram: each part, its parent, axis,    typed (later saved: the Add a robot page)
-                      range and spot on the drawing (Software/body.py)
+                      range and spot on the drawing (Software/body.py):
+                      stock's; another variant's is its folder's body.json
     model             the 3D model (OpenSCAD)                           typed
     urdf              the simulation's model, and its meshes            generated (generate_urdf.py)
     moves             the folder of its move tools                      typed (code)
     library           every move, checked for balance                   generated (build_library.py)
-    variants          its variants (add-ons, settings) and their notes  typed, or saved (✎ Stages)
-                      on each shared stage: how, status, date
+    variants          its variants, a folder each (Variants/<Folder>/   typed, or saved (✎ Stages)
+                      variant.json: add-ons, settings, its unit, notes
+                      on each shared stage: how, records, its run; proposal
+                      0115), and each one's own files beside it
+                      (body.json, compiled.json: variant_file());
+                      what's about all of them is robot.json "variants"
     joint_map         each channel's joint, offset and direction        typed (later measured: proposal 0042)
     balance_check     its static balance check                          typed (code)
     physics_results   every move on every variant                       generated (physics/matrix.py)
@@ -99,14 +104,95 @@ class Robot:
             raise ValueError(f'{name}/robot.json names no variants ("paths": "variants"): every robot needs them, '
                              "a stock variant at least, with its notes on the shared stages (Software/stages.json)")
 
-    # ------------------------------------------------------------ variants (proposal 0048)
+    # ------------------------------------------------------------ variants (proposal 0048; a folder each, 0115)
+    @classmethod
+    def at(cls, name, root):
+        """The robot called name in a repository at root (a test's copy of it: names(root) lists it), read from
+        there; the same as Robot(name) for this repository."""
+        root = os.path.normpath(root)
+        if root == os.path.normpath(ROOT):
+            return cls(name)
+        if name not in names(root):
+            raise ValueError(f"no robot folder called {name!r}")
+        rb = cls.__new__(cls)
+        rb.name, rb.dir = name, os.path.join(root, *name.split("/"))
+        rb.data = jsonc.load(os.path.join(rb.dir, "robot.json"))
+        return rb
+
+    def variant_folders(self):
+        """Its variants' folders, {id: absolute path}: each folder of its Variants/ (robot.json "paths": "variants")
+        with a variant.json in it, its id the folder's name in small letters (proposal 0115)."""
+        top = self.path("variants")
+        if not os.path.isdir(top):
+            return {}
+        return {f.lower(): os.path.join(top, f) for f in sorted(os.listdir(top))
+                if os.path.isfile(os.path.join(top, f, VARIANT_FILE))}
+
     def file(self):
-        """Its variants file as it is (variants.json): {"about", "mass_g", "main", "variants"};
-        or, while one is being tried (with_file), that one."""
-        return getattr(self, "_file", None) or jsonc.load(self.path("variants"))
+        """Its variants as one dict, as variants.json had them (proposal 0115: in memory nothing changes):
+        {"about", "mass_g", "move_channels", "main", "variants": {id: {...}}}, made from robot.json's "variants"
+        ({"about", "mass_g", "move_channels", "main", "order"}) and each folder's variant.json, in "order" (a
+        folder not in it after, by name); or, while one is being tried (with_file), that one."""
+        tried = getattr(self, "_file", None)
+        if tried:
+            return tried
+        section = self.data.get("variants") or {}
+        out = {k: v for k, v in section.items() if k not in ("order", "folders")}
+        folders = self.variant_folders()
+        order = [v for v in section.get("order", []) if v in folders] + [v for v in folders if v not in section.get("order", [])]
+        out["variants"] = {vid: jsonc.load(os.path.join(folders[vid], VARIANT_FILE)) for vid in order}
+        return out
+
+    def save_file(self, data):
+        """Write its variants (a dict as file() gives it) back: robot.json's "variants" ({"about", "mass_g",
+        "move_channels", "main", "order"}, and "folders" for an id whose folder isn't named as folder_name() would
+        name it: its // comments and the rest of it kept) and one variant.json a variant, in its folder (made for a
+        new one: folder_of(); a variant.json's opening // comments kept). A folder
+        whose variant isn't in data is refused, never deleted (move it to the Recycle Bin by hand). Returns the
+        files written, relative to the robot's folder."""
+        vs = data.get("variants") or {}
+        folders = self.variant_folders()
+        gone = [vid for vid in folders if vid not in vs]
+        if gone:
+            raise ValueError(f"{self.name}: the folders of {', '.join(gone)} would be left with no variant: "
+                             "move them to the Recycle Bin by hand first (nothing here deletes a variant)")
+        section = {k: data[k] for k in SECTION_ORDER if k in data and k not in ("order", "folders")}
+        section.update({k: x for k, x in data.items() if k not in FILE_KEYS and k != "folders"})
+        section["order"] = list(vs)
+        top = self.path("variants")
+        named = {vid: os.path.basename(folders.get(vid) or os.path.join(top, self.folder_of(vid))) for vid in vs}
+        hand = {vid: f for vid, f in named.items() if f != folder_name(vid)}   # a hand-named folder (RoboNova-1B)
+        if hand:
+            section["folders"] = hand
+        manifest = os.path.join(self.dir, "robot.json")
+        text = open(manifest, encoding="utf-8", newline="").read()
+        nl = "\r\n" if "\r\n" in text else "\n"
+        text = jsonc_set(text, ["variants"], dumps_section(section).replace("\n", nl))
+        written = []
+        for vid, v in vs.items():
+            folder = folders.get(vid) or os.path.join(top, named[vid])
+            path = os.path.join(folder, VARIANT_FILE)
+            head, vnl = [], "\n"
+            if os.path.isfile(path):
+                old = open(path, encoding="utf-8", newline="").read()
+                vnl = "\r\n" if "\r\n" in old else "\n"
+                head = leading_comments(old)
+            else:
+                head = variant_head(self.data.get("name") or self.name)
+            new = dumps_variant(v, head).replace("\n", vnl)
+            if not os.path.isfile(path) or open(path, encoding="utf-8", newline="").read() != new:
+                os.makedirs(folder, exist_ok=True)
+                with open(path, "w", encoding="utf-8", newline="") as f:
+                    f.write(new)
+                written.append(os.path.relpath(path, self.dir).replace(os.sep, "/"))
+        with open(manifest, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        written.append("robot.json")
+        self.data = jsonc.loads(text)
+        return written
 
     def with_file(self, data):
-        """The same robot with its variants file as data, to check or preview an edit before it's
+        """The same robot with its variants as data, to check or preview an edit before it's
         written (serve.py's new variant): problems(), redo() and summary() all read it."""
         rb = Robot.__new__(Robot)
         rb.name, rb.dir, rb.data, rb._file = self.name, self.dir, self.data, data
@@ -116,13 +202,71 @@ class Robot:
         """Its variants, {id: {"name", "from", "addons", "notes", ...}}, stock first."""
         return self.file()["variants"]
 
+    def variant_path(self, variant):
+        """Where a variant's variant.json is (proposal 0115), relative to the repository, with forward slashes:
+        its folder's, or, for one not saved yet, the one save_file() would make (a robot outside the repository, a
+        test's: the whole path)."""
+        folder = self.variant_folders().get(variant) or os.path.join(self.path("variants"), self.folder_of(variant))
+        path = os.path.join(folder, VARIANT_FILE)
+        try:
+            return os.path.relpath(path, ROOT).replace(os.sep, "/")
+        except ValueError:                                    # on another drive
+            return path.replace(os.sep, "/")
+
+    def folder_of(self, variant):
+        """A variant's folder's name: robot.json "variants" "folders" names a hand-named one ({"robonova-1b":
+        "RoboNova-1B"}, as the hosted copy finds it: js/variantsfile.js), else folder_name()."""
+        named = (self.data.get("variants") or {}).get("folders") or {}
+        return named.get(variant) or folder_name(variant)
+
+    # ------------------------------------------------------------ units: which physical robot (proposal 0115)
+    def unit(self, variant=None):
+        """Which physical robot a variant is (its main one if not named): its own "unit" ("RoboNova-1"), else the unit
+        of the variant it's made from, else (made from none, with none) the robot's name: its only one. Two variants
+        with the same unit are one robot as fitted at two times; with different units, two robots."""
+        vs, at, seen = self.variants(), variant or self.main(), set()
+        while at in vs and at not in seen:
+            seen.add(at)
+            if vs[at].get("unit"):
+                return vs[at]["unit"]
+            at = vs[at].get("from")
+        return self.name
+
+    def same_unit(self, a, b):
+        """Are two of its variants the same physical robot (unit())?"""
+        return self.unit(a) == self.unit(b)
+
+    def variant_file(self, item, variant=None):
+        """A variant's own file of one item (proposal 0115; 0117 lists the items): "body" (its body drawing),
+        "zeros", "compiled" (what was compiled for it and what's on the robot), any other name the same way: the
+        <item>.json in its folder, else the nearest up its "from" line, else the robot's own (robot.json "paths":
+        item, stock's: its body.json). {"path" (absolute), "from": the variant it came from (None: the robot's
+        own), "same_unit": whether that's the same physical robot (the robot's own counts as its first
+        variant's)}, or None if there's none."""
+        variant = variant or self.main()
+        vs, folders, name = self.variants(), self.variant_folders(), f"{item}.json"
+        at, top, seen = variant, variant, set()
+        while at in vs and at not in seen:
+            seen.add(at)
+            path = os.path.join(folders.get(at) or os.path.join(self.path("variants"), self.folder_of(at)), name)
+            if os.path.isfile(path):
+                return {"path": path, "from": at, "same_unit": self.same_unit(at, variant)}
+            top, at = at, vs[at].get("from")
+        if self.has(item) and os.path.isfile(self.path(item)):
+            return {"path": self.path(item), "from": None, "same_unit": top not in vs or self.same_unit(top, variant)}
+        return None
+
+    def own_file(self, item, variant):
+        """Where a variant's own file of an item is, or would be written (its folder's <item>.json), absolute."""
+        folder = self.variant_folders().get(variant) or os.path.join(self.path("variants"), self.folder_of(variant))
+        return os.path.join(folder, f"{item}.json")
+
     def addon_sections(self, variant=None):
         """The add-on lists a saved result stands for (Decision 0044): the fingerprint names
-        ("Humanoid/RoboNova1/variants.json#variants.stock.addons") of the variants (or the one
+        ("Humanoid/RoboNova1/Variants/Stock/variant.json#addons", proposal 0115) of the variants (or the one
         named), an empty list too, so a first add-on counts. A result records them with what it was made from, so
         changing a variant's add-ons makes the results that stand for it out of date."""
-        rel = os.path.relpath(self.path("variants"), ROOT).replace(os.sep, "/")
-        return [f"{rel}#variants.{vid}.addons" for vid, v in self.variants().items()
+        return [f"{self.variant_path(vid)}#addons" for vid in self.variants()
                 if variant is None or vid == variant]
 
     # ------------------------------------------------------------ made from another (Decision 0045)
@@ -187,7 +331,7 @@ class Robot:
         simulated (the simulator models it: its "simulate"), read (what its program block says a reading means:
         fallen, absent_above, note), at (the part on the variant's drawing that names it, or None)}."""
         variant = variant or self.main()
-        b = body.load(self, variant) or (body.load(self) if not self.variants().get(variant, {}).get("body") else None)
+        b = body.load(self, variant) if body.own_drawing(self, variant) else body.load(self)   # its own, else stock's
         drawn, parts = {}, body.parts(b or {})
         for n, p in parts.items():
             if p.get("addon") and p.get("type") == "sensor":
@@ -216,7 +360,7 @@ class Robot:
         """A variant's fitted add-ons that its drawing places but that aren't a joint or a sensor (a Bluetooth
         module, a display): [{name (the part's), addon, xy (its place on the main view)}], for the probe's live view."""
         variant = variant or self.main()
-        b = body.load(self, variant) or (body.load(self) if not self.variants().get(variant, {}).get("body") else None)
+        b = body.load(self, variant) if body.own_drawing(self, variant) else body.load(self)   # its own, else stock's
         fitted = {a.get("id") for a, _ in self.fitted(variant)}
         return [{"name": n, "addon": p["addon"], "xy": p["at"]["main"]} for n, p in body.parts(b or {}).items()
                 if p.get("addon") in fitted and p.get("type") in ("other", "controller", "battery") and (p.get("at") or {}).get("main")]
@@ -290,30 +434,36 @@ class Robot:
 
     def moved_channels(self):
         """The channels the moves drive: the body's, and any the move library still drives besides
-        (variants.json "move_channels", until a robot's moves are cut to its body: proposal 0078).
+        (robot.json "variants" "move_channels", until a robot's moves are cut to its body: proposal 0078).
         An add-on taking one of these is a big change (Software/addons.py redo)."""
         return sorted(set(self.body_channels()) | set(self.file().get("move_channels", [])))
 
     def notes(self, variant=None):
-        """A variant's notes on the shared stages, {stage key: {"how", "status", "date", "note", ...}}
-        (its main one if not named): its own, and for a stage its add-ons don't make it redo, the
-        one it was made from's (marked "from": that variant). A stage to redo with no note of its
-        own is not started, with the status it had before ("before") and "redo": true. A robot made
-        from another (Decision 0045): its first variant keeps that robot's notes on stages 1 and 2
-        (Switch on, Native program control) where it has none of its own, marked "from": that
-        variant and "from_robot": that robot; every later stage starts again."""
+        """A variant's notes on the shared stages, {stage key: {"how", "note", "run", records..., ...}} (its main one
+        if not named): its own, and for a stage its add-ons don't make it redo, the one it was made from's (marked
+        "from": that variant). A stage to redo with no note of its own keeps how it's done, with the status the one it
+        was made from has on it ("before", worked out: stages()) and "redo": true. From a variant of another unit
+        (another physical robot, unit()), a note is the design's only (carried()): how it's done, its program, a run
+        record of PC-tested or simulated; never a robot-tested run or a record, what the other robot had is in
+        "other_unit". A robot made from another (Decision 0045) is another unit: its first variant keeps that robot's
+        notes on stages 1 and 2 (Switch on, Native program control) where it has none of its own, so carried, marked
+        "from": that variant and "from_robot": that robot; every later stage starts again. No note holds a status: a
+        stage's status is worked out (stage_status, Decision 0056)."""
         variant = variant or self.main()
         v = self.variants()[variant]
         own = dict(v.get("notes", {}))
         if not v.get("from"):
             origin = self.made_from()
             if origin:
-                theirs = origin[0].notes(origin[1])
+                theirs, unit = origin[0].notes(origin[1]), origin[0].unit(origin[1])
+                had = {st["key"]: st for st in origin[0].stages(origin[1])}
                 for st in stages():
                     if st["n"] in ("1", "2") and st["key"] not in own and st["key"] in theirs:
-                        own[st["key"]] = {**theirs[st["key"]], "from": origin[1], "from_robot": origin[0].name}
+                        own[st["key"]] = {**carried(theirs[st["key"]], unit, had.get(st["key"])), "from": origin[1], "from_robot": origin[0].name}
             return own
         parent = self.notes(v["from"])
+        had = {st["key"]: st for st in self.stages(v["from"])}     # the one it was made from's statuses, worked out
+        other = None if self.same_unit(variant, v["from"]) else self.unit(v["from"])   # made from another robot's
         how, keys, _ = self.redo(variant)
         out = {}
         for st in stages():
@@ -322,26 +472,61 @@ class Robot:
                 out[k] = own[k]
             elif how == "some" and k not in keys:
                 if k in parent:
-                    out[k] = {**parent[k], "from": parent[k].get("from", v["from"])}
-            elif k in parent:                          # done again: how it's done (and its program) kept, not its status
+                    kept = parent[k] if other is None else carried(parent[k], other, had.get(k))
+                    out[k] = {**kept, "from": parent[k].get("from", v["from"])}
+            elif k in parent:                          # done again: how it's done (and its program) kept, not its records
                 kept = {f: parent[k][f] for f in ("how", "program", "move", "script") if f in parent[k]}
-                was = parent[k].get("status", "not started")
+                was = (had.get(k) or {}).get("status", "not started")
+                if was in ("not for this robot",):
+                    was = "not started"
                 if was != "not started" or kept:
-                    out[k] = {**kept, "status": "not started", **({"before": was, "redo": True} if was != "not started" else {})}
+                    out[k] = {**kept, **({"before": was, "redo": True} if was != "not started" else {})}
         return out
 
     def stages(self, variant=None):
         """Every shared stage, in order, with a variant's notes on it (its main one if not named):
         [{"n", "key", "name", "test", "phase", "phase_name", "title" (its "how", else the stage's
-        name), "status", "date", "note", ...}]. A stage with no note is "not started"; one not for
-        its kind is "not for this robot". A stage the variant can't do (its "needs": can()) says why in
-        "cant" ("needs a grip"): greyed, left out of its count and never where it is now (proposal 0093)."""
+        name), "status", "date", "note", "run", records...}]. Its status is worked out (stage_status, Decision 0056,
+        proposal 0117), never read from a note: from the information it "leaves" (judged on the variant's body
+        drawing, a drawing from another unit counting only as documented), the records its actions leave, and its run
+        record. One not for its kind is "not for this robot". A stage the variant can't do (its "needs": can()) says why
+        in "cant" ("needs a grip"): greyed, left out of its count and never where it is now (proposal 0093)."""
+        variant = variant or self.main()
         notes, kind, out = self.notes(variant), self.data.get("kind", ""), []
-        known = {}
+        known, ctx = {}, {}
+        own_notes = self.variants()[variant].get("notes", {})
+
+        def context():                                   # what a status is judged on, read once and only when needed
+            if not ctx:
+                f = self.variant_file("body", variant)
+                try:
+                    ctx["body"] = body.drawing(self, variant)
+                except (OSError, ValueError, KeyError):
+                    ctx["body"] = None
+                ctx["same_unit"] = True if f is None else f["same_unit"]
+                ctx["own"] = body.own_drawing(self, variant)
+                ctx["talks"] = self.talks_back(variant)[0]
+                how, keys, _ = self.redo(variant)
+                ctx["redo"] = set() if not self.variants()[variant].get("from") else \
+                    {st["key"] for st in stages()} if how == "all" else set(keys)
+            return ctx
+        example = bool(self.data.get("example"))
         for st in stages():
             note = notes.get(st["key"], {})
             row = {**st, **{k: v for k, v in note.items() if k != "how"}, "title": note.get("how") or st["name"]}
-            row["status"] = note.get("status", "not started") if applies(st, kind) else "not for this robot"
+            if not applies(st, kind):
+                row["status"] = "not for this robot"
+            elif example:                                # a demo robot: its run records stand (Decision 0035)
+                row["status"], date = stage_status(st, note, None, example=True)
+                if date:
+                    row["date"] = date
+            else:
+                c = context()
+                # a stage its add-ons make it do again, not done again yet: what it was made from measured doesn't count
+                fresh = st["key"] in c["redo"] and st["key"] not in own_notes and not c["own"]
+                row["status"], date = stage_status(st, note, c["body"], c["same_unit"] and not fresh, c["talks"])
+                if date:
+                    row["date"] = date
             need = st.get("needs")
             if need and row["status"] != "not for this robot":
                 if need not in known:
@@ -349,6 +534,39 @@ class Robot:
                 if not known[need]:
                     row["cant"] = need_words(need)
             out.append(row)
+        return out
+
+    def information(self, variant=None):
+        """The information list (stages.json "information", proposal 0117) for a variant (its main one if not named),
+        each item with where the variant has it from: {key: {"name", "whose", "stage", ..., "file": the item's file
+        ("body", "calibration", ...: its "where"'s first <name>.json, None for robot.json's or variant.json's),
+        "found": whether there's one, "from": the variant whose file it is (None: the robot's own), "unit": that
+        physical robot, "same_unit": whether it's this one, "tested": when it's another, the date its stage was
+        robot-tested there, else None}}. js/readiness.js shows an item from another robot as documented at most."""
+        variant = variant or self.main()
+        out, rows = {}, {}
+        for key, it in information().items():
+            m = re.match(r"(\w+)\.json", it.get("where", ""))
+            item = m.group(1) if m and m.group(1) not in ("robot", "variant") else None
+            f = self.variant_file(item, variant) if item else None
+            row = {**it, "file": item, "found": f is not None, "from": None, "unit": self.unit(variant), "same_unit": True, "tested": None}
+            if f is not None:
+                src = f["from"]
+                if src is None:                            # the robot's own: its first variant's, up this one's line
+                    vs, src, seen = self.variants(), variant, set()
+                    while vs.get(src, {}).get("from") and src not in seen:
+                        seen.add(src)
+                        src = vs[src]["from"]
+                    row["from"] = None
+                else:
+                    row["from"] = src
+                row["unit"], row["same_unit"] = self.unit(src), f["same_unit"]
+                if not f["same_unit"]:
+                    if src not in rows:
+                        rows[src] = {st["key"]: st for st in self.stages(src)}
+                    there = rows[src].get(it["stage"], {})
+                    row["tested"] = there.get("date") if there.get("status") == "robot-tested" else None
+            out[key] = row
         return out
 
     def programs_dir(self, variant=None):
@@ -417,7 +635,7 @@ class Robot:
         "nothing" | None, "transports": [...], "signs": [...], "sign": str | None, "why": text}.
         None: nothing says yet how the PC reaches its ports (links()); live: it has a link (the transports);
         signs: no link, but a port that shows its steps to a person (a buzzer's beeps, an LCD's text,
-        in that order), where "sign" is the one its variant picked ("sign" in variants.json), or the only one;
+        in that order), where "sign" is the one its variant picked ("sign" in its variant.json), or the only one;
         nothing otherwise. A port with "empty_until" counts only once an add-on fills its kind."""
         lk, lk_why = self.links(variant)
         if lk is None:
@@ -533,6 +751,7 @@ class Robot:
         return {"robot": self.name, "name": self.data.get("name", self.name), "kind": self.data.get("kind", ""),
                 "example": bool(self.data.get("example")), "main": self.main(), "variant": variant,
                 "variants": out, "steps": self.steps(variant), "now": now and now["key"],
+                "information": self.information(variant),             # what each stage collects, and where it's from (proposal 0117)
                 "talks_back": talks, "talks_back_why": talks_why, "talks": self.talks(variant),
                 "layout": layout(self.data.get("kind", "")),      # its kind's start layout, or None (proposal 0107)
                 "ramp": ramp(self.data.get("kind", "")),          # its kind's power ramp, or None
@@ -717,7 +936,8 @@ def ramp(kind):
 
 def ramp_problems():
     """What's wrong with the power ramps (check_all.py): a rock of 1 to 5 units, a sag between 0 and 1, steps with a
-    name and what they hold, the first holding nothing (its volts are what a sag is measured from)."""
+    name and what they hold (a step's own rock and times 1 to 5), the first holding nothing (its volts are what a sag
+    is measured from)."""
     bad = []
     for kind, r in jsonc.load(STAGES).get("ramps", {}).items():
         at = f"the {kind}'s power ramp"
@@ -729,10 +949,14 @@ def ramp_problems():
         if not isinstance(r["sag"], (int, float)) or isinstance(r["sag"], bool) or not 0 < r["sag"] < 1:
             bad.append(f"{at}: sag should be a fraction between 0 and 1")
         steps = r["steps"] if isinstance(r["steps"], list) else []
-        if len(steps) < 2 or not all(isinstance(s, dict) and s.get("name") and isinstance(s.get("hold"), list) and set(s) <= {"name", "hold", "still"} for s in steps):
-            bad.append(f"{at}: steps should be two or more of {{name, hold: [...], still}}")
+        if len(steps) < 2 or not all(isinstance(s, dict) and s.get("name") and isinstance(s.get("hold"), list) and set(s) <= {"name", "hold", "still", "rock", "times"} for s in steps):
+            bad.append(f"{at}: steps should be two or more of {{name, hold: [...], still, rock, times}}")
         elif steps[0]["hold"]:
             bad.append(f"{at}: its first step should hold nothing (a sag is measured from its volts)")
+        for s in steps:
+            for k in ("rock", "times"):
+                if isinstance(s, dict) and k in s and (not isinstance(s[k], int) or isinstance(s[k], bool) or not 1 <= s[k] <= 5):
+                    bad.append(f"{at}: step {s.get('name')!r}'s {k} should be 1 to 5")
     return bad
 
 
@@ -779,7 +1003,7 @@ def applies(stage, kind):
 
 # What an add-on gives that it senses by (the What it can do card, proposal 0080; the probe's sensors, proposal 0105)
 SENSES = ("distance", "scan", "heading", "position", "touch", "tilt", "light")
-NOTE_KEYS = ("how", "was", "status", "date", "note", "program", "move", "script", "stop", "link", "servos", "layout", "nudge", "sensors", "ramp", "zeropose", "stand")
+NOTE_KEYS = ("how", "was", "note", "program", "move", "script", "run", "stop", "link", "servos", "layout", "nudge", "sensors", "ramp", "range", "zeropose", "stand")
 # A stage's records (proposal 0106), the only note fields that aren't text: what the Control Room measured on the robot.
 # "stop": ALL OFF tried with the link open, and whether every servo went limp; "link": the five-minute link test.
 # The probe's (proposal 0107, stage 2 over the link), each against the variant's drawing and add-ons:
@@ -801,6 +1025,11 @@ RECORDS = {
     # the power ramp (stages.json "ramps"): each step done ({name, held, still, volts, amps}: how many servos were held, whether still, and
     # what the person typed), how far it rocked them, and why it stopped early ("": it didn't)
     "ramp": {"date": str, "rock": int, "steps": list, "stopped": str},
+    # the range check (stage 4, before the zero pose): servos off, each joint moved by hand to one end and the other,
+    # read at each ({name, channel, min, max}, in the controller's units); those that read nothing at an end or didn't
+    # move ("off", in words), and those whose span is short of the drawing's range ("narrow", in words: kept, never
+    # what makes the record bad, it's what the check is for)
+    "range": {"date": str, "joints": list, "off": list, "narrow": list},
     # the zero pose (stage 4 over the link; "pose": the kind's zero pose): each joint ({name, sent, read, zero}: its
     # value in the pose, as nudged; where it read there; the zero that stands for), those that read further from it
     # than the tolerance ("off", in words), and the position checks answered ("checks": {name, true}; kept, never
@@ -811,10 +1040,10 @@ RECORDS = {
     "stand": {"date": str, "stood": bool, "tolerance": int, "joints": list, "off": list},
 }
 # The record each kind of action leaves (js/stagetodo.js RECORD_OF says the same), and the probe's among them.
-RECORD_OF = {"stop": "stop", "readings": "link", "servos": "servos", "layout": "layout", "nudge": "nudge", "sensors": "sensors", "ramp": "ramp", "zeropose": "zeropose", "stand": "stand"}
-PROBE_RECORDS = ("servos", "nudge", "sensors", "ramp", "zeropose", "stand")
+RECORD_OF = {"stop": "stop", "readings": "link", "servos": "servos", "layout": "layout", "nudge": "nudge", "sensors": "sensors", "ramp": "ramp", "range": "range", "zeropose": "zeropose", "stand": "stand"}
+PROBE_RECORDS = ("servos", "nudge", "sensors", "ramp", "range", "zeropose", "stand")
 # What makes a record bad: its row isn't done, and the stage can't mark itself (js/stagetodo.js recordGood says the same).
-RECORD_BAD = {"servos": ("missing",), "layout": ("off",), "nudge": ("failed", "unconfirmed"), "sensors": ("missing",), "ramp": ("stopped",), "zeropose": ("off",), "stand": ("off",)}
+RECORD_BAD = {"servos": ("missing",), "layout": ("off",), "nudge": ("failed", "unconfirmed"), "sensors": ("missing",), "ramp": ("stopped",), "range": ("off",), "zeropose": ("off",), "stand": ("off",)}
 
 
 def record_good(key, rec):
@@ -824,7 +1053,7 @@ def record_good(key, rec):
         return False
     if key == "stop":
         return rec.get("all_limp") is True
-    if (key == "ramp" and not rec.get("steps")) or (key in ("zeropose", "stand") and not rec.get("joints")):
+    if (key == "ramp" and not rec.get("steps")) or (key in ("range", "zeropose", "stand") and not rec.get("joints")):
         return False
     if key == "stand" and rec.get("stood") is not True:
         return False
@@ -847,6 +1076,182 @@ def record_problems(key, rec):
         bad.append("its link's round_trip_ms should be {median, p95, max}")
     return bad
 
+# A stage's run record (proposal 0117, Decision 0056): what was run on it, when, how it went and how it was recorded
+# (from the Control Room where it ran, or typed against the film). Where a stage that collects only its run (Dance,
+# Route, Map, Find, Handles, Launches, Runs in ROS 2) gets its status, and a PC-tested or simulated try of its program
+# or move. "status": one of RUN_STATUSES; "date": YYYY-MM-DD (or with the time), needed for robot-tested.
+RUN_KEYS = {"date": str, "status": str, "note": str, "how": str}
+RUN_STATUSES = ("PC-tested", "simulated", "robot-tested")
+
+
+def run_problems(run):
+    """What's wrong with a stage's run record."""
+    if not isinstance(run, dict):
+        return [f"its run should be {{{', '.join(RUN_KEYS)}}}"]
+    bad = [f"its run has {f!r}, not one of {', '.join(RUN_KEYS)}" for f in run if f not in RUN_KEYS]
+    bad += [f"its run's {f} should be text" for f, t in RUN_KEYS.items() if f in run and not isinstance(run[f], t)]
+    if run.get("status") not in RUN_STATUSES:
+        bad.append(f"its run's status {run.get('status')!r} isn't one of {', '.join(RUN_STATUSES)}")
+    if "date" in run and not re.fullmatch(r"\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?", str(run["date"])):
+        bad.append("its run's date should be YYYY-MM-DD (or YYYY-MM-DD HH:MM)")
+    if run.get("status") == "robot-tested" and not run.get("date"):
+        bad.append("its run is robot-tested, so it needs its date")
+    return bad
+
+
+# ------------------------------------------------------------ the information each stage collects (proposal 0117)
+INFO_KEYS = ("name", "whose", "stage", "checked_per_robot", "checked_again", "under_load", "where")
+WHOSE = ("design", "robot")
+
+
+def information():
+    """The information items (stages.json "information", proposal 0117): {key: {"name", "whose", "stage", ...}}."""
+    return jsonc.load(STAGES).get("information", {})
+
+
+def information_problems():
+    """What's wrong with the information list (check_all.py): its fields, a known whose, a real stage key, and every
+    key a stage "leaves" in it."""
+    info, keys = information(), {st["key"] for st in stages()}
+    if not isinstance(info, dict) or not info:
+        return ['stages.json: "information" should be {item: {name, whose, stage}}']
+    bad = []
+    for k, it in info.items():
+        at = f'stages.json information {k!r}'
+        if not isinstance(it, dict):
+            bad.append(f"{at}: should be {{name, whose, stage}}")
+            continue
+        bad += [f"{at}: {f!r} isn't one of {', '.join(INFO_KEYS)}" for f in it if f not in INFO_KEYS]
+        if not isinstance(it.get("name"), str) or not it.get("name"):
+            bad.append(f"{at}: needs its name")
+        if it.get("whose") not in WHOSE:
+            bad.append(f"{at}: whose {it.get('whose')!r} isn't one of {', '.join(WHOSE)}")
+        if it.get("stage") not in keys:
+            bad.append(f"{at}: stage {it.get('stage')!r} isn't a stage's key")
+        for f in ("checked_again",):
+            if f in it and (not isinstance(it[f], list) or any(x not in keys for x in it[f])):
+                bad.append(f"{at}: {f} should list stages' keys")
+        if "under_load" in it and it["under_load"] not in keys:
+            bad.append(f"{at}: under_load {it['under_load']!r} isn't a stage's key")
+        if "checked_per_robot" in it and (it["checked_per_robot"] is not True or it.get("whose") != "design"):
+            bad.append(f"{at}: checked_per_robot is true, on one of the design's, or left out")
+    for st in stages():
+        for k in (st.get("leaves") or {}):
+            if k not in info:
+                bad.append(f"stage {st['n']} ({st['name']}): leaves {k!r}, which isn't in the information list")
+            elif info[k]["stage"] != st["key"] and st["key"] not in info[k].get("checked_again", []):
+                bad.append(f"stage {st['n']} ({st['name']}): leaves {k!r}, which the information list has collected at "
+                           f"{info[k]['stage']!r} (or checked again: checked_again)")
+    return bad
+
+
+# The values each item needs, from a variant's body drawing (js/readiness.js VALUES says the same): each
+# (name, there, where from: "measured" | "documented" | "", its source's text). An item not here has none yet.
+def _value(name, o, field):
+    o = o or {}
+    v, m, d = o.get(field), (o.get("measured") or {}).get(field), (o.get("documented") or {}).get(field)
+    return (name, v is not None, "measured" if m else "documented" if d else "", str(m or d or ""))
+
+
+def _parts(b, types):
+    return [(n, p) for n, p in ((b or {}).get("parts") or {}).items() if p.get("type") in types]
+
+
+def item_values(key, b):
+    """The values an information item needs from a body drawing (None: an item with no values in the drawing)."""
+    joints, sensors = _parts(b, ("servo", "stepper")), _parts(b, ("sensor",))
+    signed = ((b or {}).get("measured") or {}).get("channels")
+    if key == "overall":
+        return [_value("the whole robot", b, "size_mm")]
+    if key == "weight":
+        if b and isinstance(b.get("mass_g"), (int, float)) and b["mass_g"] > 0:
+            return [_value("the whole robot", b, "mass_g")]
+        return [_value(n, p, "mass_g") for n, p in ((b or {}).get("parts") or {}).items()]
+    if key == "body":       # the sign-off is only ever measured: every joint and sensor answered (the probe) or ticked on film
+        return [("the sign-off", bool(signed), "measured" if signed else "", str(signed or ""))]
+    if key == "servos":     # each joint's channel and way, as the sign-off checked them (each servo's type: proposal 0117)
+        return [(n, p.get("channel") is not None, "measured" if signed else "", str(signed or "")) for n, p in joints]
+    if key == "size":
+        return [_value(n, p, "length_mm") for n, p in joints]
+    if key == "power":
+        return [_value("the whole robot", b, "power")]
+    if key == "zeros":
+        return [_value(n, p, "zero") for n, p in joints]
+    if key == "ranges":
+        return [_value(n, p, "range_deg") for n, p in joints]
+    if key == "sensors":
+        return [_value(n, p, "points") for n, p in sensors]
+    return None
+
+
+LEAVE_RANK = {"missing": 0, "guessed": 1, "documented": 2, "ready": 3}
+
+
+def gate(b, leaves, same_unit=True):
+    """A stage's "leaves" judged on a body drawing (js/readiness.js gate() says the same): [{"step", "want", "now",
+    "met"}]. A value measured on another physical robot (same_unit False) counts as documented, never as ready."""
+    rows = []
+    for step, w in (leaves or {}).items():
+        want = "documented" if w == "documented" else "ready"
+        vs = item_values(step, b)
+        if vs is None:
+            rows.append({"step": step, "want": want, "now": "missing", "met": False})
+            continue
+        if not same_unit:
+            vs = [(n, has, "documented" if f == "measured" else f, src) for n, has, f, src in vs]
+        if step == "sensors" and b and not vs:          # no sensors on the variant: nothing to place
+            now = "ready"
+        elif not vs or not all(has for _, has, _, _ in vs):
+            now = "missing"
+        else:
+            now = "ready" if all(f == "measured" for _, _, f, _ in vs) else "documented" if all(f for _, _, f, _ in vs) else "guessed"
+        rows.append({"step": step, "want": want, "now": now, "met": LEAVE_RANK[now] >= LEAVE_RANK[want],
+                     "dates": [d for _, has, f, src in vs if has and f == "measured" for d in re.findall(r"\d{4}-\d{2}-\d{2}", src)]})
+    return rows
+
+
+def stage_records(stage, talks=True):
+    """The records a stage's actions leave (RECORD_OF), for a robot that talks back or (its "actions_without") one
+    that doesn't, in order."""
+    acts = stage.get("actions", []) if talks or not stage.get("actions_without") else stage["actions_without"]
+    out = []
+    for a in acts:
+        k = RECORD_OF.get(a.get("do"))
+        if k and k not in out:
+            out.append(k)
+    return out
+
+
+def stage_status(stage, note, b=None, same_unit=True, talks=True, example=False):
+    """A stage's status on a variant, worked out (proposal 0117, Decision 0056; js/stages.js stageStatus says the
+    same): (status, date or ""). Robot-tested once every item it "leaves" is met by its body drawing's values (b;
+    measured on this robot: same_unit) and every record its actions leave is good, its date the latest of those
+    records and its run record (else the latest the values were measured); a stage that leaves nothing and whose
+    actions leave no record is robot-tested by its run record. Else its run record's status where that's PC-tested or
+    simulated (a robot-tested run isn't enough without what the stage collects), and not started with nothing. A demo
+    robot (example, Decision 0035) has its run record's status as it is: its values are the demo's guesses."""
+    note = note or {}
+    run = note.get("run") if isinstance(note.get("run"), dict) else {}
+    ran = run.get("status") if run.get("status") in RUN_STATUSES else "not started"
+    if example:
+        return ran, str(run.get("date", ""))[:10] if ran != "not started" else ""
+    leaves, recs = stage.get("leaves") or {}, stage_records(stage, talks)
+    if leaves or recs:
+        rows = gate(b, leaves, same_unit)
+        if all(r["met"] for r in rows) and all(record_good(k, note.get(k)) for k in recs):
+            dates = [str(note[k]["date"])[:10] for k in recs]
+            if ran == "robot-tested":
+                dates.append(str(run["date"])[:10])
+            if not dates:
+                dates = [d for r in rows for d in r.get("dates", [])]
+            return "robot-tested", max(dates) if dates else ""
+    elif ran == "robot-tested":
+        return "robot-tested", str(run.get("date", ""))[:10]
+    if ran in ("PC-tested", "simulated"):
+        return ran, str(run.get("date", ""))[:10]
+    return "not started", ""
+
+
 # A stage's actions (Software/stages.json "actions", proposal 0047): what each kind opens in the
 # Control Room ("page", a tab under the robot; "control:probe" is Control on its Probe part, proposal 0055), and the fields it may take. "{program}", "{move}" and
 # "{script}" in an action are filled from the variant's note on that stage. "actions_without" is the
@@ -861,13 +1266,13 @@ ACTIONS = {
     "check":    {"page": "library", "takes": ["check"], "about": "A check on the PC: balance, compare, limits"},
     "film":     {"page": "film", "about": "Film it: the camera page, with this stage's session"},
     "measure":  {"page": "model", "takes": ["step"], "about": "Enter values: the Measure dialog, on one Sim readiness step's values (proposal 0059)"},
-    "confirm":  {"page": "", "about": "The stage's done button: robot-tested, once every row it \"leaves\" is met (proposal 0061)"},
     "stop":     {"page": "control", "about": "Try ALL OFF with the link open, and say whether every servo went limp: recorded in the stage's notes (proposal 0106)"},
     "servos":   {"page": "control:probe", "about": "The probe's Find servos: every joint in the drawing answers on its channel; recorded (proposal 0107)"},
     "layout":   {"page": "control:probe", "about": "Find servos' readings against the kind's start layout (stages.json \"layouts\"): every joint near where it puts it, before anything is nudged; recorded (proposal 0107)"},
     "nudge":    {"page": "control:probe", "about": "The probe nudges each joint a little and back, its read-back following, and the person says it's the one the drawing shows; recorded (proposal 0107)"},
     "sensors":  {"page": "control:probe", "about": "The probe's Read the sensors: every sensing add-on returns a value on its port; recorded (proposal 0107)"},
     "ramp":     {"page": "control:probe", "about": "The probe's power ramp: more of the robot held a step at a time and rocked, the meter typed in at each; recorded, and the drawing's power written from it (proposal 0107)"},
+    "range":    {"page": "control:probe", "about": "The probe's range check: servos off, each joint moved by hand to one end of its travel and the other, the servo read at each; recorded"},
     "zeropose": {"page": "control:probe", "about": "The probe's zero pose: every servo to its zero while the robot is held, read back, trimmed and saved as the drawing's zeros; recorded (proposal 0107)"},
     "stand":    {"page": "control:probe", "about": "The probe's standing test: its standing pose from the zeros just found, set on its feet with hands close; the person says whether it stands true; recorded (proposal 0107)"},
     "none":     {"page": "", "about": "No page yet"},
@@ -926,26 +1331,23 @@ def action_problems():
                     bad.append(f"{at}: action field {k!r} isn't one of {', '.join(ACTION_FIELDS)}")
                 if isinstance(v, str) and v.startswith("{") and v[1:-1] not in NOTE_KEYS:
                     bad.append(f"{at}: {v} isn't a note's field")
-        # proposal 0061: what a stage leaves, what it needs, and its done button
+        # proposal 0061: what a stage leaves (its information items, proposal 0117) and what it needs; no done button
         leaves = st.get("leaves")
         if leaves is not None:
             if not isinstance(leaves, dict) or not leaves:
-                bad.append(f"{at}: leaves should be {{a Sim readiness step: ready or documented}}")
+                bad.append(f"{at}: leaves should be {{an information item: ready or documented}}")
             else:
                 bad += [f"{at}: leaves {k} {w!r} isn't one of {', '.join(LEAVE_STATES)}" for k, w in leaves.items() if w not in LEAVE_STATES]
-            for name, acts in (("actions", st.get("actions", [])), ("actions_without", st.get("actions_without"))):
-                if acts is not None and not any(a.get("do") == "confirm" for a in acts):
-                    bad.append(f"{at}: it leaves Sim readiness steps, so its {name} end with its done button (\"confirm\")")
         if st.get("needs") is not None and st["needs"] not in NEEDS:
             bad.append(f"{at}: needs {st['needs']!r} isn't one of {', '.join(NEEDS)}")
         jn = (st.get("match") or {}).get("joints_need")
         if jn is not None and jn not in NEEDS:
             bad.append(f"{at}: match joints_need {jn!r} isn't one of {', '.join(NEEDS)}")
     return bad
-VARIANT_KEYS = ("name", "about", "from", "addons", "notes", "body", "sign")
+VARIANT_KEYS = ("name", "about", "from", "unit", "addons", "notes", "sign")
 SIGNS = (("beeps", "microphone"), ("lcd", "camera"))   # a sign a variant can give, and the port's "pc" that shows it (talks())
 SIGN_WORDS = {"beeps": "it beeps its steps", "lcd": "it shows its steps on the LCD"}
-FILE_KEYS = ("about", "mass_g", "move_channels", "main", "variants")
+FILE_KEYS = ("about", "mass_g", "move_channels", "main", "variants")   # file()'s, as variants.json had them
 CONTROLLER_KEYS = ("name", "about", "channels", "ports", "documented")   # robot.json's "controller" section (proposal 0080)
 POWER_KEYS = ("pack", "supply_ma", "note", "documented")                   # and its "power" section
 ROBOT_KEYS = ("model_includes", "mounts_at")    # robot.json's weights (proposal 0091 step 4, Software/Simulation/physics/weights.py)
@@ -964,6 +1366,16 @@ def problems(rb):
         return [f"{rb.name}: its variants can't be read ({e})"]
     bad, kind, known = [], rb.data.get("kind", ""), rb.addons()
     bad += [f"{rb.name}: {k!r} isn't one of {', '.join(FILE_KEYS)}" for k in f if k not in FILE_KEYS]
+    if not getattr(rb, "_file", None):                         # what's on disk (proposal 0115): a folder for each in "order"
+        bad += [f'{rb.name}: robot.json "variants" "order" names {vid!r}, which has no folder ({VARIANT_FILE} in its Variants/)'
+                for vid in (rb.data.get("variants") or {}).get("order", []) if vid not in vs]
+        named = (rb.data.get("variants") or {}).get("folders", {})
+        if not isinstance(named, dict) or not all(isinstance(x, str) for x in named.values()):
+            bad.append(f'{rb.name}: robot.json "variants" "folders" is {{id: its folder\'s name}}')
+        else:
+            bad += [f'{rb.name}: robot.json "variants" "folders" names {f!r} for {vid!r}: a folder\'s name in small letters '
+                    "is its variant's id" + ("" if vid in vs else ", and there's no such variant")
+                    for vid, f in named.items() if f.lower() != vid or vid not in vs]
     bad += made_from_problems(rb)
     bad += controller_problems(rb)
     bad += weights_problems(rb)
@@ -978,6 +1390,8 @@ def problems(rb):
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", vid):
             bad.append(f"{where}: a variant's id is lower case letters, digits and dashes")
         bad += [f"{where}: {k!r} isn't one of {', '.join(VARIANT_KEYS)}" for k in v if k not in VARIANT_KEYS]
+        if "unit" in v and (not isinstance(v["unit"], str) or not v["unit"].strip()):
+            bad.append(f'{where}: its unit is the name of the physical robot it is ("RoboNova-1"), proposal 0115')
         seen, at = {vid}, v
         while at.get("from"):                                  # made from one that's there, no loops
             if at["from"] not in vs:
@@ -1023,7 +1437,7 @@ def sensor_port_problems(rb, variant, b=None):
     """A drawn sensor that names an add-on must be on that add-on's pin in the variant (proposal 0105: the add-on's
     pin setting is the one place for a sensor's port). b: the drawing to check (the variant's, else its stock one)."""
     if b is None:
-        b = body.load(rb, variant) if rb.variants().get(variant, {}).get("body") else body.load(rb)
+        b = body.load(rb, variant) if body.own_drawing(rb, variant) else body.load(rb)
     pins = {x["addon"]: x["port"] for x in rb.sensors(variant) if x["port"] is not None}
     return [f"{rb.name} variant {variant}: its drawing puts {n!r} on port {p.get('port')}, but its add-on {p['addon']!r} "
             f"is on AD{pins[p['addon']]} (its pin setting is the one place for it, proposal 0105)"
@@ -1156,7 +1570,7 @@ def made_from_problems(rb):
 def note_problems(name, kind, notes):
     """problems() for notes not yet saved (serve.py checks an edit before writing it)."""
     if not isinstance(notes, dict) or not all(isinstance(v, dict) for v in notes.values()):
-        return [f"{name}: its notes should be {{stage key: {{how, status, ...}}}}"]
+        return [f"{name}: its notes should be {{stage key: {{how, run, ...}}}}"]
     bad, keys = [], {st["key"]: st for st in stages()}
     for k, note in notes.items():
         st = keys.get(k)
@@ -1167,37 +1581,131 @@ def note_problems(name, kind, notes):
         if not applies(st, kind):
             bad.append(f"{where}: isn't for a {kind}")
         for f in note:
-            if f not in NOTE_KEYS:
+            if f in ("status", "date"):
+                bad.append(f"{where}: a stage's status is worked out, never written (Decision 0056): "
+                           f"what was run, when and how it went is its run record (\"run\")")
+            elif f not in NOTE_KEYS:
                 bad.append(f"{where}: {f!r} isn't one of {', '.join(NOTE_KEYS)}")
             elif f in RECORDS:
                 bad += [f"{where}: {p}" for p in record_problems(f, note[f])]
+            elif f == "run":
+                bad += [f"{where}: {p}" for p in run_problems(note[f])]
             elif not isinstance(note[f], str):
                 bad.append(f"{where}: its {f} should be text")
-        if note.get("status", "not started") not in STATUSES:
-            bad.append(f"{where}: status {note.get('status')!r} isn't one of {', '.join(STATUSES)}")
-        if note.get("status") == "robot-tested" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(note.get("date", ""))):
-            bad.append(f"{where}: robot-tested needs a date (YYYY-MM-DD)")
     return bad
 
 
-FILE_ORDER = ("about", "mass_g", "move_channels", "main", "variants")
+def carried(note, unit, had=None):
+    """A note as a variant of another unit keeps it (proposal 0115): what's about the design (how it's done, its
+    program, its words; a run record of PC-tested or simulated: the program tried on the PC, the move in the
+    simulator), never what's about that robot (a robot-tested run, the stage's records: RECORDS). What that robot had is
+    in "other_unit": {"unit", "status", "date", "records": [the records' names]} when its stage there was
+    robot-tested (had: its row from that variant's stages(), the status worked out) or holds a record, so the page
+    can say so."""
+    out = {f: x for f, x in note.items() if f not in RECORDS and f not in ("run", "other_unit", "before", "redo")}
+    run = note.get("run") if isinstance(note.get("run"), dict) else None
+    if run and run.get("status") in ("PC-tested", "simulated"):
+        out["run"] = run
+    status = (had or {}).get("status", "not started")
+    date = (had or {}).get("date", "")
+    recs = [f for f in note if f in RECORDS]
+    if status == "robot-tested" or recs:
+        out["other_unit"] = {"unit": unit, "status": status, **({"date": date} if date else {}),
+                             **({"records": recs} if recs else {})}
+    return out
 
 
-def dumps(data, head=()):
-    """A variants file's text, laid out the one way (a variant to a block, a note to a line), after
-    its opening // comments (head): what serve.py writes when the Control Room saves notes."""
-    lines = list(head) + ["{"]
-    for k in [k for k in FILE_ORDER if k in data and k != "variants"] + [k for k in data if k not in FILE_ORDER]:
-        lines.append(f"  {json.dumps(k)}: {json.dumps(data[k], ensure_ascii=False)},")
-    blocks = []
-    for vid, v in data.get("variants", {}).items():
-        parts = [f"      {json.dumps(k)}: {json.dumps(x, ensure_ascii=False)}" for k, x in v.items() if k != "notes"]
-        notes = v.get("notes", {})
-        body = ",\n".join(f"        {json.dumps(k)}: {json.dumps(x, ensure_ascii=False)}" for k, x in notes.items())
-        parts.append('      "notes": {' + ("\n" + body + "\n      }" if notes else "}"))
-        blocks.append(f"    {json.dumps(vid)}: {{\n" + ",\n".join(parts) + "\n    }")
-    lines += ['  "variants": {', ",\n".join(blocks), "  }", "}"]
-    return "\n".join(lines) + "\n"
+SECTION_ORDER = ("about", "mass_g", "move_channels", "main", "order", "folders")   # robot.json's "variants" (proposal 0115)
+VARIANT_FILE = "variant.json"     # one a variant, in its folder: <robot>/Variants/<Folder>/variant.json
+
+
+def folder_name(vid):
+    """A new variant's folder: its id with a capital at the start and after each "-" ("gyros-head" is
+    "Gyros-Head"); a variant's id is its folder's name in small letters (proposal 0115)."""
+    return "-".join(p[:1].upper() + p[1:] for p in vid.split("-"))
+
+
+def leading_comments(text):
+    """A file's opening // comment lines, kept when it's written again."""
+    head = []
+    for line in text.splitlines():
+        if not line.startswith("//"):
+            break
+        head.append(line)
+    return head
+
+
+def variant_head(robot_name):
+    """The opening comment of a new variant.json."""
+    return [f"// One of {robot_name}'s variants (proposal 0115): its name, what it's made \"from\" (none for stock), its add-ons",
+            "// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small",
+            "// letters; what's about all its variants is robot.json's \"variants\". Typed by hand, or edited in the Control Room."]
+
+
+def dumps_variant(v, head=()):
+    """A variant.json's text, laid out the one way (a field to a line, a note to a line), after its opening //
+    comments (head)."""
+    parts = [f"  {json.dumps(k)}: {json.dumps(x, ensure_ascii=False)}" for k, x in v.items() if k != "notes"]
+    notes = v.get("notes", {})
+    body = ",\n".join(f"    {json.dumps(k)}: {json.dumps(x, ensure_ascii=False)}" for k, x in notes.items())
+    parts.append('  "notes": {' + ("\n" + body + "\n  }" if notes else "}"))
+    return "\n".join(list(head) + ["{", ",\n".join(parts), "}"]) + "\n"
+
+
+def dumps_section(section):
+    """robot.json's "variants" section's text (a field to a line), indented as robot.json's top level."""
+    keys = [k for k in SECTION_ORDER if k in section] + [k for k in section if k not in SECTION_ORDER]
+    return "{\n" + ",\n".join(f"    {json.dumps(k)}: {json.dumps(section[k], ensure_ascii=False)}" for k in keys) + "\n  }"
+
+
+def _skip(text, i):
+    while i < len(text) and text[i] in " \t\r\n":
+        i += 1
+    return i
+
+
+def jsonc_set(text, keys, value):
+    """JSONC text (// comments allowed) with the value at keys (["paths", "variants"]) set to value (its JSON text,
+    laid out as wanted), everything else (comments, layout) as it was; a last key that isn't there is added at the
+    end of its object, on a line of its own."""
+    plain = jsonc.strip_comments(text)          # the same length: comments become spaces
+    dec = json.JSONDecoder()
+    i = _skip(plain, 0)
+    for depth, key in enumerate(keys):
+        if plain[i] != "{":
+            raise ValueError(f"{'.'.join(keys[:depth]) or 'the file'} isn't an object")
+        i, last_end = _skip(plain, i + 1), None
+        found = None
+        while plain[i] != "}":
+            k, i = dec.raw_decode(plain, i)
+            i = _skip(plain, _skip(plain, i) + 1)          # past the ":"
+            start = i
+            _, end = dec.raw_decode(plain, i)
+            if k == key:
+                found = (start, end)
+                break
+            last_end, i = end, _skip(plain, end)
+            if plain[i] == ",":
+                i = _skip(plain, i + 1)
+        if found:
+            i = found[0]
+            if depth == len(keys) - 1:
+                return text[:found[0]] + value + text[found[1]:]
+            continue
+        if depth != len(keys) - 1:
+            raise ValueError(f"no {'.'.join(keys[:depth + 1])} to set {'.'.join(keys)} in")
+        indent = "  " * (depth + 1)
+        nl = "\r\n" if "\r\n" in text else "\n"
+        if last_end is None:                                # an empty object
+            return text[:i] + nl + indent + json.dumps(key) + ": " + value + nl + "  " * depth + text[i:]
+        eol = plain.find("\n", last_end)                   # after any comment on the last value's line
+        eol = len(plain) if eol == -1 or "}" in plain[last_end:eol] else eol
+        eol = last_end if "}" in plain[last_end:eol] else eol
+        if text[eol - 1:eol] == "\r":
+            eol -= 1
+        return (text[:last_end] + "," + text[last_end:eol] + nl + indent + json.dumps(key) + ": " + value
+                + text[eol:])
+    raise ValueError("no keys")
 
 
 def robot(name=None):

@@ -1,5 +1,5 @@
 {
-  "about": "Made from body-current.json by Software/body.py (proposal 0105): which channel and AD port each part is on, for the probe. Never typed: change the drawing (the ✎ Robot dialog and the probe save into it), then run .venv/Scripts/python.exe Software/body.py --wiring.",
+  "about": "Made from Variants/Current/body.json by Software/body.py (proposal 0105): which channel and AD port each part is on, for the probe. Never typed: change the drawing (the ✎ Robot dialog and the probe save into it), then run .venv/Scripts/python.exe Software/body.py --wiring.",
   "servos": {
     "right hip roll": 22,
     "right hip pitch": 21,

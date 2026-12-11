@@ -139,9 +139,9 @@ def check_python():
 # compiled.json, an experiment the Control Room defines): writing it again would lose any comment.
 COMMENTS_OK = re.compile(r"""^(
     \.vscode/[^/]+ | \.claude/[^/]+ | jsconfig                        # editor and tool settings
-  | [^/]+/[^/]+/(robot|firmware|variants|commands)                    # a robot's robot.json, firmware record, variants and commands
+  | [^/]+/[^/]+/(robot|firmware|commands) | [^/]+/[^/]+/Variants/[^/]+/variant   # a robot's robot.json, firmware record, commands and variants
   | [^/]+/[^/]+/Addons/[^/]+/addon | Software/Addons/[^/]+            # add-ons: a robot's real parts, and the generic ones
-  | Software/Testbots/[^/]+/((robot|firmware|variants|commands) | Addons/[^/]+/addon)   # the test robots: frozen copies of the same files (proposal 0099)
+  | Software/Testbots/[^/]+/((robot|firmware|commands) | Variants/[^/]+/variant | Addons/[^/]+/addon)   # the test robots: frozen copies of the same files (proposal 0099)
   | Software/stages                                                   # the stages every robot goes through
   | Software/Control-Room/home                                         # the Home tab's path through the app
   | Software/Mapping/(arenas|robots)/(?!index\.json)[^/]+             # arenas and example profiles (not the indexes)
@@ -520,14 +520,15 @@ def check_stages():
     bad += robots.layout_problems()                       # each kind's start layout (proposal 0107)
     bad += robots.ramp_problems()                         # and its power ramp
     bad += robots.zero_pose_problems()                    # and the poses its zeros are found in
+    bad += robots.information_problems()                  # what each stage collects (proposal 0117)
     import roost
     bad += roost.problems()                               # roost.json: what's out of the Roost (proposal 0052)
-    return not bad, bad or [f"{len(files)} shared add-on files in the format; the stages' actions and roost.json sound"]
+    return not bad, bad or [f"{len(files)} shared add-on files in the format; the stages' actions, the information list and roost.json sound"]
 
 
 def check_robot_table():
     """README.md's robot table is what Development/make_robot_table.py makes from each robot's
-    robot.json and variants.json (proposal 0037: one fact, one place)."""
+    robot.json and Variants/ folders (proposal 0037: one fact, one place)."""
     sys.path.insert(0, os.path.join(REPO, "Development"))
     import make_robot_table as t
     text = open(t.README, encoding="utf-8").read()

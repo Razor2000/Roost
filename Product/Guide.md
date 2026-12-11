@@ -21,14 +21,14 @@ Four levels, each inside the one before:
 |---|---|---|
 | **The Roost** | Everything: every robot, shown as a box on the home page. It also remembers which robot opens first and what's been taken out of view (nothing is ever deleted) | [`roost.json`](../roost.json) at the top |
 | **A robot** | One real machine (or one demo robot), with a folder of its own. Robots are grouped by **kind**: `Humanoid/`, `Arm/`, `Car/`, `Hexapod/`, `Flying/`. The robot's name is its path, like `Humanoid/RoboNova1` | `<Kind>/<Name>/`, with a `robot.json` that tells the shared software where everything about it is: its controller and ports, its body drawing, its moves, its programs |
-| **A variant** | The robot with a particular set of add-ons fitted. Every robot starts with **Stock** (as it was bought), and each other variant is made *from* another one by adding or removing add-ons. Each variant has its own progress through the stages | The robot's `variants.json` |
+| **A variant** | The robot with a particular set of add-ons fitted. Every robot starts with **Stock** (as it was bought), and each other variant is made *from* another one by adding or removing add-ons. Each variant has its own progress through the stages | A folder each, in the robot's `Variants/` |
 | **An add-on** | One piece of hardware a robot can be fitted with: a sensor, a gripper, a display, a better battery, a Bluetooth link, an on-board computer. It's described once, with its **settings** (four sonars or one, each pointing its own way) and its **impact** (weight, power, which ports and channels it takes, what it gives the robot: touch, distance, grip, ...) | **Generic** add-ons (any robot can plan with them) in [`Software/Addons/`](../Software/Addons/README.md); a real robot's **own** parts in its `Addons/<Part>/addon.json` |
 
 ```
 Roost  (roost.json)
 ├─ Humanoid/                      a kind
-│  ├─ RoboNova1/                  a robot: robot.json, body.json, variants.json, moves, programs
-│  │  ├─ variants.json            its variants: Stock → Current → Head → ...
+│  ├─ RoboNova1/                  a robot: robot.json, body.json, Variants/, moves, programs
+│  │  ├─ Variants/Stock/variant.json  its variants, a folder each: Stock → Current → Head → ...
 │  │  └─ Addons/Gyro/addon.json   one of its own add-ons (a real part)
 │  └─ Example-Humanoid/           a demo robot: the base a new humanoid is made from
 ├─ Arm/  Car/  Hexapod/  Flying/   the other kinds, each with its robots and a demo
@@ -62,7 +62,10 @@ The words used throughout (stage, arena, profile, port, mount, link) are in the
 18 stages in four phases ([`Software/stages.json`](../Software/stages.json) is the master list,
 with each stage's test and its steps). Every stage ends in a **test** and is **filmed**, so the
 films show what each change actually did. A stage's status uses three exact words:
-*PC-tested*, *simulated*, and *robot-tested* (with a date).
+*PC-tested*, *simulated*, and *robot-tested* (with a date). There is no button to mark a stage
+done: its status is worked out from what it collects (the measured values and the records its
+steps leave) and, for a stage that only runs something, the run record you add in its ✎
+([Glossary](../Development/Glossary.md), Run record).
 
 ### Phase 1: Get it working
 
@@ -117,7 +120,7 @@ The app is the **Robot Control Room**, which runs in a browser. The same files r
 | Make a variant's programs (roboBASIC) and download them | ✓ (made in the page) | ✓ (written into its folder) |
 | Edit a profile or an arena | ✓ kept in the browser, or downloaded | ✓ saved into the project |
 | Add a robot | Steps 1 to 4; step 5 gives an `answers.json` to run on a PC | ✓ the whole page: **Create** writes its folder |
-| Make, change or remove variants; change a stage's status | | ✓ |
+| Make, change or remove variants; add a stage's run record | | ✓ |
 | Add an add-on (a real part a robot can take) | | ✓ the Add an add-on page: **Create** writes its folder |
 | A robot's checks (the Checks tab) | | ✓ |
 | Connect to a **real robot** (USB or Bluetooth) | Not yet | ✓ (Chrome or Edge) |
@@ -128,7 +131,7 @@ already in the Roost, and run it on their own PC only to add new ones. Two gaps 
 
 - **The hosted site can't connect to a real robot yet**, so a friend with a RoboNova would still
   have to run it on their PC to drive it.
-- **Saving, the checks and the add-on page need the PC.** Variants, a stage's status, the
+- **Saving, the checks and the add-on page need the PC.** Variants, a stage's run record, the
   Checks tab and the Add an add-on page all write into, or read, a copy of the repository.
 
 Closing both is proposal [0112](../Development/Proposals/0112-the-hosted-copy-does-everything.md).
@@ -156,7 +159,7 @@ its project page.
 
 **4. Add a variant.** On the robot's project page, **＋ New variant**: pick the add-ons to fit,
 set each one up, and the budget bar shows the ports, mounts and current it would use, and what it
-would have to redo. Save writes it into the robot's `variants.json`.
+would have to redo. Save writes it into its folder (`Variants/<Folder>/variant.json`).
 
 **5. Add an add-on.** For a real part your robot has, open the **Add an add-on** page (the variant
 dialog's *＋ A new add-on…*): pick the robot, start from the nearest add-on already in the Roost (a

@@ -18,7 +18,7 @@ to `Car/<Name>/`, take out `"example": true`, and measure the guesses
 | [`Simulation/example-car.urdf`](Simulation/example-car.urdf) | Its block model for the physics: the chassis, the steering, four wheels on their own joints, 400 g, made from `body.json` (`../../Software/Simulation/urdf/block_urdf.py`). How it drives (wheel size, top speed, torque, the steering servo) is `robot.json` `"drive"`; it drives in `../../Software/Simulation/physics/drive.py` (proposal 0084) | generated: never edit |
 | [`Simulation/drives.json`](Simulation/drives.json) | **Its drives** for the move check: 30 cm forward and back, full lock each way, a stop from top speed (proposal 0084) | typed |
 | `Simulation/results.md`, `results.json` | Its move check: each drive on each variant, with what each measured beside its profile's (`../../Software/Simulation/physics/matrix.py`; the Experiments tab's + Move check; scheduled, not run yet) | generated |
-| [`body-ok.json`](body-ok.json) | The Ok variant's drawing: the stock car with its scanner's pan servo (ch 2, the scanner add-on's: Decision 0045), the front distance sensor on it. Stock's front sensor is fixed | typed |
+| [`Variants/Ok/body.json`](Variants/Ok/body.json) | The Ok variant's drawing, in its folder: the stock car with its scanner's pan servo (ch 2, the scanner add-on's: Decision 0045), the front distance sensor on it. Stock's front sensor is fixed | typed |
 
 Status: every stage marked robot-tested, as a demo robot that's ready to use straight away
 ([Decision 0035](../../Development/Decisions/0035-demo-robots-marked-robot-tested.md)); it has never run on a real robot.

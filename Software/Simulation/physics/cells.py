@@ -8,7 +8,7 @@ A cell depends on the physics code (physics.py), the robot's settings, model, me
 map (the robot.json sections physics.py reads, ROBOT_SECTIONS below; the URDF, its meshes,
 joint_map.csv), the balance check physics.py borrows from the robot, and the move itself: its frames,
 whether it's a floor move, how it starts and ends, and whether it's valid for that variant. And on the
-variant: its add-on list (variants.json, Decision 0044: only that variant's cells) and its weights, worked
+variant: its add-on list (its variant.json, Decision 0044: only that variant's cells) and its weights, worked
 out from its add-ons (weights.py: so a change to an add-on's mass, place or what it takes makes them stale). A move's
 notes, status or the programs that use it don't count, and nor does any part of robot.json the
 physics doesn't read (its warnings, programming settings, notes: Decision 0031).
@@ -158,7 +158,8 @@ def _stand_names(rb, variant=None):
 def common_hash(rb):
     """What every cell of this robot depends on: made_from() without the variants' add-ons, which
     count only for that variant's cells (stands())."""
-    common = {k: v for k, v in made_from(rb).items() if ".addons" not in k.partition("#")[2]}
+    stand = set(_stand_names(rb))                       # each variant's variant.json#addons (proposal 0115)
+    common = {k: v for k, v in made_from(rb).items() if k not in stand}
     return hashlib.sha256(json.dumps(common, sort_keys=True).encode()).hexdigest()[:16]
 
 

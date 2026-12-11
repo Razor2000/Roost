@@ -19,7 +19,7 @@
     }
   },
   "upstream": "https://github.com/BCN3D/BCN3D-Moveo",
-  "paths": {"variants": "variants.json", "profile": "moveo.json", "firmware": "firmware.json", "arm_moves": "moves.json"},
+  "paths": {"variants": "Variants", "profile": "moveo.json", "firmware": "firmware.json", "arm_moves": "moves.json"},
 
   "arm": {
     "note": "For the shared arm engine (../../Software/Arm/arm_moves.py). Joints and limits from the moveo_ros URDF (Third-Party/BCN3D-Moveo-master/05_Community_Projects, Joint_1-5: +-90 deg; gripper 0-90 deg), NOT measured on this arm; which way + turns each joint is unchecked until it's built. Axis letters from moveo_ros's RAMPS pin map (joint 1 = E1, 2 = Z, 3 = Y, 4 = X, 5 = E0), unconfirmed: BCN3D's Marlin has one E axis (EXTRUDERS 1), so how the base is addressed isn't known, and its units are steps-per-'mm' settings, not degrees. margin_deg: every move stays this far inside the limits.",
@@ -36,5 +36,11 @@
     "gcode": {"ready": false, "feed_deg_min": 600, "start": ["G90", "M302"], "home": null,
               "not_ready": "the Moveo's axis letters and units per degree aren't known (robot.json arm.note); set them when it's wired and measured, then \"ready\": true",
               "note": "M302: BCN3D's Marlin blocks E moves while 'cold' (PREVENT_DANGEROUS_EXTRUDE). No homing: the stock Moveo has no limit switches, so it starts from wherever it's set by hand. feed_deg_min is an ESTIMATE"}
+  },
+  "variants": {
+    "about": "The BCN3D Moveo's variants: the sensors an arm can take, as real parts.",
+    "mass_g": 3000,
+    "main": "stock",
+    "order": ["stock"]
   }
 }

@@ -22,7 +22,7 @@ stock robot can do, the add-ons ranked for the job, and how the mapping works.
 
 ## The stages at a glance
 
-The 18 stages every robot goes through, in four phases ([`Software/stages.json`](../../Software/stages.json)), and how the RoboNova does each; new hardware makes a **variant** that goes through them again where it changes them (its variants and their notes: [`variants.json`](variants.json); its add-ons, each a real part: [`Addons/`](Addons/README.md)). Each stage's test, and the variants, are in [`Mission/README.md`](Mission/README.md#the-stages).
+The 18 stages every robot goes through, in four phases ([`Software/stages.json`](../../Software/stages.json)), and how the RoboNova does each; new hardware makes a **variant** that goes through them again where it changes them (its variants and their notes: [`Variants/`](Variants/), a folder each; its add-ons, each a real part: [`Addons/`](Addons/README.md)). Each stage's test, and the variants, are in [`Mission/README.md`](Mission/README.md#the-stages).
 
 | Phase | Stages |
 |---|---|
@@ -31,7 +31,7 @@ The 18 stages every robot goes through, in four phases ([`Software/stages.json`]
 | Use it advanced | 13 finds its limits, 14 advanced moves, 15 handles things (the grips), 16 launches things (the dart launcher) |
 | Hand over | 17 described in ROS 2 (its model and frames, generated), 18 runs in ROS 2 |
 
-Its variants: stock; current (as it is now, 2026-11-29: a grip on each hand, the 2009 LCD (held off the robot) and four sensors, each its own add-on (tilt, LED pair, light, MaxSonar: proposal 0094), the IR receiver, the Bluetooth module); and gyros-head (current with two gyros, a compass, a turning head and the Bluetooth module).
+Its variants: stock; current (as it is now, 2026-11-29: a grip on each hand, the 2009 LCD (held off the robot) and four sensors, each its own add-on (tilt, LED pair, light, MaxSonar: proposal 0094), the IR receiver, the Bluetooth module); and gyros-head (current with two gyros, a compass, a turning head and the Bluetooth module). Two robots, each a **unit** (proposal [0118](Proposals/0118-two-robonovas.md)): current and gyros-head are RoboNova-1, the first (the maintainer's original); stock is RoboNova-1B, the second, built from spare parts, which goes through the stages as stock. Each variant's folder holds its own files: its drawing (`body.json`, if it has its own) and what was compiled for it and what's on the robot (`compiled.json`).
 
 ## Where to start
 
@@ -78,7 +78,7 @@ its `"paths"` (proposal 0001; every key's job: [`../../Software/robots.py`](../.
 |---|---|---|
 | `profile` | [`robonova1.json`](robonova1.json): what the mapper knows of it | typed, or saved (✎ Robot) |
 | `wiring` | [`wiring.json`](wiring.json): each part's channel and AD port | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
-| `body` | [`body.json`](body.json): its body diagram (stock's; each other variant names its own in `variants.json`, current's is [`body-current.json`](body-current.json)): each part on the humanoid outline, its parent, axis (signed as its 3D model turns: `-roll`), range, length (from the manual's drawing, p.10, each marked `"documented"`), the hips' and shoulders' exact `offset_mm` on the body, and joint-map row. Within 0.5 mm of the 3D model, joint by joint, but the elbows turn differently (pitch in the drawing, roll in the model: to check at stage 2's sign-off), so its URDF still comes from the model (`test_block_urdf.py`) | typed (the Control Room will save it) |
+| `body` | [`body.json`](body.json): its body diagram (stock's; a variant with its own has it in its folder, current's is [`Variants/Current/body.json`](Variants/Current/body.json)): each part on the humanoid outline, its parent, axis (signed as its 3D model turns: `-roll`), range, length (from the manual's drawing, p.10, each marked `"documented"`), the hips' and shoulders' exact `offset_mm` on the body, and joint-map row. Within 0.5 mm of the 3D model, joint by joint, but the elbows turn differently (pitch in the drawing, roll in the model: to check at stage 2's sign-off), so its URDF still comes from the model (`test_block_urdf.py`) | typed (the Control Room will save it) |
 | `joint_map` | [`joint_map.csv`](Simulation/moves/joint_map.csv): each channel's joint, offset and direction | typed (later from the probe's findings, proposal 0042) |
 | `library` | [`moves.json`](Simulation/moves/library/moves.json): every move, checked | generated (`build_library.py`) |
 | `urdf` | [`robonova.urdf`](Simulation/urdf/robonova.urdf) and its meshes | generated (`generate_urdf.py`) |

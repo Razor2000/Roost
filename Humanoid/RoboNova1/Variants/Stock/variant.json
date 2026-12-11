@@ -1,0 +1,25 @@
+// One of Hitec RoboNova-1's variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "Stock",
+  "unit": "RoboNova-1B",
+  "about": "The RoboNova-1 as Hitec made it: 16 servos, the MR-C3024, the NiMH pack, and the IR remote's receiver on AD7 (fitted as sold, the maintainer, 2026-11-28)",
+  "addons": [{"addon": "ir-receiver"}],
+  "notes": {
+    "bringup": {"how": "Its NiMH pack in, switched on; its overall height, width and depth and its weight measured", "was": "1", "note": "Until proposal 0061 (2026-11-26) this stage was Bring-up, the probe, which is stage 2 now"},
+    "language": {"how": "The show-me probe in roboBASIC (each channel beeps its number, then moves a little and back), lying on its front (its switch is on its back), filmed with sound", "was": "(new)", "note": "Every variant does it with the show-me probe, still to write (a proposal in this folder, after the Hazard Log), link or not (proposal 0095); Probe.bas (PC-tested), which needs the Bluetooth module, is Talks to the Control Room's (stage 8) on the variants that have one. Before proposal 0061 this stage was Its language: Calibration.bas downloaded and ran on the robot on 2026-11-12"},
+    "power": {"how": "The power ramp (still to write: a little more load each step, up to its maximum); until then the hold-and-move test, Power-Test.bas, with the watt meter filmed", "was": "2", "note": "PC-tested is Power-Test.bas, the hold-and-move test (Mission/Power-Test.md); the ramp proposal 0061 asks for is still to write. Better power was its own stage until 2026-11-21, then the power-hips variant until 2026-11-24: its voltage watched on the robot (the AD6 divider, Addons/Voltage-Monitor/, not fitted yet), and the LiFePO4 pack (Addons/Battery-LiFePO4/, in no variant now) in place of the NiMH", "program": "Power-Test.bas", "run": {"status": "PC-tested", "how": "typed by hand before 2026-12-11"}},
+    "zero": {"how": "Zero-point check", "was": "3", "program": "Zero-Check.bas", "run": {"status": "PC-tested", "how": "typed by hand before 2026-12-11"}},
+    "calibrate": {"how": "Calibration: the simple check, then the full routine (Calibration-Simple.bas, then Calibration.bas)", "was": "4, 5", "program": "Calibration.bas"},
+    "moves": {"was": "(new)", "note": "the rebuilt moves (Decision 0027, proposal 0004), each checked for balance and run in the physics; getting up after a fall is one of them", "run": {"status": "simulated", "how": "typed by hand before 2026-12-11"}},
+    "simcheck": {"how": "Matches its simulation: a script run in the physics and on the robot, compared", "was": "(new)"},
+    "limits": {"how": "Finds its limits: fastest walk and turn, furthest lean, heaviest load, on the mat", "was": "(new)"},
+    "advmoves": {"was": "(new)"},
+    "ros2model": {"was": "13"},
+    "ros2": {"was": "13"},
+    "route": {"how": "Scripted course, by its moves alone", "was": "6", "run": {"status": "PC-tested", "how": "typed by hand before 2026-12-11"}},
+    "map": {"how": "Feels its way: maps by touch (its servos' positions)", "was": "7", "run": {"status": "simulated", "how": "typed by hand before 2026-12-11"}},
+    "dance": {"move": "robot"}
+  }
+}

@@ -23,7 +23,6 @@ import balance        # noqa: E402
 import basic_moves    # noqa: E402
 import block_urdf     # noqa: E402
 import body           # noqa: E402
-import jsonc          # noqa: E402
 import robots         # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 3, "Software", "Mapping"))
 import testbots   # noqa: E402  (the test robots: never a robot the app can change, proposal 0099)
@@ -48,11 +47,11 @@ def main():
         root = ET.parse(rb.path("urdf")).getroot()
         joints = root.findall("joint")
         mass = sum(float(link.find("inertial/mass").get("value")) for link in root.findall("link"))
-        want = jsonc.load(rb.path("variants"))["mass_g"] / 1000
+        want = rb.file()["mass_g"] / 1000
         r.append(check(f"{n}: its block URDF has a revolute joint for each of its {len(servos)} servos, each with its channel",
                        len(joints) == len(servos) and all(j.get("type") == "revolute" for j in joints)
                        and len(balance.Robot(rb.path("urdf"), rb.path("joint_map")).channel) == len(servos)))
-        r.append(check(f"{n}: its block URDF weighs what its variants.json says ({want:g} kg)", abs(mass - want) < 0.002, f"{mass:.3f} kg"))
+        r.append(check(f"{n}: its block URDF weighs what its robot.json's variants say ({want:g} kg)", abs(mass - want) < 0.002, f"{mass:.3f} kg"))
         r.append(check(f"{n}: its block URDF is what its drawing makes now", open(rb.path("urdf"), encoding="utf-8").read() == block_urdf.make(rb)))
         robot = balance.Robot(rb.path("urdf"), rb.path("joint_map"))
         std = robot.check(rb.data["standard_pose"])

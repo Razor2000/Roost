@@ -1,11 +1,12 @@
 // @ts-check
-// Stage 2's sign-off of the body drawing (proposal 0061, Decision 0042): the checklist the project
+// Stage 2's sign-off of the body drawing (proposal 0061; Decision 0056): the checklist the project
 // page shows, and what it writes. Each joint in the drawing is ticked three times (it moved, it's the
 // joint the drawing says, it went the way the drawing says) and each sensor twice (it answered, on the
 // port the drawing says), against the probe's answers or the show-me probe's film (RoboNova proposal
 // 0076). When every tick is in, the sign-off is written into the variant's drawing as measured,
 // "channels": how and when ("probe, 2026-11-27", or "show-me, <the film>, 2026-11-27"), through
-// serve.py's /api/body. Its Sim readiness step, The body drawing, is then met (js/readiness.js).
+// serve.py's /api/body. Its Sim readiness steps, The body drawing and its servo setup, are then met
+// (js/readiness.js), and with them what stage 2 leaves: its status is worked out from them (js/stages.js).
 // The ticks themselves aren't saved: only the sign-off is. Kept free of the page: test_signoff.mjs.
 
 /** @typedef {{name: string, kind: "joint" | "sensor", where: string, way: string, checks: string[]}} Item */
