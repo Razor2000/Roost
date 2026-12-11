@@ -175,9 +175,9 @@ ends in an **XT30 female**; anything that **takes** power ends in an **XT30 male
 | 7 | **2,200 µF 16 V low-ESR capacitor**: genuine **Panasonic FM** | 1 | £3.26, free delivery | [eBay: connector-shack (Bridlington)](https://www.ebay.co.uk/itm/125242633522) (choose quantity 1). Alternative: [RS 708-3661](https://uk.rs-online.com/web/p/aluminium-capacitors/7083661) (Panasonic FR, pack of 5, £4.45 + VAT) | Robot lead (lead 4) |
 | 8 | **Robot plug**, 2-pin, matching the board's battery socket | 1 | £0–5 | see below | Robot lead |
 | 9 | **Waterproof inline mini-blade fuse holder, with 10 A fuse**, 18 AWG | 1 | £6.31, free delivery | [eBay: Edinburgh seller](https://www.ebay.co.uk/itm/800803365225): choose **Mini**, **18 AWG** and **10A**. Cheaper: [5 holders, 20 A fuses (switch_elec)](https://www.ebay.co.uk/itm/252160318702) £4.49 + [5 × 10 A fuses](https://www.ebay.co.uk/itm/124502091324) £1.69 | Robot lead |
-| 10 | **0.28" dual voltmeter/ammeter**, 0–100 V / 0–10 A, built-in shunt, runs on 4.5–30 V | 1 | £4.95, free delivery | [eBay: dolphin114 (London)](https://www.ebay.co.uk/itm/154690708868). Alternative: [0.28" red/blue (Basildon)](https://www.ebay.co.uk/itm/318393108452) £7.42. Wiring reference: [ProtoSupplies](https://protosupplies.com/product/dual-display-0-100v-0-10a-panel-meter/) | **On-robot display** (lead 5) |
+| 10 | **0.28" dual voltmeter/ammeter**, 0–100 V / 0–10 A, built-in shunt, runs on 4.5–30 V | 1 | £4.95, free delivery | [eBay: dolphin114 (London)](https://www.ebay.co.uk/itm/154690708868). Alternative: [0.28" red/blue (Basildon)](https://www.ebay.co.uk/itm/318393108452) £7.42. Wiring reference: [ProtoSupplies](https://protosupplies.com/product/dual-display-0-100v-0-10a-panel-meter/) | **On-robot volts and amps** (lead 5): 5 wires; not bought |
 | 10a | **Smaller alternative to item 10: 0.5" OLED voltmeter**, 2-wire, 15 × 18 × 3.2 mm, **volts only** | 1 | £4.37–5.25 | [eBay: Rotherham seller](https://www.ebay.co.uk/itm/267788976177) £4.37 or [Cardiff seller](https://www.ebay.co.uk/itm/257789370984) £5.25. Size from [PMD Way's spec](https://pmdway.com/products/tiny-0-5-inch-oled-digital-voltmeter) | **On-robot display** (lead 6) |
-| 13b | Volts-only, LED: 0.28" 2-wire voltmeter, 2.5–30 V, about 23 × 15 × 10 mm | 1 | £3.89 | [eBay: Milton Keynes seller](https://www.ebay.co.uk/itm/303307756026) | **This build's choice** (bought). Brighter than the OLED, bigger. Holder: `../../3D-Models/Voltmeter-Pod/`; wired like lead 6 |
+| 13b | Volts-only, LED: 0.28" 2-wire voltmeter, 2.5–30 V, about 23 × 15 × 10 mm | 1 | £3.89 | [eBay: Milton Keynes seller](https://www.ebay.co.uk/itm/303307756026) | **This build's choice** (bought). Brighter than the OLED, bigger. Holder: `../../3D-Models/Voltmeter-Pod/`; **2 wires**, red and black: lead 6 |
 | — | **Or, instead of item 7:** Futaba receiver capacitor 1800 µF | — | £6.18 | [Wheelspin](https://wheelspinmodels.co.uk/i/futaba-receiver-capacitor-1800uf-360395/) | **This build's choice:** plug cut off and soldered into the robot lead (lead 4). Or plug it into a spare servo socket: no soldering, but it uses a channel. Rated **16 V** (its leaflet: see below). |
 
 **You need only ONE capacitor**, either item 7 **or** the Futaba plug-in. Both do the same
@@ -267,12 +267,15 @@ Keep it short (10–15 cm).
 A small spark the first time you plug in a charged pack is normal: it's the capacitor
 charging.
 
-### Lead 5 (optional): a permanent on-robot meter
+### Lead 5 (optional, not this build's): volts and amps on the robot
 
 ![On-robot meter wiring](images/5-on-robot-meter.svg)
 
-The watt meter (82 g, 85 × 42 × 25 mm) is a bench tool. For **live stats on the robot all
-the time**, build the small 0.28" volt/amp meter (item 10) into the robot lead:
+**This build's meter is the 2-wire voltmeter (item 13b): wire it as lead 6, not this.** Lead 5
+is only for item 10, which has five wires because it measures amps too.
+
+The watt meter (82 g, 85 × 42 × 25 mm) is a bench tool. For **live volts and amps on the robot
+all the time**, build the 0.28" volt/amp meter (item 10) into the robot lead:
 - **Size and draw:** 48 × 29 × 22 mm, about 10–15 g, under 20 mA.
 - **Where:** stick it to the back cover where you can see it.
 - **What it shows:** **volts** (red) and **amps** (blue), live, while the robot moves. It
@@ -286,9 +289,12 @@ the time**, build the small 0.28" volt/amp meter (item 10) into the robot lead:
 **Never put the thick wires in the + line or swap them: that destroys the meter.** Colours
 vary between sellers, so follow the diagram that comes with yours if it differs.
 
-### Lead 6 (optional, smallest): a tiny volts-only display
+### Lead 6 (this build's): a 2-wire volts-only display
 
-![Tiny OLED voltmeter wiring](images/6-tiny-voltmeter.svg)
+![2-wire voltmeter wiring](images/6-tiny-voltmeter.svg)
+
+**This build's meter** (item 13b, the 0.28" LED voltmeter, 2.5–30 V) has just **two wires**:
+**red to + after the fuse, black to −**. The 0.5" OLED (item 10a) wires the same way.
 
 **No smaller meter shows amps:** every volt/amp display found (eBay UK, November 2026) is the
 48 × 29 mm size, because measuring current needs a shunt and its own circuitry. If **volts**
