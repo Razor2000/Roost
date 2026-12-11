@@ -132,15 +132,17 @@ byte-for-byte check.
 1. ~~**The joint model:**~~ answered (the maintainer, 2026-12-11): every kind uses `body.json` for its joints
    (part G, Decision 0057).
 2. **0114 and C:** one list of add-on families and types, or two?
-3. **D's controller files:** one per board (the MR-C3024, an SSC-32, an Arduino), or one per board and firmware
-   (Marlin and GRBL are both Arduinos)?
+3. ~~**D's controller files:**~~ answered (the maintainer, 2026-12-11): **one per board** (the MR-C3024, an
+   SSC-32, an Arduino Mega). What depends on the firmware a board runs (Marlin's or GRBL's G-code axis letters and
+   units, a gripper command) is that robot's own: its `robot.json` `"controller"` section, beside the board it names.
 4. **How much of B is worth it:** `redo_when` for every stage, or only the stages an add-on changes today?
 5. **E's sections:** in each example's `robot.json`, or a file of their own beside it (`gait.json`) that a robot
    made from it copies?
 
 ## The work
 
-Parts A, G1 and G2 are built (2026-12-11). B to E wait on their open questions (2 to 5); F after D; G3 after D.
+Parts A, G1 and G2 are built (2026-12-11). D1 waits on the maintainer's go-ahead (it moves the probe's step
+limits); B, C and E on their open questions (4, 2, 5); D2 is ready; F and G3 after D1.
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -164,7 +166,8 @@ Parts A, G1 and G2 are built (2026-12-11). B to E wait on their open questions (
   (`SENSES`, `NEED_WORDS`, `SIGNS`, `can()`'s grip), `maker.py` and `addaddon.js` reading it. *Needs judgement.*
 - [ ] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and
   `control.js` `PROBE_BOARDS` reading it; every Get-It-Working program byte for byte the same. *Needs judgement*
-  (open question 3); it changes what moves the robot, so never settled.
+  (the format); it moves the probe's step limits (how far a walk, nudge, rock or move goes in one command) into a
+  file, so it waits for the maintainer's go-ahead and is never settled.
 - [ ] **D2: The sensor formulas into `sensors.json`**, `protocol.py`'s table and `sim.py`'s EZ1 branches gone;
   the mapping tests' results the same. *Needs judgement* (the formula's format).
 - [ ] **E1: The examples' gait and engine limits into their `robot.json`**, every example's move library and
@@ -191,10 +194,10 @@ Parts A, G1 and G2 are built (2026-12-11). B to E wait on their open questions (
   by its profile's radius), steering channel 0 and the drive motor channel 1 as `Computer-Control.md` has them;
   its motor's speed and torque and its steering speed left out until Calibrate measures them; its sensors not
   drawn (not fitted).
-- [ ] **G3: The arms' joints in `body.json`**: limits on the joints, the G-code addressing in the controller
-  file; `arm_moves.py` and `arm_physics.py` read them; the Moveo's and Thor's drawings, from the example arm's,
-  their limits from their `"arm"`; their G-code the same byte for byte. *After D1's controller files* (open
-  question 3).
+- [ ] **G3: The arms' joints in `body.json`**: limits on the joints, the G-code addressing in each arm's
+  `"controller"`; `arm_moves.py` and `arm_physics.py` read them; the Moveo's and Thor's drawings, from the example arm's,
+  their limits from their `"arm"`; their G-code the same byte for byte. *After D1* (the Arduino Mega's board
+  file; Marlin's and GRBL's letters and units in each arm's `"controller"`, open question 3's answer).
 
 ## Discussion
 
