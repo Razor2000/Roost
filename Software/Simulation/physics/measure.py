@@ -38,6 +38,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..")))
 import jsonc    # noqa: E402  (Software/jsonc.py)
+import kinds    # noqa: E402  (Software/kinds.py: how each kind's moves are measured, proposal 0119)
 import robots   # noqa: E402  (Software/robots.py)
 sys.path.insert(0, HERE)
 
@@ -59,9 +60,9 @@ def profile(rb):
 
 
 def kind_of(rb):
-    """How the physics runs its moves: "car", "quadcopter" or "walker"."""
-    k = rb.data.get("kind", "")
-    return k if k in ("car", "quadcopter") else "walker"
+    """How the physics runs its moves: "car", "quadcopter" or "walker" (its kind's "measured_as", Software/kinds.json).
+    ValueError for a kind that doesn't map or isn't known: never quietly a walker."""
+    return kinds.measured_as(rb)
 
 
 def _walker(rb, variant, field, d):

@@ -17,11 +17,14 @@
 /** What each part of the pad sends: a letter per direction, per button, and the ALL OFF button.
  *  @typedef {{up: string, down: string, left: string, right: string, buttons: Record<string, string>, allOff: number}} Binding */
 
-/** Can a pad drive this robot (yet)? "" if so, else why not. @param {string} kind the profile's kind @param {boolean} example a demo robot */
-export function padWhy(kind, example) {
-  if (kind === "quadcopter") return "a flying robot is never driven by a gamepad by default";
-  if (kind === "humanoid" || example) return "";
-  return `a ${kind || "robot of this kind"} isn't driven by a gamepad yet (humanoids and the demo robots first: proposal 0100)`;
+/** Can a pad drive this robot (yet)? "" if so, else why not. Its kind's "gamepad" (Software/kinds.json, proposal 0119)
+ *  says: "yes"; "later", only its demo robots for now; "never", not by default (a flying robot).
+ *  @param {string} kind the profile's kind @param {boolean} example a demo robot @param {string} [policy] its kind's "gamepad" */
+export function padWhy(kind, example, policy) {
+  if (policy === "never") return `a ${kind || "robot of this kind"} is never driven by a gamepad by default`;
+  if (policy === "yes" || (policy === "later" && example)) return "";
+  if (!policy) return `a ${kind || "robot of this kind"} isn't a kind the Control Room knows (Software/kinds.json)`;
+  return `a ${kind || "robot of this kind"} isn't driven by a gamepad yet (its demo robots first: proposal 0100)`;
 }
 
 /** The defaults from a robot's moves: up and down the forward and backward moves, left and right the turns, the

@@ -61,6 +61,7 @@ TESTS = ["Software/Mapping/test_batch.py",
          "Software/Arm/test_arm_moves.py",
          "Software/test_jsonc.py",
          "Software/test_robots.py",
+         "Software/test_kinds.py",
          "Software/test_checks.py",
          "Software/test_roost.py",
          "Software/test_body.py",
@@ -142,7 +143,7 @@ COMMENTS_OK = re.compile(r"""^(
   | [^/]+/[^/]+/(robot|firmware|commands) | [^/]+/[^/]+/Variants/[^/]+/variant   # a robot's robot.json, firmware record, commands and variants
   | [^/]+/[^/]+/Addons/[^/]+/addon | Software/Addons/[^/]+            # add-ons: a robot's real parts, and the generic ones
   | Software/Testbots/[^/]+/((robot|firmware|commands) | Variants/[^/]+/variant | Addons/[^/]+/addon)   # the test robots: frozen copies of the same files (proposal 0099)
-  | Software/stages                                                   # the stages every robot goes through
+  | Software/stages | Software/kinds                                  # the stages every robot goes through; the kinds of robot
   | Software/Control-Room/home                                         # the Home tab's path through the app
   | Software/Mapping/(arenas|robots)/(?!index\.json)[^/]+             # arenas and example profiles (not the indexes)
   | [^/]+/[^/]+/Simulation/moves/(dances|walk_styles|routines)      # a robot's moves it types by hand

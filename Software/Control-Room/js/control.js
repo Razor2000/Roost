@@ -12,6 +12,7 @@ import { showProbe, openTab } from "./tabs.js";
 import { robotSummary } from "./project.js";   // called, never at load
 import { newState, read, knownPad, buttonName } from "./gamepad.js";
 import { padDriver, defaults, padWhy, armed } from "./paddrive.js";
+import { kinds } from "./kinds.js";
 import { command, allOff, link } from "./link.js";
 import { session } from "./python.js";
 import { openPadDialog } from "./paddialog.js";
@@ -204,7 +205,7 @@ function padFrame() {
   if (r.pressed.includes(b.allOff)) pad.allOffSeen = true;
   const isArmed = armedPads().includes(gp.id) || armed(pad.st.seen, pad.allOffSeen);
   if (isArmed && !armedPads().includes(gp.id)) keepArmed(gp.id);
-  const why = padWhy(s.kind, !!(state.get().robot.rb && state.get().robot.rb.example));
+  const why = padWhy(s.kind, !!(state.get().robot.rb && state.get().robot.rb.example), kinds()[s.kind] && kinds()[s.kind].gamepad);
   if (why) { say(`${name} found, but ${esc(why)}.`); return; }
   if (!isArmed) {
     const left = ["Up", "Down", "Left", "Right"].filter(n => !pad.st.seen.has(n));

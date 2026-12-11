@@ -1,0 +1,60 @@
+// The kinds of robot (proposal 0119, part A): everything the engines and the Control Room know about a kind, in
+// one place, so a new kind is an entry here (and its demo robot), not a change to an engine. Read by
+// Software/kinds.py and, as a plain file, by the Control Room's js/kinds.js. May carry // comments (Software/jsonc.py,
+// Decision 0029). A kind that isn't here is an error everywhere, never quietly a humanoid or a walker.
+{
+  "about": "Each kind of robot (a robot.json's \"kind\"): folder, the top-level folder its robots go in; size, what a robot's size is (\"is\", in words) and where its demo's comes from (\"from\": a key of its mapping profile, times \"times\"; or \"demo_m\", fixed); measured_as, how the physics measures its mapping moves (Software/Simulation/physics/measure.py: walker, car or quadcopter), and must, the moves (by role) it can't map without (Software/Mapping/physics_ready.py), both null for a kind that doesn't map; engine, the physics module that checks its moves (physics, flight, drive or arm_physics); block_sim, true if a new robot made from its demo gets a block model and basic moves of its own (Software/addrobot.py, proposal 0086); testbot, its frozen test robot (Software/Testbots/, proposal 0099); gamepad, whether a pad drives it (yes, later: only its demo robots for now, never: not by default; proposal 0100); figure, how the 3D arena draws it (js/arena3d.js: draw, one of its figures; colour and says, its key's line; eye_m, its eye's height; flies, true if it flies).",
+  "kinds": {
+    "humanoid": {
+      "folder": "Humanoid",
+      "size": {"is": "its height", "from": "height_m"},
+      "measured_as": "walker", "must": ["forward", "turn left", "turn right"],
+      "engine": "physics",
+      "block_sim": true,
+      "testbot": "Software/Testbots/humanoid",
+      "gamepad": "yes",
+      "figure": {"draw": "humanoid", "colour": [0.85, 0.65, 0.15], "says": "the robot (a humanoid; its blue visor faces forward)", "eye_m": 0.29}
+    },
+    "arm": {
+      "folder": "Arm",
+      // an arm's size is its reach: its demo's (Arm/Example-Arm/robot.json "about")
+      "size": {"is": "its reach", "demo_m": 0.35},
+      "measured_as": null, "must": null,
+      "engine": "arm_physics",
+      "block_sim": false,
+      "testbot": "Software/Testbots/arm",
+      "gamepad": "later",
+      "figure": {"draw": "arm", "colour": [0.85, 0.65, 0.15], "says": "the arm", "eye_m": 0.2}
+    },
+    "car": {
+      "folder": "Car",
+      "size": {"is": "its length", "from": "radius_m", "times": 2},
+      "measured_as": "car", "must": ["forward", "backward", "turn left", "turn right"],
+      "engine": "drive",
+      "block_sim": false,
+      "testbot": "Software/Testbots/car",
+      "gamepad": "later",
+      "figure": {"draw": "car", "colour": [0.2, 0.45, 0.8], "says": "the car", "eye_m": 0.1}
+    },
+    "hexapod": {
+      "folder": "Hexapod",
+      "size": {"is": "its span", "from": "radius_m", "times": 2},
+      "measured_as": "walker", "must": ["forward", "turn left", "turn right"],
+      "engine": "physics",
+      "block_sim": false,
+      "testbot": "Software/Testbots/hexapod",
+      "gamepad": "later",
+      "figure": {"draw": "hexapod", "colour": [0.85, 0.65, 0.15], "says": "the hexapod", "eye_m": 0.29}
+    },
+    "quadcopter": {
+      "folder": "Flying",
+      "size": {"is": "its span", "from": "radius_m", "times": 2},
+      "measured_as": "quadcopter", "must": ["takeoff", "land", "forward", "turn left", "turn right"],
+      "engine": "flight",
+      "block_sim": false,
+      "testbot": "Software/Testbots/quadcopter",
+      "gamepad": "never",
+      "figure": {"draw": "quadcopter", "colour": [0.13, 0.13, 0.15], "says": "the quadcopter (its red block is its front)", "eye_m": 0.05, "flies": true}
+    }
+  }
+}

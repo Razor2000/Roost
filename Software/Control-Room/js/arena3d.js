@@ -14,6 +14,15 @@
 // something (clashes()), with what and where in the caption.
 "use strict";
 // @ts-check is on for this file (jsconfig.json): `npm run typecheck`
+import { kinds } from "./kinds.js";
+
+/** A kind's figure (Software/kinds.json "figure", proposal 0119): which figure is drawn, its colour and key line, its
+ *  eye's height and whether it flies. A kind the page doesn't know is drawn as a humanoid.
+ *  @param {string} kind @returns {{draw: string, colour: number[], says: string, eye_m: number, flies?: boolean}} */
+export function figureOf(kind) {
+  const k = kinds()[kind];
+  return k ? k.figure : { draw: "humanoid", colour: [0.85, 0.65, 0.15], says: `the robot (a ${kind || "robot"} the page doesn't know)`, eye_m: 0.29 };
+}
 
 /** @typedef {[number, number, number]} Vec3 */
 /** @typedef {{pts: number[][], n: number[] | null, col: number[], layer: number}} Poly */
@@ -151,10 +160,8 @@ export class Arena3D {
     if (a.finish) out.push({ dot: css([1, 0.84, 0.31]), says: "the finish" });
     if ((a.route || []).length > 1) out.push({ line: "#ffd54f", dash: true, width: 2, says: "the route" });
     if (kind) {
-      const fig = /** @type {Record<string, [number[], string]>} */ ({
-        quadcopter: [[0.13, 0.13, 0.15], "the quadcopter (its red block is its front)"], car: [[0.2, 0.45, 0.8], "the car"],
-        hexapod: [[0.85, 0.65, 0.15], "the hexapod"] })[kind] || [[0.85, 0.65, 0.15], "the robot (a humanoid; its blue visor faces forward)"];
-      out.push({ square: css(fig[0]), says: fig[1] }, { square: css([0.95, 0.15, 0.15]), says: "red: the robot touching something" });
+      const fig = figureOf(kind);
+      out.push({ square: css(fig.colour), says: fig.says }, { square: css([0.95, 0.15, 0.15]), says: "red: the robot touching something" });
     }
     return out;
   }
@@ -178,7 +185,7 @@ export class Arena3D {
   /** Does the robot fit under each bridge? For the info line. */
   clearances() {
     if (!this.run || !this.bridges) return [];
-    const h = this.run.height ?? 0.31, fly = this.run.kind === "quadcopter" ? (this.run.flight ?? 0.3) : 0;
+    const h = this.run.height ?? 0.31, fly = figureOf(this.run.kind).flies ? (this.run.flight ?? 0.3) : 0;
     return this.bridges.map(b => ({ gap: b.lo, robot: fly + h, fits: fly + h < b.lo || fly >= b.top }));
   }
 
@@ -196,7 +203,7 @@ export class Arena3D {
   }
 
   robot(P, p) {                                               // a figure for the profile's kind
-    const k = this.run.kind, c = Math.cos(p.th), s = Math.sin(p.th);
+    const k = figureOf(this.run.kind).draw, c = Math.cos(p.th), s = Math.sin(p.th);
     const at = (fx, fy, z) => [p.x + fx * c - fy * s, p.y + fx * s + fy * c, z];
     const walking = ["forward", "backward", "strafe", "turn"].includes(p.role);
     const swing = walking ? Math.sin(p.f * 2 * Math.PI) : 0;
@@ -259,9 +266,9 @@ export class Arena3D {
       return { eye: [c[0] + o.dist * Math.cos(o.pitch) * Math.cos(o.yaw), c[1] + o.dist * Math.cos(o.pitch) * Math.sin(o.yaw), o.dist * Math.sin(o.pitch)],
                look: c };
     }
-    const c = Math.cos(p.th), s = Math.sin(p.th), h = this.run.kind === "quadcopter" ? p.z : 0;
+    const fig = figureOf(this.run.kind), c = Math.cos(p.th), s = Math.sin(p.th), h = fig.flies ? p.z : 0;
     const want = this.view === "eye"
-      ? { eye: [p.x + 0.05 * c, p.y + 0.05 * s, (this.run.kind === "car" ? 0.1 : this.run.kind === "quadcopter" ? 0.05 : 0.29) + h], look: [p.x + 1.2 * c, p.y + 1.2 * s, 0.12 + h * 0.6] }
+      ? { eye: [p.x + 0.05 * c, p.y + 0.05 * s, fig.eye_m + h], look: [p.x + 1.2 * c, p.y + 1.2 * s, 0.12 + h * 0.6] }
       : { eye: [p.x - 0.75 * c, p.y - 0.75 * s, 0.55 + h], look: [p.x + 0.3 * c, p.y + 0.3 * s, 0.08 + h] };
     if (!this.cam || this.view === "eye") this.cam = want;           // follow: eased, so turns don't jerk
     else for (const k of ["eye", "look"]) this.cam[k] = this.cam[k].map((v, i) => v + (want[k][i] - v) * 0.12);

@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))   # Software/
 import fingerprint   # noqa: E402  (a file's content without its comments)
 import robots        # noqa: E402  (robots.ROOT: names are saved relative to the repository)
+import kinds         # noqa: E402  (Software/kinds.py: each kind's physics engine, proposal 0119)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -52,19 +53,25 @@ ARM_SECTIONS = ("arm", "physics")
 MEASURE = os.path.join(HERE, "measure.py")
 
 
+def engine(rb):
+    """The physics module its kind's moves are checked by (Software/kinds.json "engine"): physics, flight, drive or
+    arm_physics. A kind not in the file is a ValueError."""
+    return kinds.get(rb.data.get("kind", ""))["engine"]
+
+
 def flying(rb):
-    """Is this a flying robot (its move check flies its flights, flight.py)?"""
-    return rb.has("flights")
+    """Is this a flying robot (its kind's engine is flight.py, and it has flights to fly)?"""
+    return engine(rb) == "flight" and rb.has("flights")
 
 
 def driving(rb):
-    """Is this a wheeled robot (its move check drives its drives, drive.py)?"""
-    return rb.has("drives") and not flying(rb)
+    """Is this a wheeled robot (its kind's engine is drive.py, and it has drives to drive)?"""
+    return engine(rb) == "drive" and rb.has("drives")
 
 
 def arming(rb):
-    """Is this an arm with a model (its move check plays its arm moves, arm_physics.py)?"""
-    return rb.has("arm_moves") and "arm" in rb.data and rb.has("urdf") and not flying(rb) and not driving(rb)
+    """Is this an arm with a model (its kind's engine is arm_physics.py, and it has arm moves and a model)?"""
+    return engine(rb) == "arm_physics" and rb.has("arm_moves") and "arm" in rb.data and rb.has("urdf")
 
 
 def checks_hash(rb, field):

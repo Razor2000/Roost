@@ -15,6 +15,8 @@ import { configText, loadIndexes, limitRobots, robotEntry, chooseRobot } from ".
 import "./fresh.js";
 import { state } from "./state.js";
 import { watchChecks } from "./checks.js";
+import { loadKinds } from "./kinds.js";
+loadKinds().catch(e => log(`Couldn't read the kinds of robot (Software/kinds.json): ${e.message || e}`));
 
 watchChecks();   // the open robot's checks, run again when a file in its folder changes (proposal 0099)
 

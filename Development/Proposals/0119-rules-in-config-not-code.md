@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); part A built |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -136,13 +136,23 @@ byte-for-byte check.
 
 ## The work
 
-Drafted for discussion: marked and finished when it's Accepted.
+Part A is built (2026-12-11). B to E wait on their open questions (2 to 5); F after D; the joint model is the maintainer's.
 
-- [ ] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
+- [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
-- [ ] **A2: The page reads the kinds.** `serve.py` serves `kinds.json`; `addrobot.js`, `arena3d.js` and
+- [x] **A2: The page reads the kinds.** `serve.py` serves `kinds.json`; `addrobot.js`, `arena3d.js` and
   `paddrive.js` read it, their tables gone. *Settled once A1 is done:* Touches: those four files and their tests.
   Done when: `check_all.py` passes, and `test_addrobot_page.mjs` adds a kind from a served file.
+  *Built:* `Software/kinds.json` (folder, size, how the physics measures its moves and what it can't map without,
+  engine, block model, test robot, gamepad, 3D figure) and `Software/kinds.py` (an unknown kind is a ValueError, never
+  quietly a walker; `problems()` checks the file, `test_kinds.py`). Read by `addrobot.py` (folders, a demo's size, the
+  block model), `roost.py` (`kinds()` also lists a kind's folder that's there with no robot yet), `measure.py`
+  `kind_of`, `physics_ready.py` (`must()`), `testbots.py` (each kind's test robot, the engines' defaults) and
+  `cells.py` (which engine checks a robot's moves). The page fetches the same file (`js/kinds.js`, as it fetches
+  `stages.json`: plain files, so the hosted copy has it too; nothing for `serve.py` to add): `addrobot.js`
+  (`kindFolders()`, the size words), `paddrive.js` (`padWhy` from the kind's `"gamepad"`) and `arena3d.js`
+  (`figureOf`: its figure, key line, eye height, whether it flies), their tables gone. `fixed_kinds` stays in
+  `stages.json`: it's a stage rule (part B).
 - [ ] **B1: The stage rules in `stages.json`.** `redo_when`, `carries`, `blocked_by` and the big-change rule;
   `addons.stages_for`, `checks.SHARED`, `readiness.js` `OTHER_STAGES` and the stage-number tests replaced, every
   variant's redo lists the same before and after. *Needs judgement* (open question 4).
