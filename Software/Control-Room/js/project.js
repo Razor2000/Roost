@@ -416,7 +416,7 @@ function stepHTML() {
     ${without}
     <ol class="acts">${acts}</ol>
     ${st.leaves && st.leaves.body ? '<div id="signoff" class="signoff"></div>' : ""}
-    ${readinessStages(S.information).includes(st.key) ? '<p id="readyLink" class="muted"></p>' : ""}
+    ${readinessStages(S.information, S.steps).includes(st.key) ? '<p id="readyLink" class="muted"></p>' : ""}
     <div class="row">
       <button id="stepSim" class="primary" title="The actions with the demo robot">▶ Sim</button>
       <button id="stepReal" ${realOff ? `disabled title="Real is off: ${esc(realOff)}"` : 'title="The actions with the robot itself: hold it, or let it lie down; ALL OFF or Esc stops it"'}>▶ Real</button>

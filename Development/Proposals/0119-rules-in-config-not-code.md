@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, D1, D2, F1, G1, G2 and G3 built |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, B1, D1, D2, F1, G1, G2 and G3 built |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -136,12 +136,15 @@ byte-for-byte check.
    SSC-32, an Arduino Mega). What depends on the firmware a board runs (Marlin's or GRBL's G-code axis letters and
    units, a gripper command) is that robot's own: its `robot.json` `"controller"` section, beside the board it names.
 4. **How much of B is worth it:** `redo_when` for every stage, or only the stages an add-on changes today?
+   *Answered (the maintainer asked for it to be answered, 2026-12-11):* only the stages an add-on changes today, the
+   ones `addons.stages_for` names. A stage with no `"redo_when"` is never redone by an add-on change, which is what
+   an empty list on the other four would say. `"carries"` and `"blocked_by"` go on each stage they apply to.
 5. **E's sections:** in each example's `robot.json`, or a file of their own beside it (`gait.json`) that a robot
    made from it copies?
 
 ## The work
 
-Parts A, D1, D2, F1, G1, G2 and G3 are built (2026-12-11). B, C and E wait on their open questions (4, 2, 5).
+Parts A, B1, D1, D2, F1, G1, G2 and G3 are built (2026-12-11). C and E wait on their open questions (2, 5).
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -158,9 +161,18 @@ Parts A, D1, D2, F1, G1, G2 and G3 are built (2026-12-11). B, C and E wait on th
   (`kindFolders()`, the size words), `paddrive.js` (`padWhy` from the kind's `"gamepad"`) and `arena3d.js`
   (`figureOf`: its figure, key line, eye height, whether it flies), their tables gone. `fixed_kinds` stays in
   `stages.json`: it's a stage rule (part B).
-- [ ] **B1: The stage rules in `stages.json`.** `redo_when`, `carries`, `blocked_by` and the big-change rule;
+- [x] **B1: The stage rules in `stages.json`.** `redo_when`, `carries`, `blocked_by` and the big-change rule;
   `addons.stages_for`, `checks.SHARED`, `readiness.js` `OTHER_STAGES` and the stage-number tests replaced, every
-  variant's redo lists the same before and after. *Needs judgement* (open question 4).
+  variant's redo lists the same before and after. *Needs judgement* (question 4 answered: `redo_when` only where an
+  add-on redoes the stage today). *Built:* on 14 stages `"redo_when"` (words of an add-on's impact: `ports`,
+  `channels`, `power`, `mass`, `blocks`, `sensing`, `drives`, `talks_back`, `new_program`, `gives:<word>`), `"carries"`
+  on Switch on and Native program control, `"blocked_by"` (the shared checks' keys), `"sim_readiness"` on the four
+  steps that aren't information items, and `"big_change"` (its add-on types and the 5%). `addons.stages_for` and
+  `redo` read them (what each word means stays in `addons.REDO_WHEN`: the impact's format), `checks.SHARED` takes its
+  stage stops from `"blocked_by"` (a robot's own checks keep theirs), `robots.notes` carries by `"carries"` (not
+  stages 1 and 2 by number), `readiness.js` reads `"sim_readiness"` off the steps. `robots.stage_rule_problems()`
+  checks them (check_all). Every variant's redo list, notes and stage statuses, every add-on's redo and every check's
+  stops the same before and after (235 compared).
 - [ ] **C1: `types.json` for the add-on words**, with 0114 (open question 2); `addons.py`, `robots.py`
   (`SENSES`, `NEED_WORDS`, `SIGNS`, `can()`'s grip), `maker.py` and `addaddon.js` reading it. *Needs judgement.*
 - [x] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and

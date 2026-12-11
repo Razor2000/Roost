@@ -284,30 +284,46 @@ def arm_moves_sound(rb, variant=None):
 
 SHARED = [
     Check("arm-moves", "Arm moves within their limits", arm_moves_sound,
-          applies=lambda rb: "arm" in rb.data and rb.has("arm_moves"), stops={"stages": ["moves"]},
+          applies=lambda rb: "arm" in rb.data and rb.has("arm_moves"),
           about="a move past a joint's limit, or a basic move missing"),
     Check("firmware", "Firmware record sound", firmware_sound, applies=lambda rb: rb.has("firmware"),
-          stops={"stages": ["bringup", "language"]}, about="what's on its controllers, and what each add-on needs flashed"),
+          about="what's on its controllers, and what each add-on needs flashed"),
     Check("commands", "Its commands list sound", commands_sound, applies=lambda rb: rb.has("commands"),
-          stops={"stages": ["talks"]}, about="a letter or remote key taken twice, or a move not in its library: its programs' commands"),
+          about="a letter or remote key taken twice, or a move not in its library: its programs' commands"),
     Check("programs", "Its programs sound", programs_sound, applies=lambda rb: bool(rb.data.get("programming")),
-          stops={"stages": ["language"]}, about="a program that won't compile, or that says nothing of what it's for"),
-    Check("variants", "Variants and add-ons sound", variants_sound, stops={"stages": ["bringup"]},
+          about="a program that won't compile, or that says nothing of what it's for"),
+    Check("variants", "Variants and add-ons sound", variants_sound,
           about="a variant that doesn't fit its controller, or an add-on out of its settings, can't be built or simulated"),
     Check("body", "Body drawings sound", body_sound, applies=lambda rb: rb.has("body") or bool(rb.data.get("example")),
-          stops={"stages": ["zero", "calibrate", "simcheck", "ros2model"]},
           about="the drawing gives the model, the wiring and the joint map: its Sim readiness"),
     Check("variant-moves", "Moves know which variants can do them", moves_know_variants, applies=_has_library,
-          stops={"stages": ["moves"]}, about="a variant would be given moves its add-ons can't do"),
+          about="a variant would be given moves its add-ons can't do"),
     Check("library-status", "Move library status", library_status, applies=_checked_library,
-          stops={"stages": ["moves"]}, about="a move that tips must say it needs review"),
+          about="a move that tips must say it needs review"),
     Check("physics", "Moves mapping may use (physics before the arena)", physics_moves, applies=_maps, per_variant=True,
-          stops={"stages": ["route", "map", "find"]}, about="Decision 0047: only moves the physics check passed map"),
+          about="Decision 0047: only moves the physics check passed map"),
     Check("results", "Saved simulation results up to date", results_current, applies=lambda rb: rb.has("profile"),
-          stops={"stages": ["route", "map", "find"]}, about="the tables and physics results shown were made from older files"),
+          about="the tables and physics results shown were made from older files"),
     Check("sensors", "Sensing add-ons the simulator models", sensors_simulated,
           applies=lambda rb: any(True for _ in rb.addons()), about="a sensor with no model isn't in its simulations"),
 ]
+
+
+def _blocked_by():
+    """Each shared check's stages it holds up, from Software/stages.json ("blocked_by" on each stage, in stage order:
+    proposal 0119 part B). A robot's own checks say theirs in their own module."""
+    import robots                                         # Software/robots.py: the stages, in order
+    out = {}
+    for st in robots.stages():
+        for key in st.get("blocked_by", []):
+            out.setdefault(key, []).append(st["key"])
+    return out
+
+
+_HELD = _blocked_by()
+for _c in SHARED:
+    if _c.key in _HELD:
+        _c.stops = {**_c.stops, "stages": _HELD[_c.key]}
 
 
 # ---------------------------------------------------------------- a robot's own checks and tests

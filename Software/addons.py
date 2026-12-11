@@ -97,7 +97,8 @@ Where they are:
               listed as not simulated (not_simulated(); check_all.py), so a gap is seen.
 
 **What a new variant redoes** is worked out from the impact of the add-ons it adds, removes or
-reconfigures (the rule agreed in proposal 0048):
+reconfigures (the rule agreed in proposal 0048; each stage's "redo_when" and "big_change" in Software/stages.json
+since proposal 0119 part B, read by stages_for() and redo()):
 
     takes a port or a channel       -> Switch on
     draws power                     -> Power
@@ -124,11 +125,10 @@ GENERIC = os.path.join(HERE, "Addons")             # the generic add-ons, one .j
 
 TYPES = ("distance", "scan", "heading", "position", "touch", "display", "link", "grip",
          "controller", "joints", "stronger", "power", "other")
-BIG_TYPES = ("controller", "joints", "stronger", "power")        # always a big change: redo every stage
 GIVES = ("touch", "distance", "scan", "heading", "position", "tilt", "grip", "onboard", "wireless", "display", "power",
          "launches", "hip_yaw", "light")
 SENSING = ("touch", "distance", "scan", "heading", "position")
-BIG_SHARE = 0.05                                   # add-ons over 5% of the robot's weight: a big change
+STAGES = os.path.join(HERE, "stages.json")         # the stages, each with what redoes it (proposal 0119 part B)
 KEYS = ("id", "name", "type", "part", "about", "fits", "settings", "impact", "simulate", "note", "many", "parts", "program")
 PROGRAM_LANGUAGES = ("robobasic",)
 PROGRAM_KEYS = ("read", "samples", "blocked", "fallen", "absent_above", "hears", "note")   # its "program" section (step E4)
@@ -490,26 +490,32 @@ def fit(fitted, ports=None, channels=None, mounts=None, supply_ma=None, kind=Non
     return {"used": used, "have": have, "problems": bad, "warnings": warn}
 
 
+# What in an add-on's impact each word of a stage's "redo_when" means (Software/stages.json); "gives:<word>" too.
+REDO_WHEN = {"ports": lambda im: bool(im["ports"]), "channels": lambda im: bool(im["channels"]),
+             "power": lambda im: bool(im["power_ma"]), "mass": lambda im: bool(im["mass_g"]),
+             "blocks": lambda im: bool(im["blocks"]), "sensing": lambda im: bool(set(im["gives"]) & set(SENSING)),
+             "drives": lambda im: bool(im["drives"]), "talks_back": lambda im: bool(im["talks_back"]),
+             "new_program": lambda im: bool(im["new_program"])}
+
+
+def _stage_rules():
+    """(every stage: [(key, its "redo_when")], "big_change": {types, share}), from Software/stages.json."""
+    d = jsonc.load(STAGES)
+    return [(st["key"], st.get("redo_when", [])) for ph in d["phases"] for st in ph["stages"]], d["big_change"]
+
+
+def redo_word_ok(w):
+    """True for a word a stage's "redo_when" may hold."""
+    return w in REDO_WHEN or (isinstance(w, str) and w.startswith("gives:") and w[6:] in GIVES)
+
+
+def _redoes(im, w):
+    return w[6:] in im["gives"] if w.startswith("gives:") else REDO_WHEN[w](im)
+
+
 def stages_for(im):
-    """The stages one add-on's impact asks to redo (the rule in this module's docstring), in no order."""
-    out = set()
-    if im["ports"] or im["channels"]:
-        out.add("bringup")
-    if im["power_ma"]:
-        out.add("power")
-    if im["mass_g"] or im["blocks"]:
-        out |= {"moves", "simcheck", "dance", "limits", "advmoves"}
-    if set(im["gives"]) & set(SENSING):
-        out |= {"route", "map", "find"}
-    if im["drives"] or im["talks_back"]:            # a link redoes Talks to the Control Room alone (proposal 0095)
-        out.add("talks")
-    if "grip" in im["gives"]:
-        out.add("handles")
-    if "launches" in im["gives"]:                   # proposal 0093
-        out.add("launches")
-    if im["new_program"]:
-        out.add("language")
-    return out
+    """The stages one add-on's impact asks to redo (each stage's "redo_when" in Software/stages.json), in no order."""
+    return {k for k, when in _stage_rules()[0] if any(_redoes(im, w) for w in when)}
 
 
 def redo(changed, robot_mass_g=None, move_channels=(), order=None):
@@ -518,6 +524,7 @@ def redo(changed, robot_mass_g=None, move_channels=(), order=None):
     robot_mass_g: the robot's weight (the 5% rule); move_channels: the channels its moves use;
     order: every stage key in order (Software/robots.py stages())."""
     why, keys = [], set()
+    big = _stage_rules()[1]
     mass = 0
     for a, s in changed:
         im = impact(a, s)
@@ -525,7 +532,7 @@ def redo(changed, robot_mass_g=None, move_channels=(), order=None):
         name = a.get("name", a.get("id", "?"))
         if im["redo"] == "all":
             why.append(f"{name}: its file says to redo every stage")
-        elif a.get("type") in BIG_TYPES:
+        elif a.get("type") in big["types"]:
             why.append(f"{name}: a {a['type']} add-on is a big change")
         elif set(im["channels"]) & set(move_channels):
             why.append(f"{name}: takes channel {sorted(set(im['channels']) & set(move_channels))}, which moves use")
@@ -533,8 +540,8 @@ def redo(changed, robot_mass_g=None, move_channels=(), order=None):
             keys |= set(im["redo"])
         else:
             keys |= stages_for(im)
-    if robot_mass_g and mass > BIG_SHARE * robot_mass_g:
-        why.append(f"{mass:g} g of add-ons is over 5% of the robot's {robot_mass_g:g} g")
+    if robot_mass_g and mass > big["share"] * robot_mass_g:
+        why.append(f"{mass:g} g of add-ons is over {big['share'] * 100:g}% of the robot's {robot_mass_g:g} g")
     if why:
         return "all", [], why
     keys = sorted(keys, key=lambda k: order.index(k) if order and k in order else 99)
