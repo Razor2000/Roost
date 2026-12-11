@@ -12,7 +12,7 @@ made programs go).
 | `check.py` | Checks a program uses only its library's moves (its body channels, its logic routines and a channel that may move alone come in); `call_graph` |
 | `switch.py` | Switches an old program onto its library (told which robot by `use()`) |
 | `keywords.py` | roboBASIC v2.72's keywords (a name that is one doesn't compile) |
-| `probe.py` | Makes `Get-It-Working.bas` (stages 2 to 4 over the Bluetooth link, proposal 0107) for any MR-C3024 robot, told its servo directions and the channels never moved together; from the RoboNova's `make_probe.py`, moved here 2026-12-03 when the RoboZak needed it |
+| `probe.py` | Makes `Get-It-Working.bas` (stages 2 to 4 over the Bluetooth link, proposal 0107) for any MR-C3024 robot, told its servo directions (`dirs_of`: its `robot.json` `"programming"` `"dirs"`) and the channels never moved together (its add-ons' `never_grouped`); from the RoboNova's `make_probe.py`, moved here 2026-12-03 when the RoboZak needed it |
 | `test_robobasic.py` | Their test, on a made-up robot: none of them reads a robot's folder |
 | `maker.py` | Makes a template into a variant's program: `plan()` (what the variant answers by, hears and reads), `make()`, `missing()` (what a program needs that a variant hasn't), the commands list's check. Called by a robot's regenerate script (the RoboNova's `regenerate_all.py`) and by the Program tab (`../programs.py`) |
 | `routines/say-uart.bas` | Answering over a live link: `N <step>`, `<letter> <reading>` (the letters dialect), its baud from the port |

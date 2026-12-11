@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROBOBASIC, perDegOf, partsByChannel, toDegrees, poseOf, framePoses, heardLetter, heardProbe } from "./js/told.js";
+import { ROBOBASIC, perDegOf, partsByChannel, toDegrees, poseOf, framePoses, heardLetter, heardProbe, jointGroups } from "./js/told.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, "..", "..");
@@ -71,6 +71,14 @@ h = heardProbe({ probe: "off" }, byCh);
 check("ALL OFF switches off every channel on the drawing", h.off.length === 16 && /ALL OFF/.test(h.line));
 h = heardProbe({ probe: "off", channel: 2 }, byCh);
 check("one servo off", h.off.length === 1 && h.off[0] === 2);
+
+// The Move library's frames, grouped by limb from the drawing (nothing typed for a humanoid's channels)
+const groups = jointGroups(body, 24), flat = groups.flatMap(([, c]) => c);
+check("the frames' groups: a chain of joints each, then the rest, every channel once",
+  groups.length === 5 && groups[4][0] === "Other channels" && flat.length === 24 && new Set(flat).size === 24, JSON.stringify(groups));
+const leg = groups.find(([, c]) => c.includes(2));
+check("a leg is one group, named by its first and last joint", !!leg && leg[1].length === 5 && /^Left hip roll to left ankle roll$/.test(leg[0]), JSON.stringify(leg));
+check("with no drawing, one group of every channel", JSON.stringify(jointGroups(null, 3)) === JSON.stringify([["Channels", [0, 1, 2]]]));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

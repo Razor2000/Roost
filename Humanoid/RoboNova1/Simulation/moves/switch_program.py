@@ -32,11 +32,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from bas_moves import Program   # noqa: E402  (the shared reader, set up for the RoboNova; puts robobasic/ on the path)
-from build_library import LOGIC   # noqa: E402  (its programs' routines that aren't moves)
+from build_library import LOGIC, YAW_CH   # noqa: E402  (its programs' routines that aren't moves; SwivelHips' channels)
 import switch   # noqa: E402  (the shared roboBASIC switch)
 
 LIB = os.path.join(HERE, "library", "moves.json")
-YAW_CH = (5, 23)                 # no servo on a stock robot; the hip yaw with SwivelHips: the library sets them to 100
+# YAW_CH: no servo on a stock robot; the hip yaw with SwivelHips (its addon.json "channel_names"): the library sets them to 100
 switch.use(Program, LOGIC, YAW_CH, LIB)
 main, verify = switch.main, switch.verify
 

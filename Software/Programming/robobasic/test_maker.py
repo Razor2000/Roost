@@ -126,6 +126,17 @@ def main():
     r.append(check("an add-on's program section's faults: another way to read, three samples, a threshold out of range",
                    len(addons.read_problems({"read": "I2C", "samples": 3, "blocked": {"below": 300}}, "x")) == 3))
 
+    # ---- Get-It-Working.bas: a robot's servo directions are its own (robot.json "programming": "dirs")
+    import probe
+    rows = [[1, 0, 0, 1, 0, 0], [1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 1, 0]]
+    r.append(check("the servo directions come from robot.json, as the four DIR lines",
+                   probe.dirs_of({"programming": {"dirs": rows}}) == tuple(map(tuple, rows))
+                   and "DIR G6D,0,1,1,0,1,0" in probe.text(dirs=probe.dirs_of({"programming": {"dirs": rows}}))))
+    r.append(check("...and none, three rows, a 2 or a short row is refused, as is a program made with none",
+                   all(refused(probe.dirs_of, {"programming": p}) for p in
+                       ({}, {"dirs": rows[:3]}, {"dirs": rows[:3] + [[2, 0, 0, 0, 0, 0]]}, {"dirs": rows[:3] + [[0] * 5]}))
+                   and refused(probe.text)))
+
     print(f"\n{sum(r)} / {len(r)} passed")
     sys.exit(0 if all(r) else 1)
 

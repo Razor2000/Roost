@@ -5,10 +5,11 @@ pose held (stage 4), in one program. Its dialect is "probe" (Software/Links/dial
 
     import probe
     probe.text(never=(16,), dirs=[(1,0,0,1,0,0), ...], made_by="Software/roboBasic/make_probe.py", never_note="...")
+    probe.dirs_of(robot_json), addons.never_grouped(its_addons)   # where a robot's maker gets those two
 
 What's a robot's is passed in by its own maker (the RoboNova's Software/roboBasic/make_probe.py, the RoboZak's
-Software/roboBasic/regenerate_all.py): the channels never moved with the others, its servo directions (DIR) and the
-file that made it. The protocol, and why each command is the way it is, is in the RoboNova's make_probe.py, which
+Software/roboBasic/regenerate_all.py): the channels never moved with the others (its add-ons' "never_grouped",
+Software/addons.py), its servo directions (DIR: its robot.json "programming": "dirs") and the file that made it. The protocol, and why each command is the way it is, is in the RoboNova's make_probe.py, which
 this came from (2026-12-03: moved here when the RoboZak, the second robot, needed it). Standard library only.
 """
 
@@ -35,10 +36,19 @@ MOVE_UNITS = 3  # units a move (M) takes each servo in one step (the maintainer,
 MOVE_MAX = 21   # units a move (M) goes in one command: 7 steps, then the PC sends M again (let go: it stops within one)
 ARM = (165, 90)  # the two bytes after Y that arm U, Q and M
 PACE_MS = 40     # ms a unit at first: 5 units in 0.2 s
-DIRS = ((1, 0, 0, 1, 0, 0), (1, 1, 1, 1, 1, 1), (0, 0, 0, 0, 0, 0), (0, 1, 1, 0, 1, 0))   # the RoboNova's, if none is given
 
 
-def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py", never_note=None, moves=(), needs=(),
+def dirs_of(robot_json):
+    """A robot's servo directions, the four DIR lines (G6A to G6D, six 0s or 1s each): its robot.json "programming":
+    "dirs", as its own programs set them. ValueError if it has none, or they aren't four rows of six."""
+    d = (robot_json.get("programming") or {}).get("dirs")
+    if not (isinstance(d, list) and len(d) == 4 and all(
+            isinstance(r, list) and len(r) == 6 and all(v in (0, 1) and not isinstance(v, bool) for v in r) for r in d)):
+        raise ValueError('robot.json "programming": "dirs" should be its four DIR lines (G6A to G6D), six 0s or 1s each')
+    return tuple(tuple(r) for r in d)
+
+
+def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py", never_note=None, moves=(), needs=(),
          zero_test=None, checks=()):
     """Get-It-Working.bas's text (one "\n" per line): a function, so the Control Room makes it in one go (proposal 0096).
     never: the servo channels never rocked or moved together (the RoboNova's dart trigger, 16); dirs: the four DIR
@@ -60,6 +70,8 @@ def text(never=(), dirs=DIRS, made_by="Software/Programming/robobasic/probe.py",
     and its step counter StepNo (its "N <n>" lines). "& <n>" runs the n-th from its start, armed only; at each pause
     it says "P <k>" and goes on at "N <k>" (k: the step about to start) or a remote key, and stops at Z or the
     remote's Power key, every servo off. Its end: every servo off, disarmed, "D"."""
+    if dirs is None:
+        raise ValueError("a robot's servo directions are its own: pass dirs (dirs_of its robot.json)")
     group = [c for c in range(SERVOS) if c not in never]
     moves, needs = list(moves), [c for c in needs if c in group]
     checks = list(checks)

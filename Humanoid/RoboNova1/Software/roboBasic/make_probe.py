@@ -85,12 +85,15 @@ sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "Simulation", "moves")))
 import re      # noqa: E402
 import jsonc   # noqa: E402
+import addons  # noqa: E402  (Software/addons.py: its add-ons, and the channels they keep out)
 import probe   # noqa: E402  (the shared maker: Software/Programming/robobasic/probe.py, since 2026-12-03)
 from probe import NAME, N, SERVOS, VERSION, WALK_MAX, NUDGE_MAX, ROCK_MAX, MOVE_MAX, ARM, PACE_MS   # noqa: E402, F401
 
-NEVER = (16,)   # never rocked or moved together: the dart launcher's trigger (Development/Hazard-Log.md, G1)
+# Never rocked or moved together: its add-ons' "never_grouped", every add-on it has, fitted or not (the dart
+# launcher's trigger, ch 16: Development/Hazard-Log.md, G1; Addons/Dart-Launcher/addon.json)
+NEVER = addons.never_grouped(addons.in_folder(os.path.join(HERE, "..", "..", "Addons")))
 GROUP = [c for c in range(SERVOS) if c not in NEVER]
-DIRS = ((1, 0, 0, 1, 0, 0), (1, 1, 1, 1, 1, 1), (0, 0, 0, 0, 0, 0), (0, 1, 1, 0, 1, 0))   # the RoboNova's servo directions
+DIRS = probe.dirs_of(jsonc.load(os.path.join(HERE, "..", "..", "robot.json")))   # its servo directions: robot.json "programming"
 
 
 def stored_moves():
@@ -193,7 +196,8 @@ def text():
     stored moves' subroutines from the library (the same writer every other program's moves come through)."""
     moves, chk = stored_moves(), checks()
     made = probe.text(never=NEVER, dirs=DIRS, made_by="Software/roboBasic/make_probe.py",
-                      never_note="Channel 16 (the dart trigger) is never moved with the others.",
+                      never_note=f"Channel{'s' if len(NEVER) > 1 else ''} {', '.join(map(str, NEVER))} (the dart trigger) "
+                                 f"{'are' if len(NEVER) > 1 else 'is'} never moved with the others." if NEVER else None,
                       moves=moves, needs=needs(moves) if moves else (), zero_test=zero_test(), checks=chk)
     library = list(dict.fromkeys(moves + [m for c in chk for m in c["moves"]]))   # the stored moves, then the checks'
     if library:

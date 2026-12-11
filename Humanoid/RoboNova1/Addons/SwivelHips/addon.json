@@ -24,6 +24,8 @@
       5,
       23
     ],
+    // the hip-yaw servo on each side (Simulation/moves/build_library.py, switch_program.py)
+    "channel_names": {"left": 5, "right": 23},
     "at": {
       "link": "torso",
       "point": [

@@ -44,6 +44,11 @@ Where they are:
               recentred_by_moves  true if the moves' own channel settings put its servo back to centre
                         (the pan servo of the scanning head)
               channels  the servo channels it takes (a move using one makes it a big change)
+              channel_names  {name: channel}: what each of its fixed channels is, for the robot's own makers to find
+                        one by name rather than by number ({"aim": 15, "trigger": 16}); each one of its "channels"
+              never_grouped  the channels of its "channels" never moved or rocked with the others (the dart
+                        launcher's trigger: hazard G1). never_grouped() gives them for every add-on a robot has,
+                        fitted or not, and its makers leave them out of every move made together
               channels_each  a channel for each item of the list "per" names, from one of its
                         settings: {"side": {"left": 9, "right": 15}} (the Hitec grip: a hand's side)
               mounts_each  a mount for each item of the list "per" names, the same way:
@@ -129,7 +134,7 @@ PROGRAM_LANGUAGES = ("robobasic",)
 PROGRAM_KEYS = ("read", "samples", "blocked", "fallen", "absent_above", "hears", "note")   # its "program" section (step E4)
 IMPACT_KEYS = ("mass_g", "power_ma", "ports", "per", "once", "at", "channels", "channels_each", "mounts_each", "blocks", "gives",
                "new_program", "drives", "talks_back", "redo", "mounts", "pins", "pins_from", "off_robot_when", "provides", "pc", "baud",
-               "own_link", "presses", "recentred_by_moves")
+               "own_link", "presses", "recentred_by_moves", "channel_names", "never_grouped")
 PROVIDES_KEYS = ("ports", "supply_ma")
 ONCE_KEYS = ("mass_g", "power_ma", "ports", "mounts")
 SETTING_KEYS = ("default", "min", "max", "choices", "about", "unit")
@@ -229,6 +234,20 @@ def in_folder(folder):
                 a = load(p)
                 out[a.get("id", d)] = a
     return out
+
+
+def channel_named(a, name):
+    """One of an add-on's channels, by its name in its impact's "channel_names" ("trigger" -> 16). KeyError if it
+    has no channel by that name."""
+    return (a.get("impact", {}).get("channel_names") or {})[name]
+
+
+def never_grouped(adds):
+    """The channels never moved or rocked with the others (each add-on's impact "never_grouped"), sorted, for every
+    add-on given: a robot's makers pass all its own (in_folder), fitted or not, so a channel kept out for a part
+    stays out whatever the variant (the dart launcher's trigger, hazard G1)."""
+    adds = adds.values() if isinstance(adds, dict) else adds
+    return tuple(sorted({c for a in adds for c in a.get("impact", {}).get("never_grouped", [])}))
 
 
 def is_generic(a):
@@ -759,6 +778,15 @@ def problems(a):
         bad.append(f"{where}: impact baud should be a whole number above 0")
     if "baud" in im and "pc" not in im:
         bad.append(f"{where}: impact baud only means something with \"pc\" (how the PC reaches it)")
+    chans = im.get("channels", [])
+    if "channel_names" in im:
+        cn = im["channel_names"]
+        if not (isinstance(cn, dict) and cn and all(isinstance(k, str) and k and v in chans for k, v in cn.items())):
+            bad.append(f"{where}: impact channel_names should be {{a name: one of its channels}}")
+    if "never_grouped" in im:
+        ng = im["never_grouped"]
+        if not (isinstance(ng, list) and ng and all(c in chans for c in ng)):
+            bad.append(f"{where}: impact never_grouped should be a list of its channels")
     if "redo" in im and im["redo"] != "all" and not isinstance(im["redo"], list):
         bad.append(f"{where}: impact redo should be a list of stage keys, or \"all\"")
 

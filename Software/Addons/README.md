@@ -49,7 +49,10 @@ as a share of the robot's height: a simulated sensor looks from there unless its
 height (proposal 0091). **Where its weight sits** (the physics, `../Simulation/physics/weights.py`): an add-on's own
 `impact.at` (`{"link", "point"}`) if it has one, else its mount's place in the robot's `robot.json` `"mounts_at"`, with
 `{"above_mount": [x, y, z]}` for only an offset above that point (the LiDAR's 2 cm over the head's); `own_link`,
-`presses` and `recentred_by_moves` are the facts the move check reads (format: `../addons.py`).
+`presses` and `recentred_by_moves` are the facts the move check reads (format: `../addons.py`). **Its channels by name**:
+`channel_names` (`{"trigger": 16}`), so a robot's makers find one by name rather than typing its number, and
+`never_grouped`, the channels never moved or rocked with the others whatever the variant (the dart launcher's trigger,
+hazard G1): `addons.never_grouped()` of every add-on a robot has.
 **The parts it brings to a drawing** (proposal 0049): `"parts"`, a list of parts as `body.json` has them but with no `parent` or `at` (a `name`, which may take an item's setting, `"{side} grip"`; a `type`; a joint's `axis`; a sensor's `points`, else its item's `direction_deg`; `"on"`: another of its parts it hangs from; `"when"`: only for items set so). Once, or once per item of its `per` list; joints take its channels in order, sensors their `port` or none (the probe finds it). A variant with no drawing of its own gets them composed onto the drawing it was made from, each at its mount's place (`mounts.json`'s `"drawn"`: the part it hangs from and its spot, front and side), by `../body.py` `drawing()`. Only add-ons on a servo channel or a sensor port the probe reads bring parts (the gyro, on the robot's balance, doesn't; nor a compass on I2C, a LiDAR on serial, a battery). **What a move needs is said by what an add-on gives**, never by its id (`weights.py`'s `validity`): the words are 
 `touch, distance, scan, heading, position, tilt, grip, onboard, wireless, display, power, dart, hip_yaw` (a grip at a mount: 
 `{"gives": "grip", "mount": "hand_l"}`). An add-on can need one too: a key of its `fits.needs` that is a gives word 

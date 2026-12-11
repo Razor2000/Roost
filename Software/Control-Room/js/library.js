@@ -8,10 +8,11 @@
 //  - extended: the rest of a robot's move library (the RoboNova's roboBASIC moves), keyframes
 //    only: simulated and balance-checked, but no letter, so programs call them, not the link.
 // A basic move that is also in the library (same name) shows both: its letter and its keyframes.
-import { $, $$, esc, robotDir, isExample, waitFor, loadingHTML, loadFrame, recall, remember, pickIfThere, keyboardClick, onPress } from "./util.js";
+import { $, $$, esc, robotDir, isExample, waitFor, loadingHTML, loadFrame, recall, remember, pickIfThere, keyboardClick, onPress, variantDrawing } from "./util.js";
 import { command } from "./link.js";
 import { state } from "./state.js";
 import { robotVariants } from "./robotvariants.js";   // the variants offered, each on the weights its add-ons give
+import { jointGroups } from "./told.js";
 import { cantTalk } from "./remote.js";
 import { openViewer } from "./tabs.js";
 import { freshness, find, isOut, recheckMove } from "./fresh.js";
@@ -25,6 +26,8 @@ let loads = 0;        // counts loads, so an older one that finishes late is dro
 let libSel = null;
 /** @type {Record<number, string>} */
 const joints = {};
+/** The chosen variant's body drawing, for grouping a move's channels by limb (null: it has none). @type {any} */
+let libBody = null;
 let libSort = { key: "name", dir: 1 };
 /** @type {any} */
 let physics = null;
@@ -43,7 +46,7 @@ async function loadPhysics() {
 /** Back to an empty tab (another robot chosen): its filters' options, the table and the move shown. */
 function clearLibrary() {
   loads++;
-  lib = null; libSel = null; physics = null; physFresh = null;
+  lib = null; libSel = null; physics = null; physFresh = null; libBody = null;
   for (const k of Object.keys(joints)) delete joints[+k];
   for (const id of ["libOrigin", "libStatus", "libCheck", "libBuild"]) {
     const first = $(id).options[0]; $(id).innerHTML = ""; $(id).appendChild(first); $(id).value = "";
@@ -118,7 +121,8 @@ export async function loadLibrary() {
       for (const line of csv.split("\n").slice(1)) { const [ch, j] = line.split(","); if (j) names[+ch] = j; }
     } catch (e) {}
     const vs = await robotVariants(want);
-    if (!stale() && want === state.get().robot.folder) loaded(got, names, vs);
+    const drawn = await variantDrawing(want, state.get().variant.id);   // its limbs, for the frames' groups
+    if (!stale() && want === state.get().robot.folder) { libBody = drawn || null; loaded(got, names, vs); }
   })());
   if (stale() || !lib) return;
   physAt = at("physics_results") + "/results.json";
@@ -246,9 +250,6 @@ export function updateSend() {
   b.title = why;
   $("libSendWhy").textContent = why || "(the map updates too)";
 }
-/** @type {[string, number[]][]} */
-const JOINT_GROUPS = [["Left leg", [0, 1, 2, 3, 4]], ["Right leg", [18, 19, 20, 21, 22]], ["Left arm", [6, 7, 8, 9]],
-                      ["Right arm", [12, 13, 14, 15]], ["Other channels", [5, 10, 11, 16, 17, 23]]];
 /** @param {string | null} name */
 function showMove(name) {
   const e = name ? entries().find(x => x.name === name) : null;
@@ -298,7 +299,7 @@ function showMove(name) {
       (c.at_line ? ` at line ${c.at_line}${worstFrame >= 0 ? ` (frame ${worstFrame + 1})` : ""}` : "") +
       ` <span class="muted">(how far the centre of mass stays inside the feet; below 0 it tips)</span>`;
   // the frames: one column per frame, one row per joint; yellow = changed from the frame before
-  const shown = JOINT_GROUPS.map(([g, chs]) => [g, chs.filter(ch => F.some(f => f.servos[ch] != null))]).filter(([, chs]) => chs.length);
+  const shown = jointGroups(libBody, Math.max(0, ...F.map(f => f.servos.length))).map(([g, chs]) => [g, chs.filter(ch => F.some(f => f.servos[ch] != null))]).filter(([, chs]) => chs.length);
   const head = (label, f) => `<tr><th class="j">${label}</th>${F.map((x, i) => `<th class="${i === worstFrame ? "worst" : ""}">${f(x, i)}</th>`).join("")}</tr>`;
   let body = head("Frame", (x, i) => i + 1) + (hasLines ? head("Line", x => x.line) : "") +
     head("Speed", x => x.speed + (x.highspeed ? " HS" : "")) + head("Hold", x => x.hold_ms ? x.hold_ms + " ms" : "");

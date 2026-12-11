@@ -25,12 +25,15 @@ CHANGED = []                      # in place: the files regenerate() wrote becau
 sys.path.insert(0, os.path.join(TOP, "Software"))
 sys.path.insert(0, os.path.join(TOP, "Software", "Programming", "robobasic"))
 import robots          # noqa: E402  (Software/robots.py: its variants, and which talk back)
+import addons          # noqa: E402  (Software/addons.py: its add-ons, and the channels they keep out)
+import jsonc           # noqa: E402
 import probe           # noqa: E402  (the shared maker of Get-It-Working.bas)
 
-# The RoboZak's servo directions: the DIR lines of every program on its CDs (Third-Party/README.md: the 20-joint
-# remote program and the others agree). They differ from the RoboNova's on ch 4 and ch 22, the hip rolls.
-DIRS = ((1, 0, 0, 1, 1, 0), (1, 1, 1, 1, 1, 1), (0, 0, 0, 0, 0, 0), (0, 1, 1, 0, 0, 0))
-NEVER = ()             # no channel kept out of the moves together: the RoboZak has no dart trigger
+# The RoboZak's servo directions (robot.json "programming": "dirs"): the DIR lines of every program on its CDs
+# (Third-Party/README.md: the 20-joint remote program and the others agree). They differ from the RoboNova's on ch 4
+# and ch 22, the hip rolls.
+DIRS = probe.dirs_of(jsonc.load(os.path.join(REPO, "robot.json")))
+NEVER = addons.never_grouped(addons.in_folder(os.path.join(REPO, "Addons")))   # none: the RoboZak has no dart trigger
 MADE_BY = "Humanoid/RoboZak/Software/roboBasic/regenerate_all.py"
 
 

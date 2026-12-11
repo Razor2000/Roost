@@ -188,24 +188,24 @@ wait_loop:
 ' standard_pose: project; simulated; balance check OK +50 mm
 mv_standard_pose:
 	SPEED 8
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' sit_down_pose: project; simulated; balance check OK +46 mm
+' sit_down_pose: project; simulated; balance check OK +47 mm
 mv_sit_down_pose:
 	SPEED 6
-	MOVE G6A, 101,  82,  78, 172,  99,
-	MOVE G6D,  99,  82,  78, 172, 101,
+	MOVE G6A, 100,  85,  77, 170, 100,
+	MOVE G6D, 100,  85,  77, 170, 100,
 	MOVE G6B, 125,  24,  70,,,
 	MOVE G6C, 125,  24,  70,,,
 	WAIT
 	RETURN
 '================================================
-' cal_arm_swing: calibration; simulated; balance check OK +30 mm
+' cal_arm_swing: calibration; simulated; balance check OK +29 mm
 mv_cal_arm_swing:
 	MOVE G6B, 190,,,,,
 	MOVE G6C, 190,,,,,

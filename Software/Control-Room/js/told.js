@@ -33,6 +33,30 @@ export function partsByChannel(body) {
   return out;
 }
 
+/** The channels grouped by limb, for a move's frames (the Move library): one group for each chain of joints hung
+ *  from a part that isn't one (a leg from the torso), in the drawing's order, named by its first and last joint;
+ *  then every other channel below n. Any robot's: nothing here knows a humanoid's channels.
+ *  @param {any} body a body.json, or null (then one group of every channel) @param {number} n how many channels
+ *  @returns {[string, number[]][]} */
+export function jointGroups(body, n) {
+  const ps = (body && body.parts) || {}, byCh = partsByChannel(body);
+  const isJoint = (/** @type {string} */ name) => !!ps[name] && (ps[name].type === "servo" || ps[name].type === "stepper");
+  /** The joint at the top of a joint's chain: its parent's parent... while they're joints. @param {string} name */
+  const top = name => { const seen = new Set([name]); let p = name;
+    while (isJoint(ps[p].parent) && !seen.has(ps[p].parent)) { p = ps[p].parent; seen.add(p); } return p; };
+  /** @type {Map<string, string[]>} */ const chains = new Map();
+  for (const name of Object.keys(ps)) if (Number.isInteger(ps[name].channel) && isJoint(name)) {
+    const t = top(name);
+    chains.set(t, [...(chains.get(t) || []), name]);
+  }
+  const cap = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
+  /** @type {[string, number[]][]} */ const out = [...chains.values()].map(names => [
+    names.length === 1 ? cap(names[0]) : `${cap(names[0])} to ${names[names.length - 1]}`, names.map(x => ps[x].channel)]);
+  const rest = [...Array(Math.max(0, n)).keys()].filter(c => !(c in byCh));
+  if (rest.length) out.push([out.length ? "Other channels" : "Channels", rest]);
+  return out;
+}
+
 /** A channel's value as the angle of its part in the body drawing, in degrees from its zero.
  *  @param {any} part @param {number} value @param {{centre: number, perDeg: number}} units */
 export function toDegrees(part, value, units) {

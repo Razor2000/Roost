@@ -4323,7 +4323,7 @@ WAIT
 '================================================
 ' Library moves (generated below this line by gen_bas.py --into: don't edit them here)
 '================================================
-' begin_pushup: owner; simulated; balance check floor -35 mm; goes to the floor
+' begin_pushup: owner; simulated; balance check floor -31 mm; goes to the floor
 mv_begin_pushup:
 	SPEED 10
 	MOVE G6A,  97, 156,  26, 130, 102,
