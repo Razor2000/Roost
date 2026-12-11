@@ -526,7 +526,12 @@ def crouch_angles(knee):
 # estimates varied: Stock and Current stand 30/30 from the front, 29/30 from the back; gyros-head 30 and 20.
 FRONT_GETUP = {"elbow0": 90, "wide": 45, "hip": 113, "knee": 170, "ankle": 120, "arms_back": 15,
                "arms_tuck": 40, "speed": 5, "hold": 500}
-BACK_ROLL = {"hip": 100, "knee": 140, "ankle": 100, "arms": -90, "speed": 5, "push_speed": 11}
+# 2026-12-11: since the model was made again with a grip on each hand (2026-12-04), the front get-up's first frame,
+# swinging the arms from its sides under the chest to above its head, levered the chest up and tipped it back over
+# onto its back on every variant. So the roll ends with the arms out to the sides ("arms_out": shoulder roll 90
+# degrees) and swung forward there, never under the chest. Simulated, 8 runs each at the corners of the estimates
+# (friction 0.64/0.96, masses 0.9/1.1, servo speed 0.9/1.1): Stock, Current and gyros-head stand 8 of 8.
+BACK_ROLL = {"hip": 100, "knee": 140, "ankle": 100, "arms": -90, "speed": 5, "push_speed": 11, "arms_out": 90}
 
 
 def front_getup(m, stand_angles, g=None):
@@ -550,6 +555,8 @@ def roll_to_front(m, r=None):
     m.joints(arms_at(r["arms"], 15, 0), r.get("push_speed", r["speed"]), 300)   # push: fast enough to go over
     m.joints({**legs_bent(0, 0, 0), **arms_at(r["arms"], 15, 0)}, 6, 500)
     m.joints(arms_at(-30, 45, 0), 3, 500)                                         # arms down before the get-up
+    m.joints(arms_at(-30, r["arms_out"], 0), 5, 300)                              # arms out to the sides
+    m.joints(arms_at(90, r["arms_out"], 90), 5, 300)                              # swung forward there, not under it
 
 
 def lie_on_back(m):

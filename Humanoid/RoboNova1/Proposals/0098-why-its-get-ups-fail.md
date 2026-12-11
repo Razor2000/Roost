@@ -226,6 +226,17 @@ model, gyros-head's back roll) are left for now.
   left); the back walk 5.2 cm, 0.3-0.5 degrees; the turns 13-15 degrees on Stock and Current (gyros-head 11). The
   library made again: only `forward_walk`, `backward_walk`, `left_turn` and `right_turn` changed; the programs too. The
   walk takes about 6 s a call (was 5). Its move check and the arena tables queued.
+- [x] **The back get-up again, after the model's grips** (the maintainer, 2026-12-11: "Yes, fix it"): the move check
+  had `backward_standup` failing on every variant since the model was made again with a grip on each hand
+  (2026-12-04, in 2bb9d3e: found by running it at past commits). The roll still went over the head onto the front;
+  the front get-up's first frame, swinging the arms from the sides under the chest to above the head, then levered
+  the chest up and tipped it back onto its back (slower didn't help; the thumbs' contact wasn't it). So the roll ends
+  with the arms out to the sides (`BACK_ROLL` `"arms_out"`: shoulder roll 90 degrees) and swung forward there: two
+  frames. Simulated, 8 runs at the corners of the estimates (friction ±20 %, masses and servo speed ±10 %): Stock,
+  Current and gyros-head stand 8 of 8. The library made again: only `backward_standup`, `back_tumbling` and
+  `forward_tumbling` changed (the tumbles use the same roll; each now stands, where they ended on its back); 6
+  programs (`Mapping-Robot.bas` on Current and gyros-head, `Routines.bas` on all three, `MoveLibrary.bas`), not
+  `Get-It-Working.bas`. Their move check queued for the maintainer's Start.
 - [ ] **Tried on the robot,** held, on a towel, the dart launcher off: the changed moves, the faster back roll
   especially (Hazard-Log M2, M5). The maintainer's.
 
