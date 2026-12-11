@@ -26,6 +26,8 @@ import re
 NAME = "gcode"
 LABEL = "G-code, a line at a time, each after the arm's ok"
 VERSION = 1
+DRIVES = "targets"            # how it's driven: a line at a time, each after its ok (proposal 0109, section B)
+STOP = "between steps"        # nothing here sends an immediate stop (Grbl's "!", Marlin's M112) yet: lines stop
 TIMEOUT_MS = 10000            # how long one line may take before its "ok" (a slow move is still "busy")
 
 

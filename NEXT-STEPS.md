@@ -66,7 +66,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 
 ### The link from stage 2 (proposal 0109, accepted 2026-12-11)
 
-1. [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) B1, how each dialect drives; then C1, stage 8 the driving test (its Hazard Log line, the stop's reach in mid-move, is the maintainer's first)
+1. [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) C1, stage 8 the driving test (its Hazard Log line, the stop's reach in mid-move, is the maintainer's first)
 
 Done only when a step on a robot needs it, or while waiting on the robot. The phase numbers are
 the order agreed 2026-11-28, which older notes cite.

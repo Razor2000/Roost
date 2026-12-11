@@ -20,6 +20,8 @@ CHANNELS = _BOARD["reads"]
 MIN, MAX, CENTRE = *_BOARD["values"], _BOARD["centre"]
 UNIT = _BOARD["unit"]
 MOVES = True                 # library moves are in its units, so it plays them
+DRIVES = "targets"           # how it's driven: a step at a time, each answered (proposal 0109, section B)
+STOP = "between steps"       # all_off() is read before the next command, about 2 s a command on the RoboNova
 VERSION = 7                  # 7 (RoboNova proposal 0116): a program with filmed checks runs one by number, pausing for Next.
                              # 6: a program with the zero write test (a quick test, proposal 0110) does its steps.
                              # 5 (proposal 0110): a program with stored moves runs one by number; one with none still says 4.
