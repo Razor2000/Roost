@@ -50,7 +50,7 @@ check("meshes are optional, the ROS 2 steps not built yet", state(s, "meshes") =
 check("no fit for the robot: its sensors' simulation not built yet", state(s, "simulated") === "later" && /no fit/.test(s.find(x => x.key === "simulated").why));
 check("every step has a mark, a why, a stage and a page", s.every(x => STATES[x.state] && x.why && x.stage && x.page));
 check("in the stages' order, each item at the stage that collects it, ending with the two ROS 2 stages",
-  s.map(x => x.key).join() === "overall,weight,battery,body,servos,addons,compiled,power,zeros,ranges,size,calibration,sensors,meshes,moves,simulated,physics,simcheck,link,ros2model,ros2",
+  s.map(x => x.key).join() === "overall,weight,battery,body,servos,addons,link,compiled,power,zeros,ranges,size,calibration,sensors,meshes,moves,simulated,physics,simcheck,ros2model,ros2",
   s.map(x => x.key).join());
 check("every information item is a step, named as the list names it", Object.entries(INFO).every(([k, it]) => s.find(x => x.key === k && x.name === it.name)));
 check("what nothing collects yet says what will (proposal 0117), and doesn't hold its simulations back",
@@ -118,14 +118,14 @@ check("the whole robot weighed (the drawing's mass_g): Its weight documented, sa
 // the stages Sim readiness depends on, which the project page links to Model: read from the information list
 const RS = readinessStages(INFO, shared.phases.flatMap((/** @type {any} */ p) => p.stages));
 check("readinessStages: each item's collecting stage and those that check it again, and those of the other steps",
-  [...RS].sort().join() === "bringup,calibrate,language,moves,power,ros2,ros2model,simcheck,talks,zero", RS.join());
+  [...RS].sort().join() === "bringup,calibrate,language,moves,power,ros2,ros2model,simcheck,zero", RS.join());
 check("every step's stage, and every stage that measures it, is in it",
   s.every(x => RS.includes(x.stage) && x.by.length && x.by.every(k => RS.includes(k))));
 check("every one of those stages has a step, found by stepsFrom", RS.every(k => stepsFrom(s, k).length));
 const from = (/** @type {string} */ k) => stepsFrom(s, k).map(x => x.key).join();
-check("each Get it working stage's steps (proposal 0117's table): 1 overall size, weight, battery; 2 the drawing, servo setup, add-ons, what's on it; 3 power; 4 zeros, ranges, size; 5 calibration, size, sensors",
-  from("bringup") === "overall,weight,battery" && from("language") === "body,servos,addons,compiled" && from("power") === "power" && from("zero") === "zeros,ranges,size"
-  && from("calibrate") === "size,calibration,sensors,meshes" && from("moves") === "moves" && from("talks") === "link",
+check("each Get it working stage's steps (proposal 0117's table): 1 overall size, weight, battery; 2 the drawing, servo setup, add-ons, its link (proposal 0109), what's on it; 3 power; 4 zeros, ranges, size; 5 calibration, size, sensors",
+  from("bringup") === "overall,weight,battery" && from("language") === "body,servos,addons,link,compiled" && from("power") === "power" && from("zero") === "zeros,ranges,size"
+  && from("calibrate") === "size,calibration,sensors,meshes" && from("moves") === "moves" && from("talks") === "",
   ["bringup", "language", "power", "zero", "calibrate", "moves", "talks"].map(k => k + ": " + from(k)).join("; "));
 
 // the gate (proposal 0061, Decision 0042): judged from the values, never from the stages' statuses

@@ -51,7 +51,7 @@ check("the stages grouped by phase: four, 18 stages", byPhase(stageList(shared))
 const PAGES = { connect: "control", probe: "control:probe", upload: "program", move: "library", run: "map", readings: "control:drive", check: "library", film: "film",
   measure: "model", none: "", stop: "control",     // measure: proposal 0061 (no done button since Decision 0056); stop: proposal 0106
   servos: "control:probe", layout: "control:probe", nudge: "control:probe", sensors: "control:probe", ramp: "control:probe", range: "control:probe", zeropose: "control:probe", stand: "control:probe" };   // the probe's rows: proposal 0107
-const acts = stageList(shared).flatMap(st => [...(st.actions || []), ...(st.actions_without || [])].map(a => [st.name, a]));
+const acts = stageList(shared).flatMap(st => (st.actions || []).map(a => [st.name, a]));
 check(`every stage has actions, each opening a page the app has (${acts.length})`,
   stageList(shared).every(st => (st.actions || []).length) && acts.every(([, a]) => a.do in PAGES && (!PAGES[a.do] || sections.has((a.page || PAGES[a.do]).split(":")[0]))),
   acts.filter(([, a]) => !(a.do in PAGES)).map(([n, a]) => n + ": " + a.do).join(", "));
@@ -60,8 +60,8 @@ check(`every stage has actions, each opening a page the app has (${acts.length})
 const ends = (/** @type {any[]} */ l) => l.some(a => a.do === "film") && l.slice(l.findIndex(a => a.do === "film")).every(a => ["film", "measure", "check"].includes(a.do))
   && !l.some(a => a.do === "confirm");
 check("Film this step: every stage is filmed, ending on its film or what's read off it, with no done button",
-  stageList(shared).every(st => ends(st.actions) && (!st.actions_without || ends(st.actions_without))),
-  stageList(shared).filter(st => !ends(st.actions) || (st.actions_without && !ends(st.actions_without))).map(st => st.name).join(", "));
+  stageList(shared).every(st => ends(st.actions) && !("actions_without" in st)),
+  stageList(shared).filter(st => !ends(st.actions) || "actions_without" in st).map(st => st.name).join(", "));
 
 // the Roost's dot: the furthest any stage has got, whatever order the stages are in
 check("the dot shows simulated over PC-tested, whichever stage comes first",

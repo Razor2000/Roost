@@ -93,7 +93,7 @@ export async function readRobot(folder, variant) {
       }
       return b;
     });
-    return { ...st, actions: fill(src.actions || []), ...(src.actions_without ? { actions_without: fill(src.actions_without) } : {}) };
+    return { ...st, actions: fill(src.actions || []) };
   });
   /** @type {any} */
   let rst = {};
@@ -131,30 +131,26 @@ export async function robotSummary(fresh = false) {
   return state.get().summary;
 }
 
-/** Variants whose Talks back is turned off for now (`robot|variant`): kept while the page is open, never saved. */
-const talksOff = new Set();
-/** Does the variant shown talk back, as the page uses it now? */
-const talks = () => !!S.talks_back && !talksOff.has(S.robot + "|" + S.variant);
-/** A step's to-do list: its second one for a robot that doesn't talk back, where it has one. @param {any} st */
-const listOf = st => !talks() && st.actions_without ? st.actions_without : st.actions;
-/** Why a stage is greyed ("needs a grip"), or "": what serve.py says the variant can't do ("cant", proposal 0093), or
- *  Talks back turned off for now. On the hosted copy only Talks back is known (the add-ons aren't read there).
+/** Does the variant shown talk back (worked out by serve.py, never typed: proposal 0061)? Every robot has a link from
+ *  stage 2 (proposal 0109, Decision 0058): one with none is held at stage 2 ("held"), never given another list. */
+const talks = () => !!S.talks_back;
+/** A step's to-do list: one a stage (proposal 0109). @param {any} st */
+const listOf = st => st.actions;
+/** Why a stage is greyed ("needs a grip"), or "": what serve.py says the variant can't do ("cant", proposal 0093).
  *  @param {any} st @returns {string} */
-const greyedBy = st => st.cant || (st.needs === "talks_back" && !talks() ? "needs Talks back" : "");
+const greyedBy = st => st.cant || "";
 /** The stage's words for it, capitalised: "Needs a grip". @param {any} st */
 const Greyed = st => { const w = greyedBy(st); return w.charAt(0).toUpperCase() + w.slice(1); };
 
 /** Talks back, and its mouse-over: what it means for this robot (the maintainer, 2026-11-26). */
 function talksHTML() {
-  const on = talks(), off = !!S.talks_back && !on;
+  const on = talks();
   const why = String(S.talks_back_why || "");
   const tip = `Talks back: can this robot send to the PC while its program runs? `
     + (on ? `It's on: ${why}. So the probe reads each motor and sensor, the readings show its power, and the PC can steer it.`
-      : off ? `Turned off for now (${why}): the page treats it as a robot that runs its program alone, until this page is reloaded.`
-      : `It's off: ${why}. Its programs run on the robot alone, so you check what it does by eye and on film, and tick it here. An add-on with a link (a Bluetooth module, say) would turn it on.`)
-    + ` Worked out from its controller and add-ons, never typed (proposal 0061); turn it off for a session if the link isn't connected today.`;
-  return `<span class="tag ${on ? "ok" : ""}" id="talksTag" title="${esc(tip)}">Talks back: ${on ? "on" : off ? "off for now" : "off"}</span>
-    ${S.talks_back ? `<button id="talksSwitch" title="${on ? "Use this page as if it didn't talk back, until it's reloaded; nothing is saved" : "Back to talking back"}">${on ? "Turn off for now" : "Turn back on"}</button>` : ""}`;
+      : `It's off: ${why}. Every stage from 2 on works over a link (proposal 0109), so this variant is held at stage 2 until it's given one: an add-on with a link (a Bluetooth module, a USB-TTL lead) would turn it on.`)
+    + ` Worked out from its controller and add-ons, never typed (proposal 0061).`;
+  return `<span class="tag ${on ? "ok" : "warn"}" id="talksTag" title="${esc(tip)}">Talks back: ${on ? "on" : "off: held at stage 2"}</span>`;
 }
 
 /** The words for a sign (Software/robots.py SIGN_WORDS), and what the Control Room will use to follow it. */
@@ -284,7 +280,7 @@ function draw() {
     : v.redo === "some" ? `Redoes ${esc((v.redo_stages || []).map((/** @type {string} */ k) => (S.steps.find((/** @type {any} */ s) => s.key === k) || {}).name || k).join(", "))}; keeps the rest from ${esc((S.variants[v.from] || {}).name || v.from)}` : "";
   const track = byPhase(S.steps).map(ph => `<div class="pphase"><div class="g">${esc(ph.name)}</div>` + ph.stages.map((/** @type {any} */ st) =>
     `<button class="ph ${statusClass(st.status)} ${st.key === S.now ? "now" : ""} ${st.key === open ? "open" : ""} ${greyedBy(st) ? "na" : ""}" data-step="${esc(st.key)}"
-       title="${esc((greyedBy(st) ? Greyed(st) + " (not counted for this variant): " : "") + (st.test || ""))}"><b>${esc(st.n)}. ${esc(st.name)}</b><span class="st">${greyedBy(st) ? esc(greyedBy(st)) : esc(st.status)}${st.from ? " (from " + esc(keptFrom(st)) + ")" : ""}</span></button>`).join("") + "</div>").join("");
+       title="${esc((greyedBy(st) ? Greyed(st) + " (not counted for this variant): " : "") + (st.held ? "Held here: " + st.held + ". " : "") + (st.test || ""))}"><b>${esc(st.n)}. ${esc(st.name)}</b><span class="st">${greyedBy(st) ? esc(greyedBy(st)) : esc(st.status)}${st.from ? " (from " + esc(keptFrom(st)) + ")" : ""}</span></button>`).join("") + "</div>").join("");
   box.innerHTML = `
     ${S.removed ? `<div class="rmbanner">${esc(S.name)} is out of the Roost (since ${esc(S.removed)}); its folder is kept as it was.
       ${saving && !S.hosted ? '<button id="robotBack">Put it back in the Roost</button>' : ""}</div>` : ""}
@@ -337,8 +333,6 @@ function draw() {
       showProject(S.variant);
     } catch (e) { alert("Couldn't save its sign: " + /** @type {Error} */ (e).message); }
   });
-  const ts = document.getElementById("talksSwitch");
-  if (ts) ts.onclick = () => { const k = S.robot + "|" + S.variant; talksOff.has(k) ? talksOff.delete(k) : talksOff.add(k); draw(); };
   const ov = document.getElementById("outVariant");
   if (ov) ov.onclick = async () => {
     const out = !v.removed;
@@ -395,10 +389,9 @@ function stepHTML() {
       : a.page ? `<button data-act="${i}">Open ${esc(a.page === "film" ? "the camera" : a.page.startsWith("control") ? controlWords(a.page) : a.page)}</button>` : "";
     return `<li>${esc(what)}${missing} ${btn}</li>`;
   }).join("");
-  const without = list !== st.actions
-    ? `<p class="muted">The to-do list for a robot that doesn't talk back: it shows what it does, you film it and tick what you saw.</p>` : "";
-  const greyed = !greyedBy(st) ? "" : st.needs === "talks_back"
-    ? `<p class="msg bad">Needs Talks back: this stage runs with the PC while it goes, and this variant ${S.talks_back ? "has it turned off for now" : "can't talk back (" + esc(String(S.talks_back_why || "")) + ")"}. It isn't counted for this variant.</p>`
+  const without = st.held   // a variant with no link, held at stage 2 (proposal 0109, Decision 0058)
+    ? `<p class="msg warn">Held here: it ${esc(st.held)}. Every stage from this one on works over its link, so it stays here, counted, until a variant with a link is made from it.</p>` : "";
+  const greyed = !greyedBy(st) ? ""
     : `<p class="msg bad">${esc(Greyed(st))}: none of this variant's add-ons gives it, so the stage isn't counted for it and holds nothing up (proposal 0093). A variant with one does it.</p>`;
   const how = st.title !== st.name ? `<p><b>How this robot does it:</b> ${esc(st.title)}</p>` : "";
   const note = st.note ? `<p class="muted">${esc(st.note)}</p>` : "";

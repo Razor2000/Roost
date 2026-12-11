@@ -27,7 +27,7 @@ each add-on actually helps.
 | Part | What happens | Stages (phase) | Software |
 |---|---|---|---|
 | **A. Strip back** | Take every add-on off, photograph and label it: the **Stock** variant, filmed as the baseline | before 1 | `../Getting-Started.md`, [`Strip-And-Rebuild.md`](Strip-And-Rebuild.md) |
-| **B. Get it working** | Switch on, the show-me probe, power, zero, calibrate, its moves, against its simulation, then the Control Room over its link | 1-8 (Get it working) | the show-me probe, the check programs, the move library, the camera page, Control's Probe part |
+| **B. Get it working** | Switch on, the probe over its link, power, zero, calibrate, its moves, against its simulation, then driven from the Control Room | 1-8 (Get it working) | `Get-It-Working.bas`, the check programs, the move library, the camera page, Control's Probe part |
 | **C. Use it, then use it advanced** | Dance, the route, mapping (by touch on Stock, then by each variant's sensors) and finding; then its limits, harder moves, the grips and the dart launcher. Add-ons come back as variants (Current, gyros-head, ...), each redoing the stages it changes | 9-12 (Use it), 13-16 (Use it advanced) | `Mapping-Robot.bas` + the PC/phone mapper (`rnmap`) |
 | **D. Hand over to ROS 2** | Its ROS 2 description from what the stages recorded; then slam_toolbox, Nav2, RViz, on a variant with a modern sensor head or a Pi | 17-18 (Hand over) | ROS 2 ([`Mapping.md`](Mapping.md), "Should the project use ROS 2?") |
 
@@ -84,13 +84,13 @@ test. Pass it before going on.
 |---|---|---|
 | ***Get it working*** | | **Stages 3, 4 and 5 are filmed checks**, each with its own program: pick it in the camera page, which breaks the video down into its steps ([`Checks.md`](Checks.md)) |
 | **1. Switch on** | Switch on from its pack, nothing hot; its overall height, width and depth and its weight measured, then ticked on its project page (proposal 0061) | `../Getting-Started.md`, parts 1 to 3; the Measure dialog |
-| **2. Native program control: roboBASIC** | The show-me probe in roboBASIC, compiled and downloaded, on every variant, link or not (proposal 0095): lying on its back, each channel beeps its number, then moves a little, filmed; the body drawing signed off | The show-me probe, still to write |
+| **2. Native program control: roboBASIC** | `Get-It-Working.bas` compiled and downloaded, over the Bluetooth module (Current, gyros-head): ALL OFF tried first, then the round trip and dropouts over five minutes with every servo off, then Control's probe finds each servo, nudges each joint and reads each sensor, filmed; the body drawing signed off. Stock has no link, so it's held here (proposal 0109, Decision 0058): its stage 1 is filmed, the series goes on from stage 2 on Current | `Get-It-Working.bas` and the probe ([`../Software/roboBasic/`](../Software/roboBasic/)) |
 | **3. Power** | On its back: hold still, fold and straighten the legs, lift them, move the arms, measuring what it draws and whether the voltage sags; warn before the pack is low | `Power-Test.bas`: [`Power-Test.md`](Power-Test.md); the Control Room's battery warnings, checked against the watt meter |
 | **4. Zero** | Stand level and upright, left matching right | The zero-point check: the Probe's *Filmed checks* (in `Get-It-Working.bas`), or `Zero-Check.bas` on Stock: [`Checks.md`](Checks.md) |
 | **5. Calibrate** | First walk and turn without falling, roughly how far; then a known distance per walk and a known turn per turn command on *your* floor | The simple calibration and the speed test (the Probe's *Filmed checks*, or `Calibration-Simple.bas` and `Speed-Test.bas` on Stock: [`Checks.md`](Checks.md)), then the filmed calibration routine (`Calibration.bas`, [`Calibration.md`](Calibration.md)); then walk 1 m straight and turn 90° (measure the error) |
 | **6. Its moves** | Every move in its library (the rebuilt moves: Decision 0027, proposal 0004), getting up after a fall among them, run without a fall | Each move, filmed, against its balance check and physics result |
 | **7. Matches its simulation** | Run one script in the physics simulation and on the robot, and compare where it went, how long it took and what it drew | The scripted course's script, filmed, against its simulated run; the differences fed back into the model |
-| **8. Talks to the Control Room** | On a variant with the Bluetooth module (Current, gyros-head; greyed on Stock): `Get-It-Working.bas` over it, lying on its back; every servo and sensor answers in the probe, its readings live, the round trip and dropouts over five minutes recorded, ALL OFF tried first; Drive for a minute on the mat (proposal 0095) | `Get-It-Working.bas` and the probe ([`../Software/roboBasic/`](../Software/roboBasic/)) |
+| **8. Talks to the Control Room** | On Current and gyros-head: driven from the Control Room for a minute on the mat, over the link stage 2 proved (proposal 0109; its driving test, the stop timed in mid-move, is 0109's C1) | `Get-It-Working.bas` and the probe ([`../Software/roboBasic/`](../Software/roboBasic/)) |
 | ***Use it*** (its types of use: what it senses is its variant's) | | |
 | **9. Dance** | A routine of its moves, start to finish, no sensing (`dances.json`) | A dance, filmed, without a fall |
 | **10. Route** | Follow a set course point by point; on stock, from memory (dead reckoning) | Course A (open), then B (gates) |
@@ -140,7 +140,7 @@ heading sensor; SwivelHips helps most when there's no heading sensor, and for th
 | `../Simulation/moves/` | The **move library** (every move checked for tipping over), distance-per-move estimates, playback of any move |
 | `../Simulation/urdf/` | Robot model for a physics simulator: practise the course before risking the robot |
 | `../../../Software/Control-Room/Robot-Camera/` | **Film every stage**: records video with an overlay that tracks the robot (two coloured stickers) and gives its position and heading in cm; saves the track for measuring steps and turns |
-| `../Software/roboBasic/` | Its roboBASIC programs' makers: the show-me probe for stage 2, `Get-It-Working.bas` for the Control Room's Probe (stage 8), and the check programs |
+| `../Software/roboBasic/` | Its roboBASIC programs' makers: `Get-It-Working.bas` for the Control Room's Probe (stage 2 on), and the check programs (the show-me probe is parked: its 0076) |
 | `../../../Software/Control-Room/Robot-Probe/` | **Learn the robot** (stage 8, and stages 2 to 4 over the link on a variant that talks back): find which channels have servos and sensors, and jog each joint beside the robot drawn live. Works for other robots too |
 | `../../../Software/Mapping/` | **Mapping simulator**: practise and score every stage's mapping in a simulated arena; the same mapper will run against the real robot. Robot-agnostic: each robot is a profile in its folder, with example humanoid, car, spider and quadcopter robots (`../../../Humanoid/Example-Humanoid/`, ...) |
 | `../Addons/` | Every add-on, with wiring and code; `Addons.md` here ranks them for the mission |
@@ -162,9 +162,9 @@ locks out the floor moves).
 1. **Part A:** strip the robot back to stock, photographing and labelling everything
    ([`Strip-And-Rebuild.md`](Strip-And-Rebuild.md)), and film the stock baseline
    ([`Filming.md`](../../../Mission/Filming.md)).
-2. **Stages 1 and 2 (Switch on, Native program control):** `../Getting-Started.md`, then the show-me probe:
-   each channel beeps its number and moves a little, filmed, and ticked against the drawing (proposal 0076). On a
-   variant with the Bluetooth module, Control's Probe part (`Get-It-Working.bas`) checks each channel over the link.
+2. **Stages 1 and 2 (Switch on, Native program control):** `../Getting-Started.md`, then, on a variant with the
+   Bluetooth module, `Get-It-Working.bas` over it: ALL OFF first, the five-minute link test with every servo off,
+   then Control's Probe part checks each channel and sensor (proposal 0109; Stock is held at stage 2).
 3. **Stage 5 (Calibrate):** build course element A (a 1 m taped lane) and measure, on your floor:
    - distance per `forward_walk`, `backward_walk` and side-step
    - degrees per `left_turn` and `right_turn` (the number that matters most).

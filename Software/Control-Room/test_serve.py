@@ -286,7 +286,9 @@ def record_checks():
         lang = next(x for x in serve.robots_module.stages() if x["key"] == "language")
         signed = {"parts": {"knee": {"type": "servo", "channel": 0}}, "measured": {"channels": "probe, 2026-12-03"}}
         status = lambda: serve.robots_module.stage_status(lang, vfile(root, testbots.FOLDER)["variants"][talker]["notes"].get("language", {}), signed)   # noqa: E731
-        put("stop", stop), put("servos", servos), put("sensors", sensors), put("nudge", {**nudge, "unconfirmed": ["a"]})
+        link = {"date": "2026-12-03 14:01", "minutes": 5, "sent": 300, "answered": 300, "round_trip_ms": {"median": 40, "p95": 80, "max": 200}, "dropouts": 0,
+                "link": "a wireless link"}
+        put("stop", stop), put("link", link), put("servos", servos), put("sensors", sensors), put("nudge", {**nudge, "unconfirmed": ["a"]})
         put("layout", {"date": "2026-12-03 14:03", "name": "T pose, on its front", "tolerance": 20, "off": []})
         r.append(check("stage 2 over the link isn't robot-tested while one record isn't good (a joint not confirmed): no route marks it (/api/stage-done is gone)",
                        status()[0] != "robot-tested" and "/api/stage-done" not in serve.POST_ROUTES and not hasattr(serve, "mark_stage_done")))

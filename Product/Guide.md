@@ -72,13 +72,13 @@ steps leave) and, for a stage that only runs something, the run record you add i
 | # | Stage | What you do | Done when |
 |---|---|---|---|
 | 1 | **Switch on** | Power in (a charged pack or a bench supply), switch on, check nothing gets hot; measure its overall size and weight | It switches on, and its size and weight are measured |
-| 2 | **Native program control** | Put the *show-me probe* on it, in its own language (roboBASIC, G-code, an Arduino sketch): each channel beeps its number and moves a little. Lay it in its safe position, film it, tick each joint against the drawing; then measure the joints' lengths | Every motor and sensor has shown itself, and is the one the drawing says |
+| 2 | **Native program control** | Put the probe program on it, in its own language (roboBASIC, G-code, an Arduino sketch), and connect over its link. Try ALL OFF first, then test the link for five minutes with every servo off, before anything moves; then Control's probe finds each servo, nudges each joint a little and reads each sensor, filmed, and you sign off the drawing. A robot with no link is held here until it's given one (Decision 0058) | The link is measured, and every motor and sensor has answered and is the one the drawing says |
 | 3 | **Power** | Run the power ramp: a little more load each step, filming the meter | The most it draws (and the voltage then) is recorded, and it warns before the battery is low |
 | 4 | **Zero** | Put every joint at its zero (or home it); check left matches right; type in each joint's zero | Every joint's zero is recorded |
 | 5 | **Calibrate** | Film its steps and turns, measure them, and correct its model | Its real movement matches its model |
 | 6 | **Its moves** | Check every move in its library (balance, self-collision), then run each on the robot, filmed | Every move runs without a fall or a hit |
 | 7 | **Matches its simulation** | Run one script in the simulator (30 times) and once on the robot | The robot's result lands inside the simulator's range |
-| 8 | **Talks to the Control Room** | Put the live probe on it, try ALL OFF first, connect, check every joint and sensor answers, test the link for five minutes, drive it for a minute | The Control Room drives it, and the link is measured |
+| 8 | **Talks to the Control Room** | Drive it from the Control Room for a minute, over the link stage 2 proved | The Control Room drives it |
 
 ### Phase 2: Use it
 

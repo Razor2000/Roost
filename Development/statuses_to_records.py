@@ -101,7 +101,7 @@ def why(rb, variant, key, before, after):
     f = rb.variant_file("body", variant)
     rows = [r for r in robots.gate(b, st.get("leaves"), True if f is None else f["same_unit"]) if not r["met"]]
     note = rb.stages(variant)[st["index"]]
-    recs = [k for k in robots.stage_records(st, rb.talks_back(variant)[0]) if not robots.record_good(k, note.get(k))]
+    recs = [k for k in robots.stage_records(st) if not robots.record_good(k, note.get(k))]
     bits = [f"{r['step']} wants {r['want']}, is {r['now']}" for r in rows] + [f"its {k} record isn't there or isn't good" for k in recs]
     if before[1] == after[1] == "robot-tested":
         bits.append(f"robot-tested on {before[2]} as typed; the latest record or measurement is {after[2]}")

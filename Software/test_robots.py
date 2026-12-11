@@ -653,19 +653,19 @@ def _records():
     # proposal 0107 (Decision 0054): for a robot that talks back, the stop and the probe are stage 2's
     talks = next(s for s in robots.stages() if s["key"] == "talks")
     lang = next(s for s in robots.stages() if s["key"] == "language")
-    r.append(check("stage 2's list over the link: the program, the stop (opening Control), then the probe's rows, filmed, no done button (the lengths are stage 4's, after its zeros; proposal 0117: it leaves the servo setup too, stage 4 the ranges)",
-                   [a["do"] for a in lang["actions"]] == ["upload", "stop", "servos", "layout", "nudge", "sensors", "film"]
+    r.append(check("stage 2's list over the link: the program, the stop (opening Control), the link test (proposal 0109), then the probe's rows, filmed, no done button (the lengths are stage 4's, after its zeros; proposal 0117: it leaves the servo setup too, stage 4 the ranges)",
+                   [a["do"] for a in lang["actions"]] == ["upload", "stop", "readings", "servos", "layout", "nudge", "sensors", "film"]
+                   and robots.stage_records(lang) == ["stop", "link", "servos", "layout", "nudge", "sensors"]
                    and lang["leaves"] == {"body": "ready", "servos": "ready"}
                    and next(s for s in robots.stages() if s["key"] == "zero")["leaves"] == {"zeros": "ready", "size": "documented", "ranges": "documented"}
                    and robots.ACTIONS["stop"]["page"] == "control" and all(robots.ACTIONS[k]["page"] == "control:probe" for k in robots.PROBE_RECORDS)))
-    r.append(check("...one that doesn't talk back keeps the show-me film (actions_without), with no row the link records",
-                   [a["do"] for a in lang["actions_without"]] == ["upload", "none", "film"]
-                   and [a["do"] for a in robots.fill_actions(lang, {}, False)] == ["upload", "none", "film"]))
+    r.append(check("one list a stage (proposal 0109, Decision 0058): no stage has a second list for a robot that doesn't talk back, and stage 2 holds one with no link",
+                   not any("actions_without" in s for s in robots.stages()) and lang.get("held_without") == "talks_back"
+                   and [a["do"] for a in robots.fill_actions(lang, {})][:3] == ["upload", "stop", "readings"]))
     power = next(s for s in robots.stages() if s["key"] == "power")
     rmp = robots.ramp("humanoid")
-    r.append(check("stage 3 over the link: the stop, then the ramp in the probe; the native power program where it can't talk back; the humanoid's ramp sound",
+    r.append(check("stage 3 over the link: the stop, then the ramp in the probe; the humanoid's ramp sound",
                    [a["do"] for a in power["actions"]] == ["none", "stop", "ramp", "film"]
-                   and [a["do"] for a in power["actions_without"]] == ["upload", "film", "measure"]
                    and rmp["steps"][0]["hold"] == [] and rmp["steps"][-1].get("still") and robots.ramp_problems() == [] and robots.ramp("car") is None))
     zero = next(s for s in robots.stages() if s["key"] == "zero")
     zps = robots.zero_poses("humanoid")
@@ -676,9 +676,8 @@ def _records():
                    and robots.zero_pose_problems() == [] and robots.zero_poses("car") == [] and robots.zero_checks("car") == []))
     zrec = {"date": "2026-12-03 15:00", "pose": "T pose, hanging free", "tolerance": 6, "joints": [{"name": "left knee", "sent": 100, "read": 101}], "off": [],
             "checks": [{"name": "Arms down", "true": True}]}
-    r.append(check("stage 4 over the link: the stop, the range check and the zero pose in the probe, then the lengths; the native zero check where it can't talk back; its record",
+    r.append(check("stage 4 over the link: the stop, the range check and the zero pose in the probe, then the lengths; its record",
                    [a["do"] for a in zero["actions"]] == ["none", "stop", "range", "zeropose", "stand", "measure", "film"]
-                   and [a["do"] for a in zero["actions_without"]] == ["upload", "none", "measure", "measure", "film"]
                    and robots.record_problems("zeropose", zrec) == [] and robots.record_good("zeropose", zrec)
                    and not robots.record_good("zeropose", {**zrec, "off": ["left knee"]}) and not robots.record_good("zeropose", {**zrec, "joints": []})
                    and robots.record_good("zeropose", {**zrec, "checks": [{"name": "Arms down", "true": False}]})        # a check that isn't true is kept, not what makes it bad
@@ -697,8 +696,8 @@ def _records():
     r.append(check("...its record: sound, good run to its end, not good stopped early or with no steps",
                    robots.record_problems("ramp", ramp_rec) == [] and robots.record_good("ramp", ramp_rec)
                    and not robots.record_good("ramp", {**ramp_rec, "stopped": "the volts fell"}) and not robots.record_good("ramp", {**ramp_rec, "steps": []})))
-    r.append(check("...stage 8 keeps the link test, without the stop or the probe", "readings" in [a["do"] for a in talks["actions"]]
-                   and not {"stop", "probe", "servos"} & {a["do"] for a in talks["actions"]}))
+    r.append(check("...stage 8 has none of them now: the stop, the probe and the link test are stage 2's (proposals 0107, 0109)",
+                   not {"stop", "probe", "servos", "readings"} & {a["do"] for a in talks["actions"]}))
     servos = {"date": "2026-12-03 14:02", "found": [0, 1, 2], "missing": [], "extra": [16]}
     nudge = {"date": "2026-12-03 14:05", "by": 5, "moved": ["left knee"], "failed": [], "unconfirmed": []}
     sensors = {"date": "2026-12-03 14:06", "read": [{"name": "MaxSonar", "port": 3, "raw": 61}], "missing": []}
@@ -827,12 +826,12 @@ def main():
     r.append(check("in four phases, in order", [p["name"] for p in robots.phases()] == ["Get it working", "Use it", "Use it advanced", "Hand over"]
                    and [len(p["stages"]) for p in robots.phases()] == [8, 4, 4, 2]))
     r.append(check("Use it's stages are its types: dance, route, map, find", keys[8:12] == ["dance", "route", "map", "find"]))
-    r.append(check("stage 8 is Talks to the Control Room, needing Talks back; Handles and Launches things need a grip and a launcher",
-                   keys[7] == "talks" and shared[7]["needs"] == "talks_back" and keys[14:16] == ["handles", "launches"]
-                   and [shared[14]["needs"], shared[15]["needs"]] == ["grip", "launches"]))
-    r.append(check("stages 1 to 7 have no Connect row, and one to-do list each but stages 2 to 4, done over the link where there is one (proposals 0095, 0107)",
+    r.append(check("stage 8 is Talks to the Control Room, needing nothing now a link is assumed from stage 2 (proposal 0109); Handles and Launches things need a grip and a launcher; no stage needs Talks back",
+                   keys[7] == "talks" and "needs" not in shared[7] and keys[14:16] == ["handles", "launches"]
+                   and [shared[14]["needs"], shared[15]["needs"]] == ["grip", "launches"] and not any(s.get("needs") == "talks_back" for s in shared)))
+    r.append(check("stages 1 to 7 have no Connect row, and one to-do list each, stages 2 to 4 done over the link (proposals 0095, 0107, 0109)",
                    all(all(a["do"] != "connect" for a in s["actions"]) for s in shared[:7])
-                   and [s["key"] for s in shared[:7] if s.get("actions_without")] == ["language", "power", "zero"]))
+                   and not any(s.get("actions_without") for s in shared)))
     with tempfile.TemporaryDirectory() as tmp:
         rb = fake("humanoid", {"bringup": {"status": "robot-tested", "date": "2026-11-20"}, "language": {"how": "roboBASIC", "status": "simulated"}}, tmp, example=True)
         s = rb.stages()
@@ -877,9 +876,9 @@ def main():
         r.append(check("a compass that needs a new program redoes Native program control", "language" in rb.redo("compass")[1]))
         r.append(check("a grip redoes Handles things", "handles" in rb.redo("grip")[1]))
         im0 = {"ports": {}, "channels": [], "power_ma": 0, "mass_g": 0, "blocks": [], "gives": [], "drives": False, "talks_back": False, "new_program": False}
-        r.append(check("a launcher redoes Launches things only, a grip Handles things only, a link Talks to the Control Room alone (proposals 0093, 0095)",
+        r.append(check("a launcher redoes Launches things only, a grip Handles things only, a link stage 2 and Talks to the Control Room (proposals 0093, 0095, 0109)",
                        addons.stages_for({**im0, "gives": ["launches"]}) == {"launches"} and addons.stages_for({**im0, "gives": ["grip"]}) == {"handles"}
-                       and addons.stages_for({**im0, "drives": True, "talks_back": True}) == {"talks"}))
+                       and addons.stages_for({**im0, "drives": True, "talks_back": True}) == {"language", "talks"}))
         import checks                                            # Software/checks.py: the shared checks
         held = {c.key: c.stops.get("stages") for c in checks.SHARED}
         r.append(check("the stage rules are stages.json's (proposal 0119 part B): sound, the checks' stops from blocked_by, "
@@ -956,13 +955,17 @@ def main():
                        row.startswith("**Now: stage 2**") and f"1 of the {can} stages it can do robot-tested" in row, row))
         ps = plain.stages()
         greyed = [st["key"] for st in ps if st.get("cant")]
-        r.append(check("a variant with no add-ons and no link: Talks to the Control Room, Map, Find, Handles, Launches things and Runs in ROS 2 greyed, each saying what it needs",
-                       greyed == ["talks", "map", "find", "handles", "launches", "ros2"] and can == 12
+        held_at = [(st["key"], st["held"]) for st in ps if st.get("held")]
+        r.append(check("a variant with no add-ons and no link: only Handles and Launches things greyed, each saying what it needs; held at stage 2, counted, saying it needs a link and what would give one (proposal 0109, Decision 0058)",
+                       greyed == ["handles", "launches"] and can == 16
                        and next(st for st in ps if st["key"] == "handles")["cant"] == "needs a grip"
-                       and next(st for st in ps if st["key"] == "launches")["cant"] == "needs a launcher", str(greyed)))
-        nowp = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in ("bringup", "language", "power", "zero", "calibrate", "moves", "simcheck")}, tmp, example=True)
-        r.append(check("...and a greyed stage is never where it is now: past Matches its simulation, it's at Dance, not Talks to the Control Room",
-                       nowp.now()["key"] == "dance"))
+                       and next(st for st in ps if st["key"] == "launches")["cant"] == "needs a launcher"
+                       and [k for k, _ in held_at] == ["language"] and held_at[0][1].startswith("needs a link: ")
+                       and "an add-on would give it one: " in held_at[0][1], f"{greyed} {held_at}"))
+        nowp = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in ("bringup", "language", "power", "zero", "calibrate", "moves", "simcheck",
+                                                                                     "talks", "dance", "route", "map", "find", "limits", "advmoves")}, tmp, example=True)
+        r.append(check("...and a greyed stage is never where it is now: past Advanced moves, with no grip or launcher, it's at Described in ROS 2",
+                       nowp.now()["key"] == "ros2model"))
         ex = fake("car", {"route": {"status": "robot-tested", "date": "2026-11-21"}}, tmp, example=True)
         r.append(check("...and a demo robot says it's one, and how many stages are marked robot-tested (Decision 0035)",
                        table.where(ex).startswith("A demo robot") and f"1 of the {len(ex.counted())} stages it can do marked robot-tested" in table.where(ex)))
