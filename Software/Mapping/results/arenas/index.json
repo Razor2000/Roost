@@ -2,7 +2,7 @@
  {
   "arena": "arena_a",
   "name": "A: 4 x 2 m, Course 1 (draft from Media/Private/005.mp4)",
-  "written": "2026-12-02 18:33",
+  "written": "2026-12-10 12:47",
   "rows": 54,
   "runs": 1620,
   "robots": [
@@ -29,7 +29,7 @@
  {
   "arena": "arena_e",
   "name": "E: 1.5 x 1.5 m, three boxes",
-  "written": "2026-12-02 18:33",
+  "written": "2026-12-10 12:47",
   "rows": 54,
   "runs": 1620,
   "robots": [
@@ -56,7 +56,7 @@
  {
   "arena": "arena_e_plus",
   "name": "E+: 2 x 2 m, a dividing wall (dead end) and five boxes",
-  "written": "2026-12-02 18:34",
+  "written": "2026-12-10 12:47",
   "rows": 54,
   "runs": 1620,
   "robots": [

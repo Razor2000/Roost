@@ -49,49 +49,49 @@
  },
  "cells": {
   "zero": {
-   "stock": "970cd15503d6d2e2",
-   "ok": "2e2262d0574f85ac",
-   "good": "20fef76418a68443"
+   "stock": "5dbe05b7187203be",
+   "ok": "38e359da3f4572c5",
+   "good": "a103f8f2b5e7c47c"
   },
   "ready": {
-   "stock": "478d9200bb7fbd09",
-   "ok": "3420eb0f3ad8128b",
-   "good": "d82b17f3a73a4192"
+   "stock": "758a6d263bb5e1c3",
+   "ok": "4eeabddfbb46b7d4",
+   "good": "44c4579f5379f796"
   },
   "reach_forward": {
-   "stock": "977c1b321d6561d5",
-   "ok": "fb2a6777999333b0",
-   "good": "4e48c36e461f9dd6"
+   "stock": "ba70024f3ec4351e",
+   "ok": "9683973317722871",
+   "good": "eefade5fe4caf94d"
   },
   "turn_left": {
-   "stock": "c9e6fb82675cde0f",
-   "ok": "ff51027ef338ad46",
-   "good": "745b25a877f81c76"
+   "stock": "444e433cde03aac2",
+   "ok": "768b6ce317491e89",
+   "good": "e8f3dd2e1a46c4a4"
   },
   "turn_right": {
-   "stock": "a63587f65e984085",
-   "ok": "58aa25056e200597",
-   "good": "8a44f39e086e6f49"
+   "stock": "9ed84049135331ae",
+   "ok": "572a61e184791156",
+   "good": "e576a4eea2e85248"
   },
   "wave": {
-   "stock": "3e085466421c6885",
-   "ok": "d095a8f91edba848",
-   "good": "abeac0bea5d93580"
+   "stock": "209ef48be84c418e",
+   "ok": "cbed6829cfcca500",
+   "good": "56c9e4fe644b7736"
   },
   "pick_place": {
-   "stock": "56dc2f9f8ac1d3a8",
-   "ok": "6f88f6b0c9746307",
-   "good": "d05a48c6bfc2c132"
+   "stock": "11559b88f645dec6",
+   "ok": "75013cc627c917bf",
+   "good": "d74d5e1b994f151c"
   },
   "gripper_open": {
-   "stock": "8dde44dd4ad638e6",
-   "ok": "1f3976ab7b587374",
-   "good": "9b63fdc5f32f8fa5"
+   "stock": "89f5819a9e89fd6a",
+   "ok": "58b1fd24e0e9de07",
+   "good": "c5ecaa281f842a57"
   },
   "gripper_close": {
-   "stock": "76318dd26b2107bc",
-   "ok": "8555caa4bb5b47bd",
-   "good": "5052f88911d21936"
+   "stock": "aa523c1999015a43",
+   "ok": "489a6670b97da919",
+   "good": "b77fe528cbff5c01"
   }
  },
  "kind": "arm",
@@ -722,7 +722,7 @@
   "Software/Simulation/physics/arm_physics.py": "0d6cf0408fbea966",
   "Software/Arm/arm_moves.py": "b65e3eaa39df65ec",
   "Arm/Example-Arm/Simulation/example-arm.urdf": "c1a1c7f6da7edca4",
-  "Arm/Example-Arm/body.json": "d83d192095f9fde1",
+  "Arm/Example-Arm/body.json": "4f28fd7d19ca4f09",
   "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
   "Arm/Example-Arm/arm-example.json": "e140f2e98f39e3cf",
   "Arm/Example-Arm/robot.json#arm": "0f1a29d64af04f07",
@@ -731,7 +731,7 @@
   "Arm/Example-Arm/variants.json#variants.ok.addons": "6e3595ee132c41ed",
   "Arm/Example-Arm/variants.json#variants.good.addons": "82f20fdfab119e44"
  },
- "written": "2026-12-02 13:57",
+ "written": "2026-12-10 12:47",
  "settings": {
   "torque_margin": 0.8,
   "payloads_g": [

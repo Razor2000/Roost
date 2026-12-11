@@ -41,9 +41,15 @@
     "urdf": "Simulation/example-quadcopter.urdf",
     "flights": "Simulation/flights.json",
     "physics_results": "Simulation",
-    "variants": "variants.json",
+    "variants": "Variants",
     "profile": "quadcopter-example.json",
     "wiring": "wiring.json",
     "body": "body.json"
+  },
+  "variants": {
+    "about": "The example quadcopter: a demo robot, its variants made from the generic add-ons (Software/Addons/).",
+    "mass_g": 35,
+    "main": "stock",
+    "order": ["stock", "ok", "good"]
   }
 }

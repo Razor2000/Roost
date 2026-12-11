@@ -5,7 +5,7 @@ An **add-on** is a piece of hardware a robot can be fitted with, in one format
 (one add-on set up many ways: a distance sensor's list of sensors, each pointing its own way), and
 its **impact**: weight and where it sits, power, the ports and channels it takes, the contacts it
 rules out, what it gives (touch, distance, scan, heading, position, grip, ...), and how the simulator
-models it. A robot's **variant** is the robot with some add-ons (its `variants.json`); what a new
+models it. A robot's **variant** is the robot with some add-ons (a folder each in its `Variants/`); what a new
 variant has to do again is worked out from their impact, and a big change (a controller, joints, stronger
 or power add-on, a channel its moves use, or over 5% of its weight) starts every stage again
 (proposal 0048, Decision 0033).

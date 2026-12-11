@@ -17,7 +17,13 @@
       "i2c": {"count": 4, "way": "both"}
     }
   },
-  "paths": {"variants": "variants.json", "profile": "baja-king.json", "firmware": "firmware.json", "programs": "Programs"},
+  "paths": {"variants": "Variants", "profile": "baja-king.json", "firmware": "firmware.json", "programs": "Programs"},
   // Its own code's tests, run as its checks in the Control Room (Software/checks.py, proposal 0099).
-  "tests": ["test_car_driver.py"]
+  "tests": ["test_car_driver.py"],
+  "variants": {
+    "about": "The Baja King's variants: real parts its ESP32 can take.",
+    "mass_g": 3200,
+    "main": "stock",
+    "order": ["stock"]
+  }
 }

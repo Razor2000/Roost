@@ -17,7 +17,11 @@ an engine.
   (`regenerate_all.make_program`). The move library comes from `build_library.py`; the
   URDF and meshes from `../../Software/Simulation/urdf/generate_urdf.py` (OpenSCAD). The
   `Addons/Spare-Bracket-Joints/*-exploded.svg` drawings from `make_exploded.py` beside them. `wiring.json`
-  from its drawing (`../../Software/body.py --wiring`; the ✎ Robot dialog and the probe save into the drawing).
+  from its drawing (`../../Software/body.py --wiring`: the main variant's, `Variants/Current/body.json`; the ✎ Robot
+  dialog and the probe save into the drawing).
+- **Two robots, one folder** (proposal 0118): each variant names its physical robot (`"unit"`): Current and
+  gyros-head are RoboNova-1, Stock is RoboNova-1B. Robot-tested and a stage's records belong to the robot they were
+  measured on: never move them to the other's variants.
 - **The dart launcher** (hazard G1, `../../Development/Hazard-Log.md`): only `dart_load` and
   `dart_fire` move its trigger (ch 16), never in an automatic program; its checks check
   (`Software/robot_checks.py`, the Control Room's Checks tab: `Software/checks.py Humanoid/RoboNova1`).

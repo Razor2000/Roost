@@ -8,7 +8,7 @@
    its centre of mass, and the margin (+ inside the feet, - outside: it would tip).
 2. course_<variant>.json: a run of the mapping simulator in arena E, move by move: where the
    robot really is, where it thinks it is, its sensor readings, bumps, and the map so far. The
-   variants are the robot's main one and the one after it in variants.json (proposal 0091), run from
+   variants are the robot's main one and the one after it in its variants' order (robot.json "variants" "order", proposal 0091), run from
    their add-ons (rnmap/fit.py); tour_<variant>.json adds the animation of every move it uses.
 """
 
@@ -43,7 +43,7 @@ MIN_STEPS = 4      # samples per movement at least, as the balance check does (f
 
 def courses():
     """The variants run in arena E for the player, each with its seed: the robot's main one and the one after it, by
-    variants.json order (the last again if the main one is last)."""
+    its variants' order (the last again if the main one is last)."""
     import robots
     rb = robots.robot(os.path.relpath(REPO, ROOT).replace(os.sep, "/"))
     order = list(rb.variants())

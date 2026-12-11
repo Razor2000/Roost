@@ -19,7 +19,7 @@ weigh and measure it, and put anything downloaded in a `Third-Party/` folder. Re
 | [`spider.json`](spider.json) | Its profile: size, moves and command letters, for the mapper (`../../Software/Mapping/rnmap/profile.py`); scaled from the demo robot's, guesses | typed, or saved (✎ Robot) |
 | [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe: the drawing's | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
 | [`body.json`](body.json) | Its body diagram (`../../Software/body.py`, proposal 0049): each part, what it hangs from, how it turns and how far; narrow ranges, every value a guess | typed (later saved: the Add a robot page) |
-| [`variants.json`](variants.json) | Its variants (stock only to start, Decision 0040) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
+| [`Variants/Stock/variant.json`](Variants/Stock/variant.json) | Its variants, a folder each (stock only to start, Decision 0040) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
 | [`Proposals/`](Proposals/README.md) | Its own planned work | typed |
 
 Status: every stage not started (the project page lists them); nothing here is robot-tested.

@@ -1,0 +1,15 @@
+// One of Test RoboNova (the arena tests' robot)'s variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "Current",
+  "from": "stock",
+  "about": "As it is now (checked 2026-11-29): a grip on each hand (left ch 9, right ch 15), the 2009 LCD and sensors (tilt AD0, LED pair AD1, light AD2, MaxSonar AD3; AD4 to AD6 empty) and, kept from Stock, the IR remote's receiver on AD7; and the Bluetooth module on ERX/ETX (off on 2026-11-29, back on 2026-11-30). The dart launcher (with its Sharp sensor) came off on 2026-11-29",
+  "addons": [{"addon": "ir-receiver"}, {"addon": "hitec-grip", "settings": {"hands": [{"side": "left"}, {"side": "right"}]}}, {"addon": "lcd-backpack", "settings": {"on_robot": false}}, {"addon": "tilt-sensor"}, {"addon": "led-pair"}, {"addon": "light-sensor"}, {"addon": "maxsonar-ez1"}, {"addon": "bluetooth"}],
+  "notes": {
+    "language": {"how": "Probe.bas over the Bluetooth module (ERX/ETX, 4800 baud), downloaded by roboBASIC's cable; lying on its back; then the probe", "program": "Probe.bas", "note": "Current talks back (the Bluetooth module), so it gets the probe; Probe.bas answers only over ERX/ETX. The module was off 2026-11-29 and back on 2026-11-30", "run": {"status": "PC-tested", "how": "typed by hand before 2026-12-11"}},
+    "handles": {"how": "Handles things: a grip on each hand picks up and places something light", "was": "(new)", "note": "the dart launcher came off on 2026-11-29; until then this was simulated with the left grip (s2_grip) and the launcher (s7_dart). Both grips together aren't simulated yet"},
+    "map": {"how": "Maps by the chest MaxSonar", "was": "8", "note": "the front sonar on the stock body", "run": {"status": "simulated", "how": "typed by hand before 2026-12-11"}},
+    "bringup": {"how": "Its NiMH pack in, switched on; its overall height, width and depth and its weight measured", "run": {"date": "2026-11-27", "status": "robot-tested", "how": "typed by hand before 2026-12-11"}}
+  }
+}

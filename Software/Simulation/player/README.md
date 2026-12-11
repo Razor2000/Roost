@@ -72,7 +72,7 @@ voice-over, the falling-model renders) is in `../../../Mission/Overview-Video/RE
    ```
    Writes `data/balance.json`, `walks.json`, `dances.json`, `routine_easy.json`,
    `routine_medium.json`, and a `course_<variant>.json`, `tour_<variant>.json` for the robot's main variant and the one
-   after it (`current` and `gyros-head`: by variants.json order, run from their add-ons, proposal 0091) and
+   after it (`current` and `gyros-head`: by its variants' order, run from their add-ons, proposal 0091) and
    `course1_route_<variant>.json`. Name some to export only those (`export_sim.py walks dances`). The moves and seeds are
    in the script. (The older `course_4.json`, `course_6.json`, `tour_4.json`, `tour_6.json` and `course1_route_6.json`,
    made by simulator key, stay beside them, and are no longer made.)

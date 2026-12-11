@@ -33,7 +33,7 @@ found but not yet placed. Its controller's chip is labelled v2.5, a factory labe
 | [`robozak.json`](robozak.json) | Its profile: size, moves and command letters, for the mapper (`../../Software/Mapping/rnmap/profile.py`); scaled from the demo robot's, guesses | typed, or saved (✎ Robot) |
 | [`wiring.json`](wiring.json) | Which channel and AD port each part is on, for the probe: the drawing's | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
 | [`body.json`](body.json) | Its body diagram (`../../Software/body.py`, proposal 0049): each part, what it hangs from, how it turns and how far; narrow ranges, every value a guess | typed (later saved: the Add a robot page) |
-| [`variants.json`](variants.json) | Its variants (stock only to start, Decision 0040) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
+| [`Variants/Stock/variant.json`](Variants/Stock/variant.json) | Its variants, a folder each (stock only to start, Decision 0040) and their notes on the shared stages | typed, or saved (✎ Robot, Stages) |
 | [`Programs/`](Programs/README.md) | What's downloaded onto it, per variant: `Get-It-Working.bas` for Stock (stages 2 to 4 over the Bluetooth link) | generated (`Software/roboBasic/regenerate_all.py`) |
 | [`Media/`](Media/README.md) | Its photos: opened up, 2026-12-01 (published without their location data) | the maintainer's |
 | [`Addons/`](Addons/README.md) | Its own parts, one add-on each: the gyro, accelerometer, IR proximity sensor, the Remocon's IR sensor and the voice board on Stock; the radio receiver and light sensors not yet placed | typed |

@@ -704,10 +704,10 @@ function pLoop(now) {
   }
   requestAnimationFrame(pLoop);
 }
-// The variants to pick from (the robot's variants.json); one a move can't be done on is shown but not offered
+// The variants to pick from (the robot's Variants/ folders, read by Control-Room/js/variantsfile.js); one a move can't be done on is shown but not offered
 let VARIANTS = null, physReq = 0;
 async function fillBuilds(move, build) {
-  if (!VARIANTS) try { VARIANTS = (await (await import("../../Control-Room/js/jsonc.js")).fetchJsonc(String(new URL(RB.paths.variants, ROBOT)))).variants; } catch (e) { VARIANTS = {}; }
+  if (!VARIANTS) try { VARIANTS = (await (await import("../../Control-Room/js/variantsfile.js")).fetchVariants(ROBOT_NAME, ROBOT, RB)).variants; } catch (e) { VARIANTS = {}; }
   const m = lib && lib.moves.find(x => x.name === move);
   $("pBuild").innerHTML = Object.entries(VARIANTS).map(([k, b]) => {
     const ok = !(m && m.variants && m.variants[k]) || m.variants[k].valid;

@@ -35,9 +35,12 @@ def _changed(saved, now):
 
 
 def _name(n):
-    """How a saved name is shown: a file's own name, or a variant's add-ons."""
+    """How a saved name is shown: a file's own name, or a variant's add-ons ("<robot>/Variants/<Folder>/variant.json
+    #addons", proposal 0115; or, saved before it, "<robot>/variants.json#variants.<id>.addons")."""
     file, _, key = n.partition("#")
-    parts = key.split(".")
+    parts, bits = key.split("."), file.split("/")
+    if key == "addons" and bits[-1] == robots.VARIANT_FILE and len(bits) >= 4 and bits[-3] == "Variants":
+        return f"{bits[-4]} {bits[-2].lower()}'s add-ons"
     if len(parts) == 3 and parts[0] == "variants" and parts[2] == "addons":
         return f"{file.rsplit('/', 2)[-2]} {parts[1]}'s add-ons"
     if n.endswith("/results.json"):                  # a robot's physics results (proposal 0089): say whose

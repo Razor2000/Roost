@@ -3,7 +3,7 @@
 Every add-on in `../Addons/`, judged on one question: **how much does it help the robot get
 through an obstacle course and map an unknown space?** Each add-on, fitted, makes a **variant**
 of the robot (proposal 0048: its real parts are in `../Addons/*/addon.json`, its variants in
-`../variants.json`), which goes through the stages again where the add-on changes them. The
+`../Variants/`), which goes through the stages again where the add-on changes them. The
 groups below are steps up, each one a variant the simulator can run; the robot itself has three
 variants: stock, current and gyros-head (`README.md`, "Its variants"), and the *This robot* column says
 which has each part. Costs are rough bands (2026, UK):

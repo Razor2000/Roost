@@ -24,6 +24,29 @@ import testbots   # noqa: E402  (the test robots: never a robot the app can chan
 testbots.register()
 
 
+def vfile(root, robot):
+    """A robot's variants as one file, in a test's copy of the repository (Software/robots.py file(), proposal 0115)."""
+    return serve.robots_module.Robot.at(robot, root).file()
+
+
+def vtext(root, robot):
+    """The text of a robot's robot.json and every variant.json, in a test's copy: to tell that nothing was written."""
+    d = os.path.join(root, *robot.split("/"))
+    out = [open(os.path.join(d, "robot.json"), encoding="utf-8").read()]
+    for top, _, files in sorted(os.walk(os.path.join(d, "Variants"))):
+        out += [open(os.path.join(top, f), encoding="utf-8").read() for f in sorted(files)]
+    return "\n".join(out)
+
+
+def copy_in(src, to):
+    """A file, or a folder (a robot's Variants/), into a test's copy."""
+    os.makedirs(os.path.dirname(to), exist_ok=True)
+    if os.path.isdir(src):
+        shutil.copytree(src, to, dirs_exist_ok=True)
+    else:
+        shutil.copy(src, to)
+
+
 def check(name, ok, detail=""):
     print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  ({detail})" if detail else ""))
     return ok
@@ -55,15 +78,14 @@ def body_checks():
     r = []
     with tempfile.TemporaryDirectory() as root:
         rn = os.path.join(*testbots.FOLDER.split("/"))
-        for f in ("robot.json", "variants.json", "body.json", "body-current.json"):
-            os.makedirs(os.path.join(root, rn), exist_ok=True)
-            shutil.copy(os.path.join(REPO, rn, f), os.path.join(root, rn, f))
+        for f in ("robot.json", "Variants", "body.json"):
+            copy_in(os.path.join(REPO, rn, f), os.path.join(root, rn, f))
         for f in robots_files():
             to = os.path.join(root, f)
             if not os.path.exists(to):
                 os.makedirs(os.path.dirname(to), exist_ok=True)
                 shutil.copy(os.path.join(REPO, f), to)
-        stock, cur = os.path.join(root, rn, "body.json"), os.path.join(root, rn, "body-current.json")
+        stock, cur = os.path.join(root, rn, "body.json"), os.path.join(root, rn, "Variants", "Current", "body.json")
         before = {f: open(f, encoding="utf-8", newline="").read() for f in (stock, cur)}
         was = {f: json.loads(before[f]) for f in before}             # the old values: whatever the drawings hold now
         old_roll = [was[f]["parts"]["left shoulder roll"]["length_mm"] for f in (cur, stock)]
@@ -80,7 +102,7 @@ def body_checks():
         a, b = json.loads(after[cur]), json.loads(after[stock])
         r.append(check("...then written: the part's length and where it came from, in both drawings; the weight in current's,"
                        " its other measured values kept",
-                       sorted(out["written"]) == [testbots.FOLDER + "/body-current.json", testbots.FOLDER + "/body.json"]
+                       sorted(out["written"]) == [testbots.FOLDER + "/Variants/Current/body.json", testbots.FOLDER + "/body.json"]
                        and a["parts"]["left shoulder roll"]["length_mm"] == 9 == b["parts"]["left shoulder roll"]["length_mm"]
                        and a["parts"]["left shoulder roll"]["measured"] == {"length_mm": "ruler, 2026-11-26"}
                        and a["mass_g"] == 1480 and a["measured"] == {**was[cur].get("measured", {}), "mass_g": "kitchen scale, 2026-11-26"}
@@ -192,41 +214,50 @@ def port_checks():
 
 
 def record_checks():
-    """A stage record (proposal 0106), into a copy of the test RoboNova's variants file: one that's sound is written
+    """A stage record (proposal 0106), into a copy of the test RoboNova's variants: one that's sound is written
     into its notes on that stage, the rest of them kept; a key that isn't a record, or a wrong field, is refused and
     nothing is written."""
     r = []
     with tempfile.TemporaryDirectory() as root:
         rn = os.path.join(*testbots.FOLDER.split("/"))
         os.makedirs(os.path.join(root, rn), exist_ok=True)
-        for f in ("robot.json", "variants.json"):
-            shutil.copy(os.path.join(REPO, rn, f), os.path.join(root, rn, f))
+        for f in ("robot.json", "Variants"):
+            copy_in(os.path.join(REPO, rn, f), os.path.join(root, rn, f))
         for f in robots_files():
             to = os.path.join(root, f)
             if not os.path.exists(to):
                 os.makedirs(os.path.dirname(to), exist_ok=True)
                 shutil.copy(os.path.join(REPO, f), to)
-        path = os.path.join(root, rn, "variants.json")
-        main = jsonc.load(path).get("main", "stock")
-        before_notes = jsonc.load(path)["variants"][main].get("notes", {})
+        main = vfile(root, testbots.FOLDER).get("main", "stock")
+        before_notes = vfile(root, testbots.FOLDER)["variants"][main].get("notes", {})
         stop = {"date": "2026-12-03 14:02", "how": "ALL OFF button", "sent": "the stop letter", "all_limp": True}
 
         def refused(text):
-            was = open(path, encoding="utf-8").read()
+            was = vtext(root, testbots.FOLDER)
             try:
                 serve.save_stage_record(testbots.FOLDER, main, text, repo=root)
             except ValueError:
-                return open(path, encoding="utf-8").read() == was
+                return vtext(root, testbots.FOLDER) == was
             return False
         r.append(check("a stage record with a key that isn't one, a wrong field or no such stage is refused, nothing written",
                        refused('{"stage": "talks", "key": "status", "value": "robot-tested"}')
                        and refused(json.dumps({"stage": "talks", "key": "stop", "value": {**stop, "all_limp": "yes"}}))
                        and refused(json.dumps({"stage": "nostage", "key": "stop", "value": stop}))))
         serve.save_stage_record(testbots.FOLDER, main, json.dumps({"stage": "talks", "key": "stop", "value": stop}), repo=root)
-        after = jsonc.load(path)["variants"][main]["notes"]
+        after = vfile(root, testbots.FOLDER)["variants"][main]["notes"]
         r.append(check("...a sound one is written into the stage's notes, the other notes as they were, no status given",
                        after.get("talks", {}).get("stop") == stop and "status" not in after["talks"]
                        and {k: v for k, v in after.items() if k != "talks"} == {k: v for k, v in before_notes.items() if k != "talks"}))
+        # a run record (proposal 0117): what was run on a stage, when, how it went; checked like any record
+        run = {"date": "2026-12-05", "status": "robot-tested", "note": "it danced to the end", "how": "the Control Room"}
+        r.append(check("a run record without its date, or with a status that isn't one of the project's, is refused",
+                       refused(json.dumps({"stage": "dance", "key": "run", "value": {"status": "robot-tested"}}))
+                       and refused(json.dumps({"stage": "dance", "key": "run", "value": {**run, "status": "done"}}))))
+        serve.save_stage_record(testbots.FOLDER, main, json.dumps({"stage": "dance", "key": "run", "value": run}), repo=root)
+        r.append(check("...a sound one is written; Dance (it leaves nothing) is then robot-tested from it, worked out",
+                       vfile(root, testbots.FOLDER)["variants"][main]["notes"]["dance"]["run"] == run
+                       and serve.robots_module.stage_status(next(x for x in serve.robots_module.stages() if x["key"] == "dance"),
+                                                            vfile(root, testbots.FOLDER)["variants"][main]["notes"]["dance"]) == ("robot-tested", "2026-12-05")))
 
         # proposal 0107: the probe's findings saved, and a stage that marks itself from its records
         findings = {"about": "x", "robot": "T", "saved": "2026-12-03T14:02:00Z", "channels": [{"ch": 2, "found": True, "pos": 140}], "ad": [{"port": 3, "last": 61}]}
@@ -236,34 +267,33 @@ def record_checks():
         r.append(check("...findings that aren't findings, or for no such robot, are refused",
                        refused_any(lambda: serve.save_probe_findings(testbots.FOLDER, main, '{"channels": 3}', repo=root))
                        and refused_any(lambda: serve.save_probe_findings("Humanoid/Nobody", main, json.dumps(findings), repo=root))))
-        talker = next((v for v in jsonc.load(path)["variants"] if serve.robots_module.robot(testbots.FOLDER).talks_back(v)[0]), None)
+        # the probe's debug log (the maintainer, 2026-12-10): by date, time, kind and variant, out of git
+        import datetime
+        at = datetime.datetime(2026, 12, 10, 14, 2, 5)
+        logged = serve.save_probe_log(testbots.FOLDER, main, "power-ramp", "line 1\nline 2\n", repo=root, now=at)
+        r.append(check("a debug log from the probe is written to Media/Probe/Logs/<date>/<time>-<kind>-<variant>.log; a kind that isn't a word, or no such robot, refused",
+                       logged == f"{testbots.FOLDER}/Media/Probe/Logs/2026-12-10/140205-power-ramp-{main}.log" and open(os.path.join(root, logged), encoding="utf-8").read() == "line 1\nline 2\n"
+                       and refused_any(lambda: serve.save_probe_log(testbots.FOLDER, main, "../x", "y", repo=root))
+                       and refused_any(lambda: serve.save_probe_log("Humanoid/Nobody", main, "power-ramp", "y", repo=root)), logged))
+        talker = next((v for v in vfile(root, testbots.FOLDER)["variants"] if serve.robots_module.robot(testbots.FOLDER).talks_back(v)[0]), None)
         if talker is None:
-            r.append(check("the test robot has a variant that talks back (for the stage that marks itself)", False))
+            r.append(check("the test robot has a variant that talks back (for the stage whose records make it robot-tested)", False))
             return r
-        done = json.dumps({"stage": "language", "date": "2026-12-03"})
-
-        def not_marked(variant, text):
-            was = open(path, encoding="utf-8").read()
-            try:
-                serve.mark_stage_done(testbots.FOLDER, variant, text, repo=root)
-            except ValueError:
-                return open(path, encoding="utf-8").read() == was
-            return False
         servos = {"date": "2026-12-03 14:03", "found": [0], "missing": [], "extra": []}
         nudge = {"date": "2026-12-03 14:05", "by": 5, "moved": ["a"], "failed": [], "unconfirmed": []}
         sensors = {"date": "2026-12-03 14:06", "read": [], "missing": []}
         put = lambda key, value: serve.save_stage_record(testbots.FOLDER, talker, json.dumps({"stage": "language", "key": key, "value": value}), repo=root)   # noqa: E731
-        r.append(check("a stage isn't marked with no records, without a date, or one the probe doesn't record",
-                       not_marked(talker, done) and not_marked(talker, '{"stage": "language"}')
-                       and not_marked(talker, json.dumps({"stage": "talks", "date": "2026-12-03"}))))
+        lang = next(x for x in serve.robots_module.stages() if x["key"] == "language")
+        signed = {"parts": {"knee": {"type": "servo", "channel": 0}}, "measured": {"channels": "probe, 2026-12-03"}}
+        status = lambda: serve.robots_module.stage_status(lang, vfile(root, testbots.FOLDER)["variants"][talker]["notes"].get("language", {}), signed)   # noqa: E731
         put("stop", stop), put("servos", servos), put("sensors", sensors), put("nudge", {**nudge, "unconfirmed": ["a"]})
         put("layout", {"date": "2026-12-03 14:03", "name": "T pose, on its front", "tolerance": 20, "off": []})
-        r.append(check("...nor while one record isn't good (a joint not confirmed)", not_marked(talker, done)))
+        r.append(check("stage 2 over the link isn't robot-tested while one record isn't good (a joint not confirmed): no route marks it (/api/stage-done is gone)",
+                       status()[0] != "robot-tested" and "/api/stage-done" not in serve.POST_ROUTES and not hasattr(serve, "mark_stage_done")))
         put("nudge", nudge)
-        serve.mark_stage_done(testbots.FOLDER, talker, done, repo=root)
-        note = jsonc.load(path)["variants"][talker]["notes"]["language"]
-        r.append(check("...with every record good it's robot-tested with the date, its records kept",
-                       note.get("status") == "robot-tested" and note.get("date") == "2026-12-03" and note.get("nudge") == nudge and note.get("stop") == stop))
+        note = vfile(root, testbots.FOLDER)["variants"][talker]["notes"]["language"]
+        r.append(check("...with every record good and its drawing signed off it's robot-tested, worked out, dated by the latest record; its records kept, no status written",
+                       status() == ("robot-tested", "2026-12-03") and note.get("nudge") == nudge and note.get("stop") == stop and "status" not in note))
     return r
 
 
@@ -276,11 +306,9 @@ def main():
         import robots
         for n in robots.names():                       # each robot folder's robot.json, profile and wiring
             rb = robots.robot(n)
-            own = [os.path.join(rb.dir, v["body"]) for v in rb.variants().values() if v.get("body")]   # each variant's own drawing
+            own = [f for f in (serve.body_module.own_file(rb, v) for v in rb.variants() if v != "stock") if f]   # each variant's own drawing
             for f in [os.path.join(rb.dir, "robot.json")] + [rb.path(k) for k in ("profile", "wiring", "variants", "body") if rb.has(k)] + own:
-                to = os.path.join(root, os.path.relpath(f, REPO))
-                os.makedirs(os.path.dirname(to), exist_ok=True)
-                shutil.copy(f, to)
+                copy_in(f, os.path.join(root, os.path.relpath(f, REPO)))
         arena = open(os.path.join(REPO, serve.KINDS["arenas"], "arena_e.json"), encoding="utf-8").read()
         d = jsonc.loads(arena)
         d["name"] = "My course"
@@ -347,7 +375,7 @@ def main():
         nova_now = json.load(open(os.path.join(rn, "wiring.json"), encoding="utf-8"))
         nova_w = {"servos": {**nova_now["servos"], "left grip": 10}, "sensors": nova_now["sensors"]}   # its left grip moved to ch 10
         where = serve.save_wiring("testnova.json", json.dumps(nova_w), repo=root)
-        cur = json.load(open(os.path.join(rn, "body-current.json"), encoding="utf-8"))["parts"]
+        cur = json.load(open(os.path.join(rn, "Variants", "Current", "body.json"), encoding="utf-8"))["parts"]
         r.append(check("a robot's wiring goes into its main variant's own drawing, and the file its robot.json names is made again",
                        where == testbots.FOLDER + "/wiring.json" and cur["left grip"]["channel"] == 10
                        and json.load(open(os.path.join(root, where), encoding="utf-8"))["servos"] == nova_w["servos"], where))
@@ -369,17 +397,17 @@ def main():
         json.dump(rbj, open(os.path.join(rn, "robot.json"), "w", encoding="utf-8"))
         r.append(check("refuses a robot.json whose profile is outside the repository",
                        refused("robots", "testnova.json", json.dumps(prof), root=root)))
-        # a variant's notes, edited in the robot's ✎ dialog: checked, written into its variants file
-        # where its robot.json says, the other variants, the about and the opening comments kept
-        thor = os.path.join(root, *testbots.KINDS["arm"].split("/"), "variants.json")
-        before = open(thor, encoding="utf-8").read()
-        st = dict(jsonc.loads(before)["variants"]["stock"]["notes"])
-        st["bringup"] = {**st.get("bringup", {}), "status": "robot-tested", "date": "2026-12-01"}
-        where = serve.save_stages(testbots.KINDS["arm"], json.dumps({"variant": "stock", "notes": st}), repo=root)
-        after = open(thor, encoding="utf-8").read()
-        b, a = jsonc.loads(before), jsonc.loads(after)
-        r.append(check("a variant's notes are saved in the variants file its robot.json names; the rest kept",
-                       where == testbots.KINDS["arm"] + "/variants.json" and a["variants"]["stock"]["notes"]["bringup"]["date"] == "2026-12-01"
+        # a variant's notes, edited in the robot's ✎ dialog: checked, written into its variant.json (proposal 0115),
+        # the other variants, the about and the opening comments kept
+        arm = testbots.KINDS["arm"]
+        stock_file = os.path.join(root, *arm.split("/"), "Variants", "Stock", "variant.json")
+        before, b = open(stock_file, encoding="utf-8").read(), vfile(root, arm)
+        st = dict(b["variants"]["stock"]["notes"])
+        st["bringup"] = {**st.get("bringup", {}), "run": {"date": "2026-12-01", "status": "robot-tested", "how": "a test"}}
+        where = serve.save_stages(arm, json.dumps({"variant": "stock", "notes": st}), repo=root)
+        after, a = open(stock_file, encoding="utf-8").read(), vfile(root, arm)
+        r.append(check("a variant's notes are saved in its variant.json (Variants/Stock/); the rest kept",
+                       where == arm + "/Variants/Stock/variant.json" and a["variants"]["stock"]["notes"]["bringup"]["run"]["date"] == "2026-12-01"
                        and after.startswith(before.split("{", 1)[0]) and a["about"] == b["about"]
                        and {k: v for k, v in a["variants"].items() if k != "stock"} == {k: v for k, v in b["variants"].items() if k != "stock"}, where))
         try:
@@ -393,12 +421,13 @@ def main():
         dry = serve.save_variant(testbots.KINDS["arm"], json.dumps(new), repo=root, dry=True)
         r.append(check("a new variant, checked first: what it redoes, nothing written",
                        dry["written"] == "" and (dry["variant"]["redo"] == "all" or "map" in dry["variant"]["redo_stages"])   # the light test arm: any sensor is a big change
-                       and "two-sonars" not in jsonc.loads(open(thor, encoding="utf-8").read())["variants"], str(dry)))
+                       and "two-sonars" not in vfile(root, arm)["variants"]
+                       and not os.path.exists(os.path.join(root, *arm.split("/"), "Variants", "Two-Sonars")), str(dry)))
         out = serve.save_variant(testbots.KINDS["arm"], json.dumps(new), repo=root)
-        saved = jsonc.loads(open(thor, encoding="utf-8").read())["variants"]
-        r.append(check("...then written into its variants file, made from the one it names, no notes of its own yet",
-                       out["written"] == testbots.KINDS["arm"] + "/variants.json" and saved["two-sonars"]["from"] == "stock"
-                       and saved["two-sonars"]["notes"] == {} and "stock" in saved, out["written"]))
+        saved = vfile(root, arm)["variants"]
+        r.append(check("...then written into a folder of its own (Variants/Two-Sonars/), made from the one it names, no notes of its own yet",
+                       out["written"] == arm + "/Variants/Two-Sonars/variant.json" and saved["two-sonars"]["from"] == "stock"
+                       and saved["two-sonars"]["notes"] == {} and "stock" in saved and list(saved)[-1] == "two-sonars", out["written"]))
 
         try:                                             # its How it talks card's pick (proposal 0080, D5): checked like the rest
             serve.save_variant(testbots.KINDS["arm"], json.dumps({"sign": "beeps"}), repo=root, dry=True, edit="two-sonars")
@@ -432,32 +461,30 @@ def main():
                        and variant_refused({**new, "id": "y", "addons": [{"addon": "warp-drive"}]})
                        and variant_refused({**new, "id": "z", "addons": [{"addon": "distance", "settings": {"sensors": [{}] * 9}}]})))
         # a variant changed (proposal 0052): its name, about and add-ons; its id, from and notes kept
-        saved["two-sonars"]["notes"] = {"bringup": {"status": "PC-tested"}}
-        whole = jsonc.loads(open(thor, encoding="utf-8").read())
-        with open(thor, "w", encoding="utf-8") as f:
-            f.write(json.dumps({**whole, "variants": saved}))
+        saved["two-sonars"]["notes"] = {"bringup": {"run": {"status": "PC-tested"}}}
+        serve.robots_module.Robot.at(arm, root).save_file({**vfile(root, arm), "variants": saved})
         one = [{"addon": "distance", "settings": {"sensors": [{"direction_deg": 0}]}}]
         out = serve.save_variant(testbots.KINDS["arm"], json.dumps({"name": "One sonar", "about": "", "addons": one}), repo=root, edit="two-sonars")
-        v = jsonc.loads(open(thor, encoding="utf-8").read())["variants"]["two-sonars"]
+        v = vfile(root, arm)["variants"]["two-sonars"]
         r.append(check("a variant changed: its name and add-ons; its id, what it came from and its notes kept",
                        out["written"] and v["name"] == "One sonar" and v["addons"] == one and v["from"] == "stock"
-                       and v["notes"] == {"bringup": {"status": "PC-tested"}} and "about" not in v, str(v)))
+                       and v["notes"] == {"bringup": {"run": {"status": "PC-tested"}}} and "about" not in v, str(v)))
         r.append(check("...stock's add-ons can change too (proposal 0087; 0080's D3: the dialog warns and queues the reruns); a variant it hasn't got is refused",
                        not variant_refused_edit(root, "stock", {"addons": one}) and variant_refused_edit(root, "warp", {"name": "x"})
                        and not variant_refused_edit(root, "stock", {"name": "Stock, as built"})))
-        r.append(check("make a variant main, written into its variants file; not one it hasn't got",
-                       serve.set_main(testbots.KINDS["arm"], "two-sonars", repo=root) == testbots.KINDS["arm"] + "/variants.json"
-                       and jsonc.loads(open(thor, encoding="utf-8").read())["main"] == "two-sonars"
+        r.append(check("make a variant main, written into its robot.json (\"variants\" \"main\"); not one it hasn't got",
+                       serve.set_main(testbots.KINDS["arm"], "two-sonars", repo=root) == arm + "/robot.json"
+                       and vfile(root, arm)["main"] == "two-sonars"
                        and raises(lambda: serve.set_main(testbots.KINDS["arm"], "warp", repo=root))))
         serve.set_main(testbots.KINDS["arm"], "stock", repo=root)
         # out of the Roost and back (roost.json; nothing deleted)
-        before = open(thor, encoding="utf-8").read()
+        before = vtext(root, arm)
         serve.roost_post({"robot": testbots.KINDS["arm"], "variant": "two-sonars", "removed": True}, repo=root)
         serve.roost_post({"robot": testbots.KINDS["arm"], "removed": True}, repo=root)
         rst = jsonc.loads(open(os.path.join(root, "roost.json"), encoding="utf-8").read())
-        r.append(check("a variant and a robot taken out of the Roost: listed in roost.json, the variants file untouched",
+        r.append(check("a variant and a robot taken out of the Roost: listed in roost.json, its variants untouched",
                        "two-sonars" in rst["variants_removed"][testbots.KINDS["arm"]] and testbots.KINDS["arm"] in rst["robots_removed"]
-                       and open(thor, encoding="utf-8").read() == before, str(rst)))
+                       and vtext(root, arm) == before, str(rst)))
         r.append(check("...a variant out of the Roost can't be made main; stock can't be taken out",
                        raises(lambda: serve.set_main(testbots.KINDS["arm"], "two-sonars", repo=root))
                        and raises(lambda: serve.roost_post({"robot": testbots.KINDS["arm"], "variant": "stock", "removed": True}, repo=root))
@@ -467,6 +494,10 @@ def main():
         rst = jsonc.loads(open(os.path.join(root, "roost.json"), encoding="utf-8").read())
         r.append(check("...and put back", rst["robots_removed"] == {} and rst["variants_removed"] == {}, str(rst)))
         page = serve.robot_summary(testbots.FOLDER)
+        got = serve.GET_ROUTES["/api/robot/variants"](None, {"name": testbots.FOLDER})
+        r.append(check("/api/robot/variants: a robot's variants as one file, made from its folders (proposal 0115)",
+                       got[0] == 200 and got[1] == serve.robots_module.robot(testbots.FOLDER).file()
+                       and list(got[1]["variants"]) == ["stock", "current", "gyros-head"] and raises(lambda: serve.robot_variants("Humanoid/Nobody"))))
         code, greyed = serve.get_greyed(None, {})
         cd = {v: serve.robot_summary(testbots.FOLDER, v)["can_do"] for v in ("stock", "current", "gyros-head")}
         r.append(check("What it can do (proposal 0080, E7): Current senses distance on AD3 (read by its programs), told by its link and the "
@@ -514,9 +545,10 @@ def main():
                 return False
             except ValueError:
                 return True
-        r.append(check("refuses notes on a stage that isn't there, robot-tested without a date, or not a set of notes",
-                       stages_refused(testbots.KINDS["arm"], {"flying": {"status": "not started"}})
-                       and stages_refused(testbots.KINDS["arm"], {"zero": {"status": "robot-tested"}})
+        r.append(check("refuses notes on a stage that isn't there, a status written into a note (it's worked out: Decision 0056), a robot-tested run without a date, or not a set of notes",
+                       stages_refused(testbots.KINDS["arm"], {"flying": {"how": "x"}})
+                       and stages_refused(testbots.KINDS["arm"], {"zero": {"status": "robot-tested", "date": "2026-12-01"}})
+                       and stages_refused(testbots.KINDS["arm"], {"zero": {"run": {"status": "robot-tested"}}})
                        and stages_refused(testbots.KINDS["arm"], [])))
         r.append(check("refuses a robot that isn't there", stages_refused("Arm/../../evil", st)))
         import io
@@ -616,13 +648,11 @@ def drawing_checks():
     r = []
     rb = robots.robot(testbots.FOLDER)
     with tempfile.TemporaryDirectory() as root:
-        for f in ["robot.json", rb.data["paths"]["variants"], rb.data["paths"]["body"], "body-current.json",
+        for f in ["robot.json", rb.data["paths"]["variants"], rb.data["paths"]["body"],
                   rb.data["paths"]["wiring"], rb.data["paths"]["joint_map"]]:
-            to = os.path.join(root, *testbots.FOLDER.split("/"), *f.split("/"))
-            os.makedirs(os.path.dirname(to), exist_ok=True)
-            shutil.copy(os.path.join(rb.dir, *f.split("/")), to)
+            copy_in(os.path.join(rb.dir, *f.split("/")), os.path.join(root, *testbots.FOLDER.split("/"), *f.split("/")))
         shutil.copytree(os.path.join(rb.dir, "Addons"), os.path.join(root, *testbots.FOLDER.split("/"), "Addons"))   # composed drawings use them
-        cur = os.path.join(root, *testbots.FOLDER.split("/"), "body-current.json")
+        cur = os.path.join(root, *testbots.FOLDER.split("/"), "Variants", "Current", "body.json")
         before = open(cur, "rb").read()
         drawing = json.loads(before)
         out = serve.save_drawing(testbots.FOLDER, json.dumps({"variant": "current", "drawing": drawing}), repo=root)

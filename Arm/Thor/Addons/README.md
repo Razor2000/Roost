@@ -1,6 +1,6 @@
 # Add-ons
 
-Real parts this robot can be fitted with, one folder each with its `addon.json` (the format: [`Software/addons.py`](../../../Software/addons.py)). A variant (`../variants.json`) is the robot with some of them, each set up by its settings.
+Real parts this robot can be fitted with, one folder each with its `addon.json` (the format: [`Software/addons.py`](../../../Software/addons.py)). A variant (`../Variants/`) is the robot with some of them, each set up by its settings.
 
 | Folder | Add-on | Part |
 |---|---|---|

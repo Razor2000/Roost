@@ -148,19 +148,29 @@ def _pos(x):
     return _num(x) and x > 0
 
 
+def own_file(rb, variant=None):
+    """Where a variant's own drawing is, or None (rb.variant_file("body", ...), proposal 0115): another variant's is
+    the body.json in its folder (Variants/Current/body.json), a full copy, and None if it has none (not drawn yet);
+    stock's (no variant named) is its folder's if it has one, else the robot's own (robot.json "paths": "body")."""
+    v = variant or "stock"
+    f = rb.variant_file("body", v)
+    if not f or (v != "stock" and f["from"] != v) or (v == "stock" and f["from"] not in (None, "stock")):
+        return None
+    return f["path"]
+
+
+def file_name(rb, variant=None):
+    """A variant's own drawing's file, relative to the robot's folder with forward slashes ("body.json",
+    "Variants/Current/body.json"), or None: what wiring.json says it's made from."""
+    path = own_file(rb, variant)
+    return os.path.relpath(path, rb.dir).replace(os.sep, "/") if path else None
+
+
 def load(rb, variant=None):
-    """A robot's body.json (rb: a robots.Robot), or None if it has none. Without a variant (or for
-    stock) it's the file robot.json's "paths": "body" names; a variant has its own drawing, a full
-    copy, named by its "body" in variants.json (relative to the robot's folder), and None if it
-    names none (not drawn yet)."""
-    if variant and variant != "stock":
-        rel = rb.variants().get(variant, {}).get("body")
-        if not rel:
-            return None
-        path = os.path.normpath(os.path.join(rb.dir, rel))
-    elif rb.has("body"):
-        path = rb.path("body")
-    else:
+    """A robot's body.json (rb: a robots.Robot), or None if it has none: a variant's own drawing (own_file:
+    stock's without a variant), never one up its "from" line (drawing() composes that)."""
+    path = own_file(rb, variant)
+    if not path:
         return None
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -453,10 +463,8 @@ def drawn_places(kind):
 
 
 def own_drawing(rb, variant):
-    """Does the variant have a drawing file of its own (stock: the robot's; another: its "body")?"""
-    if not variant or variant == "stock":
-        return rb.has("body")
-    return bool(rb.variants().get(variant, {}).get("body"))
+    """Does the variant have a drawing file of its own (stock: the robot's; another: its folder's body.json)?"""
+    return own_file(rb, variant) is not None
 
 
 def drawing(rb, variant=None):
@@ -567,9 +575,9 @@ def robot_problems(rb, override=None, wiring_too=True):
     for vid, v in variants.items():
         if vid == "stock":
             continue
-        own = bool(v.get("body")) or vid in override
+        own = own_drawing(rb, vid) or vid in override
         drawings[vid] = override[vid] if vid in override else drawing(rb, vid)
-        label = f"{name} {vid} {v['body'] if v.get('body') else 'drawing (composed)'}"
+        label = f"{name} {vid} {file_name(rb, vid) or 'drawing (composed)'}"
         bad += problems(drawings[vid], label, kind, servo_values=sv, mounts=mounts)
         bad += variant_problems(b, drawings[vid], [f["addon"] for f in v.get("addons", [])], label)
         if own and v.get("from"):                 # a full copy: has it drifted from the drawing it was made from?
@@ -662,7 +670,7 @@ def wiring_text(rb, b=None):
     """A robot's wiring.json as it should be: made from its wiring_source() drawing (b: that drawing, if given)."""
     v = wiring_source(rb)
     b = b if b is not None else load(rb, v) if v != "stock" else load(rb)
-    rel = rb.variants()[v]["body"] if v != "stock" else rb.data.get("paths", {}).get("body", "body.json")
+    rel = file_name(rb, v) or rb.data.get("paths", {}).get("body", "body.json")
     return json.dumps(wiring_doc(b or {}, rel), indent=2, ensure_ascii=False) + "\n"
 
 

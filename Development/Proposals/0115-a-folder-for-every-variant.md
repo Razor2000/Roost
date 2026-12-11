@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Accepted (the maintainer, 2026-12-11: "Yes, build them", with 0117); built 2026-12-11, PC-tested; the second RoboNova through stage 1 as Stock is the maintainer's |
 | **Opened** | 2026-12-07 |
 | **Robots** | Any (the RoboNova first: a second one, built from spare parts) |
 | **Area** | The project (`Software/robots.py`), the Control Room's Variants and Stages pages, each robot's folder |
@@ -71,13 +71,15 @@ Humanoid/RoboNova1/
    the second robot talks to the Control Room from stage 2 (proposals 0107 and 0109) and is still
    Stock. Open question 1.
 
-**What inheritance carries between two robots.** Stock's notes reach Current and RoboNova-1B. That's
-right for what the design proves (the moves stand up; a program runs), but not for what belongs to one
-controller and its servos (its zeros, its calibration, its power ramp's numbers). The proposal: each
-stage in `Software/stages.json` may be marked **`"per_robot": true`**; on those, a variant made from
-another keeps how it's done and its program but not its status, which starts at *not started* with
-what it had before shown, as for a stage to redo today. Marked: Switch on (its measurements), Power,
-Zero and Calibrate (open question 2).
+**What's inherited is information, not stages** (the maintainer, 2026-12-10; proposal
+[0117](0117-what-each-stage-collects.md) lists it). A variant's **stage statuses are its own**, never carried from
+the one it was made from. Its **information** (the move library, the servo setup, the sensors it has, what it
+draws, its zeros, its calibration) is the nearest variant's up the `from` line that has it, until its own stages
+replace it. How far it's trusted depends on whose it is and **which robot** the variant is (`"unit"` in
+`variant.json`): the design's information (the body drawing, the moves, the add-ons) is inherited as it is; a
+robot's own (zeros, power, calibration, weight) is inherited as it is by a variant of the **same robot** (Current
+from Stock), and as **documented**, "from RoboNova-1, not yet measured on this one", by a variant of **another**
+(RoboNova-1B). The Model tab's Sim readiness says which.
 
 ## Why it's worth it
 
@@ -93,8 +95,8 @@ Zero and Calibrate (open question 2).
 ## What it would change
 
 - **Shared:** `Software/robots.py` reads the variants from `Variants/*/variant.json` and gives
-  `path(name, variant)` the nearest file up the `from` line; `notes()` learns `per_robot`;
-  `Software/stages.json` marks the stages. Whatever reads `variants.json` today (the list in
+  `path(name, variant)` the nearest file up the `from` line; stage statuses are each variant's own;
+  each item of information found up the `from` line with its state, by proposal 0117's list. Whatever reads `variants.json` today (the list in
   `Software/`: `addons.py`, `addrobot.py`, `body.py`, `roost.py`, `Mapping/batch.py` and
   `run_sim.py`, `Simulation/physics/cells.py`, `Simulation/urdf/block_urdf.py`, the Control Room's
   `serve.py`, `home.js`, `experiments.js`, `js/model.js`, `js/robotvariants.js`, `js/stages.js`,
@@ -120,7 +122,8 @@ Zero and Calibrate (open question 2).
 
 - PC-tested: the split gives every robot's every variant the same notes, stages and add-ons as before
   (a test comparing `robots.py`'s answers before and after); a file a variant hasn't got comes from the
-  one it was made from; a `per_robot` stage isn't carried; `check_all.py` passes.
+  one it was made from; a robot's own information from another robot shows as documented; no stage status is
+  carried; `check_all.py` passes.
 - The Control Room's Variants and Stages pages show the same as before, tried in the browser pane.
 - Robot-tested is the maintainer's: the second RoboNova through stage 1 as Stock, and Current's
   stages unchanged afterwards.
@@ -140,9 +143,8 @@ Zero and Calibrate (open question 2).
    `Get-It-Working.bas` over the link? Then Stock is no longer as Hitec sold it (Decision 0043) and the
    rule is "a link isn't a sensor". Or Stock stays as sold and the second robot is RoboNova-1B from the
    Bluetooth module on. Recommended: on Stock, as the maintainer said.
-2. **Which stages are each robot's own** (`per_robot`): Switch on, Power, Zero and Calibrate
-   recommended; the moves, Matches its simulation and after are the design's, carried. Or no marks,
-   and every result carried, as today.
+2. **Settled by the maintainer, 2026-12-10:** no stage status is inherited, only information, by proposal
+   0117's list (which is still to agree: its open questions).
 3. **The generated programs:** stay in `Programs/<variant>/`, or into each variant's folder
    (`Variants/Current/Programs/`)? Recommended: stay, for now.
 4. **`variants.json`:** keep it for what's about every variant (weight, move channels, main), or move
@@ -153,18 +155,45 @@ Zero and Calibrate (open question 2).
 6. **Two robots on at once:** the Control Room talks to one variant at a time today; is that enough, or
    should two Control pages each hold their own link? Recommended: one at a time for now.
 
+## The format (settled 2026-12-11)
+
+The open questions answered as recommended (the maintainer accepted the proposal with them): 1, the Bluetooth
+module may be on Stock; 2, settled by 0117; 3, the generated programs stay in `Programs/<variant>/`; 4, what's
+about every variant moves into `robot.json`; 5, Stock's notes that are the first RoboNova's history move onto
+Current; 6, one variant connected at a time.
+
+- **`<robot>/Variants/<Folder>/variant.json`**, one a variant: `{"name", "about", "from", "unit", "addons",
+  "notes", ...}`, the fields of its old entry in `variants.json` as they were. Its id is the folder's name in
+  small letters (`Stock` is `stock`, `Gyros-Head` is `gyros-head`, `RoboNova-1B` is `robonova-1b`); a new
+  variant's folder is its id with a capital after each `-` and at the start.
+- **`robot.json` `"variants"`:** what's about all of them, `{"about", "mass_g", "move_channels", "main",
+  "order"}` (`"order"`: the ids, Stock first, as `variants.json` listed them); `"paths": {"variants": "Variants"}`.
+  `variants.json` goes.
+- **`"unit"`:** which physical robot the variant is, a name (`"RoboNova-1"`, `"RoboNova-1B"`). Left out, it's the
+  unit of the variant it's made from; a variant made from none, with none, is the robot's only one. Two variants
+  with the same unit are one robot as fitted at two times; with different units, two robots.
+- **A variant's own files** sit in its folder: `body.json` (its drawing: the old `"body"` field's file),
+  `zeros.json`, `compiled.json`, and any other item of information proposal 0117 lists. An engine asks
+  `rb.variant_file(item, variant)` and gets the nearest up the `from` line, then the robot's own, with where it
+  came from and whether that's the same unit.
+- **Saved results' fingerprints** name `<robot>/Variants/<Folder>/variant.json#addons` (were
+  `variants.json#variants.<id>.addons`): every saved result is out of date once, until the queue is run.
+- **In memory nothing changes for a reader:** `robots.py`'s `file()` still gives `{"about", "mass_g",
+  "move_channels", "main", "variants": {id: {...}}}`, made from the folders, and `save_file()` writes it back to
+  them; nothing else reads or writes a variant's files.
+
 ## The work
 
-Marked when it's accepted. In order:
+Accepted 2026-12-11. In order:
 
-- [ ] **The format:** `variant.json`'s fields, the files a variant may hold and how each is found up the
-  `from` line, `per_robot` in `stages.json`. *Needs judgement.*
-- [ ] **`robots.py` reads the folders**, with a test that every robot's variants give the same notes,
+- [x] **The format:** `variant.json`'s fields (`unit` among them), the files a variant may hold and how each
+  is found up the `from` line, by proposal 0117's list (agreed first). *Needs judgement.*
+- [x] **`robots.py` reads the folders**, with a test that every robot's variants give the same notes,
   stages and add-ons as before. *Needs judgement.*
-- [ ] **Every reader through `robots.py`;** the Control Room saving a variant to its folder;
+- [x] **Every reader through `robots.py`;** the Control Room saving a variant to its folder;
   `addrobot.py` making `Variants/Stock/`. *Needs judgement.*
-- [ ] **Every robot's `variants.json` split** by a script, run once, and the check. *Needs judgement.*
-- [ ] **The RoboNova's part:** its proposal, in its folder. *Needs judgement.*
+- [x] **Every robot's `variants.json` split** by a script, run once, and the check. *Needs judgement.*
+- [x] **The RoboNova's part:** its proposal, in its folder (RoboNova proposal 0118, built 2026-12-11). *Needs judgement.*
 - [ ] **The second RoboNova through stage 1 as Stock.** *The maintainer's.*
 
 ## Discussion
@@ -173,3 +202,7 @@ Marked when it's accepted. In order:
   inheritance kept, so a stock RoboNova can be tested and becomes its own variant at its first sensor.
   The second RoboNova is Stock now (especially with the Bluetooth module on Stock), and becomes
   RoboNova-1B when it gets its first sensor.
+- 2026-12-10, the maintainer: build the variant folders now; it's not the steps that are inherited, it's the
+  information (move library, servo setup, sensors available, power usage), so first agree the full list of
+  stages, what checks each has and what Sim readiness each collects and signs off: proposal 0117. The `per_robot`
+  marks are dropped for that.

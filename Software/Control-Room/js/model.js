@@ -10,6 +10,7 @@
 // Beside it, Sim readiness (js/readiness.js); its Measure… buttons open the Measure dialog (js/measure.js, proposal 0059).
 import { $, esc, robotDir, loadFrame, MAPPING, variantDrawing } from "./util.js";
 import { fetchJsonc } from "./jsonc.js";
+import { fetchVariants, fetchOwnDrawing } from "./variantsfile.js";
 import { session } from "./python.js";
 import { ROBOBASIC, partsByChannel, poseOf, heardLetter, heardProbe } from "./told.js";
 import { readiness, good, stepsFrom, STATES } from "./readiness.js";
@@ -35,24 +36,19 @@ let shown = { key: "", body: /** @type {any} */ (null), library: /** @type {any[
   fit: /** @type {{not_simulated: string[]} | null} */ (null) };
 let open = false, playing = 0;
 
-/** The body drawing of the chosen robot's variant: its variant's own (variants.json "body"), else its
- *  robot.json "paths": "body", else null (as Software/body.py's load()). */
+/** The body drawing of the chosen robot's variant: its own or composed, from serve.py; on the hosted copy its own
+ *  (its folder's body.json; stock's: robot.json's "paths": "body"), else null (as Software/body.py's load()). */
 async function loadBody() {
   const rb = state.get().robot.rb || {}, paths = rb.paths || {}, dir = robotDir();
   if (!dir) return null;
   const served = await variantDrawing(state.get().robot.folder, state.get().variant.id);   // its own, or composed (serve.py)
   if (served !== undefined) return served;
-  let rel = "";
+  let id = "stock";
   if (paths.variants) {
-    try {
-      const vs = await fetchJsonc(dir + paths.variants);
-      const id = state.get().variant.id || vs.main || "stock";
-      if (id !== "stock") { rel = ((vs.variants || {})[id] || {}).body || ""; if (!rel) return null; }
-    } catch (e) { /* no variants file: the robot's own drawing */ }
+    try { id = state.get().variant.id || (await fetchVariants(state.get().robot.folder, dir, rb)).main || "stock"; }
+    catch (e) { /* no variants: the robot's own drawing */ }
   }
-  rel = rel || paths.body || "";
-  if (!rel) return null;
-  try { return await fetchJsonc(dir + rel); } catch (e) { return null; }
+  return fetchOwnDrawing(state.get().robot.folder, dir, rb, id);
 }
 /** The robot's move library (its moves.json "moves"), or null if it has none. */
 async function loadLibrary() {
@@ -155,7 +151,7 @@ export function openOnReadiness(stage) { ring = stage; ringNext = true; openTab(
  *  this module at load: model.js imports project.js). @param {any} robot readRobot's result */
 export async function readinessSteps(robot) {
   await ready();
-  return state.get().robot.rb ? readiness(state.get().robot.rb, shown.body, shown.library, robot.steps, shown.fit) : [];
+  return state.get().robot.rb ? readiness(state.get().robot.rb, shown.body, shown.library, robot.steps, shown.fit, robot.information) : [];
 }
 
 /** The chosen robot's variant's body drawing (null if it has none), for the project page's gate and
@@ -174,7 +170,7 @@ async function drawReadiness() {
   let robot;
   try { robot = await robotSummary(); }
   catch (e) { box.innerHTML = `<p class="msg bad">Couldn't read its stages: ${esc(String(/** @type {Error} */ (e).message || e))}</p>`; return; }
-  const steps = readiness(state.get().robot.rb, shown.body, shown.library, robot.steps, shown.fit);
+  const steps = readiness(state.get().robot.rb, shown.body, shown.library, robot.steps, shown.fit, robot.information);
   const ringed = ring ? stepsFrom(steps, ring) : [];
   const nowAt = steps.find(s => s.stage === robot.now && s.state !== "ready" && s.state !== "later");
   box.innerHTML = `<p class="muted">${good(steps) ? "<b>Good:</b> its simulations can be trusted for Use it and beyond."

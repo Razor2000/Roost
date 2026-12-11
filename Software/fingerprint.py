@@ -91,7 +91,7 @@ def split(name: str) -> tuple:
 def section(path: str, key: str) -> bytes:
     """A section's fingerprint input: that one value of a JSON file, written out in one fixed way
     (comments and layout don't count). The key is a top-level name ("servo"), or a dotted path to
-    one further in ("variants.stock.addons": a variant's add-ons, Decision 0044). A section that
+    one further in ("controller.ports"); a variant's add-ons are its variant.json's "addons" (Decision 0044, proposal 0115). A section that
     isn't there is `null`, so adding it later counts as a change."""
     with open(path, "rb") as f:
         data = jsonc.loads(f.read().decode("utf-8-sig"))

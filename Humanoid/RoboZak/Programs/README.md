@@ -1,7 +1,7 @@
 # The RoboZak's programs
 
 What you download onto the robot, in roboBASIC, one folder for each of its variants
-(`../variants.json`): open the program in roboBASIC from the folder of the variant the robot is
+(`../Variants/`): open the program in roboBASIC from the folder of the variant the robot is
 now, compile it, download it. Nothing here is edited by hand:
 `../Software/roboBasic/regenerate_all.py` makes every one (proposal 0060). roboBASIC writes each
 program's `.obj` beside it when it compiles (kept out of git).

@@ -74,3 +74,5 @@ desktop.ini
 # The RoboNova's simulations (rebuild in seconds: check_moves.py, export_sim.py)
 /Humanoid/RoboNova1/Simulation/moves/out/
 /Humanoid/RoboNova1/Simulation/player/data/
+# Probe/Logs/: the probe's debug logs (serve.py /api/probe-log): kept on this PC, not published.
+**/Media/Probe/Logs/

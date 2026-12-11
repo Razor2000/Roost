@@ -1,0 +1,9 @@
+// One of Test robot (physics_ready)'s variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "Stock",
+  "about": "the test robot",
+  "addons": [],
+  "notes": {}
+}

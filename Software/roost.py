@@ -33,7 +33,7 @@ ROOT = robots.ROOT
 NAME = "roost.json"
 KEYS = ("about", "default", "robots_removed", "variants_removed")   # default: the robot opened when none is named
 ABOUT = ("The Roost's own settings (Software/roost.py, proposal 0052, Decision 0038): what the Roost shows, over "
-         "what's in the folders. Nothing is deleted: a robot (its folder) or a variant (in its variants.json) taken "
+         "what's in the folders. Nothing is deleted: a robot (its folder) or a variant (its Variants/ folder) taken "
          "out of the Roost is listed here with the date, its files kept; putting it back takes it off. Saved by the "
          "Control Room (serve.py /api/roost), so no // comments; may be typed.")
 
@@ -83,10 +83,8 @@ def in_roost(root=ROOT):
 
 
 def variants_file(robot, root=ROOT):
-    """A robot's variants file as data (its robot.json "paths": "variants")."""
-    folder = os.path.join(root, *robot.split("/"))
-    rbj = jsonc.load(os.path.join(folder, "robot.json"))
-    return jsonc.load(os.path.join(folder, rbj["paths"]["variants"]))
+    """A robot's variants as one dict (Software/robots.py file(): robot.json's "variants" and its Variants/ folders)."""
+    return robots.Robot.at(robot, root).file()
 
 
 def why_not_remove(variants, main, removed, vid):

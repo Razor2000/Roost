@@ -37,7 +37,7 @@ says), after checking they parse, adding a new one to that folder's index.json (
 (kind=wiring), to the file its robot.json names (a profile of your own: robots/wiring/),
 after the same check as the app's;
 a robot's variants (POST /api/variant: a new one or one changed; /api/variant/main), into its
-variants file; roost.json (POST /api/roost: a robot or a variant taken out of the Roost or put back,
+variant.json and robot.json "variants" (Software/robots.py save_file); roost.json (POST /api/roost: a robot or a variant taken out of the Roost or put back,
 nothing deleted);
 measured or documented values (a part's length, the whole robot's weight) into a robot's body
 drawings (POST /api/body, the Measure dialog: only that part's line rewritten, each drawing
@@ -54,6 +54,7 @@ The simulation player (Software/Simulation/player/sim-player.html) is served too
 overview video needs (read-only: /media/, /overview/; a robot's own files by their path).
 """
 
+import datetime
 import http.server
 import json
 import os
@@ -272,42 +273,25 @@ def save_config(kind, name, text, repo=REPO):
 
 
 def save_stages(robot, text, repo=REPO):
-    """Write one variant's notes on the shared stages into a robot's variants file (where its
-    robot.json says: "paths": "variants"), edited in the Control Room. Only {"variant", "notes"} is
-    taken from the edit (the variant: its main one if left out); the rest of the file and its
-    opening // comments are kept. Checked first as check_all.py does (Software/robots.py
-    note_problems: real stages, none not for its kind, the status words, robot-tested with a date).
+    """Write one variant's notes on the shared stages into its variant.json (Variants/<Folder>/, proposal 0115),
+    edited in the Control Room. Only {"variant", "notes"} is taken from the edit (the variant: its main one if left
+    out); the rest of the file and its opening // comments are kept. Checked first as check_all.py does (Software/robots.py
+    note_problems: real stages, none not for its kind, records and run records in their format, no status: a stage's
+    status is worked out, Decision 0056).
     README.md's robot table is written again (Development/make_robot_table.py), so it stays up to
     date. Returns the path written."""
     root = os.path.normpath(repo)
-    if robot not in robots_module.names(root):
-        raise ValueError(f"no robot folder called {robot!r}")
-    folder = os.path.join(root, *robot.split("/"))
-    rbj = jsonc.load(os.path.join(folder, "robot.json"))
-    rel = rbj.get("paths", {}).get("variants")
-    if not rel:
-        raise ValueError(f'{robot}/robot.json names no variants ("paths": "variants")')
-    target = os.path.normpath(os.path.join(folder, rel))
-    if os.path.commonpath([target, root]) != root or not target.endswith(".json"):
-        raise ValueError("not a file this server may write")
+    rb, whole = _variants_target(robot, root)
     data = json.loads(text)                                   # ValueError if it isn't JSON
     notes = data.get("notes") if isinstance(data, dict) else None
-    old = open(target, encoding="utf-8").read()
-    whole = jsonc.loads(old)
     variant = (data.get("variant") if isinstance(data, dict) else None) or whole.get("main", "stock")
     if variant not in whole.get("variants", {}):
         raise ValueError(f"{robot} has no variant called {variant!r}")
-    errors = robots_module.note_problems(f"{robot} variant {variant}", rbj.get("kind", ""), notes)
+    errors = robots_module.note_problems(f"{robot} variant {variant}", rb.data.get("kind", ""), notes)
     if errors:
         raise ValueError("; ".join(errors))
     whole["variants"][variant]["notes"] = notes
-    head = []                                                 # the file's opening // comments, kept as they were
-    for line in old.splitlines():
-        if not line.startswith("//"):
-            break
-        head.append(line)
-    with open(target, "w", encoding="utf-8", newline="\n") as f:
-        f.write(robots_module.dumps(whole, head))
+    written = _write_variants(rb, whole, root, variant)
     readme = os.path.join(root, "README.md")
     if os.path.isfile(readme):                                # the robot table is made from the variants' notes
         sys.path.insert(0, os.path.join(REPO, "Development"))
@@ -316,30 +300,28 @@ def save_stages(robot, text, repo=REPO):
         if make_robot_table.START in text_now:
             with open(readme, "w", encoding="utf-8", newline="\n") as f:
                 f.write(make_robot_table.updated(text_now))
-    return os.path.relpath(target, root).replace(os.sep, "/")
+    return written
 
 
 def variant_notes(robot, variant, repo=REPO):
-    """A copy of one variant's notes on the stages, as its variants file under `repo` has them now (so one record
+    """A copy of one variant's notes on the stages, as its variant.json under `repo` has it now (so one record
     after another builds up, and a test's copy of the project is the one read)."""
-    folder = os.path.join(os.path.normpath(repo), *robot.split("/"))
-    rel = jsonc.load(os.path.join(folder, "robot.json")).get("paths", {}).get("variants")
-    if not rel:
-        raise ValueError(f'{robot}/robot.json names no variants ("paths": "variants")')
-    whole = jsonc.load(os.path.normpath(os.path.join(folder, rel)))
+    _, whole = _variants_target(robot, repo)
     if variant not in whole.get("variants", {}):
         raise ValueError(f"{robot} has no variant called {variant!r}")
     return json.loads(json.dumps(whole["variants"][variant].get("notes", {})))
 
 
 def save_stage_record(robot, variant, text, repo=REPO):
-    """One stage record (proposal 0106: the stop tried, the link test) written into a variant's notes on that stage,
-    through save_stages (checked as check_all.py does; the rest of the notes kept). The body: {"stage", "key", "value"}.
-    Never a status: robot-tested stays the stage's done button."""
+    """One stage record (proposal 0106: the stop tried, the link test, the probe's; proposal 0117: "run", the stage's
+    run record) written into a variant's notes on that stage, through save_stages (checked as check_all.py does; the
+    rest of the notes kept). The body: {"stage", "key", "value"}. Never a status: a stage's status is worked out from
+    its records, its run record and the information it collects (Software/robots.py stage_status, Decision 0056)."""
     data = json.loads(text)
-    if not isinstance(data, dict) or data.get("key") not in robots_module.RECORDS:
-        raise ValueError(f"a record is {{stage, key, value}}, key one of {', '.join(robots_module.RECORDS)}")
-    bad = robots_module.record_problems(data["key"], data.get("value"))
+    keys = list(robots_module.RECORDS) + ["run"]
+    if not isinstance(data, dict) or data.get("key") not in keys:
+        raise ValueError(f"a record is {{stage, key, value}}, key one of {', '.join(keys)}")
+    bad = robots_module.run_problems(data.get("value")) if data["key"] == "run" else robots_module.record_problems(data["key"], data.get("value"))
     if bad:
         raise ValueError("; ".join(bad))
     if robot not in robots_module.names(os.path.normpath(repo)):
@@ -348,46 +330,6 @@ def save_stage_record(robot, variant, text, repo=REPO):
     notes = variant_notes(robot, variant, repo)
     notes.setdefault(str(data.get("stage", "")), {})[data["key"]] = data["value"]
     return save_stages(robot, json.dumps({"variant": variant, "notes": notes}), repo)
-
-
-def mark_stage_done(robot, variant, text, repo=REPO):
-    """A stage marks itself robot-tested (proposal 0107, Decision 0054), from what Control recorded on the robot.
-    The body: {"stage", "date" (YYYY-MM-DD)}. Only a stage whose list, for a robot that talks back, has the probe's
-    rows, on a variant that does talk back, and only when every recorded row of it has a good record
-    (Software/robots.py record_good: the stop made every servo limp; nothing missing, failed or unconfirmed).
-    Its Sim readiness gate is the page's to check before asking (js/readiness.js; a robot's own checks flag a
-    robot-tested stage whose gate isn't met). Written through save_stages; the other notes are kept."""
-    data = json.loads(text)
-    if not isinstance(data, dict) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(data.get("date", ""))):
-        raise ValueError("a stage is marked with {stage, date (YYYY-MM-DD)}")
-    if robot not in robots_module.names(os.path.normpath(repo)):
-        raise ValueError(f"no robot folder called {robot!r}")
-    st = next((s for s in robots_module.stages() if s["key"] == data.get("stage")), None)
-    if st is None:
-        raise ValueError(f"no stage called {data.get('stage')!r}")
-    keys = [robots_module.RECORD_OF[a["do"]] for a in st.get("actions", []) if a.get("do") in robots_module.RECORD_OF]
-    if not any(k in robots_module.PROBE_RECORDS for k in keys):
-        raise ValueError(f"stage {st['n']} ({st['name']}) doesn't mark itself: only one the probe records does")
-    rb = robots_module.robot(robot)
-    variant = variant or rb.main()
-    if variant not in rb.variants():
-        raise ValueError(f"{robot} has no variant called {variant!r}")
-    if not rb.talks_back(variant)[0]:
-        raise ValueError(f"{variant} doesn't talk back: its stage is done on film, with its done button")
-    notes = variant_notes(robot, variant, repo)
-    note = notes.setdefault(st["key"], {})
-    short = [k for k in keys if not robots_module.record_good(k, note.get(k))]
-    if short:
-        raise ValueError(f"not marked: {', '.join(short)} not recorded as done yet")
-    note["status"], note["date"] = "robot-tested", data["date"]
-    return save_stages(robot, json.dumps({"variant": variant, "notes": notes}), repo)
-
-
-def post_stage_done(h, q):
-    """Mark a stage robot-tested from its records (?robot=...&variant=..., the body: {stage, date})."""
-    where = mark_stage_done(q.get("robot", ""), q.get("variant") or None, read_body(h, 2_000).decode("utf-8"))
-    print("saved", where, "(a stage marked from its records)", flush=True)
-    return 200, {"written": where}
 
 
 def save_probe_findings(robot, variant, text, repo=REPO):
@@ -408,6 +350,32 @@ def save_probe_findings(robot, variant, text, repo=REPO):
         json.dump(data, f, indent=1, ensure_ascii=False)
         f.write("\n")
     return os.path.relpath(target, root).replace(os.sep, "/")
+
+
+def save_probe_log(robot, variant, kind, text, repo=REPO, now=None):
+    """A debug log from the probe (the maintainer, 2026-12-10): every line of a flow such as the power ramp, with each
+    command's bytes and how long each reply took, saved when the flow ends: <the robot's folder>/Media/Probe/Logs/
+    <date>/<time>-<kind>-<variant>.log (kept out of git: .gitignore). Returns the path."""
+    root = os.path.normpath(repo)
+    if robot not in robots_module.names(root):
+        raise ValueError(f"no robot folder called {robot!r}")
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", kind or ""):
+        raise ValueError("a log's kind is a short word, such as power-ramp")
+    name = re.sub(r"[^\w-]+", "_", variant or robots_module.robot(robot).main() or "robot").strip("_") or "robot"
+    now = now or datetime.datetime.now()
+    folder = os.path.join(root, *robot.split("/"), "Media", "Probe", "Logs", now.strftime("%Y-%m-%d"))
+    os.makedirs(folder, exist_ok=True)
+    target = os.path.join(folder, f"{now.strftime('%H%M%S')}-{kind}-{name}.log")
+    with open(target, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    return os.path.relpath(target, root).replace(os.sep, "/")
+
+
+def post_probe_log(h, q):
+    """Save a debug log from the probe (?robot=...&variant=...&kind=..., the body: its text)."""
+    where = save_probe_log(q.get("robot", ""), q.get("variant") or "", q.get("kind", ""), read_body(h, 2_000_000).decode("utf-8"))
+    print("saved", where, flush=True)
+    return 200, {"written": where}
 
 
 def post_probe_findings(h, q):
@@ -442,7 +410,7 @@ def robot_summary(name, variant=None, repo=REPO):
     for vid, v in out["variants"].items():
         at = rb.now(vid)                                      # where each is now, and its own robot-tested notes (the Variants page)
         v["now"] = at and {"n": at["n"], "name": at["name"], "status": at["status"]}
-        v["own_tested"] = sum(1 for n in vs[vid].get("notes", {}).values() if n.get("status") == "robot-tested")
+        v["own_tested"] = sum(1 for st in rb.stages(vid) if st["status"] == "robot-tested" and not st.get("from"))
         v["removed"] = gone.get(vid, "")
         v["cant"] = roost.why_not_put_back(vs, gone, vid) if v["removed"] else roost.why_not_remove(vs, out["main"], gone, vid)
     out["removed"] = roost.removed_robots(repo).get(name, "")
@@ -562,6 +530,15 @@ def post_gamepad(h, q):
     return 200, {"written": where}
 
 
+def robot_variants(name):
+    """A robot's variants as one dict (Software/robots.py file(), proposal 0115): {"about", "mass_g",
+    "move_channels", "main", "variants": {id: {...}}}, made from robot.json's "variants" and its Variants/ folders,
+    which a page can't list alone."""
+    if name not in robots_module.names():
+        raise ValueError(f"no robot folder called {name!r}")
+    return robots_module.robot(name).file()
+
+
 def robot_addons(name):
     """Every add-on a robot can be fitted with (Software/robots.py addons: the generic ones, then its
     own real parts), each as its file says, for its project page's new-variant dialog."""
@@ -571,31 +548,19 @@ def robot_addons(name):
 
 
 def _variants_target(robot, repo):
-    """A robot's variants file: (the Robot, its path, its text, its data). For a test's copy of the
+    """A robot's variants: (the Robot, its variants as one dict: Software/robots.py file()). For a test's copy of the
     repository, a Robot read from there."""
-    root = os.path.normpath(repo)
-    if robot not in robots_module.names(root):
-        raise ValueError(f"no robot folder called {robot!r}")
-    rb = robots_module.Robot(robot) if root == os.path.normpath(REPO) else None
-    if rb is None:                                            # a test's copy of the repository
-        rb = robots_module.Robot.__new__(robots_module.Robot)
-        rb.name, rb.dir = robot, os.path.join(root, *robot.split("/"))
-        rb.data = jsonc.load(os.path.join(rb.dir, "robot.json"))
-    target = rb.path("variants")
-    old = open(target, encoding="utf-8").read()
-    return rb, target, old, jsonc.loads(old)
+    rb = robots_module.Robot.at(robot, repo)
+    return rb, rb.file()
 
 
-def _write_variants(target, old, whole, repo):
-    """Write a variants file again, its opening // comments kept; returns its path in the repository."""
-    head = []
-    for line in old.splitlines():
-        if not line.startswith("//"):
-            break
-        head.append(line)
-    with open(target, "w", encoding="utf-8", newline="\n") as f:
-        f.write(robots_module.dumps(whole, head))
-    return os.path.relpath(target, os.path.normpath(repo)).replace(os.sep, "/")
+def _write_variants(rb, whole, repo, vid=None):
+    """Write a robot's variants again (Software/robots.py save_file: robot.json's "variants" and each variant's
+    variant.json, their // comments kept); returns where the variant vid is (its variant.json), or robot.json
+    when none is named, relative to the repository."""
+    rb.save_file(whole)
+    path = os.path.join(rb.variant_folders()[vid], robots_module.VARIANT_FILE) if vid else os.path.join(rb.dir, "robot.json")
+    return os.path.relpath(path, os.path.normpath(repo)).replace(os.sep, "/")
 
 
 # What the Measure dialog writes (proposals 0059 and 0061): a part's length and zero, the whole robot's
@@ -638,18 +603,15 @@ def _whole_line(doc):
 
 
 def _drawing_path(rb, whole, vid):
-    """A variant's body drawing, as Software/body.py's load() finds it: stock's is robot.json's
-    "paths": "body", any other's its "body" in variants.json (a full copy, Decision 0039)."""
-    if vid != "stock":
-        if vid not in whole["variants"]:
-            raise ValueError(f"{rb.name} has no variant called {vid!r}")
-        rel = whole["variants"][vid].get("body")
-        if not rel:
-            raise ValueError(f"{whole['variants'][vid].get('name', vid)} has no body drawing of its own")
-        return os.path.normpath(os.path.join(rb.dir, rel))
-    if not rb.has("body"):
-        raise ValueError(f"{rb.name} has no body drawing")
-    return rb.path("body")
+    """A variant's body drawing, as Software/body.py's load() finds it (own_file): stock's is robot.json's
+    "paths": "body", any other's the body.json in its folder (a full copy, Decision 0039; proposal 0115)."""
+    if vid not in whole["variants"] and vid != "stock":
+        raise ValueError(f"{rb.name} has no variant called {vid!r}")
+    path = body_module.own_file(rb, vid)
+    if not path:
+        raise ValueError(f"{whole['variants'][vid].get('name', vid)} has no body drawing of its own" if vid != "stock"
+                         else f"{rb.name} has no body drawing")
+    return path
 
 
 def _sourced(obj, field, how, source):
@@ -678,7 +640,7 @@ def save_body(robot, text, repo=REPO, dry=False):
     (or the whole robot's line, _whole_line) is rewritten, the rest kept as it is.
     Each drawing is checked as check_all.py does (Software/body.py problems) before anything is
     written; then, unless dry, written. Returns each change with its old value, and the files written."""
-    rb, _, _, whole = _variants_target(robot, repo)
+    rb, whole = _variants_target(robot, repo)
     asked = json.loads(text)
     changes = asked.get("changes") if isinstance(asked, dict) else None
     if not isinstance(changes, list) or not changes:
@@ -768,7 +730,7 @@ def get_body(h, q):
     """A variant's drawing, for the pages (?robot=...&variant=..., its main one if left out): its own file, or
     composed from the drawing it was made from and its add-ons' parts (Software/body.py drawing(), proposal
     0049), which a page can't work out alone. {"robot", "variant", "own", "drawing"} (drawing null: none)."""
-    rb, _, _, whole = _variants_target(q.get("robot", ""), REPO)
+    rb, whole = _variants_target(q.get("robot", ""), REPO)
     vid = q.get("variant") or whole.get("main") or "stock"
     if vid not in whole["variants"]:
         raise ValueError(f"{rb.name} has no variant called {vid!r}")
@@ -781,7 +743,7 @@ def variant_fit(robot, variant=None, addons=None, repo=REPO):
     before saving), those in their place; nothing is written. Returns {"robot", "variant", "used", "have",
     "problems", "warnings", "redo" ("all" | "some"), "redo_stages", "why"}: the budget as fit() gives it, and
     what the variant would redo against the one it was made from (as the summary says)."""
-    rb, _, _, whole = _variants_target(robot, repo)
+    rb, whole = _variants_target(robot, repo)
     vid = variant or whole.get("main") or "stock"
     if vid not in whole["variants"]:
         raise ValueError(f"{robot} has no variant called {vid!r}")
@@ -817,7 +779,7 @@ def save_drawing(robot, text, repo=REPO, dry=False):
     its add-ons' parts beyond stock's, the main variant's giving its wiring.json and joint map exactly)
     before anything is written; then, unless dry, written one part to a line (body.dumps). Returns
     {"variant", "file", "added", "changed": {part: [fields]}, "gone", "written"}."""
-    rb, _, _, whole = _variants_target(robot, repo)
+    rb, whole = _variants_target(robot, repo)
     asked = json.loads(text)
     if not isinstance(asked, dict) or not isinstance(asked.get("drawing"), dict):
         raise ValueError('send {"variant": its id, "drawing": the whole body.json}')
@@ -841,7 +803,7 @@ def save_drawing(robot, text, repo=REPO, dry=False):
         if rb.has("wiring") and vid == body_module.wiring_source(rb):     # wiring.json is made from this drawing (proposal 0105)
             target = os.path.join(os.path.normpath(repo), *robot.split("/"), *rb.data["paths"]["wiring"].split("/"))
             with open(target, "w", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps(body_module.wiring_doc(new, os.path.basename(path)), indent=2, ensure_ascii=False) + "\n")
+                f.write(json.dumps(body_module.wiring_doc(new, body_module.file_name(rb, vid)), indent=2, ensure_ascii=False) + "\n")
             out["written"].append(os.path.relpath(target, os.path.normpath(repo)).replace(os.sep, "/"))
     return out
 
@@ -858,10 +820,10 @@ def save_variant(robot, text, repo=REPO, dry=False, edit=None):
     changed: its name, about and add-ons from the body, its id, what it was made from and its notes
     kept. Stock can change its add-ons too (proposal 0087; the dialog warns what goes out of date). Checked with the whole file
     as check_all.py does (Software/robots.py problems: the add-ons there, fitting it and its ports,
-    settings in range); then, unless dry, written into its variants file (other variants and its
-    opening comments kept). Returns the variant as its project page shows it (what it redoes, and
+    settings in range); then, unless dry, written into its variant.json (its folder made for a new one;
+    the other variants and the files' opening comments kept). Returns the variant as its project page shows it (what it redoes, and
     why), and where it was written."""
-    rb, target, old, whole = _variants_target(robot, repo)
+    rb, whole = _variants_target(robot, repo)
     new = json.loads(text)
     if not isinstance(new, dict):
         raise ValueError("a variant is {id, name, from, addons}")
@@ -910,19 +872,19 @@ def save_variant(robot, text, repo=REPO, dry=False, edit=None):
     shown = tried.summary(vid)
     if dry:
         return {"variant": shown["variants"][vid], "written": ""}
-    return {"variant": shown["variants"][vid], "written": _write_variants(target, old, whole, repo)}
+    return {"variant": shown["variants"][vid], "written": _write_variants(rb, whole, repo, vid)}
 
 
 def set_main(robot, vid, repo=REPO):
     """Make one of a robot's variants its main one (the one the Roost shows, proposal 0052): written
-    into its variants file. Not one taken out of the Roost. Returns where it was written."""
-    _, target, old, whole = _variants_target(robot, repo)
+    into its robot.json ("variants" "main"). Not one taken out of the Roost. Returns where it was written."""
+    rb, whole = _variants_target(robot, repo)
     if vid not in whole["variants"]:
         raise ValueError(f"{robot} has no variant called {vid!r}")
     if vid in roost.removed_variants(robot, os.path.normpath(repo)):
         raise ValueError(f"{whole['variants'][vid].get('name', vid)} is out of the Roost: put it back first")
     whole["main"] = vid
-    return _write_variants(target, old, whole, repo)
+    return _write_variants(rb, whole, repo)
 
 
 def roost_post(body, repo=REPO):
@@ -971,11 +933,9 @@ def _wiring_into_drawing(robot, data, root):
         raise ValueError(f'{robot}/robot.json names no wiring file: add "wiring" to its "paths" first')
     if not paths.get("body"):
         raise ValueError(f"{robot} has no body drawing to save its wiring into: draw it first (Add a robot's drawing)")
-    vs = jsonc.load(os.path.join(folder, paths["variants"])) if paths.get("variants") else {}
-    main = vs.get("main", "stock")
-    rel = (vs.get("variants", {}).get(main) or {}).get("body") if main != "stock" else None
-    rel = rel or paths["body"]
-    path = os.path.normpath(os.path.join(folder, rel))
+    rb = robots_module.Robot.at(robot, root)
+    rel = body_module.file_name(rb, body_module.wiring_source(rb)) or paths["body"]   # the main variant's own, else stock's
+    path = os.path.normpath(os.path.join(folder, *rel.split("/")))
     raw = open(path, encoding="utf-8", newline="").read()
     nl = "\r\n" if "\r\n" in raw else "\n"
     b = json.loads(raw)
@@ -1096,7 +1056,7 @@ def get_physics_run(h, q):
 _checks_lock = threading.Lock()                  # one run of a robot's checks at a time (the page asks for each)
 _saved = {}                                      # robot -> what the app last saved of it, for the record's "change"
 SAVE_WORDS = {"/api/save": "its {kind}", "/api/variant": "a variant", "/api/variant/main": "its main variant",
-              "/api/body": "its body drawing", "/api/gamepad": "its gamepad", "/api/stage-record": "a stage's record", "/api/stage-done": "a stage marked from its records", "/api/probe-findings": "the probe's findings", "/api/programs/settings": "a program's settings",
+              "/api/body": "its body drawing", "/api/gamepad": "its gamepad", "/api/stage-record": "a stage's record", "/api/probe-findings": "the probe's findings", "/api/probe-log": "a debug log from the probe", "/api/programs/settings": "a program's settings",
               "/api/programs/regenerate": "its programs, made again", "/api/roost": "the Roost"}
 
 
@@ -1172,6 +1132,7 @@ GET_ROUTES = {
     "/api/sim/runs": lambda h, q: (200, replay.many(*run_args(q), q.get("seeds", "1-30"), int(q.get("max_moves", "800")))),
     "/api/physics/run": get_physics_run,
     "/api/robot": lambda h, q: (200, robot_summary(q.get("name", ""), q.get("variant") or None)),
+    "/api/robot/variants": lambda h, q: (200, robot_variants(q.get("name", ""))),
     "/api/robot/addons": lambda h, q: (200, robot_addons(q.get("name", ""))),
     "/api/gamepad": lambda h, q: (200, gamepad(q.get("robot", ""))),
     "/api/roost": lambda h, q: (200, roost.not_added()),
@@ -1445,8 +1406,8 @@ POST_ROUTES = {
     "/api/variant/main": post_variant_main,
     "/api/gamepad": post_gamepad,
     "/api/stage-record": post_stage_record,
-    "/api/stage-done": post_stage_done,
     "/api/probe-findings": post_probe_findings,
+    "/api/probe-log": post_probe_log,
     "/api/body": post_body,
     "/api/command": post_command,
     "/api/addrobot": post_addrobot,

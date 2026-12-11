@@ -16,12 +16,15 @@ What's the robot's comes from its robot.json "programming" section (Software/rob
                 (the second only for a variant that talks back, the third only for one that doesn't: RoboNova
                 proposal 0116); read by its regenerate script
     regenerate  a script with regenerate(out_dir) -> [(generated file, where it lives)]
-    record      a JSON file: what was compiled, by variant, and what's on the robot now (written by mark())
     tool        the native programming tool (opened by open_in_tool()), if it's installed
 
 The compile and the download stay in the native tool (roboBASIC): its download protocol isn't
 published. This keeps track of them instead: each program's text is fingerprinted (SHA-256)
-when it's marked compiled or downloaded, so any later change shows. Standard library only.
+when it's marked compiled or downloaded, so any later change shows. The record is each variant's own
+(proposal 0115): its folder's compiled.json (Variants/<Folder>/compiled.json: {"programs": {name: {"compiled":
+stamp}}, "on_robot": stamp with "program" and "variant", or null}), written by mark(); a variant with none reads the
+nearest up its "from" line (robots.py variant_file). What's on the robot is its unit's (the physical robot's): one
+program at a time, so a download clears it from the other variants of the same unit. Standard library only.
 """
 
 import argparse
@@ -84,7 +87,7 @@ class Programs:
             raise ValueError(f"{self.robot.name} has no variant {self.variant!r}")
         self.folder = os.path.normpath(os.path.join(self.robot.dir, self.cfg["programs"], self.variant))
         self.sources = [os.path.normpath(os.path.join(self.robot.dir, f)) for f in self.cfg.get("sources", [])]
-        self.record_path = os.path.normpath(os.path.join(self.robot.dir, self.cfg["record"]))
+        self.record_path = self.robot.own_file("compiled", self.variant)   # its own record, where mark() writes
 
     # ------------------------------------------------------------------ what's there
     def files(self):
@@ -184,11 +187,32 @@ class Programs:
         return len([m for m in open(listing, encoding="utf-8").read().replace("\n", ",").split(",") if m.strip()])
 
     # ------------------------------------------------------------------ the record
+    @staticmethod
+    def _read(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+
+    def _unit_records(self):
+        """The own records (compiled.json) of the other variants of its unit (the same physical robot): {path: record}."""
+        rb, out = self.robot, {}
+        for vid, folder in rb.variant_folders().items():
+            path = os.path.join(folder, "compiled.json")
+            if vid != self.variant and rb.same_unit(vid, self.variant) and os.path.isfile(path) \
+                    and os.path.normcase(path) != os.path.normcase(self.record_path):
+                out[path] = self._read(path)
+        return out
+
     def record(self):
-        """{"variants": {variant: {name: {"compiled": stamp}}}, "on_robot": stamp with "program" and "variant"}."""
+        """{"variants": {variant: {name: {"compiled": stamp}}}, "on_robot": stamp with "program" and "variant"}: its own
+        record, else the nearest up its "from" line's (under that variant's id, so its programs aren't taken for this
+        one's), and what's on its unit (the same physical robot) now, whichever variant's record holds it."""
         if os.path.isfile(self.record_path):
-            return json.load(open(self.record_path, encoding="utf-8"))
-        return {"variants": {}, "on_robot": None}
+            vid, rec = self.variant, self._read(self.record_path)
+        else:
+            found = self.robot.variant_file("compiled", self.variant)
+            vid, rec = (found["from"], self._read(found["path"])) if found and found["same_unit"] and found["from"] else (self.variant, {})
+        on = rec.get("on_robot") or next((r["on_robot"] for r in self._unit_records().values() if r.get("on_robot")), None)
+        return {"variants": {vid: rec.get("programs", {})}, "on_robot": on}
 
     def mark(self, name, what, note="", today=None):
         """Record that a program was compiled ("compiled") or downloaded to the robot
@@ -197,15 +221,23 @@ class Programs:
             raise ValueError("what must be compiled or downloaded")
         p = self.path(name)
         stamp = {"sha256": sha(p), "date": today or time.strftime("%Y-%m-%d"), "note": note[:200]}
-        rec = self.record()
-        rec.setdefault("variants", {}).setdefault(self.variant, {})[name] = {"compiled": stamp}
+        own = self._read(self.record_path) if os.path.isfile(self.record_path) else {"programs": {}, "on_robot": None}
+        own.setdefault("programs", {})[name] = {"compiled": stamp}
         if what == "downloaded":
-            rec["on_robot"] = {"program": name, "variant": self.variant, **stamp}
+            own["on_robot"] = {"program": name, "variant": self.variant, **stamp}
+            for path, rec in self._unit_records().items():        # one program on the robot: the others' records say none
+                if rec.get("on_robot"):
+                    rec["on_robot"] = None
+                    self._write(path, rec)
         os.makedirs(os.path.dirname(self.record_path), exist_ok=True)
-        with open(self.record_path, "w", encoding="utf-8") as f:
+        self._write(self.record_path, own)
+        return self.record()
+
+    @staticmethod
+    def _write(path, rec):
+        with open(path, "w", encoding="utf-8") as f:
             json.dump(rec, f, indent=2)
             f.write("\n")
-        return rec
 
     # ------------------------------------------------------------------ checks before compiling
     @staticmethod

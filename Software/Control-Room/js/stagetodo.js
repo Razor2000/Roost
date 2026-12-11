@@ -6,8 +6,8 @@
 // limp) and "readings" (the five-minute link test). The rows after the stop wait until it's recorded as working.
 // The probe's rows (proposal 0107: "servos", "nudge", "sensors") open the Probe part, where its buttons do them; what
 // the probe found is recorded the same way, and each is done when its record has nothing missing, failed or
-// unconfirmed (recordGood). Nothing here marks a stage robot-tested: js/control.js does that for a stage whose every
-// row is recorded on Real (Decision 0054), and the done button on the project page stays.
+// unconfirmed (recordGood). Nothing marks a stage robot-tested: its status is worked out from its records, its run
+// record and the information it collects (Software/robots.py stage_status, js/stages.js stageStatus; Decision 0056).
 // Free of the page, so test_stagetodo.mjs runs it in Node.
 
 /** @typedef {{i: number, do: string, say: string, page: string, here: string, record: string, done: boolean,
@@ -16,7 +16,7 @@
 
 /** What each kind says when its stage gives no words. */
 const SAYS = { stop: "Try ALL OFF", readings: "Its readings live; the round trip and dropouts", probe: "Every joint and sensor answers",
-  servos: "Find servos", layout: "In its start layout", nudge: "Nudge each joint", sensors: "Read the sensors", ramp: "The power ramp", zeropose: "The zero pose", stand: "The standing test", confirm: "Done",
+  servos: "Find servos", layout: "In its start layout", nudge: "Nudge each joint", sensors: "Read the sensors", ramp: "The power ramp", range: "The range check", zeropose: "The zero pose", stand: "The standing test",
   move: "Drive it", upload: "A program onto it", film: "Film it", run: "Run it", check: "A check on the PC", measure: "Measure it" };
 
 /** The Control part an action's page opens: "control:probe" -> "probe", "control" -> "this". @param {string} page */
@@ -33,11 +33,11 @@ export function currentStage(summary) {
 }
 
 /** The record each kind of action leaves in the stage's notes (Software/robots.py RECORDS). */
-export const RECORD_OF = /** @type {Record<string, string>} */ ({ stop: "stop", readings: "link", servos: "servos", layout: "layout", nudge: "nudge", sensors: "sensors", ramp: "ramp", zeropose: "zeropose", stand: "stand" });
+export const RECORD_OF = /** @type {Record<string, string>} */ ({ stop: "stop", readings: "link", servos: "servos", layout: "layout", nudge: "nudge", sensors: "sensors", ramp: "ramp", range: "range", zeropose: "zeropose", stand: "stand" });
 /** The probe's records, and the button in the Probe part that makes each. */
-export const PROBE_BUTTON = /** @type {Record<string, string>} */ ({ servos: "Find servos", layout: "Find servos", nudge: "Nudge each joint", sensors: "Read the sensors", ramp: "Power ramp", zeropose: "Zero pose", stand: "Zero pose" });   // the layout is checked from Find servos' readings
-/** What makes a record bad (Software/robots.py RECORD_BAD says the same). */
-const RECORD_BAD = /** @type {Record<string, string[]>} */ ({ servos: ["missing"], layout: ["off"], nudge: ["failed", "unconfirmed"], sensors: ["missing"], zeropose: ["off"], stand: ["off"] });
+export const PROBE_BUTTON = /** @type {Record<string, string>} */ ({ servos: "Find servos", layout: "Find servos", nudge: "Nudge each joint", sensors: "Read the sensors", ramp: "Power ramp", range: "Range check", zeropose: "Zero pose", stand: "Zero pose" });   // the layout is checked from Find servos' readings
+/** What makes a record bad (Software/robots.py RECORD_BAD says the same; the ramp's is "stopped", in recordGood). */
+const RECORD_BAD = /** @type {Record<string, string[]>} */ ({ servos: ["missing"], layout: ["off"], nudge: ["failed", "unconfirmed"], sensors: ["missing"], range: ["off"], zeropose: ["off"], stand: ["off"] });
 
 /** Is a record one its row counts as done? The stop: every servo limp; the probe's: nothing missing, failed or
  *  unconfirmed; the link test: it has one. @param {string} key @param {any} rec */
@@ -45,7 +45,7 @@ export function recordGood(key, rec) {
   if (!rec || typeof rec !== "object") return false;
   if (key === "stop") return rec.all_limp === true;
   if (key === "ramp") return Array.isArray(rec.steps) && rec.steps.length > 0 && !rec.stopped;      // ran to its end
-  if ((key === "zeropose" || key === "stand") && !(Array.isArray(rec.joints) && rec.joints.length)) return false;
+  if ((key === "range" || key === "zeropose" || key === "stand") && !(Array.isArray(rec.joints) && rec.joints.length)) return false;
   if (key === "stand" && rec.stood !== true) return false;
   return !(RECORD_BAD[key] || []).some(f => Array.isArray(rec[f]) && rec[f].length);
 }
@@ -108,6 +108,8 @@ export function recordText(key, rec) {
     return `${rec.date}: ${n(rec.steps, "step")}` + (top ? `, the most ${top.amps} A at ${top.volts} V (${top.name}, ${top.held} held)` : "")
       + (rec.stopped ? `; STOPPED: ${rec.stopped}` : "");
   }
+  if (key === "range") return `${rec.date}: ${n(rec.joints, "joint")} moved by hand end to end and read at each`
+    + (rec.off.length ? `; NOT READ AT BOTH ENDS: ${list(rec.off)}` : "") + (rec.narrow.length ? `; short of the drawing: ${list(rec.narrow)}` : "");
   if (key === "zeropose") return `${rec.date}${rec.pose ? `, ${rec.pose}` : ""}: ${n(rec.joints, "joint")} held at ${rec.joints.length === 1 ? "its zero" : "their zeros"}`
     + (rec.off.length ? `; READING MORE THAN ${rec.tolerance} OUT: ${list(rec.off)}` : `, each reading within ${rec.tolerance} of it`)
     + (!(rec.checks || []).length ? "; no position check run" : rec.checks.every((/** @type {any} */ c) => c.true) ? `; ${n(rec.checks, "position check")} true`

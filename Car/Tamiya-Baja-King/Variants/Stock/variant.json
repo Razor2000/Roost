@@ -1,0 +1,20 @@
+// One of Tamiya Baja King's variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "Stock",
+  "about": "The Baja King with its ESP32 in place of the receiver",
+  "addons": [],
+  "notes": {
+    "bringup": {"how": "Its pack in, switched on, on its stand; its overall size and weight measured"},
+    "language": {"how": "The ESP32 sketch (Arduino) uploaded; the ESP32 answers, and the servo and motor move on the stand", "note": "It doesn't talk back until the ESP32 is built (its controller is the RC receiver today)"},
+    "power": {"how": "Battery under load"},
+    "zero": {"how": "Steering centre and throttle neutral"},
+    "calibrate": {"how": "Distance and turn per press, measured"},
+    "moves": {"how": "Drive commands at each speed"},
+    "limits": {"how": "Finds its limits: top speed, sharpest turn, braking distance (on the stand, then a clear floor)"},
+    "advmoves": {"how": "Tighter, quicker manoeuvres (on the stand first)"},
+    "route": {"how": "Drive a pattern"},
+    "map": {"how": "Bump switch: it feels what it hits"}
+  }
+}

@@ -5,11 +5,16 @@
   "summary": "a test fixture",
   "about": "A TEST ROBOT, not a robot: the smallest walker with a physics model and saved physics results, for Software/Mapping/test_physics_ready.py (proposal 0089: the tests go through the real check, no way round it). Not listed with the robots (it isn't in a <Kind>/<Name>/ folder at the top), so nothing else sees it.",
   "paths": {
-    "variants": "variants.json",
+    "variants": "Variants",
     "profile": "profile.json",
     "urdf": "test.urdf",
     "joint_map": "joint_map.csv",
     "library": "moves.json",
     "physics_results": "."
+  },
+  "variants": {
+    "about": "The test robot's one variant (Software/Mapping/test_physics_ready.py).",
+    "main": "stock",
+    "order": ["stock"]
   }
 }

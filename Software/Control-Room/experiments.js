@@ -593,7 +593,7 @@ function openForm() {
     <div class="picks">${o.variants.filter(v => v.robot === r).map(v => variantPick(v)).join("")}</div>
     ${o.variants.some(v => v.robot === r && v.physics && v.physics.state === "needs_check" && v.folder)
       ? `<button class="small" data-movecheck="${esc((o.variants.find(v => v.robot === r) || {}).folder || "")}">+ Move check</button>` : ""}</div>`).join("")
-    : '<p class="muted">No robot has a variant the simulator can run (its variants.json).</p>';
+    : '<p class="muted">No robot has a variant the simulator can run (its Variants/ folders).</p>';
   el("fVariants").querySelectorAll("[data-movecheck]").forEach(b => /** @type {HTMLElement} */ (b).onclick = () => {
     el("form").style.display = "none";
     openMoves();

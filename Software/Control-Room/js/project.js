@@ -3,25 +3,27 @@
 // under. For one of its variants (proposal 0048): the variants and what each redoes, the track (the
 // 18 stages in their phases, this variant's status on each, now ringed, those it can't do greyed), the next steps, and one
 // step open at a time: its test, how this robot does it, its actions in order (each opening the page
-// it needs, set up for it), Sim and Real buttons, Film this step, and its status behind a ✎. Beside the
+// it needs, set up for it), Sim and Real buttons, Film this step, and its status (worked out, never set: Decision
+// 0056) with what it collects, its records and its run record, and a ✎ to add a run record. Beside the
 // variant picker (proposal 0052): ✎ change this variant, take it out of the Roost (nothing is deleted:
 // roost.json lists it, Software/roost.py), and All variants (its Variants page, js/variants.js).
 //
 // What it shows comes from serve.py's /api/robot (Software/robots.py summary: the variants' add-ons,
 // what each redoes, the notes kept from the variant each was made from, the actions filled from the
 // notes). Without serve.py (the hosted copy) it reads the files itself: the main variant's own notes
-// only (js/stages.js mainNotes), and no saving.
+// only (js/stages.js mainNotes), its statuses worked out on its drawing (js/stages.js robotStages), and no saving.
 import { $, esc, loadFrame, waitFor, loadingHTML } from "./util.js";
 import { openTab, crumb, showFilmTab } from "./tabs.js";
 import { chooseProgram } from "./program.js";
 import { fetchJsonc } from "./jsonc.js";
+import { fetchVariants, fetchDrawing } from "./variantsfile.js";
 import { canSave } from "./store.js";
-import { READINESS_STAGES, stepsFrom, STATES, gate, gateOpen } from "./readiness.js";
+import { readinessStages, stepsFrom, STATES, gate } from "./readiness.js";
 import { MEASURE_STEPS, openMeasure } from "./measure.js";
 import { recordText } from "./stagetodo.js";
 import { sensorsInPage } from "./python.js";
 import { signoffItems, allTicked, left, tickKey, signoffSource, signoffChange, HOWS as SIGN_HOWS } from "./signoff.js";
-import { robotStages, mainNotes, byPhase, statusClass, STATUSES } from "./stages.js";
+import { robotStages, mainNotes, byPhase, statusClass, RUN_STATUSES, otherUnit, unitOf } from "./stages.js";
 import { state } from "./state.js";
 import { variantDialog as variantDialogNow } from "./variantdialog.js";
 import { drawChecksSummary } from "./checks.js";
@@ -46,6 +48,7 @@ const ACTIONS = /** @type {Record<string, {label: string, page: string}>} */ ({
   nudge: { label: "Nudge each joint, in the probe", page: "control:probe" },
   sensors: { label: "Read the sensors, in the probe", page: "control:probe" },
   ramp: { label: "The power ramp, in the probe", page: "control:probe" },
+  range: { label: "The range check, in the probe", page: "control:probe" },
   zeropose: { label: "The zero pose, in the probe", page: "control:probe" },
   stand: { label: "The standing test, in the probe", page: "control:probe" },
   upload: { label: "Upload a program", page: "program" },
@@ -55,8 +58,6 @@ const ACTIONS = /** @type {Record<string, {label: string, page: string}>} */ ({
   check: { label: "A check on the PC", page: "library" },
   film: { label: "Film it to confirm", page: "film" },
   measure: { label: "Enter its values", page: "model" },
-  // the stage's done button (proposal 0061): shown on the step itself, with its gate (not built yet)
-  confirm: { label: "Done", page: "" },
   none: { label: "", page: "" },
 });
 
@@ -75,10 +76,12 @@ export async function readRobot(folder, variant) {
   }
   // the hosted copy: the files themselves, the main variant's own notes
   const [shared, rbj] = await Promise.all([fetchJsonc("../stages.json"), fetchJsonc("../../" + folder + "/robot.json")]);
-  const file = await fetchJsonc("../../" + folder + "/" + rbj.paths.variants);
+  const file = await fetchVariants(folder, "../../" + folder + "/", rbj);
   const main = file.main || "stock", v = variant && file.variants[variant] ? variant : main;
   const notes = mainNotes(file, v);
-  const stages = robotStages(shared, notes, rbj.kind || "");
+  const drawn = await fetchDrawing(folder, "../../" + folder + "/", rbj, file, v);   // what its statuses are judged on
+  const stages = robotStages(shared, notes, rbj.kind || "", { body: drawn.body, sameUnit: !drawn.from || unitOf(file, drawn.from) === unitOf(file, v),
+    talks: !!rbj.talks_back, example: !!rbj.example, own: drawn.from === v });
   const flat = shared.phases.flatMap((/** @type {any} */ p) => p.stages);
   const steps = stages.map(st => {
     const note = notes[st.key] || {}, src = flat.find((/** @type {any} */ x) => x.key === st.key) || {};
@@ -105,6 +108,7 @@ export async function readRobot(folder, variant) {
     made_from: made, made_into: [],
     links: null, links_why: "",                     // its live links need serve.py (Software/robots.py links()); Real is off here anyway
     steps, now: now && now.key, hosted: true, removed: (rst.robots_removed || {})[folder] || "",
+    information: shared.information || {},          // what each stage collects (proposal 0117); where it's from needs serve.py
     // without serve.py the add-ons' impact isn't read, so only its controller says (proposal 0061)
     talks_back: !!rbj.talks_back, talks_back_why: rbj.talks_back ? `its controller (${(rbj.controller && rbj.controller.name) || (typeof rbj.controller === "string" && rbj.controller) || rbj.name || folder}) talks back`
       : "its controller can't talk back (on the hosted copy only the controller is read, not the add-ons)" };
@@ -321,7 +325,7 @@ function draw() {
   if (ev) ev.onclick = () => variantDialogNow(S, S.variant, S.variant, dlg, id => showProject(id));
   $("allVariants").onclick = e => { e.preventDefault(); openTab("variants"); };
   $("project").querySelectorAll("#canDo [data-sign]").forEach((/** @type {HTMLElement} */ b) => b.onclick = async () => {
-    try {                                                // the variant's sign, saved in its variants file (serve.py save_variant)
+    try {                                                // the variant's sign, saved in its variant.json (serve.py save_variant)
       const r = await waitFor("Saving its sign", fetch(`/api/variant?robot=${encodeURIComponent(S.robot)}&edit=${encodeURIComponent(S.variant)}`,
         { method: "POST", body: JSON.stringify({ sign: b.dataset.sign }) }));
       if (!r.ok) throw new Error((await r.json()).error || r.statusText);
@@ -333,7 +337,7 @@ function draw() {
   const ov = document.getElementById("outVariant");
   if (ov) ov.onclick = async () => {
     const out = !v.removed;
-    if (out && !confirm(`Take ${v.name || S.variant} out of the Roost? Nothing is deleted: its notes stay in the variants file, and it can be put back from All variants.`)) return;
+    if (out && !confirm(`Take ${v.name || S.variant} out of the Roost? Nothing is deleted: its notes stay in its folder, and it can be put back from All variants.`)) return;
     try { await roostPost({ robot: S.robot, variant: S.variant, removed: out }); showProject(out ? S.main : S.variant); }
     catch (e) { alert(String(/** @type {Error} */ (e).message || e)); }
   };
@@ -377,7 +381,6 @@ function stepHTML() {
   const list = listOf(st);
   const acts = list.map((/** @type {any} */ a, /** @type {number} */ i) => {
     const kind = ACTIONS[a.do] || { label: a.do, page: "" };
-    if (a.do === "confirm") return `<li class="confirm">${confirmHTML(st, a)}</li>`;
     const what = [a.say || kind.label, a.program, a.move, a.mode && `mode ${a.mode}`, a.check && `(${a.check})`, a.on && `on ${a.on === "sim" ? "Sim" : "Real"}`]
       .filter(Boolean).join(": ").replace(/: \(/, " (");
     const missing = a.missing ? ` <span class="tag warn" title="Say which in this variant's note on the stage">which ${esc(a.missing)}? not in its notes</span>` : "";
@@ -395,21 +398,25 @@ function stepHTML() {
   const how = st.title !== st.name ? `<p><b>How this robot does it:</b> ${esc(st.title)}</p>` : "";
   const note = st.note ? `<p class="muted">${esc(st.note)}</p>` : "";
   // what Control measured on the robot at this stage (proposal 0106): the stop tried, the link test
-  const recs = [["stop", "The stop"], ["servos", "Find servos"], ["layout", "Its start layout"], ["nudge", "The nudge"], ["sensors", "The sensors"], ["ramp", "The power ramp"], ["zeropose", "The zero pose"], ["stand", "The standing test"], ["link", "The link"]].filter(([k]) => st[k]).map(([k, w]) => `<p><b>${w}:</b> ${esc(recordText(k, st[k]))}</p>`).join("");
-  const before = st.redo ? `<p class="muted">To do again on this variant: it was <b>${esc(st.before)}</b> on the one it was made from.</p>` : "";
+  const recs = [["stop", "The stop"], ["servos", "Find servos"], ["layout", "Its start layout"], ["nudge", "The nudge"], ["sensors", "The sensors"], ["ramp", "The power ramp"], ["range", "The range check"], ["zeropose", "The zero pose"], ["stand", "The standing test"], ["link", "The link"]].filter(([k]) => st[k]).map(([k, w]) => `<p><b>${w}:</b> ${esc(recordText(k, st[k]))}</p>`).join("");
+  const before = st.other_unit ? `<p class="muted">${esc(otherUnit(st.other_unit))}</p>`
+    : st.redo ? `<p class="muted">To do again on this variant: it was <b>${esc(st.before)}</b> on the one it was made from.</p>` : "";
+  const run = st.run ? `<p><b>Its run:</b> ${esc(runText(st.run))}</p>` : "";
   return `<h2>Stage ${esc(st.n)}: ${esc(st.name)} <span class="muted">(${esc(st.phase_name)})</span></h2>
     <p>${esc(st.test || "")}</p>${how}${before}
     <div class="row"><span class="tag ${statusClass(st.status) === "tested" ? "ok" : ""}">${esc(st.status)}${st.date ? " " + esc(st.date) : ""}</span>
       ${st.from ? `<span class="muted">kept from ${esc(keptFrom(st))}</span>` : ""}
-      ${saving && !S.hosted ? '<button id="statusEdit" title="Change its status, date or note (this variant\'s own note)">✎</button>' : ""}</div>
-    ${note}${recs}
+      ${saving && !S.hosted ? '<button id="statusEdit" title="Add a run record (what was run, when, how it went), or change how it\'s done and its note (this variant\'s own note)">✎</button>' : ""}</div>
+    <p class="muted">Its status is worked out from what it collects, its records and its run record (Decision 0056): nothing marks it.</p>
+    ${st.leaves ? `<div id="gateRows" class="muted">What it collects: reading…</div>` : ""}
+    ${note}${recs}${run}
     <div id="statusBox"></div>
     ${greyed}
     <h2 style="margin-top:10px">What to do</h2>
     ${without}
     <ol class="acts">${acts}</ol>
     ${st.leaves && st.leaves.body ? '<div id="signoff" class="signoff"></div>' : ""}
-    ${READINESS_STAGES.includes(st.key) ? '<p id="readyLink" class="muted"></p>' : ""}
+    ${readinessStages(S.information).includes(st.key) ? '<p id="readyLink" class="muted"></p>' : ""}
     <div class="row">
       <button id="stepSim" class="primary" title="The actions with the demo robot">▶ Sim</button>
       <button id="stepReal" ${realOff ? `disabled title="Real is off: ${esc(realOff)}"` : 'title="The actions with the robot itself: hold it, or let it lie down; ALL OFF or Esc stops it"'}>▶ Real</button>
@@ -417,74 +424,39 @@ function stepHTML() {
     </div>`;
 }
 
-/** The step's done button (proposal 0061, Decision 0042): what the stage leaves in Sim readiness, each
- *  row's mark filled in by drawGate() once the body drawing is read, then the button, held until every
- *  row is met. Once the stage is robot-tested it says so instead. @param {any} st @param {any} a */
-function confirmHTML(st, a) {
-  const label = a.say || "Done";
-  if (st.status === "robot-tested") return `<span class="tag ok">✔ ${esc(label)}: robot-tested${st.date ? " " + esc(st.date) : ""}</span>`;
-  const why = S.hosted || !saving ? "the hosted copy can't save: run the Control Room on the PC" : "reading its body drawing…";
-  return `<div id="gateRows" class="muted">${st.leaves ? "What it leaves in Sim readiness: reading…" : ""}</div>
-    <button id="confirmBtn" class="primary" disabled title="${esc(why)}">✔ ${esc(label)}</button>
-    <div id="confirmBox"></div>`;
-}
+/** A run record in words: "robot-tested 2026-11-27 (typed by hand before 2026-12-11): it switched on". @param {any} run */
+export const runText = run => `${run.status}${run.date ? " " + run.date : ""}${run.how ? ` (${run.how})` : ""}${run.note ? ": " + run.note : ""}`;
 
-/** Fill in the open step's gate: each row with its mark and why, and the done button enabled only when
- *  every row is met (and the page can save). The body drawing comes from model.js, as readyLink's does. */
+/** Fill in the open step's rows: each information item it collects ("leaves"), with its mark and why, from the
+ *  variant's body drawing (model.js, as readyLink's does). Its status is worked out from them (Decision 0056). */
 async function drawGate() {
   const st = S.steps.find((/** @type {any} */ x) => x.key === open), key = open, robot = S;
-  const rowsEl = document.getElementById("gateRows"), btn = /** @type {HTMLButtonElement | null} */ (document.getElementById("confirmBtn"));
-  if (!st || !btn || !rowsEl) return;
+  const rowsEl = document.getElementById("gateRows");
+  if (!st || !rowsEl) return;
   let rows = /** @type {any[]} */ ([]), names = /** @type {Record<string, string>} */ ({});
+  for (const [k, it] of Object.entries(S.information || {})) names[k] = /** @type {any} */ (it).name;
+  const it = (/** @type {string} */ k) => /** @type {any} */ ((S.information || {})[k] || {});
   try {
-    const { variantBody, readinessSteps } = await import("./model.js");
-    const [body, steps] = await Promise.all([variantBody(), readinessSteps(robot)]);
-    for (const s of steps) names[s.key] = s.name;
-    rows = gate(body, st.leaves);
+    const { variantBody } = await import("./model.js");
+    rows = gate(await variantBody(), st.leaves, ![...Object.keys(st.leaves || {})].some(k => it(k).same_unit === false));
   } catch (e) { rows = gate(null, st.leaves); }
-  if (key !== open || robot !== S || !btn.isConnected) return;
-  rowsEl.innerHTML = !rows.length ? "" : `What it leaves in Sim readiness:<ul class="gate">${rows.map(r =>
+  if (key !== open || robot !== S || !rowsEl.isConnected) return;
+  rowsEl.innerHTML = !rows.length ? "" : `What it collects (each measured on this robot for robot-tested):<ul class="gate">${rows.map(r =>
     `<li><span class="mk">${STATES[r.now]}</span> ${esc(names[r.step] || r.step)}: ${r.met ? "met" : `wants ${STATES[r.want]} ${esc(r.want)}`} <span class="muted">(${esc(r.why)})</span></li>`).join("")}</ul>`;
-  const unmet = rows.filter(r => !r.met);
-  const ok = gateOpen(rows) && saving && !S.hosted;
-  btn.disabled = !ok;
-  btn.title = S.hosted || !saving ? "The hosted copy can't save: run the Control Room on the PC"
-    : unmet.length ? `Not yet: ${unmet.map(r => `${names[r.step] || r.step} (${r.why})`).join("; ")}`
-    : "Mark this stage robot-tested on this variant, with the date";
-  btn.onclick = () => askConfirm(st, btn.textContent || "");
-}
-
-/** The done button pressed: robot-tested today (or the date given), with an optional note, saved as the
- *  ✎ editor saves. @param {any} st @param {string} label */
-function askConfirm(st, label) {
-  const box = $("confirmBox"), today = new Date().toISOString().slice(0, 10);
-  box.innerHTML = `<div class="row"><b>Robot-tested?</b> ${esc(label.replace(/^✔ /, ""))} on this robot (${esc((S.variants[S.variant] || {}).name || S.variant)}):
-      <label class="muted">on <input type="date" id="cfDate" value="${today}"></label>
-      <label class="muted" style="flex:1">Note <input id="cfNote" placeholder="optional: the film, anything seen" style="width:100%"></label>
-      <button id="cfSave" class="primary">Yes, save</button> <button id="cfCancel">Cancel</button></div>
-    <div class="msg muted" id="cfMsg">Only once you've done it on the robot itself: robot-tested means you ran it there.</div>`;
-  $("cfCancel").onclick = () => { box.innerHTML = ""; };
-  $("cfSave").onclick = async () => {
-    const date = /** @type {HTMLInputElement} */ ($("cfDate")).value, text = /** @type {HTMLInputElement} */ ($("cfNote")).value.trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { $("cfMsg").className = "msg bad"; $("cfMsg").textContent = "Robot-tested needs its date."; return; }
-    try { await saveNote(st, n => ({ ...n, status: "robot-tested", date, ...(text ? { note: text } : {}) })); }
-    catch (e) { $("cfMsg").className = "msg bad"; $("cfMsg").textContent = "Not saved: " + /** @type {Error} */ (e).message; }
-  };
 }
 
 /** Change this variant's own note on a stage and save it (serve.py /api/save?kind=stages), then redraw.
  *  A note the variant only kept from the one it was made from starts from what it kept (how, its
- *  program, move or script), so saving a status doesn't lose them. Throws if it's refused.
+ *  program, move or script), so saving a run record doesn't lose them. Throws if it's refused.
  *  @param {any} st @param {(n: any) => any} change */
 async function saveNote(st, change) {
-  const rbj = await fetchJsonc("../../" + S.robot + "/robot.json");
-  const file = await fetchJsonc("../../" + S.robot + "/" + rbj.paths.variants, { cache: "no-cache" });
+  const file = await fetchVariants(S.robot, "../../" + S.robot + "/");
   const own = /** @type {Record<string, any>} */ ({ ...((file.variants[S.variant] || {}).notes || {}) });
   const kept = /** @type {any} */ ({});
   if (st.title && st.title !== st.name) kept.how = st.title;
   for (const f of ["program", "move", "script"]) if (st[f]) kept[f] = st[f];
   own[st.key] = change({ ...(own[st.key] || kept) });
-  const r = await waitFor("Saving the stage's status", fetch(`/api/save?kind=stages&file=${encodeURIComponent(S.robot)}`,
+  const r = await waitFor("Saving the stage's note", fetch(`/api/save?kind=stages&file=${encodeURIComponent(S.robot)}`,
     { method: "POST", body: JSON.stringify({ variant: S.variant, notes: own }) }));
   const where = await r.text();
   if (!r.ok) throw new Error(where);
@@ -615,35 +587,40 @@ function wireStep() {
   drawSignoff();
 }
 
-/** The step's status, date and note: this variant's own note on it, saved through serve.py. @param {any} st */
+/** The step's ✎ (proposal 0117, Decision 0056): how this robot does it, its note, and a run record added (what was
+ *  run, its status, the date, what happened), this variant's own note on it, saved through serve.py. Its status
+ *  isn't edited: it's worked out. @param {any} st */
 async function editStatus(st) {
   const box = $("statusBox");
-  const rbj = await fetchJsonc("../../" + S.robot + "/robot.json");
-  const file = await fetchJsonc("../../" + S.robot + "/" + rbj.paths.variants, { cache: "no-cache" });
+  const file = await fetchVariants(S.robot, "../../" + S.robot + "/");
   const own = /** @type {Record<string, any>} */ ({ ...((file.variants[S.variant] || {}).notes || {}) });
-  const n = { ...(own[st.key] || {}) };
+  const n = { ...(own[st.key] || {}) }, today = new Date().toISOString().slice(0, 10);
   box.innerHTML = `<div class="row">
-      <label class="muted">Status <select id="stStatus">${STATUSES.map(w => `<option ${w === (n.status || "not started") ? "selected" : ""}>${w}</option>`).join("")}</select></label>
-      <label class="muted">Robot-tested on <input type="date" id="stDate" value="${esc(n.date || "")}"></label>
-      <label class="muted" style="flex:1">Note <input id="stNote" value="${esc(n.note || "")}" style="width:100%"></label>
-      <button id="stSave" class="primary">Save</button> <button id="stCancel">Cancel</button></div>
-    <div class="msg muted" id="stMsg">This variant's own note on the stage (${esc(S.variant)}); README.md's robot table is written again with it.</div>`;
+      <label class="muted" style="flex:1">How this robot does it <input id="stHow" value="${esc(n.how || "")}" placeholder="${esc(st.name)}" style="width:100%"></label>
+      <label class="muted" style="flex:1">Note <input id="stNote" value="${esc(n.note || "")}" style="width:100%"></label></div>
+    <div class="row"><b>Add a run record</b> <span class="muted">(what was run, when and how it went: in place of its run record${n.run ? ", " + esc(runText(n.run)) : ""})</span></div>
+    <div class="row">
+      <label class="muted"><input type="checkbox" id="stAdd"> add one</label>
+      <label class="muted">It was <select id="stRun">${RUN_STATUSES.map(w => `<option>${w}</option>`).join("")}</select></label>
+      <label class="muted">on <input type="date" id="stDate" value="${today}"></label>
+      <label class="muted" style="flex:1">What happened <input id="stWhat" placeholder="it ended where it should; the film's name" style="width:100%"></label></div>
+    <div class="row"><button id="stSave" class="primary">Save</button> <button id="stCancel">Cancel</button></div>
+    <div class="msg muted" id="stMsg">This variant's own note on the stage (${esc(S.variant)}). A run record says robot-tested only for a run on the robot itself;
+      the stage is robot-tested once what it collects and its records are in too. README.md's robot table is written again with it.</div>`;
   $("stCancel").onclick = () => { box.innerHTML = ""; };
   $("stSave").onclick = async () => {
-    const status = /** @type {HTMLSelectElement} */ ($("stStatus")).value, date = /** @type {HTMLInputElement} */ ($("stDate")).value;
-    const text = /** @type {HTMLInputElement} */ ($("stNote")).value.trim();
-    if (status === "robot-tested" && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { $("stMsg").className = "msg bad"; $("stMsg").textContent = "Robot-tested needs its date."; return; }
-    const o = /** @type {any} */ ({ ...n, status });
-    if (status === "robot-tested") o.date = date; else delete o.date;
-    if (text) o.note = text; else delete o.note;
-    own[st.key] = o;
+    const how = /** @type {HTMLInputElement} */ ($("stHow")).value.trim(), text = /** @type {HTMLInputElement} */ ($("stNote")).value.trim();
+    const add = /** @type {HTMLInputElement} */ ($("stAdd")).checked, status = /** @type {HTMLSelectElement} */ ($("stRun")).value;
+    const date = /** @type {HTMLInputElement} */ ($("stDate")).value, what = /** @type {HTMLInputElement} */ ($("stWhat")).value.trim();
+    if (add && !/^\d{4}-\d{2}-\d{2}$/.test(date)) { $("stMsg").className = "msg bad"; $("stMsg").textContent = "A run record needs its date."; return; }
     try {
-      const r = await waitFor("Saving the stage's status", fetch(`/api/save?kind=stages&file=${encodeURIComponent(S.robot)}`,
-        { method: "POST", body: JSON.stringify({ variant: S.variant, notes: own }) }));
-      const where = await r.text();
-      if (!r.ok) throw new Error(where);
-      document.dispatchEvent(new CustomEvent("stageschange", { detail: S.robot }));
-      showProject(S.variant);
+      await saveNote(st, o => {
+        const x = { ...o };
+        if (how && how !== st.name) x.how = how; else delete x.how;
+        if (text) x.note = text; else delete x.note;
+        if (add) x.run = { date, status, ...(what ? { note: what } : {}), how: "typed in the Control Room" };
+        return x;
+      });
     } catch (e) { $("stMsg").className = "msg bad"; $("stMsg").textContent = "Not saved: " + /** @type {Error} */ (e).message; }
   };
 }

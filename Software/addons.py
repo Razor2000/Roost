@@ -3,7 +3,7 @@
 An add-on is one kind of hardware, **set up by its settings** rather than one add-on per arrangement:
 a sonar add-on has a list of sensors, each with its direction, so one front sonar, two at ±25° and
 four all round are the same add-on configured three ways. A robot's **variant** is the robot with
-some add-ons, each with its settings (its variants.json, Software/robots.py).
+some add-ons, each with its settings (its Variants/<Folder>/variant.json, Software/robots.py).
 
 Where they are:
 - **generic** add-ons, for the demo robots and for planning ("a distance sensor"):

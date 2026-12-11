@@ -14,7 +14,7 @@ each hand, the dart launcher and its Sharp off; the Bluetooth module back on 202
 `..\Docs\Previous-Owner-Robot.md` and `Dart-Launcher\`.
 
 Each add-on has its own folder with a README and, for the parts a variant can be built from, an
-`addon.json` (the format: `../../../Software/addons.py`; the variants: `../variants.json`),
+`addon.json` (the format: `../../../Software/addons.py`; the variants: `../Variants/`),
 with its specs, wiring, roboBASIC code, sources and any
 manuals or photos that survived:
 

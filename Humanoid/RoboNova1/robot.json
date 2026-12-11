@@ -57,7 +57,7 @@
   // Where each thing is, relative to this folder. An engine asks for one by name: robots.robot(...).path("urdf").
   "paths": {
     "gamepad": "gamepad.json",
-    "variants": "variants.json",
+    "variants": "Variants",
     "commands": "commands.json",
     "profile": "robonova1.json",
     "model": "3D-Models/RoboNova-Block-Model/RoboNova.scad",
@@ -135,10 +135,9 @@
                      "no_link": ["Zero-Check", "Speed-Test", "Calibration-Simple"]},   // in Get-It-Working.bas for the others (proposal 0116)
     "not_programs": ["MoveLibrary"],
     "regenerate": "Software/roboBasic/regenerate_all.py",
-    "record": "Software/roboBasic/compiled.json",
     "tool": "C:\\Program Files (x86)\\roboBASIC v2.72\\rbv2.exe",
     "how": "In roboBASIC: Compile, then Download (or Run All). Downloading replaces the program on the robot, and it starts at once: robot lying down or held, hand near the switch.",
-    "note": "The Control Room's Program tab (../../Software/Programming/programs.py): MoveLibrary.bas is the move library listing, not a program to download; record is what was compiled and what's on the robot, written by the tab; tool is where roboBASIC installs (the tab works without it)."
+    "note": "The Control Room's Program tab (../../Software/Programming/programs.py): MoveLibrary.bas is the move library listing, not a program to download; what was compiled and what's on the robot is each variant's Variants/<Folder>/compiled.json, written by the tab; tool is where roboBASIC installs (the tab works without it)."
   },
 
   "standard_pose_note": "roboBASIC servo values for the 24 channels (100 = centre): the RoboNova's standing pose, the project's own (Decision 0027): knees bent 45 degrees, feet flat under the hips, the weight between them, arms hanging; solved on the robot model by Simulation/moves/design_moves.py (run it with stance to print these). The move tools (Simulation/moves/bas_moves.py) and the physics read it from here.",
@@ -217,5 +216,12 @@
       {"file": "dart.stl", "defines": {"part": "\"dart\""}, "if_link_endswith": "_dart"},
       {"file": "R_dart_loaded.stl", "defines": {"part": "\"R_dart\"", "dart_loaded": "true"}, "if_link_endswith": "_dart"}
     ]
+  },
+  "variants": {
+    "about": "The RoboNova-1's variants. \"was\" in a note is the stage number it had before (Decisions 0025, 0032); the stages from 8 on moved one place on 2026-12-01, and Handles things two, with proposals 0093 and 0095: a \"was\" keeps the number it records). Its filmed sessions (Mission/sessions.json) each belong to one stage.",
+    "mass_g": 1530,
+    "move_channels": [0, 1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 14, 18, 19, 20, 21, 22],
+    "main": "current",
+    "order": ["stock", "current", "gyros-head"]
   }
 }

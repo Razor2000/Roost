@@ -131,7 +131,7 @@ FULL_SEEDS = 30                        # fewer seeds is a quick look: never in t
 
 
 def robot_variants():
-    """Each mapping robot's variants (variants.json, proposal 0048): the simulator runs every one, from its add-ons
+    """Each mapping robot's variants (its Variants/ folders, proposals 0048 and 0115): the simulator runs every one, from its add-ons
     (rnmap/fit.py). [{"key": "robonova1/stock", "robot", "variant", "name"}], robots in the usual order, each
     robot's variants in its file's order."""
     out = []
@@ -278,7 +278,7 @@ def summary(spec):
 
 def everything_spec():
     """The options of every combination there is: every arena and mode, and every robot's every
-    variant (its variants.json, proposal 0079) the physics check doesn't refuse (proposal 0089: its move check, if it
+    variant (its Variants/ folders, proposal 0079) the physics check doesn't refuse (proposal 0089: its move check, if it
     needs one, queued first), 30 runs each (fewer if that would pass MAX_RUNS,
     then a quick look), up to 800 moves."""
     opts = options()
@@ -412,7 +412,7 @@ def row_variant(row):
 
 _folders: dict = {}
 _stands: dict = {}         # (folder, variant, its files' times) -> stands_for()
-_stands_files: dict = {}   # folder -> its variants file
+_stands_files: dict = {}   # folder -> its variants' folder (Variants/, a folder a variant: proposal 0115)
 
 
 def _folder(robot):
@@ -434,8 +434,10 @@ def stands_for(robot, variant=None):
         return {}
     files = [os.path.join(robots.ROOT, *folder.split("/"), "robot.json")]
     try:
-        files.append(_stands_files.get(folder) or robots.robot(folder).path("variants"))
-        _stands_files[folder] = files[1]
+        top = _stands_files.get(folder) or robots.robot(folder).path("variants")
+        _stands_files[folder] = top
+        files += [top] + [os.path.join(top, f, robots.VARIANT_FILE) for f in sorted(os.listdir(top))
+                          if os.path.isfile(os.path.join(top, f, robots.VARIANT_FILE))]
         key = (folder, variant, *(os.stat(f).st_mtime_ns for f in files))
         if key not in _stands:
             rb = robots.robot(folder)
@@ -952,7 +954,7 @@ def physics_line(rows):
 
 def legend():
     """What a results table's columns mean (every table says it the same way)."""
-    return ("A row is a robot's variant (what it's fitted with: its add-ons, `variants.json`), by name; "
+    return ("A row is a robot's variant (what it's fitted with: its add-ons, its `variant.json`), by name; "
           "a *what if* is add-ons tried that no variant has. Averages over the seeds. A count like 18/30 (42-75 %) "
           f"shows the range it really supports: **two rows differ only if their ranges don't overlap.** "
           f"**Done** = how many runs did what their mode is for, judged on where the robot really went: map: {TASKS['map']}; "
@@ -1129,8 +1131,9 @@ def move_options():
         if not any(rb.has(k) for k in ("library", "flights", "drives", "arm_moves")) or not all(rb.has(k) for k in ("urdf", "physics_results")):
             continue
         what = next(k for k in ("flights", "drives", "arm_moves", "library") if rb.has(k))
-        files = (rb.path(what), rb.path("variants"))
-        key = tuple(os.path.getmtime(f) for f in files if os.path.isfile(f))
+        files = (rb.path(what), os.path.join(rb.dir, "robot.json"), rb.path("variants"),
+                 *(os.path.join(f, robots.VARIANT_FILE) for f in rb.variant_folders().values()))
+        key = tuple(os.path.getmtime(f) for f in files if os.path.exists(f))
         if _move_opts.get(name, (None,))[0] != key:
             lib = _check_moves(rb)
             results = os.path.join(rb.path("physics_results"), "results.json")

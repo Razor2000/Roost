@@ -9,8 +9,9 @@ assistants alike). Written 2026-11-14.
 | [`Coding-Standards.md`](Coding-Standards.md) | How code, roboBASIC, data, web pages and docs are written, and why |
 | [`Testing.md`](Testing.md) | The minimum testing for each kind of change, the three levels of "tested", and the first-run-on-the-robot checklist |
 | `check_all.py` | **Runs every automatic check.** Must pass before a change is done |
-| `make_robot_table.py` | Writes `../README.md`'s robot table from each robot's `robot.json` (`"name"`, `"summary"`, `"series"`) and `variants.json` (its main variant's notes, and how many variants): change those, then run it (`check_all.py` fails until it's up to date) |
+| `make_robot_table.py` | Writes `../README.md`'s robot table from each robot's `robot.json` (`"name"`, `"summary"`, `"series"`) and its `Variants/` folders (its main variant's notes, and how many variants): change those, then run it (`check_all.py` fails until it's up to date) |
 | `manual_pages.py` | Turns a scanned manual (a PDF with no text) into one image and one OCR text file per page, plus `all.txt` to search, in `<name>.pages/` beside it in the robot's `Third-Party/` (needs the `manuals` group and Tesseract OCR: its `--help`) |
+| `split_variants.py` | Split every robot's `variants.json` into a folder a variant (proposal 0115): run once, on 2026-12-11, and kept for the record (run again, it does nothing) |
 | [`Platforms.md`](Platforms.md) | **Windows, macOS and Linux:** the standard for code that runs on all three, setting up and running on each, what runs where. `Setup.bat` and `setup.sh` set up a clone |
 | [`VS-Code.md`](VS-Code.md) | Working in VS Code: the recommended extensions, running and debugging (the Python, the Control Room's server and its pages), the checks as tasks |
 | [`Proposals/`](Proposals/README.md) | **Features talked about before the work starts:** one file per proposal, Discussing to Done (the software's; each robot's are in its folder's `Proposals/`); and where bugs, ideas and safety worries go (the GitHub issue forms, `../.github/ISSUE_TEMPLATE/`) |

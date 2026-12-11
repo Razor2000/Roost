@@ -1,7 +1,7 @@
 # The RoboNova's programs
 
 What you download onto the robot, in roboBASIC, one folder for each of its variants
-(`../variants.json`): open the program in roboBASIC from the folder of the variant the robot is
+(`../Variants/`): open the program in roboBASIC from the folder of the variant the robot is
 now, compile it, download it. Nothing here is a template or a script, and nothing is edited by
 hand: `../Software/roboBasic/regenerate_all.py` makes every one (proposal 0060). roboBASIC writes
 each program's `.obj` beside it when it compiles (kept out of git).
@@ -17,4 +17,4 @@ proposal 0096, each variant's copy is the same text; then each is made for its o
 
 Which program is for which stage: the stage's step on the robot's project page in the Control Room
 says, and its *Open the program* button opens the Program tab on it. What was compiled and what's on
-the robot is recorded there (`../Software/roboBasic/compiled.json`).
+the robot is recorded there, in each variant's own folder (`../Variants/<Folder>/compiled.json`, proposal 0115).

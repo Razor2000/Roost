@@ -5,7 +5,7 @@ sits on top of the head and plugs into **AD7**, and roboBASIC reads the key pres
 `REMOCON(1)`. It lets the person tell a running program what to do (walk, turn, a routine) by
 hand, with no PC and no link. It can't send anything back.
 
-**On your robot: fitted**, as sold (the maintainer, 2026-11-28). In `../../variants.json` it's on
+**On your robot: fitted**, as sold (the maintainer, 2026-11-28). In `../../Variants/` it's on
 **Stock** and **Current**. **Gyros, compass, turning head** takes it off, since that variant needs
 AD7 for the dart launcher's Sharp IR and has no AD port left, so it can't be driven by the remote.
 How a variant talks, and the remote's place in it, is proposal

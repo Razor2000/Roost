@@ -111,6 +111,10 @@ def main():
             r.append(check(f"{kind}: every stage not started (and none robot-tested, no date)",
                            all(s["status"] in ("not started", "not for this robot") for s in st)
                            and not any("date" in s for s in st) and rb.data.get("example") is None))
+            r.append(check(f"{kind}: its variants a folder each: Variants/Stock/variant.json, robot.json's \"variants\" naming stock alone (proposal 0115)",
+                           os.path.isfile(os.path.join(rb.dir, "Variants", "Stock", "variant.json"))
+                           and rb.data["paths"]["variants"] == "Variants" and rb.data["variants"]["order"] == ["stock"]
+                           and rb.data["variants"]["main"] == "stock" and list(rb.variants()) == ["stock"]))
             r.append(check(f"{kind}: its stock variant is described as itself, not as the demo robot",
                            "demo" not in rb.variants()["stock"].get("about", "").lower(), rb.variants()["stock"].get("about", "")))
             r.append(check(f"{kind}: robots.names has it; the index lists it; it wrote what it said",
@@ -150,7 +154,7 @@ def main():
             lengths = [(n, q["length_mm"]) for n, q in db["parts"].items() if "length_mm" in q]
             ok = ok and all(bb["parts"][n]["length_mm"] == 2 * x for n, x in lengths)
             ok = ok and all(bb["parts"][n].get("range_deg") == q.get("range_deg") for n, q in db["parts"].items())
-            dmass = jsonc.load(os.path.join(ddir, "variants.json"))["mass_g"]
+            dmass = robot_in(root, demo).file()["mass_g"]
             ok = ok and rb.file()["mass_g"] == 8 * dmass
             r.append(check(f"{kind}: at twice the size, sizes and lengths doubled, turns, times, ranges unchanged, mass eight times",
                            ok, "; ".join(prob)))

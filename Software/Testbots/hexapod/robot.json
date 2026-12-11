@@ -29,7 +29,7 @@
   "electrics": {"servo": {"stall_a_at_6v": 0.8, "stall_a_at_7v4": 1.0, "idle_a": 0.01, "running_a": 0.15}, "electronics_a": 0.08, "batteries": {"lipo2s": {"name": "LiPo, 2 cells", "volts": 7.4, "ohms": 0.03, "mah": 1300, "warn_v": 7.0, "stop_v": 6.6}}, "default_battery": "lipo2s", "note": "A micro servo's draw and a 2S pack, for the physics HUD: GUESSES until Power measures them (proposal 0082)."},
   "mounts_at": {"top": {"link": "body", "point": [0, 0, 0.03]}, "front": {"link": "body", "point": [0, 0.06, 0]}, "rear": {"link": "body", "point": [0, -0.06, 0]}, "underneath": {"link": "body", "point": [0, 0, -0.02]}, "feet": {"link": "body"}, "inside": {"link": "body"}, "battery": {"link": "body", "point": [0, 0, -0.01]}},
   "paths": {
-    "variants": "variants.json",
+    "variants": "Variants",
     "profile": "hexapod-example.json",
     "wiring": "wiring.json",
     "body": "body.json",
@@ -37,5 +37,11 @@
     "joint_map": "Simulation/joint_map.csv",
     "library": "Simulation/moves.json",
     "physics_results": "Simulation"
+  },
+  "variants": {
+    "about": "The example spider: a demo robot, its variants made from the generic add-ons (Software/Addons/).",
+    "mass_g": 1200,
+    "main": "stock",
+    "order": ["stock", "ok", "good"]
   }
 }

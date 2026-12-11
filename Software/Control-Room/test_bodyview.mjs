@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "./Robot-Probe/outlines.js";
+import { fromParts } from "./js/variantsfile.js";
 
 const RO = /** @type {any} */ (globalThis).RobotOutlines;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -59,12 +60,22 @@ for (const name of fs.readdirSync(path.join(REPO, TESTBOTS))) {
   if (fs.existsSync(path.join(REPO, TESTBOTS, name, "robot.json"))) robots.push(path.join(TESTBOTS, name));
 }
 const jsonc = f => JSON.parse(fs.readFileSync(f, "utf8").split("\n").filter(l => !l.trim().startsWith("//")).join("\n"));
+/** A robot's variants as one file, from its folder (an absolute path): robot.json's "variants" and each
+ *  Variants/<Folder>/variant.json (js/variantsfile.js fromParts, as Software/robots.py file()). */
+const variantsOf = (dir, rb) => {
+  const top = path.join(dir, rb.paths.variants), byId = {};
+  for (const f of fs.existsSync(top) ? fs.readdirSync(top) : []) {
+    if (fs.existsSync(path.join(top, f, "variant.json"))) byId[f.toLowerCase()] = JSON.parse(fs.readFileSync(path.join(top, f, "variant.json"), "utf8").split("\n").filter(l => !l.trim().startsWith("//")).join("\n"));
+  }
+  return fromParts(rb, byId);
+};
 let drawn = 0;
 for (const r of robots) {
   const rb = jsonc(path.join(REPO, r, "robot.json")), files = [];
   if (rb.paths && rb.paths.body) files.push(rb.paths.body);
   if (rb.paths && rb.paths.variants && fs.existsSync(path.join(REPO, r, rb.paths.variants))) {
-    for (const v of Object.values(jsonc(path.join(REPO, r, rb.paths.variants)).variants || {})) if (v.body) files.push(v.body);
+    for (const f of fs.readdirSync(path.join(REPO, r, rb.paths.variants)))   // each variant's own drawing, in its folder (proposal 0115)
+      if (fs.existsSync(path.join(REPO, r, rb.paths.variants, f, "body.json"))) files.push(rb.paths.variants + "/" + f + "/body.json");
   }
   for (const f of new Set(files)) {
     const b = load(path.join(r, f));
@@ -80,7 +91,7 @@ for (const r of robots) {
 check("at least the test RoboNova's and each kind's test robot's drawings were drawn", drawn >= 6, `${drawn} drawn`);
 
 // its key (every diagram has one: Coding-Standards.md, principle 7): only the marks it has
-const rn = load("Software/Testbots/test_nova/body-current.json");
+const rn = load("Software/Testbots/test_nova/Variants/Current/body.json");
 let key = RO.bodyKey(rn, "main").map(k => k.mark);
 check("the key: the body, both kinds of servo, a grip, the sensor, the bones; nothing it hasn't got",
   key.join() === "body,joint,dial,other,sensor,bone", key.join());

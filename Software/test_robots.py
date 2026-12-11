@@ -39,12 +39,17 @@ def _made_from():
         r.append(check("made from: the robot and the variant robot.json names",
                        origin is not None and origin[0].name == testbots.FOLDER and origin[1] == "current"
                        and [a.name for a in hips.ancestors()] == [testbots.FOLDER]))
-        notes, theirs = hips.notes("stock"), nova.notes("current")
-        r.append(check("stages 1 and 2 carried over from it, marked as its; its own note kept; nothing after carried",
+        notes, theirs = hips.notes("stock"), {x["key"]: x for x in nova.stages("current")}
+        mine = {x["key"]: x for x in hips.stages("stock")}
+        r.append(check("stages 1 and 2 carried over from it, marked as its, as another robot's (proposal 0115: robot-tested "
+                       "never carried, PC-tested is); its own note kept; nothing after carried",
                        notes.get("bringup", {}).get("from_robot") == testbots.FOLDER
-                       and notes["bringup"].get("status") == theirs["bringup"].get("status")
+                       and theirs["bringup"]["status"] == "robot-tested" and mine["bringup"]["status"] == "not started" and "run" not in notes["bringup"]
+                       and notes["bringup"]["other_unit"] == {"unit": testbots.FOLDER, "status": "robot-tested", "date": theirs["bringup"]["date"]}
+                       and notes["bringup"].get("how") == theirs["bringup"].get("title")
+                       and mine["language"]["status"] == theirs["language"]["status"] == "PC-tested" and "other_unit" not in notes["language"]
                        and notes["bringup"].get("from") == "current"
-                       and notes["power"]["status"] == "PC-tested" and "from_robot" not in notes["power"]
+                       and mine["power"]["status"] == "PC-tested" and "from_robot" not in notes["power"]
                        and not any(k in notes for k in ("zero", "calibrate", "moves")), str(sorted(notes))))
         r.append(check("its add-ons: the one it was made from's real parts too (the IR receiver), the generic ones",
                        "ir-receiver" in hips.addons() and "distance" in hips.addons()))
@@ -69,7 +74,7 @@ def _controller():
     r.append(check("every robot's controller section and power are sound",
                    all(robots.controller_problems(robots.robot(x)) == [] for x in names),
                    "; ".join(p for x in names for p in robots.controller_problems(robots.robot(x)))))
-    r.append(check("no variants.json has \"ports\" (it moved into robot.json's controller)",
+    r.append(check("no robot's variants have \"ports\" (it moved into robot.json's controller)",
                    not any("ports" in robots.robot(x).file() for x in names)))
     r.append(check("every robot's controller is a section with a name",
                    all(isinstance(robots.robot(x).data.get("controller"), dict) and robots.robot(x).controller().get("name") for x in names)))
@@ -126,7 +131,7 @@ def _controller():
 def _bare():
     """A Robot with no controller, power or files."""
     rb = robots.Robot.__new__(robots.Robot)
-    rb.name, rb.dir, rb.data = "Test/Bare", ".", {"kind": "humanoid", "paths": {"variants": "variants.json"}}
+    rb.name, rb.dir, rb.data = "Test/Bare", ".", {"kind": "humanoid", "paths": {"variants": "Variants"}}
     return rb
 
 
@@ -418,16 +423,179 @@ def _unlisted():
     return fake("hexapod", {}, tempfile.mkdtemp())
 
 
-def fake(kind, notes, tmp, variants=None, **top):
-    """A Robot (without its folder) whose variants are these (or one, stock, with these notes):
-    robots.Robot's methods, on a temporary file."""
-    path = os.path.join(tmp, "variants.json")
-    vs = variants if variants is not None else {"stock": {"name": "Stock", "addons": [], "notes": notes}}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump({**top, "variants": vs}, f)
+def ran(note):
+    """A fixture's note with its "status" (and "date") as its run record (proposal 0117: a note holds no status)."""
+    if "status" not in note:
+        return note
+    out = {k: v for k, v in note.items() if k not in ("status", "date")}
+    if note["status"] != "not started":
+        out["run"] = {**({"date": note["date"]} if note.get("date") else {}), "status": note["status"], "how": "a test"}
+    return out
+
+
+def fake(kind, notes, tmp, variants=None, example=False, body=None, **top):
+    """A Robot (not one of the robots) whose variants are these (or one, stock, with these notes): robots.Robot's
+    methods, on a robot.json and Variants/ folders of its own in a new folder in tmp (written by save_file). A note's
+    "status" and "date" become its run record (ran()). example: a demo robot, its run records standing (Decision
+    0035); body: its body drawing (body.json), what its stages' statuses are judged on."""
     rb = robots.Robot.__new__(robots.Robot)
-    rb.name, rb.dir, rb.data = "Test/Fake", tmp, {"kind": kind, "paths": {"variants": "variants.json"}}
+    rb.name, rb.dir, rb.data = "Test/Fake", tempfile.mkdtemp(dir=tmp), {"kind": kind, "paths": {"variants": "Variants"}}
+    if example:
+        rb.data["example"] = True
+    if body is not None:
+        rb.data["paths"]["body"] = "body.json"
+        with open(os.path.join(rb.dir, "body.json"), "w", encoding="utf-8") as f:
+            json.dump(body, f)
+    with open(os.path.join(rb.dir, "robot.json"), "w", encoding="utf-8") as f:
+        json.dump(rb.data, f, indent=2)
+    vs = variants if variants is not None else {"stock": {"name": "Stock", "addons": [], "notes": notes}}
+    vs = {vid: {**v, "notes": {k: ran(n) for k, n in v.get("notes", {}).items()}} for vid, v in vs.items()}
+    rb.save_file({**top, "variants": vs})
     return rb
+
+
+def _folders():
+    """A robot's variants a folder each (proposal 0115): file() gives what save_file() wrote, a new variant gets its
+    folder, robot.json's comments are kept, and a variant gone is refused, never deleted."""
+    r = []
+    with tempfile.TemporaryDirectory() as tmp:
+        rb = robots.Robot.__new__(robots.Robot)
+        rb.name, rb.dir = "Test/Folders", tmp
+        text = ('{\n  // its name\n  "name": "Folders", "kind": "humanoid",\n'
+                '  "paths": {"variants": "Variants"} // where its files are\n}\n')
+        with open(os.path.join(tmp, "robot.json"), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        rb.data = robots.jsonc.loads(text)
+        data = {"about": "two to start", "mass_g": 1200, "main": "current",
+                "variants": {"stock": {"name": "Stock", "about": "as bought", "addons": [], "notes": {"bringup": {"how": "x"}}},
+                             "current": {"name": "Current", "from": "stock", "addons": [{"addon": "grip"}], "body": "body-current.json", "notes": {}}}}
+        rb.save_file(data)
+        again = robots.Robot.__new__(robots.Robot)
+        again.name, again.dir = rb.name, tmp
+        again.data = robots.jsonc.load(os.path.join(tmp, "robot.json"))
+        r.append(check("file() from the folders is what save_file() wrote, in its order",
+                       again.file() == data and list(again.variants()) == ["stock", "current"]))
+        raw = open(os.path.join(tmp, "robot.json"), encoding="utf-8").read()
+        r.append(check("robot.json keeps its comments, with \"variants\": about, mass_g, main and order",
+                       "// its name" in raw and "// where its files are" in raw
+                       and again.data["variants"] == {"about": "two to start", "mass_g": 1200, "main": "current", "order": ["stock", "current"]}))
+        r.append(check("a variant.json each, in its folder (Stock, Current), with a // comment at its top",
+                       sorted(os.listdir(os.path.join(tmp, "Variants"))) == ["Current", "Stock"]
+                       and open(os.path.join(tmp, "Variants", "Stock", "variant.json"), encoding="utf-8").read().startswith("//")))
+        data["variants"]["gyros-head"] = {"name": "Gyros and head", "from": "current", "addons": [], "notes": {}}
+        again.save_file(data)
+        r.append(check("a new variant makes its folder: gyros-head in Variants/Gyros-Head/",
+                       os.path.isfile(os.path.join(tmp, "Variants", "Gyros-Head", "variant.json"))
+                       and list(again.file()["variants"]) == ["stock", "current", "gyros-head"]
+                       and again.variant_path("gyros-head").endswith("Variants/Gyros-Head/variant.json")))
+        r.append(check("a fingerprint name a variant: <robot>/Variants/<Folder>/variant.json#addons",
+                       [s.rsplit("/", 3)[-3:] for s in again.addon_sections()] ==
+                       [["Variants", "Stock", "variant.json#addons"], ["Variants", "Current", "variant.json#addons"], ["Variants", "Gyros-Head", "variant.json#addons"]]))
+        del data["variants"]["gyros-head"]
+        try:
+            again.save_file(data)
+            refused = False
+        except ValueError:
+            refused = True
+        r.append(check("a variant gone is refused, its folder kept", refused and os.path.isdir(os.path.join(tmp, "Variants", "Gyros-Head"))))
+        r.append(check("folder names: a capital at the start and after each dash",
+                       [robots.folder_name(v) for v in ("stock", "gyros-head", "robonova-1b")] == ["Stock", "Gyros-Head", "Robonova-1b"]))
+    return r
+
+
+def _units():
+    """Units (proposal 0115): which physical robot each variant is, what a note keeps from another robot's variant,
+    a variant's own files found up its "from" line, and a hand-named folder kept in robot.json's "folders"."""
+    r = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tested = {"how": "the zero pose", "status": "robot-tested", "date": "2026-11-12",
+                  "stop": {"date": "2026-11-12 10:00", "how": "ALL OFF", "sent": "x", "all_limp": True}}
+        vs = {"stock": {"name": "Stock", "unit": "Nova-1B", "addons": [], "notes": {
+                  "zero": tested, "language": {"how": "the probe", "program": "Probe.bas", "status": "PC-tested"},
+                  "map": {"status": "simulated", "note": "by touch"}, "calibrate": {"how": "by hand"}}},
+              "first": {"name": "First", "from": "stock", "unit": "Nova-1", "addons": [{"addon": "grip"}], "notes": {}},
+              "later": {"name": "Later", "from": "first", "addons": [{"addon": "grip", "settings": {"hands": 2}}], "notes": {}},
+              "again": {"name": "Again", "from": "stock", "addons": [{"addon": "grip"}], "notes": {}}}
+        rb = fake("humanoid", {}, tmp, vs, example=True)       # its run records stand: what's carried is what's tested here
+        r.append(check("unit: its own, else the one it's made from's, else (made from none, with none) the robot's name",
+                       [rb.unit(v) for v in vs] == ["Nova-1B", "Nova-1", "Nova-1", "Nova-1B"]
+                       and fake("humanoid", {}, tmp).unit("stock") == "Test/Fake"
+                       and rb.same_unit("first", "later") and not rb.same_unit("stock", "first") and rb.same_unit("stock", "again")))
+        r.append(check("a unit is checked: a name", any("unit" in p for p in robots.problems(fake("humanoid", {}, tmp, {
+            "stock": {"unit": "", "addons": [], "notes": {}}}))) and robots.problems(rb) == [], "; ".join(robots.problems(rb))))
+        same, other = rb.notes("again"), rb.notes("first")
+        r.append(check("from the same unit: kept as it is (its robot-tested run and its record)",
+                       same["zero"]["run"]["status"] == "robot-tested" and "stop" in same["zero"] and same["zero"]["from"] == "stock"))
+        r.append(check("from another unit: a robot-tested run never kept, nor its record; how it's done kept; what that robot had said",
+                       "run" not in other["zero"] and "stop" not in other["zero"] and "date" not in other["zero"]
+                       and other["zero"]["how"] == "the zero pose" and other["zero"]["from"] == "stock"
+                       and other["zero"]["other_unit"] == {"unit": "Nova-1B", "status": "robot-tested", "date": "2026-11-12", "records": ["stop"]}))
+        r.append(check("...a PC-tested or simulated run kept (the design's: the program on the PC, the move in the simulator), its program too",
+                       other["language"]["run"]["status"] == "PC-tested" and other["language"]["program"] == "Probe.bas" and "other_unit" not in other["language"]
+                       and other["map"]["run"]["status"] == "simulated" and other["calibrate"] == {"how": "by hand", "from": "stock"}))
+        st = {x["key"]: x for x in rb.stages("first")}
+        r.append(check("...so its stages: not started where the other robot was robot-tested, saying so",
+                       st["zero"]["status"] == "not started" and st["zero"]["other_unit"]["unit"] == "Nova-1B"
+                       and {x["key"]: x for x in rb.stages("again")}["zero"]["status"] == "robot-tested"))
+        later = rb.notes("later")
+        lst = {x["key"]: x for x in rb.stages("later")}
+        r.append(check("a variant of the same unit as its parent keeps what its parent carried, no more",
+                       "run" not in later["zero"] and lst["zero"]["status"] == "not started" and lst["language"]["status"] == "PC-tested"))
+
+        # a variant's own files (variant_file): its folder's, else the nearest up its "from" line, else the robot's own
+        def put(rel, doc):
+            path = os.path.join(rb.dir, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+            return path
+        own = put("body.json", {"parts": {}})
+        rb.data["paths"]["body"] = "body.json"
+        first = put("Variants/First/body.json", {"parts": {}})
+        z = put("Variants/First/zeros.json", [100])
+        f = {v: rb.variant_file("body", v) for v in vs}
+        r.append(check("variant_file: its folder's own file, with where it came from and that it's the same unit",
+                       f["first"] == {"path": first, "from": "first", "same_unit": True}))
+        r.append(check("...else the nearest up its \"from\" line (later: first's)",
+                       f["later"] == {"path": first, "from": "first", "same_unit": True}))
+        r.append(check("...else the robot's own (robot.json \"paths\"), counted as its first variant's unit",
+                       f["stock"] == {"path": own, "from": None, "same_unit": True} and f["again"]["from"] is None and f["again"]["same_unit"]))
+        put("Variants/Stock/zeros.json", [104])
+        r.append(check("...any item by the same rule (zeros); none at all is None",
+                       rb.variant_file("zeros", "later")["path"] == z and rb.variant_file("zeros", "again")["from"] == "stock"
+                       and rb.variant_file("compiled", "later") is None))
+        put("Variants/Stock/extra.json", {})
+        r.append(check("...one up the line from another unit: same_unit false (first's from stock's; again's true)",
+                       rb.variant_file("extra", "first")["from"] == "stock" and rb.variant_file("extra", "first")["same_unit"] is False
+                       and rb.variant_file("extra", "again")["same_unit"] is True))
+        import body as bodylib
+        r.append(check("body.py: a variant's own drawing is its folder's body.json; another with none has none (drawing() composes it)",
+                       bodylib.own_file(rb, "first") == first and bodylib.own_file(rb, "later") is None and bodylib.own_file(rb, "stock") == own
+                       and bodylib.file_name(rb, "first") == "Variants/First/body.json" and bodylib.file_name(rb) == "body.json"))
+
+        # a hand-named folder (RoboNova-1B): robot.json's "folders", written only for it, read back
+        data = rb.file()
+        data["variants"]["robonova-1b"] = {"name": "The second", "from": "stock", "addons": [], "notes": {}}
+        os.makedirs(os.path.join(rb.dir, "Variants", "RoboNova-1B"))
+        with open(os.path.join(rb.dir, "Variants", "RoboNova-1B", "variant.json"), "w", encoding="utf-8") as fh:
+            json.dump(data["variants"]["robonova-1b"], fh)
+        rb.save_file(data)
+        again = rb
+        again.data = robots.jsonc.load(os.path.join(rb.dir, "robot.json"))
+        r.append(check("\"folders\": written by save_file only for a folder not named as its id would be, and file() gives the same",
+                       again.data["variants"]["folders"] == {"robonova-1b": "RoboNova-1B"} and again.file() == data
+                       and again.folder_of("robonova-1b") == "RoboNova-1B" and again.folder_of("first") == "First"
+                       and again.variant_path("robonova-1b").endswith("Variants/RoboNova-1B/variant.json")
+                       and robots.problems(again) == [], "; ".join(robots.problems(again))))
+        put("Variants/RoboNova-1B/body.json", {"parts": {}})
+        r.append(check("...and its own files are found there", rb.variant_file("body", "robonova-1b")["from"] == "robonova-1b"))
+        again.data["variants"]["folders"] = {"robonova-1b": "Elsewhere"}
+        r.append(check("...a \"folders\" entry not its id's name is caught", any("folders" in p for p in robots.problems(again))))
+        again.data["variants"]["folders"] = {"robonova-1b": "RoboNova-1B"}
+        data["variants"]["robonova-1b"]["about"] = "built from spare parts"
+        rb.save_file(data)
+        r.append(check("...and saving again keeps it", robots.jsonc.load(os.path.join(rb.dir, "robot.json"))["variants"]["folders"] == {"robonova-1b": "RoboNova-1B"}))
+    return r
 
 
 def _sensors():
@@ -469,18 +637,19 @@ def _records():
     # proposal 0107 (Decision 0054): for a robot that talks back, the stop and the probe are stage 2's
     talks = next(s for s in robots.stages() if s["key"] == "talks")
     lang = next(s for s in robots.stages() if s["key"] == "language")
-    r.append(check("stage 2's list over the link: the program, the stop (opening Control), then the probe's rows, its done button (the lengths are stage 4's, after its zeros)",
-                   [a["do"] for a in lang["actions"]] == ["upload", "stop", "servos", "layout", "nudge", "sensors", "film", "confirm"]
-                   and lang["leaves"] == {"body": "ready"} and next(s for s in robots.stages() if s["key"] == "zero")["leaves"] == {"zeros": "ready", "size": "documented"}
+    r.append(check("stage 2's list over the link: the program, the stop (opening Control), then the probe's rows, filmed, no done button (the lengths are stage 4's, after its zeros; proposal 0117: it leaves the servo setup too, stage 4 the ranges)",
+                   [a["do"] for a in lang["actions"]] == ["upload", "stop", "servos", "layout", "nudge", "sensors", "film"]
+                   and lang["leaves"] == {"body": "ready", "servos": "ready"}
+                   and next(s for s in robots.stages() if s["key"] == "zero")["leaves"] == {"zeros": "ready", "size": "documented", "ranges": "documented"}
                    and robots.ACTIONS["stop"]["page"] == "control" and all(robots.ACTIONS[k]["page"] == "control:probe" for k in robots.PROBE_RECORDS)))
     r.append(check("...one that doesn't talk back keeps the show-me film (actions_without), with no row the link records",
-                   [a["do"] for a in lang["actions_without"]] == ["upload", "none", "film", "confirm"]
-                   and [a["do"] for a in robots.fill_actions(lang, {}, False)] == ["upload", "none", "film", "confirm"]))
+                   [a["do"] for a in lang["actions_without"]] == ["upload", "none", "film"]
+                   and [a["do"] for a in robots.fill_actions(lang, {}, False)] == ["upload", "none", "film"]))
     power = next(s for s in robots.stages() if s["key"] == "power")
     rmp = robots.ramp("humanoid")
     r.append(check("stage 3 over the link: the stop, then the ramp in the probe; the native power program where it can't talk back; the humanoid's ramp sound",
-                   [a["do"] for a in power["actions"]] == ["none", "stop", "ramp", "film", "confirm"]
-                   and [a["do"] for a in power["actions_without"]] == ["upload", "film", "measure", "confirm"]
+                   [a["do"] for a in power["actions"]] == ["none", "stop", "ramp", "film"]
+                   and [a["do"] for a in power["actions_without"]] == ["upload", "film", "measure"]
                    and rmp["steps"][0]["hold"] == [] and rmp["steps"][-1].get("still") and robots.ramp_problems() == [] and robots.ramp("car") is None))
     zero = next(s for s in robots.stages() if s["key"] == "zero")
     zps = robots.zero_poses("humanoid")
@@ -491,13 +660,18 @@ def _records():
                    and robots.zero_pose_problems() == [] and robots.zero_poses("car") == [] and robots.zero_checks("car") == []))
     zrec = {"date": "2026-12-03 15:00", "pose": "T pose, hanging free", "tolerance": 6, "joints": [{"name": "left knee", "sent": 100, "read": 101}], "off": [],
             "checks": [{"name": "Arms down", "true": True}]}
-    r.append(check("stage 4 over the link: the stop, the zero pose in the probe, then the lengths; the native zero check where it can't talk back; its record",
-                   [a["do"] for a in zero["actions"]] == ["none", "stop", "zeropose", "stand", "measure", "film", "confirm"]
-                   and [a["do"] for a in zero["actions_without"]] == ["upload", "none", "measure", "measure", "film", "confirm"]
+    r.append(check("stage 4 over the link: the stop, the range check and the zero pose in the probe, then the lengths; the native zero check where it can't talk back; its record",
+                   [a["do"] for a in zero["actions"]] == ["none", "stop", "range", "zeropose", "stand", "measure", "film"]
+                   and [a["do"] for a in zero["actions_without"]] == ["upload", "none", "measure", "measure", "film"]
                    and robots.record_problems("zeropose", zrec) == [] and robots.record_good("zeropose", zrec)
                    and not robots.record_good("zeropose", {**zrec, "off": ["left knee"]}) and not robots.record_good("zeropose", {**zrec, "joints": []})
                    and robots.record_good("zeropose", {**zrec, "checks": [{"name": "Arms down", "true": False}]})        # a check that isn't true is kept, not what makes it bad
                    and robots.record_problems("zeropose", {k: v for k, v in zrec.items() if k != "checks"}) == ["its zeropose needs 'checks'"]))
+    rrec = {"date": "2026-12-10 10:00", "joints": [{"name": "left knee", "channel": 2, "min": 52, "max": 140}], "off": [], "narrow": ["left knee: 60 units, the drawing says 90°"]}
+    r.append(check("the range check's record: good with every joint read at both ends (narrow is kept, never what makes it bad); not with one off, or none read",
+                   robots.record_problems("range", rrec) == [] and robots.record_good("range", rrec) and robots.RECORD_OF["range"] == "range" and "range" in robots.PROBE_RECORDS
+                   and not robots.record_good("range", {**rrec, "off": ["left knee (read nothing)"]}) and not robots.record_good("range", {**rrec, "joints": []})
+                   and robots.record_problems("range", {k: v for k, v in rrec.items() if k != "narrow"}) == ["its range needs 'narrow'"]))
     srec = {"date": "2026-12-03 15:20", "stood": True, "tolerance": 6, "joints": [{"name": "left knee", "sent": 140, "read": 141}], "off": []}
     r.append(check("the standing test: the humanoid's words and picture (none for a car); its record good only when it stood true with nothing off",
                    robots.stand_test("humanoid")["image"].endswith("humanoid-stand.svg") and robots.stand_test("car") is None
@@ -535,11 +709,102 @@ def _records():
     return r
 
 
+def _statuses():
+    """A stage's status, worked out (proposal 0117, Decision 0056: no done button, no status in a note): robot-tested
+    once what it leaves is met by values measured on this robot and its records are good, with the latest date; a stage
+    that leaves nothing by its run record; never another unit's robot-tested; the information list checked; and the
+    one-off migration (Development/statuses_to_records.py) finds nothing left to do and every status as it was."""
+    r = []
+    st = {s["key"]: s for s in robots.stages()}
+    guessed = {"parts": {"torso": {"type": "body"}}}
+    weighed = {**guessed, "size_mm": [300, 180, 110], "mass_g": 1480, "measured": {"size_mm": "tape, 2026-11-27", "mass_g": "scale, 2026-11-28"}}
+    r.append(check("Switch on: its size and weight measured here, no record to leave: robot-tested, dated by the latest measurement",
+                   robots.stage_status(st["bringup"], {}, weighed) == ("robot-tested", "2026-11-28")))
+    r.append(check("...nothing measured: not started, even with a robot-tested run record; a PC-tested one gives PC-tested",
+                   robots.stage_status(st["bringup"], {"run": {"date": "2026-11-27", "status": "robot-tested"}}, guessed)[0] == "not started"
+                   and robots.stage_status(st["bringup"], {"run": {"status": "PC-tested"}}, guessed)[0] == "PC-tested"))
+    r.append(check("...measured on another robot (another unit): not robot-tested here", robots.stage_status(st["bringup"], {}, weighed, same_unit=False)[0] == "not started"))
+    pbody = {**guessed, "power": {"max_a": 1}, "measured": {"power": "the ramp, 2026-12-03"}}
+    stop = {"date": "2026-12-03 00:39", "how": "ALL OFF", "sent": "x", "all_limp": True}
+    ramp = {"date": "2026-12-04 01:00", "rock": 3, "steps": [{"name": "a", "held": 0, "still": True, "volts": 6, "amps": 0.3}], "stopped": ""}
+    r.append(check("Power: its power measured and its records good: robot-tested, the latest record's date",
+                   robots.stage_status(st["power"], {"stop": stop, "ramp": ramp}, pbody) == ("robot-tested", "2026-12-04")))
+    r.append(check("...a record missing, or a bad one, or an unmet row: not robot-tested",
+                   robots.stage_status(st["power"], {"stop": stop}, pbody)[0] == "not started"
+                   and robots.stage_status(st["power"], {"stop": {**stop, "all_limp": False}, "ramp": ramp}, pbody)[0] == "not started"
+                   and robots.stage_status(st["power"], {"stop": stop, "ramp": ramp}, guessed)[0] == "not started"))
+    r.append(check("Dance (leaves nothing, no records): its run record alone, with its date",
+                   robots.stage_status(st["dance"], {"run": {"date": "2026-12-05 10:00", "status": "robot-tested"}}) == ("robot-tested", "2026-12-05")
+                   and robots.stage_status(st["dance"], {}) == ("not started", "")))
+    r.append(check("Its moves: which moves it can run, not collected yet, so never robot-tested on a real robot (proposal 0117)",
+                   robots.stage_status(st["moves"], {"run": {"date": "2026-12-05", "status": "robot-tested"}}, weighed)[0] == "not started"))
+    r.append(check("a demo robot: its run record stands (Decision 0035)",
+                   robots.stage_status(st["power"], {"run": {"date": "2026-11-21", "status": "robot-tested"}}, None, example=True) == ("robot-tested", "2026-11-21")))
+    with tempfile.TemporaryDirectory() as tmp:
+        vs = {"stock": {"name": "Stock", "unit": "Nova-1B", "addons": [], "notes": {"bringup": {"how": "switched on"}, "dance": {"status": "robot-tested", "date": "2026-12-01"}}},
+              "other": {"name": "Other", "from": "stock", "unit": "Nova-1", "addons": [], "notes": {}},
+              "again": {"name": "Again", "from": "stock", "addons": [], "notes": {}}}
+        rb = fake("humanoid", {}, tmp, vs, body=weighed)
+        sts = {v: {x["key"]: x for x in rb.stages(v)} for v in vs}
+        r.append(check("a variant: Switch on robot-tested from its drawing, Dance from its run record",
+                       sts["stock"]["bringup"]["status"] == "robot-tested" and sts["stock"]["dance"]["status"] == "robot-tested"
+                       and sts["stock"]["dance"]["date"] == "2026-12-01"))
+        r.append(check("...the same robot (unit) made into another variant keeps both",
+                       sts["again"]["bringup"]["status"] == sts["again"]["dance"]["status"] == "robot-tested"))
+        r.append(check("...another robot made from it: neither (another unit's robot-tested is never carried), saying what that one had",
+                       sts["other"]["bringup"]["status"] == sts["other"]["dance"]["status"] == "not started"
+                       and sts["other"]["dance"]["other_unit"]["status"] == "robot-tested"))
+        info = rb.information("other")
+        r.append(check("...and its information says where from: the drawing another robot's, not this one's",
+                       info["weight"]["same_unit"] is False and info["weight"]["unit"] == "Nova-1B" and info["weight"]["whose"] == "robot"
+                       and info["sensors"]["whose"] == "design" and rb.information("again")["weight"]["same_unit"] is True))
+    info = robots.information()
+    r.append(check("the information list: each item with its name, whose, the stage that collects it; every key a stage leaves in it",
+                   robots.information_problems() == [] and {"servos", "moves", "link", "battery", "calibration", "compiled"} <= set(info)
+                   and info["ranges"]["stage"] == "zero" and info["ranges"]["under_load"] == "limits" and info["servos"]["stage"] == "language"
+                   and st["moves"]["leaves"] == {"moves": "ready"}, "; ".join(robots.information_problems())))
+    real_info = robots.information
+
+    def broken(change):
+        robots.information = lambda: change(json.loads(json.dumps(real_info())))
+        try:
+            return robots.information_problems()
+        finally:
+            robots.information = real_info
+    r.append(check("...refuses an unknown whose, a stage that isn't one, and a stage leaving what isn't in it",
+                   any("whose" in p for p in broken(lambda i: {**i, "power": {**i["power"], "whose": "mine"}}))
+                   and any("isn't a stage's key" in p for p in broken(lambda i: {**i, "power": {**i["power"], "stage": "nope"}}))
+                   and any("isn't in the information list" in p for p in broken(lambda i: {k: v for k, v in i.items() if k != "servos"}))))
+    sys.path.insert(0, os.path.join(robots.ROOT, "Development"))
+    import io
+    import contextlib
+    import statuses_to_records as migration
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = migration.main(write=False)
+    r.append(check("the migration (statuses to run records): run again, nothing left to do and no status differs",
+                   code == 0 and "0 robots with statuses" in out.getvalue() and "0 statuses differ" in out.getvalue(), out.getvalue().strip()[-200:]))
+    note = {"how": "x", "status": "robot-tested", "date": "2026-11-27"}
+    r.append(check("...it turns a status and date into a run record, and leaves a note without one as it is",
+                   migration.migrated(note) == {"how": "x", "run": {"date": "2026-11-27", "status": "robot-tested", "how": migration.HOW}}
+                   and migration.migrated({"how": "x", "status": "not started"}) == {"how": "x"} and migration.migrated({"how": "x"}) == {"how": "x"}))
+    with tempfile.TemporaryDirectory() as tmp:
+        old = {"stock": {"name": "Stock", "addons": [], "notes": {"dance": note}}}
+        rb = fake("humanoid", {}, tmp, old)
+        before = migration.old_stages(rb.with_file({"variants": {"stock": {"name": "Stock", "addons": [], "notes": {"dance": note}}}}), "stock")
+        r.append(check("...and the old rule's status equals the new one's, worked out from the run record",
+                       [x for x in before if x[0] == "dance"] == [x for x in migration.new_stages(rb, "stock") if x[0] == "dance"]))
+    return r
+
+
 def main():
     testbots.register()
     r = []
     r += _sensors()
     r += _records()
+    r += _folders()
+    r += _units()
+    r += _statuses()
     shared = robots.stages()
     keys = [s["key"] for s in shared]
     r.append(check("18 shared stages, numbered 1-18 by their place (proposals 0093, 0095)", [s["n"] for s in shared] == [str(i) for i in range(1, 19)]))
@@ -553,17 +818,19 @@ def main():
                    all(all(a["do"] != "connect" for a in s["actions"]) for s in shared[:7])
                    and [s["key"] for s in shared[:7] if s.get("actions_without")] == ["language", "power", "zero"]))
     with tempfile.TemporaryDirectory() as tmp:
-        rb = fake("humanoid", {"bringup": {"status": "robot-tested", "date": "2026-11-20"}, "language": {"how": "roboBASIC", "status": "simulated"}}, tmp)
+        rb = fake("humanoid", {"bringup": {"status": "robot-tested", "date": "2026-11-20"}, "language": {"how": "roboBASIC", "status": "simulated"}}, tmp, example=True)
         s = rb.stages()
         r.append(check("a variant's stages: every shared one, its notes on it", len(s) == 18 and s[1]["title"] == "roboBASIC" and s[1]["status"] == "simulated"))
         r.append(check("a stage with no note: not started, titled with its name", s[2]["status"] == "not started" and s[2]["title"] == s[2]["name"]))
         r.append(check("now: the first stage not robot-tested", rb.now()["n"] == "2"))
-        done = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in keys}, tmp)
+        done = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in keys}, tmp, example=True)
         r.append(check("...and nothing left: now is none", done.now() is None))
         r.append(check("good notes: no problems", robots.problems(fake("humanoid", {"bringup": {"how": "x", "status": "PC-tested"}}, tmp)) == []))
         r.append(check("refuses a stage that doesn't exist", any("no stage called" in p for p in robots.problems(fake("humanoid", {"heading": {}}, tmp)))))
-        r.append(check("robot-tested needs a date", any("needs a date" in p for p in robots.problems(fake("humanoid", {"zero": {"status": "robot-tested"}}, tmp)))))
-        r.append(check("only the project's status words", any("status" in p for p in robots.problems(fake("humanoid", {"zero": {"status": "done"}}, tmp)))))
+        r.append(check("a robot-tested run record needs a date", any("needs its date" in p for p in robots.note_problems("x", "humanoid", {"zero": {"run": {"status": "robot-tested"}}}))))
+        r.append(check("only the project's status words in a run record", any("status 'done'" in p for p in robots.note_problems("x", "humanoid", {"zero": {"run": {"status": "done", "date": "2026-11-20"}}}))))
+        r.append(check("a note's own status refused: a stage's status is worked out (Decision 0056)",
+                       any("worked out" in p for p in robots.note_problems("x", "humanoid", {"zero": {"status": "robot-tested", "date": "2026-11-20"}}))))
         r.append(check("only the note's own fields", any("isn't one of" in p for p in robots.problems(fake("humanoid", {"zero": {"flavour": "s1"}}, tmp)))))
 
         # variants: what a new one keeps and redoes (the generic add-ons)
@@ -575,7 +842,7 @@ def main():
               "lidar": {"from": "stock", "addons": [{"addon": "lidar"}], "notes": {}},
               "grip": {"from": "stock", "addons": [{"addon": "grip"}], "notes": {}},
               "four": {"from": "sonar", "addons": [{"addon": "distance", "settings": {"sensors": [{"direction_deg": d} for d in (0, 90, 180, -90)]}}], "notes": {}}}
-        rb = fake("humanoid", {}, tmp, vs, mass_g=1500)
+        rb = fake("humanoid", {}, tmp, vs, example=True, mass_g=1500)
         rb.data["mounts"] = {"chest": 4}          # the four distance sensors of "four" (fit() checks the mounts too)
         r.append(check("the variants pass the checks", robots.problems(rb) == [], "; ".join(robots.problems(rb))))
         how, redo, _ = rb.redo("sonar")
@@ -587,8 +854,10 @@ def main():
         r.append(check("...a stage it redoes starts again, with what it was before", st["power"]["status"] == "not started" and st["power"].get("before") == "robot-tested"))
         r.append(check("...and its own note wins", st["map"]["status"] == "simulated"))
         r.append(check("...so it's now at Switch on again", rb.now("sonar")["key"] == "bringup"))
+        rb.data.pop("example")                    # a real robot's
         r.append(check("a real robot planning with a generic add-on: its part isn't chosen",
                        rb.summary()["variants"]["sonar"]["part_not_chosen"] and not rb.summary()["variants"]["stock"]["part_not_chosen"]))
+        rb.data["example"] = True
         r.append(check("a compass that needs a new program redoes Native program control", "language" in rb.redo("compass")[1]))
         r.append(check("a grip redoes Handles things", "handles" in rb.redo("grip")[1]))
         im0 = {"ports": {}, "channels": [], "power_ma": 0, "mass_g": 0, "blocks": [], "gives": [], "drives": False, "talks_back": False, "new_program": False}
@@ -636,8 +905,10 @@ def main():
 
         sys.path.insert(0, os.path.join(robots.ROOT, "Development"))
         import make_robot_table as table               # README.md's robot table, from the notes
-        plain = fake("humanoid", {"bringup": {"status": "robot-tested", "date": "2026-11-20"}, "language": {"status": "PC-tested"},
-                                  "handles": {"status": "robot-tested", "date": "2026-11-20"}}, tmp)
+        weighed = {"parts": {"torso": {"type": "body"}}, "size_mm": [300, 180, 110], "mass_g": 1480,
+                   "measured": {"size_mm": "tape, 2026-11-20", "mass_g": "scale, 2026-11-20"}}
+        plain = fake("humanoid", {"bringup": {"how": "switched on"}, "language": {"status": "PC-tested"},
+                                  "handles": {"status": "robot-tested", "date": "2026-11-20"}}, tmp, body=weighed)
         row, can = table.where(plain), len(plain.counted())
         r.append(check("README's row: now, and how many of the stages it can do are robot-tested (a greyed one not counted, proposal 0093)",
                        row.startswith("**Now: stage 2**") and f"1 of the {can} stages it can do robot-tested" in row, row))
@@ -647,11 +918,10 @@ def main():
                        greyed == ["talks", "map", "find", "handles", "launches", "ros2"] and can == 12
                        and next(st for st in ps if st["key"] == "handles")["cant"] == "needs a grip"
                        and next(st for st in ps if st["key"] == "launches")["cant"] == "needs a launcher", str(greyed)))
-        nowp = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in ("bringup", "language", "power", "zero", "calibrate", "moves", "simcheck")}, tmp)
+        nowp = fake("humanoid", {k: {"status": "robot-tested", "date": "2026-11-20"} for k in ("bringup", "language", "power", "zero", "calibrate", "moves", "simcheck")}, tmp, example=True)
         r.append(check("...and a greyed stage is never where it is now: past Matches its simulation, it's at Dance, not Talks to the Control Room",
                        nowp.now()["key"] == "dance"))
-        ex = fake("car", {"route": {"status": "robot-tested", "date": "2026-11-21"}}, tmp)
-        ex.data["example"] = True
+        ex = fake("car", {"route": {"status": "robot-tested", "date": "2026-11-21"}}, tmp, example=True)
         r.append(check("...and a demo robot says it's one, and how many stages are marked robot-tested (Decision 0035)",
                        table.where(ex).startswith("A demo robot") and f"1 of the {len(ex.counted())} stages it can do marked robot-tested" in table.where(ex)))
 
@@ -729,24 +999,28 @@ def main():
 
 def _same_in_the_browser():
     """The Home tab works out each robot's main variant's stages in the browser
-    (Control-Room/js/stages.js): run it in Node on every robot and check it says what robots.py says
-    (Node.js: CLAUDE.md)."""
+    (Control-Room/js/stages.js, its statuses worked out on the drawing it's given: Decision 0056): run it in Node on
+    every robot and check it says what robots.py says (Node.js: CLAUDE.md)."""
     import shutil
     import subprocess
     import jsonc
     node = shutil.which("node")
     if not node:
         return [check("js/stages.js agrees with robots.py (skipped: no Node.js)", True)]
+    import body
     robots_in = {}
     for n in robots.names():
         rb = robots.robot(n)
-        robots_in[n] = {"kind": rb.data.get("kind", ""), "file": rb.file(),   # "cant": what serve.py's /api/greyed gives the Home tab
+        main, f = rb.main(), rb.variant_file("body", rb.main())   # what the page judges its statuses on (js/variantsfile.js fetchDrawing)
+        ctx = {"body": body.drawing(rb, main), "sameUnit": True if f is None else f["same_unit"], "talks": rb.talks_back(main)[0],
+               "example": bool(rb.data.get("example")), "own": body.own_drawing(rb, main)}
+        robots_in[n] = {"kind": rb.data.get("kind", ""), "file": rb.file(), "ctx": ctx,   # "cant": what serve.py's /api/greyed gives the Home tab
                         "cant": {s["key"]: s["cant"] for s in rb.stages() if s.get("cant")},
                         "want": {"now": (rb.now() or {}).get("n"), "stages": [[s["n"], s["title"], s["status"]] for s in rb.stages()]}}
     stages_js = os.path.join(robots.ROOT, "Software", "Control-Room", "js", "stages.js")
     script = ("import(process.argv[1]).then(m => { let s = ''; process.stdin.on('data', c => s += c); process.stdin.on('end', () => {"
               " const d = JSON.parse(s), out = {};"
-              " for (const [n, rb] of Object.entries(d.robots)) { const st = m.robotStages(d.stages, m.mainNotes(rb.file), rb.kind).map(x => rb.cant[x.key] ? { ...x, cant: rb.cant[x.key] } : x);"
+              " for (const [n, rb] of Object.entries(d.robots)) { const st = m.robotStages(d.stages, m.mainNotes(rb.file), rb.kind, rb.ctx).map(x => rb.cant[x.key] ? { ...x, cant: rb.cant[x.key] } : x);"
               "   out[n] = { now: (m.now(st) || {}).n ?? null, stages: st.map(x => [x.n, x.title, x.status]) }; }"
               " process.stdout.write(JSON.stringify(out)); }); });")
     data = json.dumps({"stages": jsonc.load(robots.STAGES), "robots": robots_in})

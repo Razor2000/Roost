@@ -11,6 +11,7 @@
 // What's chosen is kept in this browser (an unsent draft) until Create or Start again.
 import { robotEntries } from "./robotlist.js";
 import { fetchJsonc } from "./jsonc.js";
+import { fetchVariants, fetchOwnDrawing } from "./variantsfile.js";
 import { variantDrawing } from "./util.js";
 import "../Robot-Probe/outlines.js";
 import { whoseParts, setField, rename, removePart, addPart, moveTo, scaledFor, below, rootOf, axisOf, isJoint, NEW_PART, JOINT_AXES,
@@ -123,10 +124,8 @@ async function startDrawing() {
   b = null;
   try {
     const rb = other ? await fetchJsonc(TOP + robot + "/robot.json") : /** @type {Example} */ (ex).rb;
-    const vs = rb.paths && rb.paths.variants ? await fetchJsonc(TOP + robot + "/" + rb.paths.variants) : {};
-    const v = (vs.variants || {})[other ? other.variant : variantId()] || {};
-    const rel = v.body || (rb.paths || {}).body;
-    if (rel) b = await fetchJsonc(TOP + robot + "/" + rel);
+    b = await fetchOwnDrawing(robot, TOP + robot + "/", rb, other ? other.variant : variantId())   // its own (proposal 0115)
+      || (rb.paths && rb.paths.body ? await fetchJsonc(TOP + robot + "/" + rb.paths.body) : null);   // else stock's
   } catch (e) { b = null; }
   S.bodies[key] = b;
   return b;
@@ -618,7 +617,7 @@ async function main() {
     if (!e.rb.example) continue;
     let variants = {}, main = "stock";
     try {
-      const vf = await fetchJsonc(TOP + e.robot + "/" + e.rb.paths.variants);
+      const vf = await fetchVariants(e.robot, TOP + e.robot + "/", e.rb);
       variants = vf.variants || {}; main = vf.main || "stock";
     } catch (err) {}
     S.examples.push({ robot: e.robot, name: e.rb.name || e.robot, kind: e.rb.kind, rb: e.rb, variants, main });
@@ -651,9 +650,9 @@ async function main() {
   draw(); recheck();
 }
 
-/** A robot's main variant (its variants file's "main", else stock). @param {string} robot @param {any} rb */
+/** A robot's main variant (its robot.json "variants" "main", else stock). @param {string} robot @param {any} rb */
 async function mainOf(robot, rb) {
-  try { return (await fetchJsonc(TOP + robot + "/" + rb.paths.variants)).main || "stock"; } catch (e) { return "stock"; }
+  return (rb && rb.variants && rb.variants.main) || "stock";
 }
 
 /** The page as the drawing's editor for a robot already here (?edit=<robot>&variant=<id>). @param {string} robot @param {string} variant */
@@ -662,7 +661,7 @@ async function mainEditing(robot, variant) {
   try { rb = await fetchJsonc(TOP + robot + "/robot.json"); } catch (e) {
     el("step").innerHTML = `<p class="msg bad">No robot called ${esc(robot)}.</p>`; return;
   }
-  const vs = await fetchJsonc(TOP + robot + "/" + rb.paths.variants).catch(() => ({}));
+  const vs = await fetchVariants(robot, TOP + robot + "/", rb).catch(() => ({}));
   const vid = variant || vs.main || "stock", v = (vs.variants || {})[vid] || {};
   document.title = "Change Its Drawing";
   /** @type {HTMLElement} */ (document.querySelector("h1")).textContent = `Change ${rb.name || robot}'s drawing`;
@@ -672,7 +671,7 @@ async function mainEditing(robot, variant) {
   if (intro) intro.innerHTML = `Its <b>${esc(v.name || vid)}</b> variant's body drawing (proposal 0049): changed here, then checked and saved whole
     after a review, as <code>check_all.py</code> checks it (its wiring and joint map must still agree). Nothing is written until
     <b>Accept and save</b>; until then the changes are kept in this browser only.`;
-  if (vid !== "stock" && !v.body) {
+  if (vid !== "stock" && !(await fetchOwnDrawing(robot, TOP + robot + "/", rb, vid))) {   // none in its folder (proposal 0115)
     el("step").innerHTML = `<p class="muted">The ${esc(v.name || vid)} variant has no drawing of its own: it uses stock's.
       <a href="addrobot.html?edit=${encodeURIComponent(robot)}&amp;variant=stock">Change stock's drawing</a>.</p>`;
     return;

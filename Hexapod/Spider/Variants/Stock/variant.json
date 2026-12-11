@@ -1,0 +1,26 @@
+// One of Spider's variants (proposal 0115): its name, what it's made "from" (none for stock), its add-ons
+// and its notes on the shared stages (Software/stages.json). Its id is this folder's name in small
+// letters; what's about all its variants is robot.json's "variants". Typed by hand, or edited in the Control Room.
+{
+  "name": "Stock",
+  "about": "Spider as it is: nothing added yet",
+  "addons": [],
+  "notes": {
+    "moves": {"how": "Its gaits"},
+    "limits": {"how": "Finds its limits: fastest gait, steepest slope, heaviest load"},
+    "advmoves": {"how": "Advanced moves: faster gaits, climbing a step"},
+    "map": {"how": "Feels its way: foot contact"},
+    "bringup": {},
+    "language": {},
+    "power": {},
+    "zero": {},
+    "calibrate": {},
+    "simcheck": {},
+    "dance": {},
+    "route": {},
+    "find": {},
+    "handles": {},
+    "ros2model": {},
+    "ros2": {}
+  }
+}

@@ -44,7 +44,7 @@
   "paths": {
     "urdf": "Simulation/example-arm.urdf",
     "physics_results": "Simulation",
-    "variants": "variants.json",
+    "variants": "Variants",
     "profile": "arm-example.json",
     "wiring": "wiring.json",
     "body": "body.json",
@@ -65,5 +65,11 @@
                 "note": "a hobby servo on the gripper; 10-80 deg is a typical safe range for a small claw"},
     "gcode": {"ready": true, "feed_deg_min": 1800, "start": ["G90"], "home": null,
               "note": "EXAMPLE: G90 absolute moves, no homing (it starts from its zero pose). feed_deg_min is a guess for small servos (30 deg/s). A demo robot is never Real, so this G-code is only ever shown, never sent."}
+  },
+  "variants": {
+    "about": "The example arm: a demo robot, its variants made from the generic add-ons (Software/Addons/).",
+    "mass_g": 700,
+    "main": "stock",
+    "order": ["stock", "ok", "good"]
   }
 }

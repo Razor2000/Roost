@@ -3,7 +3,7 @@
 // copy's front page. Two parts, each drawn from the files that already say it, never copied
 // (the mission has a tab of its own, mission.html):
 //   1. The Roost: every robot folder (js/robotlist.js) as a box, a small logo and the basics: where
-//      its main variant is now (its variants.json, through js/stages.js) and how many variants it
+//      its main variant is now (its variants: js/variantsfile.js, through js/stages.js) and how many variants it
 //      has; an empty box to add a robot; the demo robots in a row of their own at the bottom. A box
 //      opens the robot's project page (in the app it asks the page around it, window.postMessage;
 //      on its own it opens index.html#robot/<folder>). A robot taken out of the Roost (roost.json,
@@ -15,9 +15,10 @@
 //   2. Where everything is: home.json.
 // postMessage: https://developer.mozilla.org/docs/Web/API/Window/postMessage
 import { fetchJsonc } from "./js/jsonc.js";
+import { fetchVariants, fetchDrawing } from "./js/variantsfile.js";
 import { toHTML, esc } from "./js/markdown.js";
 import { robotEntries } from "./js/robotlist.js";
-import { robotStages, mainNotes, now, counted, statusClass, bestStatus } from "./js/stages.js";
+import { robotStages, mainNotes, now, counted, statusClass, bestStatus, unitOf } from "./js/stages.js";
 import { robotOrder } from "./js/choices.js";
 
 const MAPPING = "../Mapping/", TOP = "../../";
@@ -84,13 +85,18 @@ export function boxHTML(r) {
 /** Each robot's stages (its main variant's) and how many variants it has in the Roost (less those taken
  * out); those it can't do marked ("cant", from serve.py's /api/greyed; on the hosted copy none are).
  * @param {any} e @param {any} shared @param {Record<string, string>} [gone] its variants taken out
- * @param {Record<string, string>} [cant] its stages it can't do: {key: what it needs} */
-async function readRobot(e, shared, gone = {}, cant = {}) {
+ * @param {Record<string, string>} [can] its stages it can't do: {key: what it needs} (undefined: not known, on the hosted copy) */
+async function readRobot(e, shared, gone = {}, can) {
+  const cant = can || {};
   e.stages = [];
   if (!e.robot || !e.rb || !e.rb.paths || !e.rb.paths.variants) return;
   try {
-    const file = await fetchJsonc(TOP + e.robot + "/" + e.rb.paths.variants);
-    e.stages = robotStages(shared, mainNotes(file), e.rb.kind || "").map(st => cant[st.key] ? { ...st, cant: cant[st.key] } : st);
+    const file = await fetchVariants(e.robot, TOP + e.robot + "/", e.rb), main = file.main || "stock";
+    // its statuses worked out on its main variant's drawing (Decision 0056; a demo robot's run records stand)
+    const drawn = e.rb.example ? { body: null, from: "" } : await fetchDrawing(e.robot, TOP + e.robot + "/", e.rb, file, main);
+    e.stages = robotStages(shared, mainNotes(file), e.rb.kind || "", { body: drawn.body, sameUnit: !drawn.from || unitOf(file, drawn.from) === unitOf(file, main),
+      talks: can ? !cant.talks : !!e.rb.talks_back,      // Talks to the Control Room greyed: it doesn't talk back
+      example: !!e.rb.example, own: drawn.from === main }).map(st => cant[st.key] ? { ...st, cant: cant[st.key] } : st);
     e.variants = Object.keys(file.variants || {}).filter(k => !(k in gone)).length;
   } catch (err) {}
 }
@@ -162,7 +168,7 @@ async function main() {
     fetch("/api/greyed", { cache: "no-store" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);   // none on the hosted copy
   const out = /** @type {any} */ (rst).robots_removed || {};          // taken out of the Roost: their folders kept
   const withFolder = robotOrder(robots.filter(r => r.robot && r.rb && !(r.robot in out)));
-  await Promise.all(withFolder.map(r => readRobot(r, shared, (/** @type {any} */ (rst).variants_removed || {})[r.robot], greyed[r.robot] || {})));
+  await Promise.all(withFolder.map(r => readRobot(r, shared, (/** @type {any} */ (rst).variants_removed || {})[r.robot], greyed[r.robot])));
   drawRoost(withFolder);
   drawPath(home);
   markChecks();

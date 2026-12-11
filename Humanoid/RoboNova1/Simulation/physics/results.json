@@ -109,7 +109,7 @@
   "right_turn": {
    "stock": "up",
    "current": "up",
-   "gyros-head": "up"
+   "gyros-head": "FALLS"
   },
   "forward_standup": {
    "stock": "stands",
@@ -117,28 +117,28 @@
    "gyros-head": "stands"
   },
   "backward_standup": {
-   "stock": "stands",
-   "current": "stands",
-   "gyros-head": "stands"
+   "stock": "fails",
+   "current": "fails",
+   "gyros-head": "fails"
   },
   "back_tumbling": {
-   "stock": "floor: ends standing",
-   "current": "floor: ends standing",
+   "stock": "floor: ends on its back",
+   "current": "floor: ends on its back",
    "gyros-head": "-"
   },
   "forward_tumbling": {
-   "stock": "floor: ends standing",
-   "current": "floor: ends standing",
+   "stock": "floor: ends on its back",
+   "current": "floor: ends on its back",
    "gyros-head": "-"
   },
   "left_tumbling": {
-   "stock": "floor: ends standing",
-   "current": "floor: ends standing",
+   "stock": "floor: ends on its back",
+   "current": "floor: ends on its back",
    "gyros-head": "-"
   },
   "righ_tumbling": {
-   "stock": "floor: ends standing",
-   "current": "floor: ends standing",
+   "stock": "floor: ends on its back",
+   "current": "floor: ends on its back",
    "gyros-head": "-"
   },
   "handstanding": {
@@ -397,7 +397,7 @@
    "gyros-head": "up"
   },
   "dance_sway": {
-   "stock": "FALLS",
+   "stock": "up",
    "current": "FALLS",
    "gyros-head": "FALLS"
   },
@@ -414,463 +414,463 @@
  },
  "cells": {
   "standard_pose": {
-   "stock": "b9753b22d4dda325",
-   "current": "4923539b7dd28f7e",
-   "gyros-head": "c7aca207b14e36f5"
+   "stock": "5f940c042e966a44",
+   "current": "5508698022d2944d",
+   "gyros-head": "4a7af56495d05ff8"
   },
   "bow_pose": {
-   "stock": "b6ff7743f24245e4",
-   "current": "442ef5744a54c85e",
-   "gyros-head": "c52fcbd174c3e94f"
+   "stock": "43b862484ad88277",
+   "current": "221dfead882ce07d",
+   "gyros-head": "f043403667d36e3e"
   },
   "hans_up": {
-   "stock": "be3572667bc84fb2",
-   "current": "166b8a64d5867c32",
-   "gyros-head": "950a433171602c38"
+   "stock": "48073fcae71efea7",
+   "current": "f8aa89fdbf0b4208",
+   "gyros-head": "077d0a61a00f6d6e"
   },
   "sit_down_pose": {
-   "stock": "ec58af76a59154da",
-   "current": "775a1441e37e3b6d",
-   "gyros-head": "5604abe3a529b196"
+   "stock": "fcd55d2571c0c0ee",
+   "current": "4291652ab726e902",
+   "gyros-head": "7240f66a4afacd9d"
   },
   "sit_hans_up": {
-   "stock": "b2e31485fc9f9fe7",
-   "current": "b062104a473105a1",
-   "gyros-head": "109d362b44e01646"
+   "stock": "c423449250230e5d",
+   "current": "1e28fcc1ab1c3902",
+   "gyros-head": "39afbdfde2f05141"
   },
   "foot_up": {
-   "stock": "88d422d99901045d",
-   "current": "05e1763f94047301",
-   "gyros-head": "c125ed6ee55c18bc"
+   "stock": "095940ca299e6060",
+   "current": "e1dc467cf813e3fb",
+   "gyros-head": "973ee32ff3878c0c"
   },
   "body_move": {
-   "stock": "dfc1ba9027d6b922",
-   "current": "4383011dca80907e",
-   "gyros-head": "e5b39e188ae9fd5f"
+   "stock": "93625cadbb273c7e",
+   "current": "a3a9916dece02a3d",
+   "gyros-head": "16242da64e85d7cd"
   },
   "wing_move": {
-   "stock": "75699c47b0804243",
-   "current": "e9be0b6dc016c1ea",
-   "gyros-head": "b26b42f3e96dba97"
+   "stock": "24d4a8ec3a247b8c",
+   "current": "7b5773b043f7041b",
+   "gyros-head": "cfa73dbfbc313243"
   },
   "right_shoot": {
-   "stock": "0e040d1d2ea1ead3",
-   "current": "395b7eb2467ef0b0",
-   "gyros-head": "fbe6eaa4ccbd0d02"
+   "stock": "4202da4400bb69ca",
+   "current": "ed59c23df7effa05",
+   "gyros-head": "cb8fa254697fc09e"
   },
   "left_shoot": {
-   "stock": "7e5fe46bdd7432e8",
-   "current": "10a41d65e2962591",
-   "gyros-head": "d73f3fbcdccc4d45"
+   "stock": "125ed32b892590f6",
+   "current": "4a39621425e6b24b",
+   "gyros-head": "0f8a778c748ff390"
   },
   "left_forward": {
-   "stock": "0f02b7b5251ab63d",
-   "current": "df4148a9ef226c91",
-   "gyros-head": "74f2d58e5edde035"
+   "stock": "35dd4930178c61cb",
+   "current": "6624b8a822858bd4",
+   "gyros-head": "a39f65c9184e6f18"
   },
   "right_forward": {
-   "stock": "881fcee65aa26d59",
-   "current": "0b764148087764ad",
-   "gyros-head": "20d5d6cd8967507d"
+   "stock": "90125ee12e7e5ae0",
+   "current": "e20b01fb214b8993",
+   "gyros-head": "5745304891ca98be"
   },
   "left_attack": {
-   "stock": "19dfdf350c26bf03",
-   "current": "07add58cac9bf2c1",
-   "gyros-head": "e550611a586c4819"
+   "stock": "28120438831089a8",
+   "current": "20b5ab149553c2ef",
+   "gyros-head": "57579c7a4e4ec514"
   },
   "right_attack": {
-   "stock": "75c46f87150a61cd",
-   "current": "e9774ced26d9474a",
-   "gyros-head": "e7f14ff62a6f02a2"
+   "stock": "138f517cec7032e1",
+   "current": "e0a54f372b0eb853",
+   "gyros-head": "bd63532b071c0ddb"
   },
   "forward_punch": {
-   "stock": "5ec1adb132cde60f",
-   "current": "3c82daec2a09f00e",
-   "gyros-head": "7ff1305e8e2f106b"
+   "stock": "f1087c81f95ab9b3",
+   "current": "05f790c538b9edfc",
+   "gyros-head": "4d741a853d37ca8d"
   },
   "forward_walk": {
-   "stock": "8ce8671a000e9251",
-   "current": "4b4b47c217745bbb",
-   "gyros-head": "8395701978329c43"
+   "stock": "2697aee1ad8b7243",
+   "current": "d7285fd22e6801b2",
+   "gyros-head": "8d5aca3ce2daa063"
   },
   "backward_walk": {
-   "stock": "e7431f107b151950",
-   "current": "2fe2d33cb7bb81d4",
-   "gyros-head": "d281b6854a7b8fd0"
+   "stock": "30b3dbdd6f0c877a",
+   "current": "d2074357c09f8099",
+   "gyros-head": "ff8c6308e7cb96d7"
   },
   "fast_walk": {
-   "stock": "c952fcb8f526fa8b",
-   "current": "1ab750bdf4bce575",
-   "gyros-head": "d06817979eaed3a1"
+   "stock": "6aeeb060ee15c6cc",
+   "current": "0e914a0775e17929",
+   "gyros-head": "0135235d1358d4bf"
   },
   "left_shift": {
-   "stock": "99947686f4e67b85",
-   "current": "80c69e85bbae14d3",
-   "gyros-head": "648bdd5872fbd98e"
+   "stock": "95266c1b5716093f",
+   "current": "7947c9c3cb176dbf",
+   "gyros-head": "c18307f0068ae73c"
   },
   "right_shift": {
-   "stock": "aca7a199d1364b4e",
-   "current": "b367d391fd4c952f",
-   "gyros-head": "5de6df3a544201bf"
+   "stock": "1df4bfc48d880cac",
+   "current": "122acb1d216c2613",
+   "gyros-head": "bdc1c6787551580b"
   },
   "left_turn": {
-   "stock": "5db9c0848bd808a7",
-   "current": "b701dac02493cc96",
-   "gyros-head": "36e5b3e51471a183"
+   "stock": "e7584c8013c1bd06",
+   "current": "7094e3471a2692b0",
+   "gyros-head": "af83f552d934e490"
   },
   "right_turn": {
-   "stock": "9fdec3e1666aeb44",
-   "current": "a65c5b744b90290d",
-   "gyros-head": "e927295762f7efe6"
+   "stock": "d07d65ebe5362bd4",
+   "current": "cd6dd6055b64b171",
+   "gyros-head": "a55f83ca4b1dde9c"
   },
   "forward_standup": {
-   "stock": "f19f59aec8622317",
-   "current": "a7614b1d1b2fb4d9",
-   "gyros-head": "5e4deef0d702b11e"
+   "stock": "81bfb7d8c95acd65",
+   "current": "f83d9d7743262522",
+   "gyros-head": "17cb54f6ea774d0c"
   },
   "backward_standup": {
-   "stock": "dfdea34d91df41c6",
-   "current": "c7c23c58ab45dd7f",
-   "gyros-head": "cd96761d68c37654"
+   "stock": "5dd24b1656d99ccb",
+   "current": "a1c3ff50ac9fc8f9",
+   "gyros-head": "a9c76fdf326e9c60"
   },
   "back_tumbling": {
-   "stock": "e42deae7eafc2ba7",
-   "current": "7036513eddbdc6f4",
-   "gyros-head": "78eccd602075dced"
+   "stock": "252dd1fe113b4b5f",
+   "current": "da660206ecd3e388",
+   "gyros-head": "c32648c1c9c6540d"
   },
   "forward_tumbling": {
-   "stock": "504d35f35a69cf77",
-   "current": "6821a5267fa21a62",
-   "gyros-head": "722618b3abf35dc3"
+   "stock": "8a799090cdde6798",
+   "current": "dacc96840878f239",
+   "gyros-head": "38194d0f1bf19841"
   },
   "left_tumbling": {
-   "stock": "20eca697b15fd78a",
-   "current": "55e293a2fc884529",
-   "gyros-head": "0dbab1972aa8283a"
+   "stock": "cf4e82c62c5f6345",
+   "current": "054e43eb4f3708ac",
+   "gyros-head": "12e7dc0d6bb7f69e"
   },
   "righ_tumbling": {
-   "stock": "36ad526372d6a11c",
-   "current": "09a0b4b89587f9ad",
-   "gyros-head": "79697909a1290a3a"
+   "stock": "1390aaf58fe0fab0",
+   "current": "4c7469bc410df194",
+   "gyros-head": "8ea3fa4b15264338"
   },
   "handstanding": {
-   "stock": "3ff737b24d785d5b",
-   "current": "08891bc2818d20bb",
-   "gyros-head": "cd28a955941e31c2"
+   "stock": "01423ce8a44d047e",
+   "current": "d5e0884d8cb8e3b9",
+   "gyros-head": "c6a7fe7e78c0d170"
   },
   "arm_breathe": {
-   "stock": "503c68a8b808b8b3",
-   "current": "2b6a2d7f6e449e2d",
-   "gyros-head": "19bcdcffe1f807e1"
+   "stock": "a706e6307d8e9928",
+   "current": "d20b25a24c92fcbe",
+   "gyros-head": "0918007a1efdea35"
   },
   "shoulder_shrug_fwd": {
-   "stock": "a215f6d959ebe694",
-   "current": "dad8b57ba4863884",
-   "gyros-head": "e9caf17397ca84df"
+   "stock": "e47a51bad9152baf",
+   "current": "5832929363924cdc",
+   "gyros-head": "6f8cd4d7a3e80f5d"
   },
   "shoulder_shrug_bck": {
-   "stock": "b35bc2622bf5fe7c",
-   "current": "9f6e0e79c9a2df74",
-   "gyros-head": "f9fcd2705f243119"
+   "stock": "20c0b31099470fbb",
+   "current": "ced758ef81eb57e0",
+   "gyros-head": "ac1b04ad6960e631"
   },
   "peek_a_boo": {
-   "stock": "7344a8c69d7ff16a",
-   "current": "a34b0d6bae7088ec",
-   "gyros-head": "9c69570b4e23fcf8"
+   "stock": "68e7ccdf6b5ff680",
+   "current": "d7c43825b818b456",
+   "gyros-head": "d9a86d27875dc91f"
   },
   "fast_arms": {
-   "stock": "738cf1eaaf1840d7",
-   "current": "7f6125da24313b63",
-   "gyros-head": "57e24dbe67b9c033"
+   "stock": "13cfb756b76f3b58",
+   "current": "626ae71f42e725c5",
+   "gyros-head": "9f087c0f9afc40f5"
   },
   "fast_arms1": {
-   "stock": "f88bbf22469cfd93",
-   "current": "fafd46c2b90a8ecf",
-   "gyros-head": "0900b1e3e290e72e"
+   "stock": "5ecfec0c0964afcf",
+   "current": "245f125e4ae20b61",
+   "gyros-head": "6098b1752641d76d"
   },
   "fast_arms2": {
-   "stock": "783e4f5d4586074c",
-   "current": "d9ed5d927e3c6297",
-   "gyros-head": "face95cb8c915c41"
+   "stock": "96b93153eb7fe126",
+   "current": "70e51c3dbff51602",
+   "gyros-head": "3c5161cad0f8be86"
   },
   "arm_circles": {
-   "stock": "5941d59f13bf28b2",
-   "current": "cef88aa13ba787f3",
-   "gyros-head": "52cd5f19ce1868cd"
+   "stock": "2524996508ddd10a",
+   "current": "b68634431bc41db6",
+   "gyros-head": "78c92a2b32becb35"
   },
   "rapid_cong": {
-   "stock": "bc28c77ddbad7920",
-   "current": "1382c5d2bbb63122",
-   "gyros-head": "44b1b885a3c3e855"
+   "stock": "4adef198a4319b78",
+   "current": "5d369bb54419a54f",
+   "gyros-head": "424ac1bbd0748db2"
   },
   "rapid_armout": {
-   "stock": "3871451a66e4915e",
-   "current": "ae1e2a84c4cd7e9e",
-   "gyros-head": "f8c89d7c4d4bf1c5"
+   "stock": "8399d527dba587d6",
+   "current": "74ecdf5a3e934eb0",
+   "gyros-head": "0cd21419abd6e42a"
   },
   "rapid_armfwd": {
-   "stock": "ee119e99d535358a",
-   "current": "9bd580cb01615cfe",
-   "gyros-head": "0f045e17a65181bb"
+   "stock": "c88fc00f954a9bc5",
+   "current": "b55d67bec6d879a6",
+   "gyros-head": "5f3f987fa3275748"
   },
   "combine_legsl": {
-   "stock": "efd35c4cc848fb3f",
-   "current": "1146a16536163397",
-   "gyros-head": "fbfe5b36b4c473e1"
+   "stock": "9c7ab6187366aef6",
+   "current": "978ada878d604253",
+   "gyros-head": "85d89c23ac07e6e5"
   },
   "spread_legsr": {
-   "stock": "cf42ff6872ac9375",
-   "current": "0e11859834e422a2",
-   "gyros-head": "bbfcca1bc2830b34"
+   "stock": "063bd9431c341d0c",
+   "current": "69047543ee0461c6",
+   "gyros-head": "9f452ff915e71115"
   },
   "hip_gyrationsl": {
-   "stock": "f97447ec339a1b36",
-   "current": "e3cadf68991051a0",
-   "gyros-head": "09c8b4ff7c453da5"
+   "stock": "39b05d3b5a47be85",
+   "current": "3024c045500a5577",
+   "gyros-head": "8dd599fc80cae488"
   },
   "hip_gyrationsr": {
-   "stock": "a38ceda1f51b446d",
-   "current": "6a67c08f5cfbe674",
-   "gyros-head": "a7911022f813e016"
+   "stock": "caf2a4291e453724",
+   "current": "9bf6de2818fb15c4",
+   "gyros-head": "62b3cc7b6aa0b1a3"
   },
   "arch_stretch": {
-   "stock": "c0c2f592ebe24c01",
-   "current": "5e92a7eb74962151",
-   "gyros-head": "ffe0797ad452c3bd"
+   "stock": "3d5c0fd67ef3b717",
+   "current": "ad0b5241dba7f73e",
+   "gyros-head": "f37e72a918b92aa1"
   },
   "bendover": {
-   "stock": "87213ce5aa3e0330",
-   "current": "ace20105a25138f8",
-   "gyros-head": "b81df8815435e5f9"
+   "stock": "f380c40bb13d041c",
+   "current": "cd18a38059d66820",
+   "gyros-head": "3bbb768081085cd0"
   },
   "leg_touch": {
-   "stock": "77be73b8631fb15e",
-   "current": "4dd225b8c5de2435",
-   "gyros-head": "cd3117a919376896"
+   "stock": "d6824aa022579e9a",
+   "current": "2924d6d186cfdc93",
+   "gyros-head": "f421135a71385550"
   },
   "leg_glide": {
-   "stock": "2becbd2fac468092",
-   "current": "edeffb9898d5560d",
-   "gyros-head": "528d9e08192cb347"
+   "stock": "6bc5087c25b11599",
+   "current": "423cee780ccb6e00",
+   "gyros-head": "cc60ade03a7343ba"
   },
   "crunches": {
-   "stock": "309b22dbd6620d9a",
-   "current": "f6c1a340bf38155c",
-   "gyros-head": "2756a00c9cf010e1"
+   "stock": "3d47355d78c8cea3",
+   "current": "b081994d30c20007",
+   "gyros-head": "2d3df123ebdcf102"
   },
   "lay_leglift": {
-   "stock": "f59f1a72be674d87",
-   "current": "f66dfd1118a08150",
-   "gyros-head": "84159fd1ed200238"
+   "stock": "064f13e80287f0a0",
+   "current": "246a9fc8c120b633",
+   "gyros-head": "b7a87d4d2c794ffa"
   },
   "bridge_leglift": {
-   "stock": "f638f4c804652b6a",
-   "current": "3c6005f7880e3022",
-   "gyros-head": "8c05b691c75c6add"
+   "stock": "48239c3173190091",
+   "current": "6e667666e18fa75f",
+   "gyros-head": "e39e8aa0297414ca"
   },
   "kneelingleglift": {
-   "stock": "1a97fb5d23be1551",
-   "current": "a8c0b70bf7564a04",
-   "gyros-head": "7200031215ad20ef"
+   "stock": "52491b4db27a584f",
+   "current": "65b4171520c69cfc",
+   "gyros-head": "f6c69374e44e5591"
   },
   "pushup": {
-   "stock": "bbf253459a94cd89",
-   "current": "1936f951da031af9",
-   "gyros-head": "b8aac39ea8e22d2f"
+   "stock": "fced79b261388d30",
+   "current": "f182725da1fa1dff",
+   "gyros-head": "d49a78adf769d5f0"
   },
   "begin_pushup": {
-   "stock": "636d43f97d21397d",
-   "current": "09c5c6d4532995d6",
-   "gyros-head": "41c786c8df3d42ac"
+   "stock": "4994402efa72c9a1",
+   "current": "a389acb4be82ff37",
+   "gyros-head": "a4b8173c76473765"
   },
   "jump": {
-   "stock": "a40739f1742d06ce",
-   "current": "9ee15d5607f8209e",
-   "gyros-head": "cfd5adb5a087802b"
+   "stock": "d7edfc2212b18b89",
+   "current": "7d68bfb1d976ec0b",
+   "gyros-head": "8aebf684bc10a6d2"
   },
   "grab": {
-   "stock": "249984ae04fc7243",
-   "current": "c84a388d67d03185",
-   "gyros-head": "5a8985edec7e968f"
+   "stock": "4054453a800d44af",
+   "current": "96c63a147bff4e49",
+   "gyros-head": "2358d1cc0880bf85"
   },
   "dart_aim": {
-   "stock": "46e672cf8ab91031",
-   "current": "0f08c8aa2a056c73",
-   "gyros-head": "a395fa30bd5b47cf"
+   "stock": "3db27eb1c0288680",
+   "current": "a8cbbbf4db787092",
+   "gyros-head": "8593ef98bc07e529"
   },
   "wave": {
-   "stock": "ffef0e66c64737ee",
-   "current": "a6a12e7cab09b0f4",
-   "gyros-head": "081608236a052804"
+   "stock": "2d773028bad035ab",
+   "current": "6c628806e976a790",
+   "gyros-head": "d997748c87e9f9d6"
   },
   "smash": {
-   "stock": "04c81f139fb2c405",
-   "current": "9e061d3fe8e1ac82",
-   "gyros-head": "741cd5dffe1c3fb7"
+   "stock": "2ca6726f89a773d2",
+   "current": "64688fc6f45971df",
+   "gyros-head": "b27deb3c48cedc65"
   },
   "kungfu_routine": {
-   "stock": "e7b039ede9ee5a68",
-   "current": "dd367b8001611d48",
-   "gyros-head": "b679929a9a0ffba8"
+   "stock": "7198f6b8de337e80",
+   "current": "69eae51df807ffa2",
+   "gyros-head": "6a862defbe4cd9c3"
   },
   "dart_load": {
-   "stock": "52a2515e5d8eb750",
-   "current": "00e79c0bfdbf8a4a",
-   "gyros-head": "aa9ed1ab96a5bea0"
+   "stock": "0e01e2cd9b2ccae0",
+   "current": "87e42b74f5e33725",
+   "gyros-head": "c600b399d8a3eb6e"
   },
   "dart_fire": {
-   "stock": "38aa7519725f59dc",
-   "current": "06ce9bc925fef5fc",
-   "gyros-head": "a933ef980febd0aa"
+   "stock": "ea657ef367fe9d03",
+   "current": "1443898e60b5a7bb",
+   "gyros-head": "62578bb62ec4d851"
   },
   "cal_zero": {
-   "stock": "d301df1e896fe877",
-   "current": "3b3a37b593faef2c",
-   "gyros-head": "cdc00f6f2800d52f"
+   "stock": "9e279e6cd8e42130",
+   "current": "caed421432aeb396",
+   "gyros-head": "e956bd1f14deaca0"
   },
   "cal_arms_forward": {
-   "stock": "21dcd48c9bd5c235",
-   "current": "9364e9f5d879fc53",
-   "gyros-head": "7bc4336b72002025"
+   "stock": "59fcfec0c2f06292",
+   "current": "e8829e2c1a00be09",
+   "gyros-head": "7b4b763ef3a87102"
   },
   "cal_wiggle_arms": {
-   "stock": "ebc1830f8029b7a4",
-   "current": "cf1a2c321c40b07f",
-   "gyros-head": "5c2571df1dd2e37f"
+   "stock": "c7465af891c93031",
+   "current": "fe40a051235ba61c",
+   "gyros-head": "90f4943db0811dfb"
   },
   "cal_wiggle_legs": {
-   "stock": "4601cf70814a7bc2",
-   "current": "c736a4983032200a",
-   "gyros-head": "c49810383dd1f1fe"
+   "stock": "b556b4388aa1b0e3",
+   "current": "48ceb82c46eeb087",
+   "gyros-head": "fbb823176a15e87a"
   },
   "yaw_left": {
-   "stock": "c2bb22a1416c4deb",
-   "current": "0d8d92a65f098dee",
-   "gyros-head": "6b2b328bf1c5dbeb"
+   "stock": "dae55b4d739a30f1",
+   "current": "41ce4ab844a45d69",
+   "gyros-head": "b9dae913340402ae"
   },
   "yaw_right": {
-   "stock": "6a1443dd8a889397",
-   "current": "50e327813210819a",
-   "gyros-head": "457c68af43692de9"
+   "stock": "6077334c813c1180",
+   "current": "daee4617134f0dd8",
+   "gyros-head": "7988b794377b35ad"
   },
   "jump_forward": {
-   "stock": "1bf054c079acc760",
-   "current": "effbe6d1b17740cd",
-   "gyros-head": "b277187765c24450"
+   "stock": "6c8a9a6c8fe09b39",
+   "current": "38ba7533379b40b2",
+   "gyros-head": "abb6f80d897dc931"
   },
   "walk_slow": {
-   "stock": "3d5acfe481965e23",
-   "current": "49f00b53d31bb68f",
-   "gyros-head": "731e5eb3df2f971f"
+   "stock": "e4509b2b8b326101",
+   "current": "8cf07e3e631efee6",
+   "gyros-head": "985010fef4fd58b9"
   },
   "walk_fast": {
-   "stock": "ee10321a5c23def1",
-   "current": "7a69163c6c9d0245",
-   "gyros-head": "173ce1797b2eba73"
+   "stock": "1fd20bed01cc362d",
+   "current": "7f8f31b96bc05a62",
+   "gyros-head": "a213a9998b95b454"
   },
   "walk_confident": {
-   "stock": "4cecc9a7c8168071",
-   "current": "f25da2f070cf06e3",
-   "gyros-head": "b868893581b2a844"
+   "stock": "9e3cc2bf8a7062b8",
+   "current": "d6f5c19335717bf7",
+   "gyros-head": "23470e270fbb25cc"
   },
   "walk_cool": {
-   "stock": "88abb47482d0b974",
-   "current": "2a0305bd06d79320",
-   "gyros-head": "c6284286ee0eccd5"
+   "stock": "e6a1b9930d163f78",
+   "current": "c9b0b096307a303c",
+   "gyros-head": "e1790a82f4174bc0"
   },
   "walk_goose": {
-   "stock": "72a58fa24f58d211",
-   "current": "8ffb8ff48a73888d",
-   "gyros-head": "641a8183f0e7cb84"
+   "stock": "0c38f2080550e24f",
+   "current": "02e0b49a3d6be11b",
+   "gyros-head": "3e82427efe9339a2"
   },
   "walk_hesitant": {
-   "stock": "31a34d0daee50384",
-   "current": "73f7d37da770b7b1",
-   "gyros-head": "121bd5a6802cccc6"
+   "stock": "12de2482dff65539",
+   "current": "f9ddb7d321770bc8",
+   "gyros-head": "c9d5fb7b7866065f"
   },
   "walk_tired": {
-   "stock": "9c98108252a8e532",
-   "current": "805adb4d5ab18034",
-   "gyros-head": "d09ebab881050ee8"
+   "stock": "f14f520689f666a8",
+   "current": "ca95d299156ad795",
+   "gyros-head": "410e74c10012369b"
   },
   "walk_sneaky": {
-   "stock": "dae105544b12b35d",
-   "current": "4d9f21319eabc72e",
-   "gyros-head": "c5f859ee7ca6440e"
+   "stock": "4649628b389f1d41",
+   "current": "47a388ae99693d40",
+   "gyros-head": "a9d0dea0ab83be3b"
   },
   "dance_robot": {
-   "stock": "8f865a1907e590b9",
-   "current": "c14ab9603625c364",
-   "gyros-head": "e530a54b3631be0b"
+   "stock": "bff387ca92d25b8f",
+   "current": "ffbd19d919813d1e",
+   "gyros-head": "d1c9706211072611"
   },
   "dance_disco": {
-   "stock": "11cda2610a33ffc4",
-   "current": "b699175db81bc237",
-   "gyros-head": "26e2d6cc452895b7"
+   "stock": "813f3788ffff05d8",
+   "current": "0a963d7a5b0e4089",
+   "gyros-head": "22a084a19b02c7b0"
   },
   "dance_sway": {
-   "stock": "771d40a55fdeb44a",
-   "current": "cec67fb7e741e310",
-   "gyros-head": "002dada0f183ea9a"
+   "stock": "7bf574391f7e4f1c",
+   "current": "f86c2db1e11d7cf6",
+   "gyros-head": "9439a7b1f6826b6b"
   },
   "dance_party": {
-   "stock": "da4539f8fe45bd1d",
-   "current": "a05fce4d01a7af11",
-   "gyros-head": "2951c0095cd05184"
+   "stock": "1c35ee1a902da7fc",
+   "current": "03b5697227fab061",
+   "gyros-head": "7e25ae5bd7ba09e7"
   },
   "dance_victory": {
-   "stock": "d9dbd6caafcf9a96",
-   "current": "9a615780a776b45b",
-   "gyros-head": "76909546dbfc99e1"
+   "stock": "952a38a2a5c34840",
+   "current": "17b781d93a22223b",
+   "gyros-head": "51eb706cbdd57ea2"
   }
  },
  "made_from": {
   "Software/Simulation/physics/physics.py": "05dd30b9424fff9d",
-  "Humanoid/RoboNova1/Simulation/urdf/robonova.urdf": "953233a533ca213b",
-  "Humanoid/RoboNova1/Simulation/moves/joint_map.csv": "8dfa0284be5ceb7a",
+  "Humanoid/RoboNova1/Simulation/urdf/robonova.urdf": "56817e897644edbe",
+  "Humanoid/RoboNova1/Simulation/moves/joint_map.csv": "54313799638c9db7",
   "Software/Simulation/moves/balance.py": "ad339beb192524d1",
   "Software/Simulation/physics/measure.py": "5cebe9b00ad562c5",
   "Humanoid/RoboNova1/robonova1.json": "78bc5b7c74f8c620",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_ankle.stl": "8aeda0b23b7a6b87",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot.stl": "6fc5729ac8d32b84",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot_body.stl": "618bb2fb739bd2ff",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_ankle.stl": "bce63b6a85cd42eb",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot.stl": "73f6d909a086c171",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot_body.stl": "806f0688ba11f15e",
   "Humanoid/RoboNova1/Simulation/urdf/meshes/L_foot_brackets.stl": "ae21ec67d5db48c0",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm.stl": "c35ff097e8823b07",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm_body.stl": "20e55333513d18f7",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm.stl": "b51c3fd52d5aa3fd",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm_body.stl": "4ddef36b2b976695",
   "Humanoid/RoboNova1/Simulation/urdf/meshes/L_forearm_brackets.stl": "401bb5013dbfb479",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_hip.stl": "a1984dbc6e93601e",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin.stl": "a55798270429673e",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin_body.stl": "58abf5cf596a8f75",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin_brackets.stl": "a2f269f61c5753d9",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shoulder.stl": "1b97d0cf1eae704e",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh.stl": "119f0fa55c2c3d6e",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh_body.stl": "47aef848a73ebf7e",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh_brackets.stl": "d5c732c293dbf059",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thumb.stl": "d397cfa589f30a71",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm.stl": "c05762752178103d",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm_body.stl": "efc53259a5c1162c",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm_brackets.stl": "54b4057d3c439521",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_ankle.stl": "fcde4ccb29562aaf",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_dart.stl": "20a5e9bf84763730",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot.stl": "d06715f0dd7e0e0f",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot_body.stl": "199cd4941398ccab",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_hip.stl": "636f418e6c498eab",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin.stl": "67b1e918250b846e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin_body.stl": "64b9e3811676bf86",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shin_brackets.stl": "745de909def3fda0",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_shoulder.stl": "f29f4024b142bbc2",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh.stl": "cb4fd0142408b6b4",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh_body.stl": "bdd1e11ee184410f",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thigh_brackets.stl": "c7cf6ad5bf6c397e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_thumb.stl": "d427de859994a2e7",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm.stl": "e6a7b4f40f02c9a0",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm_body.stl": "f6eb6d901bc2485f",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/L_upper_arm_brackets.stl": "0cedb6fe57d711c6",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_ankle.stl": "3721d675fa34150d",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot.stl": "2a4622b0a324fb1f",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot_body.stl": "a7fa98133469924e",
   "Humanoid/RoboNova1/Simulation/urdf/meshes/R_foot_brackets.stl": "a6b17aaf9bbb7be0",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm.stl": "92becaf503a6c77e",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm_body.stl": "26df64d8c35f65df",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm.stl": "e0096778bc7b4f14",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm_body.stl": "63b8035d9c53acc6",
   "Humanoid/RoboNova1/Simulation/urdf/meshes/R_forearm_brackets.stl": "401bb5013dbfb479",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_hip.stl": "78f9e66c47bf1994",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin.stl": "8ede57ceeb2ceb3a",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin_body.stl": "335fbef59ffb2b60",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin_brackets.stl": "f604b0d01c810f0a",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shoulder.stl": "1dc0326b93d0918d",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh.stl": "a5cd1dd48828fe10",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh_body.stl": "7405a0ab3f63a92e",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_hip.stl": "d3aa89fbeb94c389",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin.stl": "398a46748dda0c29",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin_body.stl": "72e3a2141809c563",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shin_brackets.stl": "745de909def3fda0",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_shoulder.stl": "735fd2ceb3576f47",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh.stl": "adfba357674892aa",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh_body.stl": "6021ea2ff93bd43f",
   "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thigh_brackets.stl": "c7cf6ad5bf6c397e",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm.stl": "4312b2de8837e645",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm_body.stl": "531a075b207dd5c9",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm_brackets.stl": "6ccae156f5f596d2",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/torso.stl": "f6251736c1a4a9f8",
-  "Humanoid/RoboNova1/Simulation/urdf/meshes/torso_body.stl": "8d74aa680c142ea0",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_thumb.stl": "e0630836d1fd69a6",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm.stl": "ccff2bb26c714e8f",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm_body.stl": "34b65b5f2204822f",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/R_upper_arm_brackets.stl": "561cded88d4cb76b",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/torso.stl": "aaf9813df3e562d6",
+  "Humanoid/RoboNova1/Simulation/urdf/meshes/torso_body.stl": "6f4b567f40c9bb3c",
   "Humanoid/RoboNova1/Simulation/urdf/meshes/torso_brackets.stl": "b746df261a2eeb59",
   "Humanoid/RoboNova1/robot.json#standard_pose": "0be947613c418cfa",
   "Humanoid/RoboNova1/robot.json#servo": "513525b08bb1c754",
@@ -880,7 +880,7 @@
   "Humanoid/RoboNova1/variants.json#variants.current.addons": "191532d87e5ec5d7",
   "Humanoid/RoboNova1/variants.json#variants.gyros-head.addons": "2bf1d5982b2acb07"
  },
- "written": "2026-12-02 14:01",
+ "written": "2026-12-10 12:47",
  "settings": {
   "servo_torque_Nm": 0.98,
   "servo_kp": 6.0,
@@ -893,12 +893,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.069,
-    "dy": 0.0075,
+    "dx": 0.0685,
+    "dy": 0.006,
     "dth": 0.8,
     "time_s": 5.93,
-    "sx": 0.0015,
-    "sth": 0.0,
+    "sx": 0.0007,
+    "sth": 0.15,
     "checks": [
      "forward_walk"
     ],
@@ -909,10 +909,10 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.069,
-    "dy": 0.008,
-    "dth": 0.9,
+    "dy": 0.006,
+    "dth": 1.05,
     "time_s": 5.95,
-    "sx": 0.0,
+    "sx": 0.0015,
     "sth": 0.15,
     "checks": [
      "forward_walk"
@@ -923,11 +923,11 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0685,
-    "dy": 0.008,
-    "dth": 0.9,
+    "dx": 0.0675,
+    "dy": 0.007,
+    "dth": 1.1,
     "time_s": 5.95,
-    "sx": 0.0007,
+    "sx": 0.0015,
     "sth": 0.15,
     "checks": [
      "forward_walk"
@@ -940,12 +940,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": -0.053,
-    "dy": 0.007,
-    "dth": 0.4,
+    "dx": -0.054,
+    "dy": 0.006,
+    "dth": -0.2,
     "time_s": 5.42,
     "sx": 0.0007,
-    "sth": 0.15,
+    "sth": 0.07,
     "checks": [
      "backward_walk"
     ],
@@ -955,12 +955,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": -0.0525,
-    "dy": 0.0065,
-    "dth": 0.3,
+    "dx": -0.053,
+    "dy": 0.0055,
+    "dth": -0.1,
     "time_s": 5.61,
-    "sx": 0.0022,
-    "sth": 0.15,
+    "sx": 0.0015,
+    "sth": 0.0,
     "checks": [
      "backward_walk"
     ],
@@ -971,10 +971,10 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.053,
-    "dy": 0.007,
-    "dth": 0.4,
+    "dy": 0.006,
+    "dth": 0.0,
     "time_s": 5.45,
-    "sx": 0.0007,
+    "sx": 0.0015,
     "sth": 0.07,
     "checks": [
      "backward_walk"
@@ -987,12 +987,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.001,
-    "dy": 0.0155,
-    "dth": -0.0,
+    "dx": 0.0,
+    "dy": 0.014,
+    "dth": -0.05,
     "time_s": 3.4,
-    "sx": 0.0007,
-    "sth": 0.15,
+    "sx": 0.0,
+    "sth": 0.07,
     "checks": [
      "left_shift"
     ],
@@ -1002,11 +1002,11 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.001,
-    "dy": 0.015,
-    "dth": -0.1,
+    "dx": 0.0005,
+    "dy": 0.014,
+    "dth": -0.0,
     "time_s": 3.44,
-    "sx": 0.0,
+    "sx": 0.0007,
     "sth": 0.0,
     "checks": [
      "left_shift"
@@ -1017,11 +1017,11 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0015,
-    "dy": 0.0155,
+    "dx": 0.001,
+    "dy": 0.014,
     "dth": -0.0,
     "time_s": 3.42,
-    "sx": 0.0007,
+    "sx": 0.0,
     "sth": 0.0,
     "checks": [
      "left_shift"
@@ -1035,11 +1035,11 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.002,
-    "dy": -0.013,
-    "dth": -0.2,
+    "dy": -0.0135,
+    "dth": -0.6,
     "time_s": 3.3,
     "sx": 0.0015,
-    "sth": 0.15,
+    "sth": 0.3,
     "checks": [
      "right_shift"
     ],
@@ -1051,10 +1051,10 @@
     "runs": 10,
     "dx": 0.003,
     "dy": -0.0125,
-    "dth": -0.35,
+    "dth": -0.7,
     "time_s": 3.34,
-    "sx": 0.0022,
-    "sth": 0.37,
+    "sx": 0.0015,
+    "sth": 0.59,
     "checks": [
      "right_shift"
     ],
@@ -1065,11 +1065,11 @@
     "passed": 10,
     "runs": 10,
     "dx": 0.003,
-    "dy": -0.013,
-    "dth": -0.25,
+    "dy": -0.0135,
+    "dth": -0.55,
     "time_s": 3.49,
-    "sx": 0.0015,
-    "sth": 0.22,
+    "sx": 0.0007,
+    "sth": 0.37,
     "checks": [
      "right_shift"
     ],
@@ -1081,12 +1081,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.005,
-    "dy": 0.0135,
-    "dth": 13.55,
+    "dx": 0.002,
+    "dy": 0.006,
+    "dth": 17.15,
     "time_s": 3.97,
-    "sx": 0.0022,
-    "sth": 0.74,
+    "sx": 0.0015,
+    "sth": 0.59,
     "checks": [
      "left_turn"
     ],
@@ -1096,12 +1096,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.003,
-    "dy": 0.012,
-    "dth": 14.6,
+    "dx": 0.002,
+    "dy": 0.007,
+    "dth": 16.75,
     "time_s": 4.04,
     "sx": 0.0015,
-    "sth": 1.78,
+    "sth": 0.37,
     "checks": [
      "left_turn"
     ],
@@ -1111,12 +1111,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0065,
-    "dy": 0.0135,
-    "dth": 12.75,
+    "dx": 0.003,
+    "dy": 0.0085,
+    "dth": 16.8,
     "time_s": 4.08,
-    "sx": 0.0052,
-    "sth": 2.3,
+    "sx": 0.0022,
+    "sth": 1.11,
     "checks": [
      "left_turn"
     ],
@@ -1128,12 +1128,12 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.008,
-    "dy": -0.006,
-    "dth": -14.35,
+    "dx": 0.0055,
+    "dy": -0.0095,
+    "dth": -12.4,
     "time_s": 3.94,
-    "sx": 0.0007,
-    "sth": 0.37,
+    "sx": 0.0022,
+    "sth": 2.15,
     "checks": [
      "right_turn"
     ],
@@ -1141,29 +1141,29 @@
    },
    "current": {
     "passes": true,
-    "passed": 10,
+    "passed": 9,
     "runs": 10,
-    "dx": 0.0065,
-    "dy": -0.008,
-    "dth": -13.45,
+    "dx": 0.011,
+    "dy": -0.0025,
+    "dth": -6.4,
     "time_s": 3.78,
-    "sx": 0.0022,
-    "sth": 0.67,
+    "sx": 0.0082,
+    "sth": 2.67,
     "checks": [
      "right_turn"
     ],
     "checks_hash": "ac4f4fa27ba89ad1"
    },
    "gyros-head": {
-    "passes": true,
-    "passed": 9,
+    "passes": false,
+    "passed": 3,
     "runs": 10,
-    "dx": 0.0095,
-    "dy": -0.0065,
-    "dth": -12.65,
+    "dx": -0.0245,
+    "dy": 0.136,
+    "dth": 21.5,
     "time_s": 3.89,
-    "sx": 0.0059,
-    "sth": 4.52,
+    "sx": 0.1349,
+    "sth": 45.0,
     "checks": [
      "right_turn"
     ],
@@ -1177,10 +1177,10 @@
     "runs": 10,
     "dx": -0.001,
     "dy": -0.01,
-    "dth": 0.1,
+    "dth": 0.2,
     "time_s": 3.56,
     "sx": 0.0,
-    "sth": 0.07,
+    "sth": 0.0,
     "checks": [
      "yaw_left"
     ],
@@ -1191,11 +1191,11 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.001,
-    "dy": -0.01,
-    "dth": 0.1,
+    "dy": -0.009,
+    "dth": 0.2,
     "time_s": 3.7,
     "sx": 0.0,
-    "sth": 0.07,
+    "sth": 0.0,
     "checks": [
      "yaw_left"
     ],
@@ -1206,11 +1206,11 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.001,
-    "dy": -0.0095,
+    "dy": -0.009,
     "dth": 0.1,
     "time_s": 3.62,
-    "sx": 0.0007,
-    "sth": 0.0,
+    "sx": 0.0,
+    "sth": 0.15,
     "checks": [
      "yaw_left"
     ],
@@ -1223,11 +1223,11 @@
     "passed": 10,
     "runs": 10,
     "dx": -0.001,
-    "dy": 0.002,
-    "dth": 0.0,
+    "dy": 0.003,
+    "dth": -0.1,
     "time_s": 3.4,
-    "sx": 0.0007,
-    "sth": 0.07,
+    "sx": 0.0,
+    "sth": 0.0,
     "checks": [
      "yaw_right"
     ],
@@ -1237,9 +1237,9 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0,
-    "dy": 0.001,
-    "dth": 0.0,
+    "dx": -0.001,
+    "dy": 0.002,
+    "dth": -0.2,
     "time_s": 3.53,
     "sx": 0.0,
     "sth": 0.0,
@@ -1252,11 +1252,11 @@
     "passes": true,
     "passed": 10,
     "runs": 10,
-    "dx": 0.0,
+    "dx": -0.001,
     "dy": 0.002,
-    "dth": 0.0,
+    "dth": -0.2,
     "time_s": 3.69,
-    "sx": 0.0007,
+    "sx": 0.0,
     "sth": 0.0,
     "checks": [
      "yaw_right"
@@ -1271,7 +1271,7 @@
     "runs": 10,
     "dx": 0.0,
     "dy": 0.0,
-    "dth": -0.0,
+    "dth": 0.0,
     "time_s": 0.03,
     "sx": 0.0,
     "sth": 0.0,
@@ -1313,15 +1313,15 @@
   },
   "get_up": {
    "stock": {
-    "passes": true,
-    "passed": 10,
+    "passes": false,
+    "passed": 0,
     "runs": 10,
-    "dx": 0.0075,
-    "dy": 0.0665,
-    "dth": -48.3,
+    "dx": 0.005,
+    "dy": 0.0935,
+    "dth": 0.05,
     "time_s": 10.7,
-    "sx": 0.003,
-    "sth": 1.56,
+    "sx": 0.0111,
+    "sth": 0.22,
     "checks": [
      "forward_standup",
      "backward_standup"
@@ -1329,15 +1329,15 @@
     "checks_hash": "58fe6e1bf30775cb"
    },
    "current": {
-    "passes": true,
-    "passed": 9,
+    "passes": false,
+    "passed": 0,
     "runs": 10,
-    "dx": 0.008,
-    "dy": 0.048,
-    "dth": -48.25,
+    "dx": 0.003,
+    "dy": 0.079,
+    "dth": 0.0,
     "time_s": 10.88,
-    "sx": 0.003,
-    "sth": 2.22,
+    "sx": 0.0074,
+    "sth": 0.0,
     "checks": [
      "forward_standup",
      "backward_standup"
@@ -1346,14 +1346,14 @@
    },
    "gyros-head": {
     "passes": false,
-    "passed": 6,
+    "passed": 0,
     "runs": 10,
-    "dx": 0.009,
-    "dy": 0.042,
-    "dth": -49.0,
+    "dx": 0.006,
+    "dy": 0.063,
+    "dth": -0.25,
     "time_s": 10.78,
-    "sx": 0.0059,
-    "sth": 1.41,
+    "sx": 0.0082,
+    "sth": 1.93,
     "checks": [
      "forward_standup",
      "backward_standup"
