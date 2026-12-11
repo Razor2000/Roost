@@ -45,6 +45,18 @@ def main():
     built = make_links.build()
     r.append(check("the letters dialect is listed with its spec",
                    built["dialects"].get("letters", {}).get("spec") == "dialects/letters.md"))
+    ways = {n: (d.get("drives"), d.get("stop")) for n, d in built["dialects"].items()}
+    r.append(check("how each dialect is driven and when the stop is heard (proposal 0109, section B): the letters stored moves heard "
+                   "between moves; the probe and G-code targets between steps (no immediate stop sent yet); the SSC-32 and Maestro at once",
+                   ways == {"letters": ("stored", "between moves"), "probe": ("targets", "between steps"), "gcode": ("targets", "between steps"),
+                            "ssc32": ("targets", "at once"), "maestro": ("targets", "at once")} and make_links.problems(built) == [], str(ways)))
+    bad_ways = {"about": "", "transports": {}, "dialects": {
+        "a": {"py": "a.py", "drives": "pushed", "stop": "between moves"}, "b": {"py": "b.py", "drives": "stored", "stop": "at once"},
+        "c": {"py": "c.py", "drives": "streamed", "stop": "at once"}, "d": {"py": "d.py", "drives": "streamed", "stop": "at once", "rate_hz": 50, "quiet": "holds then goes limp"},
+        "e": {"spec": "e.md"}}}
+    found = make_links.problems(bad_ways)
+    r.append(check("...a wrong way, stored moves heard at once, or a streamed one without its rate and quiet stop: each a problem; a sound streamed one and a spec alone none",
+                   len(found) == 3 and [p.split(":")[0] for p in found] == ["dialect a", "dialect b", "dialect c"], "; ".join(found)))
     ctl = {n for n, d in built["dialects"].items() if d.get("controller")}
     r.append(check("the controller dialects: probe, ssc32, maestro, each found by commands.py",
                    ctl == {"probe", "ssc32", "maestro"} and ctl == set(commands.CONTROLLERS), ", ".join(sorted(ctl))))
@@ -278,7 +290,7 @@ def _gcode():
                    arm.sent == [gcode.clean(ln) for ln in lines if gcode.clean(ln)] and len(arm.sent) >= 2,
                    f"{len(arm.sent)} lines"))
     r.append(check("the G-code dialect is listed, and isn't a controller dialect (it has no jog)",
-                   make_links.build()["dialects"].get("gcode") == {"py": "dialects/gcode.py"}))
+                   make_links.build()["dialects"].get("gcode") == {"py": "dialects/gcode.py", "drives": "targets", "stop": "between steps"}))
     return r
 
 

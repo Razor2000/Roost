@@ -36,8 +36,18 @@ its lines up to `D` (the header's up to its `S` line), each passed to `on_raw` (
 `on_line` (to map it); it stops, saying why, on no reply in time, another program answering the
 header, or a reason `on_line` gives back.
 
-**Adding one:** a file in the right folder (both halves where the page and the PC both need it), then
-`make_links.py` to list it. Nothing else changes: the engines find it.
+**How it's driven** (proposal 0109, section B): every dialect's `.py` says `DRIVES` (`"stored"`: a move's
+name, the move kept in the robot's program; `"targets"`: a step at a time, each answered; `"streamed"`:
+every joint many times a second, no answer) and `STOP`, when ALL OFF is heard (`"between moves"`,
+`"between steps"`, `"at once"`); a streamed one also `RATE_HZ` and `QUIET` (what the robot does when the
+stream goes quiet). `make_links.py` copies them into `links.json` and `problems()` checks them (stored
+moves can't hear the stop at once). The letters are stored moves heard between moves; the probe's and
+G-code are targets heard between steps (no immediate stop, Grbl's `!` or Marlin's `M112`, is sent yet);
+the SSC-32 and the Maestro targets heard at once. Control shows it beside the link
+(`Software/Control-Room/js/driving.js`).
+
+**Adding one:** a file in the right folder (both halves where the page and the PC both need it), with
+its `DRIVES` and `STOP`, then `make_links.py` to list it. Nothing else changes: the engines find it.
 
 ## Which a robot uses
 

@@ -19,6 +19,8 @@ import re
 NAME = "letters"
 LABEL = "Letters: one letter in, report lines out, D when done"
 VERSION = 1
+DRIVES = "stored"            # how it's driven: a move's name, the move kept in its program (proposal 0109, section B)
+STOP = "between moves"       # the stop letter is read when the program next looks for a letter
 HEADER = "?"                  # the RoboNova's; each robot's is in its profile ("commands": "header")
 _SENSOR = re.compile(r"^S2? (\S+)$")
 

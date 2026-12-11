@@ -10,6 +10,8 @@ MIN, MAX, CENTRE = 600, 2400, 1500
 UNIT = "microseconds"
 MOVES = False                # library moves are in roboBASIC units: no conversion yet
 VERSION = 1
+DRIVES = "targets"           # how it's driven: a joint's target at a time (proposal 0109, section B)
+STOP = "at once"             # the board acts on each command as it arrives: all_off() turns every channel off
 MOVE_MS = 300                # how long a jog takes
 ASKS = ("who", "position")   # "position" takes a channel
 

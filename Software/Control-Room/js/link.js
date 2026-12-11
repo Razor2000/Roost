@@ -1,6 +1,7 @@
 // @ts-check
 // The Robot Control Room: the link to the robot (Web Serial, or the demo robot), commands, and Control.
-import { $, log, waitFor, mapsRobot, noMapping, onPress } from "./util.js";
+import { $, log, waitFor, mapsRobot, noMapping, onPress, LINKS } from "./util.js";
+import { driveText } from "./driving.js";                 // how the link's robot is driven (proposal 0109)
 import { session, newSession, py } from "./python.js";
 import { configText } from "./editors.js";
 import { telemetry, drawMap, showStatus, stopExploring, updateButtons, robotAlert, exploring, afterExchange, replyMs, resetWarnings } from "./remote.js";
@@ -77,7 +78,7 @@ export const probeOnLink = probeLink({
   log,
 });
 window.addEventListener("message", e => {
-  if (e.origin === location.origin && e.source === probeFrame()) probeOnLink.onMessage(e.data);
+  if (e.origin === location.origin && e.source === probeFrame()) probeOnLink.onMessage(e.data).then(showDrive);
 });
 
 // one letter out, lines in up to "D" (or "S ..." for the header), all fed to the mapper; the top
@@ -329,6 +330,23 @@ function showConnState() {
   $("dot2").classList.toggle("on", !!link);
   $("connState").textContent = !link ? "not connected" : link instanceof DemoLink ? `demo robot, ${stageText()}` : "connected";
   $("connBtn2").textContent = link ? "Disconnect" : "Connect";
+  showDrive();
+}
+
+/** How the link's robot is driven, and what that way can do (proposal 0109, section B): from its dialect's line in
+ *  Software/Links/links.json (make_links.py): the probe's controller's (probe, ssc32, maestro) while the probe has
+ *  the link, else the letters (the mapping program's). */
+/** @type {Record<string, any> | null} */
+let dialectWays = null;
+async function showDrive() {
+  const el = document.getElementById("linkDrive");
+  if (!el) return;
+  if (!link) { el.textContent = ""; return; }
+  if (!dialectWays) {
+    try { dialectWays = (await (await fetch(LINKS + "links.json", { cache: "no-store" })).json()).dialects; } catch (e) { dialectWays = {}; }
+  }
+  const name = probeOnLink.attached ? probeOnLink.controller : "letters";
+  el.textContent = driveText((dialectWays || {})[name]);
 }
 
 // identify: send the header letter and see who answers

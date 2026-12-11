@@ -282,11 +282,18 @@ real robot); none is Settled.
   parked in 0080; the Stock programs left as the maker makes them. *Done with the acceptance, 2026-12-11*, but for
   0080's group F, which goes with A1 (it changes what the project page offers). Group F parked in 0080 with A1,
   2026-12-11.
-- [ ] **B1: How each dialect drives** (section B): each dialect in `Software/Links/dialects/` says `"drives"`
+- [x] **B1: How each dialect drives** (section B): each dialect in `Software/Links/dialects/` says `"drives"`
   (`"stored"`, `"targets"` or `"streamed"`) and `"stop"` (`"between moves"`, `"between steps"`, `"at once"`);
   `make_links.py` and `links.json` (generated); Control shows it beside the link, and Drive offers what that way
   can do. `Development/Glossary.md`: *how it's driven*, *stored moves*, *targets*, *streamed*, *move player*.
-  *Needs judgement.*
+  *Needs judgement.* Done 2026-12-11, PC-tested: `DRIVES` and `STOP` in each dialect's `.py` (the letters stored
+  moves heard between moves; the probe targets between steps; the SSC-32 and the Maestro targets at once); a
+  streamed one needs `RATE_HZ` and `QUIET`; `make_links.py` copies them into `links.json` and `problems()` checks
+  them (`test_links.py`). Control says it under the link once connected (`js/driving.js`, `js/link.js`;
+  `test_links.mjs`). One change from the sketch in section B: G-code is *between steps*, not *at once*, because
+  nothing here sends Grbl's `!` or Marlin's `M112` yet; it becomes *at once* when ALL OFF sends one. Drive's offer is
+  unchanged: Drive speaks the letters, stored moves, which offer the moves in the program as before; what targets
+  add (any library move) waits for the move player.
 - [ ] **C1: Stage 8 the driving test** (section C, questions 5 and 6): named *Driven from the Control Room*, key
   `talks` kept; its test and its `drive` record (how it's driven, command to start and to answer, the stop in
   mid-move, and for streamed the rate and the quiet-stream stop); `js/link.js` times ALL OFF in mid-move: one step

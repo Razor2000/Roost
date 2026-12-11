@@ -6,6 +6,8 @@
 import * as serial from "./transports/serial.js";
 import * as demo from "./transports/demo.js";
 import * as letters from "./dialects/letters.js";
+import { readFileSync } from "node:fs";
+import { DRIVE_WORDS, driveText } from "../Control-Room/js/driving.js";
 
 let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  (" + detail + ")" : ""}`); ok ? pass++ : fail++; };
@@ -91,6 +93,20 @@ function loopback() {
   check("letters: sensorOf and isEnd", letters.sensorOf("S2 GP2Y0A41") === "GP2Y0A41" && letters.sensorOf("D") === null
         && letters.isEnd("D", "W") && letters.isEnd("S EZ1", "?") && !letters.isEnd("S EZ1", "W"));
   await t.close();
+}
+
+// how each dialect is driven, in Control's words (proposal 0109, section B): every way links.json names has words
+{
+  const ways = JSON.parse(readFileSync(new URL("./links.json", import.meta.url), "utf-8")).dialects;
+  const said = Object.entries(ways).filter(([, d]) => d.py).map(([n, d]) => [n, driveText(d)]);
+  check("every dialect's way of driving has Control's words, and says when ALL OFF is heard",
+        said.every(([, t]) => t && / ALL OFF is heard (between moves|between steps|at once)\.$/.test(t)), JSON.stringify(said));
+  check("...the letters stored moves heard between moves; the probe targets between steps",
+        driveText(ways.letters).startsWith("Stored moves:") && driveText(ways.letters).endsWith("heard between moves.")
+        && driveText(ways.probe).startsWith("Targets:") && driveText(ways.probe).endsWith("heard between steps."));
+  check("...a streamed one says its rate and what it does when the stream goes quiet; a dialect that says none has no words",
+        driveText({ drives: "streamed", stop: "at once", rate_hz: 50, quiet: "holds, then goes limp" }).includes("(50 a second; if the stream goes quiet it holds, then goes limp)")
+        && driveText({ spec: "x.md" }) === "" && Object.keys(DRIVE_WORDS).join() === "stored,targets,streamed");
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
