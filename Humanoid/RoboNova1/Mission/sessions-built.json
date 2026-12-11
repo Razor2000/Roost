@@ -232,14 +232,14 @@
     },
     {
      "t": 0.8,
-     "move": 1.3
+     "move": 0.65
     },
     {
-     "t": 18.1,
+     "t": 6.45,
      "step": 4
     },
     {
-     "t": 18.9,
+     "t": 7.25,
      "move": 0.49
     },
     {
@@ -334,19 +334,19 @@
      "move": 0.47
     },
     {
-     "t": 11.27,
+     "t": 5.27,
      "step": 2
     },
     {
-     "t": 12.07,
-     "move": 1.3
+     "t": 6.07,
+     "move": 0.65
     },
     {
-     "t": 22.37,
+     "t": 10.72,
      "step": 3
     },
     {
-     "t": 23.17,
+     "t": 11.52,
      "move": 0.49
     },
     {
@@ -358,7 +358,19 @@
     },
     {
      "t": 3.8,
-     "move": 4.26
+     "move": 0.23
+    },
+    {
+     "t": 4.32,
+     "move": 0.99
+    },
+    {
+     "t": 5.61,
+     "move": 1.19
+    },
+    {
+     "t": 7.1,
+     "move": 0.96
     },
     {
      "t": 11.06,
@@ -439,6 +451,114 @@
     },
     {
      "t": 0.8,
+     "move": 0.62
+    }
+   ]
+  },
+  {
+   "id": "speed-test",
+   "stage": "5",
+   "title": "Speed test",
+   "program": "Speed-Test",
+   "start": "speed_test_start",
+   "guide": "Mission/Checks.md",
+   "film": "A fixed camera from the side, 60 fps if you can, the robot lying on its back throughout. Film it twice: once on the battery, once on the bench supply.",
+   "steps": [
+    {
+     "n": 1,
+     "what": "On its back, legs straightened"
+    },
+    {
+     "n": 2,
+     "what": "Both arms forward and back at SPEED 3"
+    },
+    {
+     "n": 3,
+     "what": "Both arms forward and back at SPEED 6"
+    },
+    {
+     "n": 4,
+     "what": "Both arms forward and back at SPEED 10"
+    },
+    {
+     "n": 5,
+     "what": "Both arms forward and back at SPEED 15"
+    },
+    {
+     "n": 6,
+     "what": "Folded again, every servo off"
+    }
+   ],
+   "timeline": [
+    {
+     "t": 3.0,
+     "move": 0.62
+    },
+    {
+     "key": true
+    },
+    {
+     "t": 0.0,
+     "step": 1
+    },
+    {
+     "t": 0.8,
+     "move": 0.47
+    },
+    {
+     "t": 4.27,
+     "step": 2
+    },
+    {
+     "t": 5.07,
+     "move": 1.5
+    },
+    {
+     "t": 7.57,
+     "move": 1.5
+    },
+    {
+     "t": 13.07,
+     "step": 3
+    },
+    {
+     "t": 13.87,
+     "move": 0.75
+    },
+    {
+     "t": 15.62,
+     "move": 0.75
+    },
+    {
+     "t": 20.37,
+     "step": 4
+    },
+    {
+     "t": 21.17,
+     "move": 0.45
+    },
+    {
+     "t": 22.62,
+     "move": 0.45
+    },
+    {
+     "t": 27.07,
+     "step": 5
+    },
+    {
+     "t": 27.87,
+     "move": 0.3
+    },
+    {
+     "t": 29.17,
+     "move": 0.3
+    },
+    {
+     "t": 33.47,
+     "step": 6
+    },
+    {
+     "t": 34.27,
      "move": 0.62
     }
    ]
@@ -686,15 +806,15 @@
     },
     {
      "n": 59,
-     "what": "Bow at SPEED 3"
+     "what": "Arms forward and back at SPEED 3"
     },
     {
      "n": 60,
-     "what": "Bow at SPEED 8"
+     "what": "Arms forward and back at SPEED 8"
     },
     {
      "n": 61,
-     "what": "Bow at SPEED 15"
+     "what": "Arms forward and back at SPEED 15"
     },
     {
      "n": 62,
@@ -719,14 +839,14 @@
     },
     {
      "t": 7.6,
-     "move": 1.3
+     "move": 0.65
     },
     {
-     "t": 17.9,
+     "t": 12.25,
      "step": 3
     },
     {
-     "t": 18.7,
+     "t": 13.05,
      "move": 0.49
     },
     {
@@ -963,15 +1083,7 @@
     },
     {
      "t": 41.08,
-     "move": 0.22
-    },
-    {
-     "t": 41.6,
-     "move": 0.99
-    },
-    {
-     "t": 42.89,
-     "move": 1.19
+     "move": 3.0
     },
     {
      "t": 44.38,
@@ -1344,7 +1456,7 @@
      "move": 0.87
     },
     {
-     "t": 31.29,
+     "t": 31.3,
      "step": 34
     },
     {
@@ -1758,35 +1870,35 @@
     },
     {
      "t": 0.8,
-     "move": 0.49
+     "move": 1.5
     },
     {
-     "t": 2.29,
-     "move": 0.49
+     "t": 3.3,
+     "move": 1.5
     },
     {
-     "t": 5.77,
+     "t": 8.8,
      "step": 60
     },
     {
-     "t": 6.57,
-     "move": 0.49
+     "t": 9.6,
+     "move": 0.56
     },
     {
-     "t": 8.06,
-     "move": 0.49
+     "t": 11.16,
+     "move": 0.56
     },
     {
-     "t": 11.55,
+     "t": 15.72,
      "step": 61
     },
     {
-     "t": 12.35,
-     "move": 0.49
+     "t": 16.52,
+     "move": 0.3
     },
     {
-     "t": 13.84,
-     "move": 0.49
+     "t": 17.82,
+     "move": 0.3
     },
     {
      "key": true

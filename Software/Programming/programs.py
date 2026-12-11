@@ -12,8 +12,9 @@ What's the robot's comes from its robot.json "programming" section (Software/rob
     programs    its Programs folder: one folder in it for each variant, holding what's downloaded for it
                 (proposal 0060: Programs/<variant>/<Name>.bas, its .obj beside it)
     sources     where what makes them is (<Name>.template.bas is a generated one's source)
-    for_variants  which programs each variant gets: {"every": [names], "talks_back": [names]} (the second
-                only for a variant that talks back); read by its regenerate script
+    for_variants  which programs each variant gets: {"every": [names], "talks_back": [names], "no_link": [names]}
+                (the second only for a variant that talks back, the third only for one that doesn't: RoboNova
+                proposal 0116); read by its regenerate script
     regenerate  a script with regenerate(out_dir) -> [(generated file, where it lives)]
     record      a JSON file: what was compiled, by variant, and what's on the robot now (written by mark())
     tool        the native programming tool (opened by open_in_tool()), if it's installed

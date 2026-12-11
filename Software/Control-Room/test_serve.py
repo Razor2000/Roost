@@ -158,6 +158,10 @@ def command_checks():
     r.append(check("the probe on its own (no robot named) gets its bytes; without probe, a robot is needed",
                    alone["bytes"] == list(b"QP 3\r") and alone["channels"] == []
                    and refused_any(lambda: serve.command(json.dumps({"controller": "probe", "do": "jog", "channel": 2, "value": 100})))))
+    alone = lambda **k: serve.command(json.dumps({"controller": "probe", "probe": True, **k}))["bytes"]   # noqa: E731
+    r.append(check("a filmed check and its Next (RoboNova proposal 0116): & and the number, N and the step; a test robot with none in its program refuses one",
+                   alone(do="check", value=2) == [38, 2] and alone(do="next", value=3) == [78, 3]
+                   and refused(variant="current", do="check", value=1) and ask(variant="current", do="next", value=1)["bytes"] == [78, 1]))
     return r
 
 

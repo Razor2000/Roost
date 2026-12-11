@@ -55,6 +55,23 @@
       }
     },
     {
+      "id": "speed-test",
+      "stage": "5",
+      "title": "Speed test",
+      "program": "Speed-Test",
+      "start": "speed_test_start",
+      "guide": "Mission/Checks.md",
+      "film": "A fixed camera from the side, 60 fps if you can, the robot lying on its back throughout. Film it twice: once on the battery, once on the bench supply.",
+      "steps": {
+        "1": "On its back, legs straightened",
+        "2": "Both arms forward and back at SPEED 3",
+        "3": "Both arms forward and back at SPEED 6",
+        "4": "Both arms forward and back at SPEED 10",
+        "5": "Both arms forward and back at SPEED 15",
+        "6": "Folded again, every servo off"
+      }
+    },
+    {
       "id": "advanced-calibration",
       "stage": "5",
       "title": "Advanced calibration",
@@ -77,9 +94,9 @@
         "34-38": "Side-steps right",
         "39-48": "Turns left (on the cross)",
         "49-58": "Turns right",
-        "59": "Bow at SPEED 3",
-        "60": "Bow at SPEED 8",
-        "61": "Bow at SPEED 15",
+        "59": "Arms forward and back at SPEED 3",
+        "60": "Arms forward and back at SPEED 8",
+        "61": "Arms forward and back at SPEED 15",
         "62": "Arms forward, 30 s of touch readings (press each hand back)",
         "63": "40 s of distance readings (a board at 20-100 cm)"
       }

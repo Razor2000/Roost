@@ -494,7 +494,8 @@ async function tellLayout() {
     if (rdef && stageWith("ramp")) ramp = { rock: rdef.rock, sag: rdef.sag, steps: rampSteps(body, rdef) };   // its stage, or one done before: it can be run again
   } catch (e) { /* no drawing: no layout to check, nothing nudged */ }
   const waits = !!lay && hasRecord(st, "layout") && !rows(st, ticked()).some(r => r.record === "layout" && r.done);
-  frame.postMessage({ roost: { robot: s.robot.name, layout: lay ? { name: lay.name, say: lay.say, tolerance: lay.tolerance, expect } : null, layoutFirst: waits, nudged, ramp, zero } }, location.origin);
+  const checks = (s.summary && s.summary.filmed_checks) || [];   // the checks kept in its link program (RoboNova proposal 0116)
+  frame.postMessage({ roost: { robot: s.robot.name, layout: lay ? { name: lay.name, say: lay.say, tolerance: lay.tolerance, expect } : null, layoutFirst: waits, nudged, ramp, zero, checks } }, location.origin);
 }
 window.addEventListener("message", e => {
   if (e.origin === location.origin && e.source === /** @type {HTMLIFrameElement} */ ($("probeFrame")).contentWindow && e.data && e.data.roost === "ready") tellLayout();

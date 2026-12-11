@@ -13,6 +13,8 @@
 ' (Simulation/moves/gen_bas.py --into). Edit the template, then regenerate.
 ' Not yet compiled or run on the robot.
 ' Moves: the project's own (design_moves.py, Decision 0027).
+' Each library move sets its own SPEED (mv_standard_pose 8, mv_sit_down_pose 6, mv_cal_zero 6), so a
+' SPEED line before one has no effect: the steps have none.
 '================================================
 
 DIM StepNo AS BYTE
@@ -35,6 +37,8 @@ DIR G6B,1,1,1,1,1,1
 DIR G6C,0,0,0,0,0,0
 DIR G6D,0,1,1,0,1,0
 
+'@CHECK_BEGIN: from here to '@CHECK_END is the check itself; make_probe.py copies it into
+' Get-It-Working.bas, its labels prefixed, as the "&" command (RoboNova proposal 0116)
 zero_check_start:
 TEMPO 230
 LCDINIT
@@ -64,7 +68,6 @@ StepNo = 0
 '---- 1. Standard pose, FRONT view ---------------------------------------
 GOSUB wait_key
 GOSUB step_mark				' 1: stand, front view: feet flat, legs about 8 mm apart, level
-SPEED 5
 GOSUB mv_standard_pose
 GOSUB hold_long
 GOSUB legs_send
@@ -78,11 +81,9 @@ GOSUB legs_send
 '---- 3. Every servo at 100: the zero-point pose (HOLD IT from behind) --
 GOSUB wait_key
 GOSUB step_mark				' 3: every servo at 100, front view: arms level, left = right
-SPEED 3
 GOSUB mv_cal_zero
 GOSUB hold_long
 GOSUB step_mark				' 4: back to standard
-SPEED 3
 GOSUB mv_standard_pose
 GOSUB hold_read
 
@@ -97,8 +98,7 @@ GOSUB hold_read
 PRINT &HFE,&H01
 PRINT "Done: switch off"
 MUSIC "FEDC"
-done_wait:
-	GOTO done_wait
+GOTO check_end
 
 '================================================
 ' the leg servos' own readings, "J <ch> <pos>" for ch 0-4 and 18-22
@@ -152,10 +152,8 @@ step_mark:
 	DELAY 500
 	RETURN
 
-' held still about 10 s, then the battery reading
+' held still about 4 s, then the battery reading (10 s until the zero-point film of 2026-12-10: mostly waiting)
 hold_long:
-	DELAY HOLD
-	DELAY HOLD
 	DELAY HOLD
 	DELAY 1000
 	GOSUB batt_send
@@ -178,17 +176,6 @@ batt_send:
 	ETX 4800, 32
 	GOSUB send_num
 	GOSUB send_eol
-	RETURN
-
-' read and reset the meter, then any IR remote key, or any byte over Bluetooth
-wait_key:
-	PRINT &HFE,&HC0
-	PRINT "Meter, then key "
-	MUSIC "CEG"
-wait_loop:
-	A = REMOCON(1)
-	IF A > 0 THEN RETURN
-	ERX 4800, Cmd, wait_loop
 	RETURN
 
 ' One operation per line (roboBASIC works left to right, no brackets).
@@ -214,6 +201,23 @@ send_eol:
 	ETX 4800, 10
 	RETURN
 
+'@CHECK_END
+'================================================
+' Only in this program (Get-It-Working.bas has its own over the link): the end, and the wait for a key
+check_end:					' it waits to be switched off
+	GOTO check_end
+
+' read and reset the meter, then any IR remote key, or any byte over Bluetooth
+wait_key:
+	PRINT &HFE,&HC0
+	PRINT "Meter, then key "
+	MUSIC "CEG"
+wait_loop:
+	A = REMOCON(1)
+	IF A > 0 THEN RETURN
+	ERX 4800, Cmd, wait_loop
+	RETURN
+
 '================================================
 ' Library moves (generated below this line: don't edit them here)
 '================================================
@@ -237,13 +241,13 @@ mv_sit_down_pose:
 	WAIT
 	RETURN
 '================================================
-' cal_zero: calibration; simulated; balance check OK +37 mm
+' cal_zero: calibration; simulated; balance check OK +36 mm
 mv_cal_zero:
-	SPEED 3
+	SPEED 6
 	MOVE G6A, 100, 100, 100, 100, 100,
 	MOVE G6D, 100, 100, 100, 100, 100,
 	MOVE G6B, 100, 100, 100, 100,,
 	MOVE G6C, 100, 100, 100, 100,,
 	WAIT
-	DELAY 6000
+	DELAY 1000
 	RETURN

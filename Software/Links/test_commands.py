@@ -78,6 +78,11 @@ def main():
                    commands.run("probe", 2, 7) == bytes([35, 2]) and commands.run("probe", 2) == bytes([35, 2])
                    and refused(commands.run, "probe", 8, 7) and refused(commands.run, "probe", 0, 7) and refused(commands.run, "probe", 1, 0)
                    and refused(commands.run, "probe", 40) and refused(commands.run, "probe", True) and refused(commands.run, "ssc32", 1)))
+    r.append(check("the probe's filmed check (RoboNova proposal 0116): &, its number; Next: N and the step's number; out of range, or a controller with none, refused",
+                   commands.check("probe", 2, 3) == bytes([38, 2]) and commands.next_step("probe", 4) == bytes([78, 4])
+                   and refused(commands.check, "probe", 4, 3) and refused(commands.check, "probe", 0) and refused(commands.check, "probe", True)
+                   and refused(commands.check, "probe", 1, 0) and refused(commands.check, "ssc32", 1)
+                   and refused(commands.next_step, "probe", 0) and refused(commands.next_step, "probe", 61) and refused(commands.next_step, "maestro", 1)))
 
     def bad(fn, *a):
         try:
@@ -88,7 +93,7 @@ def main():
     r.append(check("...a rock over 5 units, or a pace over 100 ms, is refused", bad(probe_dialect.rock, 6) and bad(probe_dialect.rock, 0) and bad(probe_dialect.pace, 101)))
     stray = set(b"CONNECT DISCONNECT OK ERROR 0123456789ABCDEF-\r\n")
     r.append(check("...none of their letters is in the lines a Bluetooth module sends by itself (RoboNova proposal 0097)",
-                   not {probe_dialect.LETTERS[k] for k in ("pace", "walk", "arm", "rock", "target", "go", "nudge", "run", "zerotest")} & stray
+                   not {probe_dialect.LETTERS[k] for k in ("pace", "walk", "arm", "rock", "target", "go", "nudge", "run", "zerotest", "check")} & stray
                    and not set(probe_dialect.ARM) & stray))
     r.append(check("refused: a value outside the controller's range, a channel it hasn't got, a controller there isn't",
                    refused(commands.jog, "probe", 2, 250, body) and refused(commands.jog, "maestro", 30, 1500, [30])

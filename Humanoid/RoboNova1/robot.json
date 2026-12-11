@@ -117,6 +117,10 @@
     // (from 1, in this order). Each starts and ends in the standing pose. The bows aren't here yet (the bow's
     // pose holds until told to stand, and it fell from it on 2026-12-02).
     "stored_moves": ["standard_pose", "forward_walk", "backward_walk", "left_turn", "right_turn", "left_shift", "right_shift"],
+    // proposal 0116: the filmed checks kept in Get-It-Working.bas, started from the Probe by number ("& <n>", from 1,
+    // in this order), by their filming session (Mission/sessions.json): each is its program's template between its
+    // '@CHECK_BEGIN and '@CHECK_END lines. A variant that talks back has no standalone copy of them (for_variants).
+    "checks": ["zero-point-check", "speed-test", "simple-calibration"],
     // proposal 0110, a quick test (to be replaced by the full write of its zeros): does a zero written to the
     // controller (roboBASIC's ZERO) shift where SERVO and MOVE put a servo? On one servo, the left elbow (ch 8),
     // lying down. A ZERO line writes its whole group (G6B: ch 6 to 11), so "now" must be that group's six zeros as
@@ -126,8 +130,9 @@
     // the robot's left arm); ch 9, 10 and 11 have no box there, and the maintainer agreed to 100 for them, so the
     // test's write and its write-back both leave those three at 100, whatever they held.
     "zero_test": {"channel": 8, "by": 10, "now": [100, 104, 104, 100, 100, 100]},
-    "for_variants": {"every": ["Zero-Check", "Power-Test", "Calibration-Simple", "Calibration", "Routines", "Safe-Idle", "Owner-Safe-Start", "Overall-Template-v272-fixed"],
-                     "talks_back": ["Get-It-Working", "Mapping-Robot"]},
+    "for_variants": {"every": ["Power-Test", "Calibration", "Routines", "Safe-Idle", "Owner-Safe-Start", "Overall-Template-v272-fixed"],
+                     "talks_back": ["Get-It-Working", "Mapping-Robot"],
+                     "no_link": ["Zero-Check", "Speed-Test", "Calibration-Simple"]},   // in Get-It-Working.bas for the others (proposal 0116)
     "not_programs": ["MoveLibrary"],
     "regenerate": "Software/roboBasic/regenerate_all.py",
     "record": "Software/roboBasic/compiled.json",
