@@ -1435,6 +1435,7 @@ def problems(rb):
                     for vid, f in named.items() if f.lower() != vid or vid not in vs]
     bad += made_from_problems(rb)
     bad += controller_problems(rb)
+    bad += motion_problems(rb)
     bad += weights_problems(rb)
     if not isinstance(vs, dict) or "stock" not in vs:
         return bad + [f'{rb.name}: its variants need a "stock" one, the robot as bought or first built']
@@ -1548,6 +1549,60 @@ def weights_problems(rb):
 def _whole(v):
     """A whole number (a bool is not one)."""
     return isinstance(v, int) and not isinstance(v, bool)
+
+
+# The engines' numbers a robot.json may say (proposal 0119 part E): the move designers' gait (basic_moves.py's for a
+# humanoid, hexapod_moves.py's for a hexapod; test_robots.py checks these hold every key of theirs), a humanoid's get-ups,
+# a flying robot's limits (flight.py).
+GAIT_KEYS = ("bend_deg", "lift_mm", "step_mm", "side_mm", "shift_mm", "scuff_mm", "yaw_deg", "speed", "hold_ms",
+             "turn_deg", "sit_mm", "spread_mm", "min_margin_mm")
+FLIGHT_LIMIT_KEYS = ("max_tilt_deg", "usable", "box_cm", "max_safe_tilt_deg", "land_within_cm", "headroom")
+
+
+def motion_problems(rb):
+    """What's wrong with robot.json's "gait", "get_up" and "flight_limits" (proposal 0119 part E): known keys, each a
+    number (shift_mm may be null: to the middle of the foot; speed a roboBASIC SPEED, 1 to 15); each get-up row
+    [{joint: degrees}, speed, hold ms]; the share of the pack flown above 0 and at most 1, the box three sizes."""
+    bad, d = [], rb.data
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)   # noqa: E731
+    g = d.get("gait")
+    if g is not None:
+        where = f'{rb.name}: its robot.json "gait"'
+        if not isinstance(g, dict):
+            bad.append(f"{where} should be a section")
+        else:
+            bad += [f"{where}: unknown key {k!r} (one of {', '.join(GAIT_KEYS)})" for k in g if k not in GAIT_KEYS]
+            bad += [f"{where}: {k} should be a number" for k, v in g.items()
+                    if k in GAIT_KEYS and not (num(v) or (k == "shift_mm" and v is None))]
+            if "speed" in g and not (num(g["speed"]) and 1 <= g["speed"] <= 15):
+                bad.append(f"{where}: speed should be a roboBASIC SPEED, 1 to 15")
+    up = d.get("get_up")
+    if up is not None:
+        where = f'{rb.name}: its robot.json "get_up"'
+        if not isinstance(up, dict) or set(up) - {"front", "roll_over"}:
+            bad.append(f"{where} should be {{front, roll_over}}: each a list of rows")
+        else:
+            for k, rows in up.items():
+                ok = isinstance(rows, list) and all(
+                    isinstance(r, list) and len(r) == 3 and isinstance(r[0], dict) and all(num(x) for x in r[0].values())
+                    and num(r[1]) and 1 <= r[1] <= 15 and num(r[2]) and r[2] >= 0 for r in rows)
+                if not ok:
+                    bad.append(f"{where}: {k} should be rows of [{{joint: degrees}}, speed 1 to 15, hold ms]")
+    lim = d.get("flight_limits")
+    if lim is not None:
+        where = f'{rb.name}: its robot.json "flight_limits"'
+        if not isinstance(lim, dict):
+            bad.append(f"{where} should be a section")
+        else:
+            bad += [f"{where}: unknown key {k!r} (one of {', '.join(FLIGHT_LIMIT_KEYS)})" for k in lim if k not in FLIGHT_LIMIT_KEYS]
+            bad += [f"{where}: {k} should be a number above 0" for k, v in lim.items()
+                    if k in FLIGHT_LIMIT_KEYS and k != "box_cm" and not (num(v) and v > 0)]
+            if "usable" in lim and num(lim["usable"]) and lim["usable"] > 1:
+                bad.append(f"{where}: usable is a share of the pack, at most 1")
+            if "box_cm" in lim and not (isinstance(lim["box_cm"], list) and len(lim["box_cm"]) == 3
+                                        and all(num(v) and v > 0 for v in lim["box_cm"])):
+                bad.append(f"{where}: box_cm should be three sizes above 0 (across, front to back, high)")
+    return bad
 
 
 def controller_problems(rb):

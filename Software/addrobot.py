@@ -417,7 +417,7 @@ def _plan(answers, root, info=None):
                 m["point"] = [round(p * s, 6) for p in m["point"]]
         robot["mounts_at"] = mounts
         with open(drb.path("library"), encoding="utf-8") as f:
-            step = json.load(f).get("step_mm") or basic_moves.STEP_MM
+            step = json.load(f).get("step_mm") or basic_moves.gait(drb)["step_mm"]
         h = basic_moves.Humanoid(nrb, b)
         robot["standard_pose"] = list(h.std)
         library_step = round(step * s * 2) / 2                # its library is made below, once its variants are
@@ -482,7 +482,7 @@ def _plan(answers, root, info=None):
 
 
 SIM_PATHS = ("urdf", "joint_map", "library", "balance_check", "physics_results")   # a demo humanoid's simulation files
-SIM_SECTIONS = ("standard_pose", "servo", "physics", "electrics")                           # and the robot.json sections the physics reads
+SIM_SECTIONS = ("standard_pose", "servo", "physics", "electrics", "gait", "get_up")                           # and the robot.json sections the physics reads
 
 
 def _joint_map_csv(rows):

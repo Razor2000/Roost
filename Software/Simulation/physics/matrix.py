@@ -170,8 +170,9 @@ def main():
     res["written"] = time.strftime("%Y-%m-%d %H:%M")
     if FLYING:
         res["hover"] = {k: v for k, v in res["hover"].items() if k in all_variants}
-        res["settings"] = {"box_cm": list(flight.BOX_CM), "max_tilt_deg": flight.MAX_SAFE_TILT_DEG,
-                           "land_within_cm": flight.LAND_WITHIN_CM, "headroom": flight.HEADROOM}
+        lim = flight.limits(RB)                                  # its robot.json "flight_limits" (proposal 0119 part E)
+        res["settings"] = {"box_cm": list(lim["box_cm"]), "max_tilt_deg": lim["max_safe_tilt_deg"],
+                           "land_within_cm": lim["land_within_cm"], "headroom": lim["headroom"]}
     elif DRIVING or ARMING:
         res["details"] = {n: {k: d for k, d in row.items() if k in all_variants} for n, row in res["details"].items()
                           if n in res["moves"]}

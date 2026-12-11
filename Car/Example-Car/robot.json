@@ -30,7 +30,7 @@
   // cylinders), its drive motor at the back axle through an open differential (top speed at the wheels, the most
   // torque at the axle), its steering servo's stiffness and speed. Where its wheels are (wheelbase, track) is its
   // drawing's; the steering's lock its range_deg.
-  "physics": {"friction": 0.5, "note": "A desk top (wood or laminate), what it drives on (proposal 0084)."},
+  "physics": {"friction": 0.5, "roll_damping": 2e-05, "drive_slip": 2.0, "note": "A desk top (wood or laminate), what it drives on (proposal 0084); roll_damping a free wheel's bearing (N m per rad/s), drive_slip how far short of its target speed (rad/s) the drive motor gives all its torque (proposal 0119 part E)."},
   // Where each mount is on its model (Software/Simulation/physics/weights.py: an add-on's weight sits there), metres
   // from the chassis's centre: x right, y forward, z up (the chassis's centre is at its wheels' hubs).
   "mounts_at": {"roof": {"link": "chassis", "point": [0, 0, 0.06]}, "deck": {"link": "chassis", "point": [0, -0.02, 0.025]},

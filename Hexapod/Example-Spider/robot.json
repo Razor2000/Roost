@@ -27,6 +27,10 @@
   "physics": {"torque_nm": 0.2, "kp": 3.0, "armature": 0.002, "damping": 0.05, "loaded": 1.5, "feet": ["front_right_foot", "front_left_foot", "middle_right_foot", "middle_left_foot", "back_right_foot", "back_left_foot"], "friction": 0.5, "stands_mm": 30, "note": "GUESSES for a small desktop hexapod (proposal 0082): torque_nm the micro servos' strength; kp N.m per radian; armature and damping smaller than a standard servo's; feet the links its six balls are on; friction a desk top (wood or laminate); stands_mm how high its body must stay to count as up."},
   "electrics": {"servo": {"stall_a_at_6v": 0.8, "stall_a_at_7v4": 1.0, "idle_a": 0.01, "running_a": 0.15}, "electronics_a": 0.08, "batteries": {"lipo2s": {"name": "LiPo, 2 cells", "volts": 7.4, "ohms": 0.03, "mah": 1300, "warn_v": 7.0, "stop_v": 6.6}}, "default_battery": "lipo2s", "note": "A micro servo's draw and a 2S pack, for the physics HUD: GUESSES until Power measures them (proposal 0082)."},
   "mounts_at": {"top": {"link": "body", "point": [0, 0, 0.03]}, "front": {"link": "body", "point": [0, 0.06, 0]}, "rear": {"link": "body", "point": [0, -0.06, 0]}, "underneath": {"link": "body", "point": [0, 0, -0.02]}, "feet": {"link": "body"}, "inside": {"link": "body"}, "battery": {"link": "body", "point": [0, 0, -0.01]}},
+  // Its gait (Software/Simulation/moves/hexapod_moves.py, proposal 0119 part E): an example's, so a robot made from it
+  // inherits it and can change it. step_mm, lift_mm, turn_deg (each tripod turn), sit_mm, spread_mm (front and back
+  // feet set out), speed (roboBASIC SPEED), min_margin_mm (the centre of mass this far inside the feet down).
+  "gait": {"step_mm": 30.0, "lift_mm": 20.0, "turn_deg": 12.0, "sit_mm": 30.0, "spread_mm": 30.0, "speed": 6, "min_margin_mm": 10.0},
   "paths": {
     "gamepad": "gamepad.json",
     "variants": "Variants",

@@ -110,6 +110,9 @@ def move_check_tests():
 
 def main():
     r = model_tests() + move_tests() + move_check_tests()
+    a = arm_physics.Arm()                                 # proposal 0119 part E: the payload's place is the drawing's
+    grip = next(p for p in arm_physics.body.parts(arm_physics.body.load(a.rb)).values() if p.get("axis") == "grips")
+    r.append(check("the payload sits at its drawing's gripper tip (tip_mm)", abs(a.tip_m - grip["tip_mm"] / 1000) < 1e-9))
     print(f"\n{sum(r)} / {len(r)} passed")
     sys.exit(0 if all(r) else 1)
 

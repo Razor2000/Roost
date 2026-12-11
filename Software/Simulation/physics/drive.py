@@ -52,6 +52,7 @@ DEFAULT = "Car/Example-Car"
 DT = 0.001                  # seconds a step (a small car's wheels need short steps)
 ROLL_DAMPING = 2e-5         # N.m per rad/s: a free wheel's bearing
 DRIVE_SLIP = 2.0            # rad/s short of its target speed at which the drive motor gives all its torque
+# (a robot's robot.json "physics" "roll_damping" and "drive_slip" say these: proposal 0119 part E)
 # The verdict (proposal 0084, step 3)
 UPRIGHT = 0.7               # its up axis's z under this: off its wheels (about 45 degrees)
 PROFILE_SHARE = 0.25        # a full-lock circle this share off the profile's turns: the profile is wrong
@@ -143,7 +144,7 @@ class Car:
         floor.contype, floor.conaffinity = 0, 1
         floor.friction = [friction, 0.005, 0.0001]
         for link, _, _ in self.wheels.values():
-            spec.joint(link).damping = [ROLL_DAMPING, 0, 0]
+            spec.joint(link).damping = [float(self.rb.data.get("physics", {}).get("roll_damping", ROLL_DAMPING)), 0, 0]
         driven = [link for link, _, how in self.wheels.values() if how == "driven"]
         if driven:
             t = spec.add_tendon()
@@ -153,7 +154,7 @@ class Car:
             a = spec.add_actuator()
             a.name, a.target = "drive", "drive"
             a.trntype = mujoco.mjtTrn.mjTRN_TENDON
-            a.set_to_velocity(kv=self.torque / DRIVE_SLIP)
+            a.set_to_velocity(kv=self.torque / float(self.rb.data.get("physics", {}).get("drive_slip", DRIVE_SLIP)))
             a.forcerange = [-self.torque, self.torque]
             a.forcelimited = mujoco.mjtLimited.mjLIMITED_TRUE
         for joint, (lo, hi) in self.steers.values():

@@ -77,6 +77,29 @@ def main():
         r.append(check(f"{n}: each move's frames are 24 servo values inside the servo's range",
                        all(len(f["servos"]) == 24 and all(10 <= v <= 190 for v in f["servos"] if v is not None)
                            for m in lib["moves"] for f in m["frames"])))
+    # proposal 0119 part E: the gait and get-ups are robot.json's, the sole the drawing's
+    rb = robots.robot(EXAMPLES[0])
+    h = basic_moves.Humanoid(rb)
+    r.append(check("its gait and get-ups are its robot.json's, every key the designer has (robots.GAIT_KEYS holds them)",
+                   h.g == rb.data["gait"] and set(basic_moves.GAIT) <= set(robots.GAIT_KEYS)
+                   and set(rb.data["gait"]) == set(basic_moves.GAIT) and h.get_up["front"] == rb.data["get_up"]["front"]
+                   and robots.motion_problems(rb) == []))
+    wider = robots.robot(EXAMPLES[0])
+    wider.data = {**wider.data, "gait": {**wider.data["gait"], "side_mm": 30.0}}
+    hw = basic_moves.Humanoid(wider)
+    r.append(check("...so a robot's own side step changes its side-step move, and only that",
+                   hw.frames(hw.side_step(hw.g["side_mm"], "left")) != h.frames(h.side_step(h.g["side_mm"], "left"))
+                   and hw.frames(hw.walk(20)) == h.frames(h.walk(20))))
+    bad = {**rb.data, "gait": {"speed": 20, "lift": 1}, "get_up": {"front": [[{"knee": "bent"}, 5, 0]]}}
+    rb2 = robots.robot(EXAMPLES[0])
+    rb2.data = bad
+    got = robots.motion_problems(rb2)
+    r.append(check("a speed past 15, a key no designer has, a get-up joint that isn't a number: each caught",
+                   len(got) == 3, "; ".join(got)))
+    short = body.load(rb)
+    short = {**short, "parts": {k: ({**p, "sole_long": 0.3} if k.endswith("ankle roll") else p) for k, p in short["parts"].items()}}
+    r.append(check("a foot's sole is its drawing's (sole_long, sole_wide on the leg's lowest joint)",
+                   block_urdf.make(rb, short) != block_urdf.make(rb, body.load(rb))))
     try:
         import physics as P
     except ImportError:

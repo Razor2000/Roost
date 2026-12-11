@@ -13,7 +13,7 @@ the library's format: frames of servo values with a roboBASIC SPEED. Every move 
 Each foot is placed where a frame wants it by solving its leg's three joints (hip, knee, ankle) against
 the model itself (a few Newton steps on its kinematics), not with a flat-leg formula: a spider's legs
 are drawn bent in plan, so they aren't flat. Each frame's feet that are down make its support polygon
-(support.py), and the centre of mass's shadow (the model's links, posed) must be at least MIN_MARGIN_MM
+(support.py), and the centre of mass's shadow (the model's links, posed) must be at least its gait's min_margin_mm
 inside it: the move's "check" says the worst. The moves:
 
     standard_pose               stand, the robot.json standard_pose
@@ -53,6 +53,17 @@ SIT_MM = 30.0        # how far the body comes down to sit
 SPREAD_MM = 30.0     # standing, each front foot this far ahead of its hip, each back foot this far behind (a wider polygon)
 SPEED = 6            # roboBASIC SPEED for most frames
 MIN_MARGIN_MM = 10.0  # the centre of mass at least this far inside the feet that are down
+# A robot's robot.json "gait" says these (proposal 0119 part E: an example's, inherited by a robot made from it); the
+# defaults above where it says none.
+GAIT = {"step_mm": STEP_MM, "lift_mm": LIFT_MM, "turn_deg": TURN_DEG, "sit_mm": SIT_MM, "spread_mm": SPREAD_MM,
+        "speed": SPEED, "min_margin_mm": MIN_MARGIN_MM}
+
+
+def gait(rb):
+    """Its gait: robot.json "gait" over these defaults (GAIT)."""
+    return {**GAIT, **(rb.data.get("gait") or {})}
+
+
 TRIPOD = (("front right", "middle left", "back right"), ("front left", "middle right", "back left"))
 WAVE = ("back right", "middle right", "front right", "back left", "middle left", "front left")
 LIBRARY_ABOUT = ("A hexapod's basic moves, designed by Software/Simulation/moves/hexapod_moves.py (proposal 0082) from its "
@@ -100,6 +111,7 @@ class Hexapod:
 
     def __init__(self, rb):
         self.rb = rb
+        self.g = gait(rb)
         b = body.load(rb)
         self.model = block_urdf.model(b, block_urdf.total_mass_g(rb, b))
         self.links = {k["name"]: k for k in self.model["links"].values()}
@@ -191,14 +203,14 @@ class Hexapod:
     # a pose from foot places
     def stand_feet(self):
         """Where each foot stands: as far out and as low as the robot.json standard_pose puts it, but straight out
-        from its hip, the front feet SPREAD_MM ahead of their hips and the back ones behind (so the feet's polygon
+        from its hip, the front feet its gait's spread_mm ahead of their hips and the back ones behind (so the feet's polygon
         is centred on the centre of mass front to back, however the legs are drawn)."""
         q0 = self.angles(self.std)
         base = {}
         for leg, (names, _) in self.legs.items():
             hip = self.frames_of(names[0], q0)[names[0]][1]
             p = self.foot(leg, q0)
-            base[leg] = [p[0], hip[1] + {"front": 1, "middle": 0, "back": -1}[leg.split()[0]] * SPREAD_MM / 1000, p[2]]
+            base[leg] = [p[0], hip[1] + {"front": 1, "middle": 0, "back": -1}[leg.split()[0]] * self.g["spread_mm"] / 1000, p[2]]
         mid = 0.0                                  # centred front to back on its own centre of mass (which moves with
         for _ in range(6):                         # the legs: worked out again until it settles), not the drawing's point
             out = {leg: [p[0], p[1] + mid, p[2]] for leg, p in base.items()}
@@ -239,7 +251,8 @@ def _moved(p, dx=0.0, dy=0.0, dz=0.0, turn=0.0):
 def plans(h):
     """{move: [(feet, down, speed)]}: each frame's foot places and which feet are down."""
     home, legs = h.stand_feet(), list(h.legs)
-    lift, step, turn = LIFT_MM / 1000, STEP_MM / 1000, math.radians(TURN_DEG)
+    g = h.g
+    lift, step, turn = g["lift_mm"] / 1000, g["step_mm"] / 1000, math.radians(g["turn_deg"])
 
     def at(changes):
         return {leg: changes.get(leg, home[leg]) for leg in legs}
@@ -253,13 +266,13 @@ def plans(h):
         fwd = {leg: _moved(home[leg], dy=h2, turn=t2) for leg in legs}
         back = {leg: _moved(home[leg], dy=-h2, turn=-t2) for leg in legs}
         up = {leg: [p[0], p[1], p[2] + lift] for leg, p in fwd.items()}
-        f.append((at({**{l: up[l] for l in A}, **{l: back[l] for l in B}}), B, SPEED))       # A up and forward, B pushes back
-        f.append((at({**{l: fwd[l] for l in A}, **{l: back[l] for l in B}}), legs, SPEED))   # A down
-        f.append((at({**{l: back[l] for l in A}, **{l: up[l] for l in B}}), A, SPEED))       # B up and forward, A pushes back
-        f.append((at({**{l: back[l] for l in A}, **{l: fwd[l] for l in B}}), legs, SPEED))   # B down
+        f.append((at({**{l: up[l] for l in A}, **{l: back[l] for l in B}}), B, g["speed"]))       # A up and forward, B pushes back
+        f.append((at({**{l: fwd[l] for l in A}, **{l: back[l] for l in B}}), legs, g["speed"]))   # A down
+        f.append((at({**{l: back[l] for l in A}, **{l: up[l] for l in B}}), A, g["speed"]))       # B up and forward, A pushes back
+        f.append((at({**{l: back[l] for l in A}, **{l: fwd[l] for l in B}}), legs, g["speed"]))   # B down
         mid = {leg: [p[0], p[1], p[2] + lift] for leg, p in home.items()}
-        f.append((at({**{l: mid[l] for l in A}, **{l: home[l] for l in B}}), B, SPEED))      # A up and home, B pushes home
-        f.append((at({}), legs, SPEED))                                                       # A down: standing
+        f.append((at({**{l: mid[l] for l in A}, **{l: home[l] for l in B}}), B, g["speed"]))      # A up and home, B pushes home
+        f.append((at({}), legs, g["speed"]))                                                       # A down: standing
         return f
 
     def wave():
@@ -268,27 +281,29 @@ def plans(h):
             done = {l: _moved(home[l], dy=step) for l in WAVE[:WAVE.index(leg)]}
             lifted = _moved(home[leg], dy=step / 2, dz=lift)
             down = [l for l in legs if l != leg]
-            f.append((at({**done, leg: lifted}), down, SPEED))
-            f.append((at({**done, leg: _moved(home[leg], dy=step)}), legs, SPEED))
-        f.append((at({}), legs, SPEED - 2))                                  # all six push: the body forward a step
+            f.append((at({**done, leg: lifted}), down, g["speed"]))
+            f.append((at({**done, leg: _moved(home[leg], dy=step)}), legs, g["speed"]))
+        f.append((at({}), legs, g["speed"] - 2))                                  # all six push: the body forward a step
         return f
 
-    sit = {leg: [p[0], p[1], p[2] + SIT_MM / 1000] for leg, p in home.items()}
-    return {"standard_pose": [(at({}), legs, SPEED)],
-            "sit": [(sit, legs, SPEED - 2)],
+    sit = {leg: [p[0], p[1], p[2] + g["sit_mm"] / 1000] for leg, p in home.items()}
+    return {"standard_pose": [(at({}), legs, g["speed"])],
+            "sit": [(sit, legs, g["speed"] - 2)],
             "forward_walk": tripod(dy=step), "backward_walk": tripod(dy=-step),
             "left_turn": tripod(dturn=turn), "right_turn": tripod(dturn=-turn),
             "wave_walk": wave()}
 
 
-ABOUT = {"standard_pose": "Stands, its belly about 4 cm up.",
-         "sit": f"Lowers its body {SIT_MM:g} mm onto the desk, its feet where they stand.",
-         "forward_walk": f"A tripod gait: two steps forward of {STEP_MM:g} mm, three feet always down.",
-         "backward_walk": f"A tripod gait: two steps back of {STEP_MM:g} mm.",
-         "left_turn": f"The tripod gait turning to its left on the spot, {2 * TURN_DEG:g} degrees.",
-         "right_turn": f"The tripod gait turning to its right on the spot, {2 * TURN_DEG:g} degrees.",
-         "wave_walk": f"One leg at a time, back to front on each side, a step of {STEP_MM:g} mm; then the body pushed forward. "
-                      "Five feet always down: the slowest, steadiest gait."}
+def about(g):
+    """Each move's words, from its gait."""
+    return {"standard_pose": "Stands, its belly about 4 cm up.",
+            "sit": f"Lowers its body {g['sit_mm']:g} mm onto the desk, its feet where they stand.",
+            "forward_walk": f"A tripod gait: two steps forward of {g['step_mm']:g} mm, three feet always down.",
+            "backward_walk": f"A tripod gait: two steps back of {g['step_mm']:g} mm.",
+            "left_turn": f"The tripod gait turning to its left on the spot, {2 * g['turn_deg']:g} degrees.",
+            "right_turn": f"The tripod gait turning to its right on the spot, {2 * g['turn_deg']:g} degrees.",
+            "wave_walk": f"One leg at a time, back to front on each side, a step of {g['step_mm']:g} mm; then the body pushed forward. "
+                         "Five feet always down: the slowest, steadiest gait."}
 
 
 def library(rb):
@@ -303,16 +318,16 @@ def library(rb):
                 values, q = list(h.std), h.angles(h.std)
             worst = min(worst, h.margin_mm(feet, down, q))
             frames.append({"speed": speed, "servos": values})
-        ok = worst >= MIN_MARGIN_MM
+        ok = worst >= h.g["min_margin_mm"]
         mv = {"name": name, "aliases": [], "origin": "project", "source": "hexapod_moves.py (proposal 0082), on the block model",
               "used_by": [], "start": "any" if name in ("standard_pose", "sit") else "standard",
               "end": "sitting" if name == "sit" else "standard", "floor": False, "sets_trigger": False,
               "check": {"result": "ok" if ok else "near the edge", "worst_margin_mm": round(worst, 1)}, "status": "simulated",
-              "robot_tested": None, "notes": "", "auto_notes": ABOUT[name], "needs": [], "contacts": [], "frames": frames}
+              "robot_tested": None, "notes": "", "auto_notes": about(h.g)[name], "needs": [], "contacts": [], "frames": frames}
         mv["variants"] = {v: {k: can[k] for k in ("valid", "why", "warn")} for v in rb.variants() for can in [weights.validity(rb, v, mv)]}
         mv["frames"] = mv.pop("frames")
         moves.append(mv)
-    return {"about": LIBRARY_ABOUT, "robot": rb.name, "step_mm": STEP_MM, "moves": moves}
+    return {"about": LIBRARY_ABOUT, "robot": rb.name, "step_mm": h.g["step_mm"], "moves": moves}
 
 
 def write(rb, lib):

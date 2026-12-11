@@ -118,14 +118,18 @@ FROM = ("front", "side", "above")
 PART_KEYS = ("type", "channel", "port", "parent", "axis", "range_deg", "centre", "length_mm", "offset_mm",
              "mass_g", "model", "points", "at", "measured", "documented", "joint_map", "zero", "addon", "mount",
              *("radius_mm", "width_mm", "top_speed_m_s", "torque_nm", "speed_deg_s", "steer_kp", "spin", "motor_type"),
-             "limit_deg")   # a joint's limits (Decision 0057): the most it can turn, its range_deg within them
+             "limit_deg",   # a joint's limits (Decision 0057): the most it can turn, its range_deg within them
+             "sole_long", "sole_wide", "tip_mm")   # a foot's sole, a gripper's tip (proposal 0119 part E)
 # A part's own numbers for the physics (proposal 0119 part G, Decision 0057): which part types may carry each, and
 # what it is. A motor's thrust is its type's (the file's "motor_types"), said once and named by each motor.
 PART_NUMBERS = {"radius_mm": (("wheel",), "a wheel's radius"), "width_mm": (("wheel",), "a wheel's width"),
                 "top_speed_m_s": (("motor",), "the speed it drives its wheels to, flat out (m/s)"),
                 "torque_nm": (("motor",), "the torque it drives its wheels with (N m)"),
                 "speed_deg_s": (("servo", "stepper"), "how fast it turns (degrees a second)"),
-                "steer_kp": (("servo",), "a steering servo's gain in the physics (how hard it chases its angle)")}
+                "steer_kp": (("servo",), "a steering servo's gain in the physics (how hard it chases its angle)"),
+                "sole_long": (("servo",), "a foot's sole length, as a share of its leg's length (on the leg's lowest joint)"),
+                "sole_wide": (("servo",), "a foot's sole width, as a share of its leg's length (on the leg's lowest joint)"),
+                "tip_mm": (("servo",), "how far up a gripper from its joint a payload sits (between the jaws)")}
 SPINS = ("cw", "ccw")                      # a propeller's turn, seen from above
 MOTOR_TYPE_KEYS = ("about", "curve", "yaw_mm", "lag_s")   # a motor type's: its curve [[throttle 0-1, grams, amps], ...]
 MOUNTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Addons", "mounts.json")   # the kinds' mount lists (proposal 0087)

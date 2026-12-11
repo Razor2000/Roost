@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..")))
 import jsonc    # noqa: E402  (Software/jsonc.py)
 import robots   # noqa: E402  (Software/robots.py)
+import body     # noqa: E402  (Software/body.py: the drawing, its gripper's tip)
 sys.path.insert(0, HERE)
 import weights  # noqa: E402  (a variant's weights from its add-ons, proposal 0091)
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "Arm")))
@@ -48,7 +49,8 @@ DEFAULT = "Arm/Example-Arm"
 DT = 0.002
 STIFF_RAD = 0.05            # a servo gives all its torque this far (about 3 degrees) off its target
 PAUSE_S = 0.3               # after each frame, as the arm engine's timing has it
-TIP_MM = 40                 # the payload sits this far up the gripper from its joint (between the jaws)
+TIP_MM = 40                 # the payload sits this far up the gripper from its joint (between the jaws), where its
+#                             drawing's gripper has no "tip_mm" (proposal 0119 part E)
 
 
 class Arm:
@@ -61,6 +63,8 @@ class Arm:
         self.ph = self.rb.data["physics"]
         self.lib = jsonc.load(self.rb.path("arm_moves"))
         self.extra = weights.weights(self.rb, variant) if variant else []
+        grip = next((p for p in body.parts(body.load(self.rb) or {}).values() if p.get("axis") == "grips"), {})
+        self.tip_m = float(grip.get("tip_mm", TIP_MM)) / 1000
         self.model = self._build()
         self.data = mujoco.MjData(self.model)
         self.joints = [self.model.actuator(i).name for i in range(self.model.nu)]
@@ -119,7 +123,7 @@ class Arm:
             a.forcelimited = mujoco.mjtLimited.mjLIMITED_TRUE
         if "gripper" in self.ph["joints"]:
             s = spec.body("gripper").add_site()
-            s.name, s.pos = "tip", [0, 0, TIP_MM / 1000]
+            s.name, s.pos = "tip", [0, 0, self.tip_m]
         self.desk_z = low
         return spec.compile()
 
@@ -130,7 +134,7 @@ class Arm:
             return
         m = self.grip_mass + kg
         self.model.body_mass[self.grip_body] = m
-        self.model.body_ipos[self.grip_body] = (self.grip_mass * self.grip_ipos + kg * np.array([0, 0, TIP_MM / 1000])) / m
+        self.model.body_ipos[self.grip_body] = (self.grip_mass * self.grip_ipos + kg * np.array([0, 0, self.tip_m])) / m
 
     def grip_n(self):
         """The most the grip holds (newtons): friction on two jaws, squeezed by the gripper servo's torque over its jaws."""

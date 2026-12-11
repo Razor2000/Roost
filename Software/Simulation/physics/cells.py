@@ -38,7 +38,7 @@ MOVE_KEYS = ("name", "frames", "floor", "start", "end", "targets", "steps", "car
 ROBOT_SECTIONS = ("standard_pose", "servo", "physics", "electrics")
 # A flying robot's (robot.json paths.flights: flight.py, proposal 0083): its flights are its moves, and flight.py
 # reads these sections (with its drawing, for where its motors are).
-FLIGHT_SECTIONS = ("physics", "electrics")      # its thrust is its drawing's (body.json, Decision 0057)
+FLIGHT_SECTIONS = ("physics", "electrics", "flight_limits")   # its thrust is its drawing's (body.json, Decision 0057)
 # A wheeled robot's (robot.json paths.drives: drive.py, proposal 0084): its drives are its moves; drive.py reads
 # these sections, its drawing (where its wheels are) and its mapper's profile (the verdict's circle and stop).
 DRIVE = os.path.join(HERE, "drive.py")
