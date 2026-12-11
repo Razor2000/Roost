@@ -1,0 +1,167 @@
+# 0119: Rules in config, not code: kinds, stages, add-on words and controllers in files
+
+| | |
+|---|---|
+| **Status** | Discussing |
+| **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
+| **Robots** | Any: a new kind, add-on type or controller without editing an engine |
+| **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
+| **Issue** | (none yet) |
+
+## The problem
+
+A robot's own figures are mostly in its files already: no engine names a real robot, and an add-on of a type
+the software knows needs only its `addon.json`. The **rules one level up** are still written in Python and
+JavaScript, often twice, so anything new at that level means editing engines
+([the report](../Config-vs-Code-Report.md) lists each, with its lines):
+
+- **A new kind** (a spider that walks for real, a boat): about 12 places. There's no list of kinds, and a
+  kind the physics doesn't know quietly becomes a "walker".
+- **A new stage, or a new add-on effect:** which add-on change redoes which stage is a rule in
+  `addons.py` (`stages_for`), and stage keys and numbers are typed into `checks.py`, `robots.py`,
+  `addrobot.py` and `readiness.js`. Reordering `stages.json` changes some of them without warning.
+- **A new add-on type or gives word** (a camera, say): 4 to 6 lists across `addons.py`, `robots.py`,
+  `maker.py` and `addaddon.js`.
+- **A second controller or language** (an Arduino, an SSC-32 robot of our own): the MR-C3024's board facts,
+  command letters and baud are constants, and the sensor formulas are code beside `sensors.json`.
+- **A robot made from an example** inherits its gait and engine limits only by being of the same Python
+  module, not from its example's files.
+- **Rules kept equal by tests:** about five tables exist in both Python and JavaScript.
+
+## The idea
+
+Six files or sections, each read by Python and served to the page (never copied into JavaScript), each
+replacing the tables the report lists. Done in this order, which starts with what would block the second real
+robot (the real robot first, `NEXT-STEPS.md`):
+
+**A. `Software/kinds.json`: one entry a kind.** Its top folder, what its "size" is (height, reach, length,
+span), its physics engine and the moves it must have, its move designer, its test robot, its figure in the 3D
+arena, its gamepad policy, and whether it moves about (today's `fixed_kinds` moves here). An unknown kind is an
+error, never a humanoid or a walker.
+
+```jsonc
+"hexapod": {"folder": "Hexapod", "size_is": "span", "engine": "walker", "must": ["forward_walk", "left_turn"],
+            "designer": "hexapod_moves", "testbot": "Software/Testbots/hexapod", "figure": "hexapod",
+            "gamepad": "later", "moves_about": true}
+```
+
+**B. The stage rules in `stages.json`.** Each stage says what redoes it (`"redo_when": ["ports", "channels"]`,
+`["mass", "blocks"]`, `["gives:grip"]`), whether a robot made from another carries it (`"carries"`, in place of
+"stages 1 and 2" by number), and which checks hold it up (`"blocked_by"`). The "big change" rule (its add-on
+types and the 5%) goes beside them.
+
+**C. `Software/Addons/types.json`: the add-on words.** Each type (big or not) and each gives word: whether it
+senses, how a greyed stage says it ("needs a grip"), what a variant can show it by (beeps, LCD), and how a
+program reads it. The format's own words (`IMPACT_KEYS`) stay in `addons.py`: they're the format, not data.
+
+**D. A controller file.** `robot.json` `"controller"` names one (`Software/Controllers/mr-c3024.json`): its
+channels and servo groups, the units it moves in, its command letters, the probe's step limits, its baud. The
+probe, the link dialects and the program makers read it; the dialects stay Python (proposal 0041), their
+numbers move out. The sensor formulas (raw to distance, the no-reading value) join each part's entry in
+`sensors.json`.
+
+**E. Gait and engine limits in the example robots' `robot.json`.** The humanoid's and spider's gait, the
+get-up keyframes, the quadcopter's tilt and battery share, the car's slip, the arm's tip offset: a section each
+in their example's `robot.json`, so a robot made from it inherits them and can change them ("Examples are the
+base"). The engines keep defaults only where a robot has none.
+
+**F. One shared roboBASIC maker.** The RoboNova's and the RoboZak's `regenerate_all.py` are near twins; one
+in `Software/Programming/robobasic/`, driven by `robot.json` `"programming"` (its programs, which are
+automatic, which moves only the dart launcher may run), leaves each robot only its templates.
+
+**Not in this proposal:** one joint model (the arms' `"arm"`, the car's `"drive"` and the quadcopter's
+`"thrust"` moved into `body.json`). It's the biggest piece, and it's the maintainer's choice when the second
+real robot needs it (open question 1).
+
+## Why it's worth it
+
+The Moveo, the Thor, the Baja King and the spider each need at least one of these: a kind the physics treats
+right, a controller that isn't an MR-C3024, an add-on word the RoboNova never needed. Each part removes a place
+where adding a robot means editing an engine, and with it the JavaScript copies that only tests keep equal.
+
+## What it would change
+
+- **Shared or a robot's?** All shared (`Software/`). Each robot's files change only where a figure moves into
+  them (E's sections in the examples; F's `"programming"` lists in the RoboNova's and RoboZak's `robot.json`).
+- Files: `Software/kinds.json`, `Software/Addons/types.json` and `Software/Controllers/` new; `stages.json` and
+  `sensors.json` grow; `robots.py`, `addons.py`, `addrobot.py`, `checks.py`, the physics and mapping engines'
+  kind tables, `probe.py`, `protocol.py` and the dialects read them; `serve.py` serves them; `addrobot.js`,
+  `arena3d.js`, `paddrive.js`, `addaddon.js`, `readiness.js`, `stagetodo.js` and `control.js` read what's served.
+  No new page or tab.
+- Decisions: [0003](../Decisions/0003-robot-agnostic-stdlib-core.md) (robot facts never hard-coded: this takes
+  it a level up), [0029](../Decisions/0029-teaching-comments-and-json-comments.md) (the new files may carry
+  comments, except where the page's Python reads them as plain JSON),
+  [0050](../Decisions/0050-the-developers-check-never-reads-a-robot-the-app-can-change.md). Proposals
+  [0080](0080-the-controller-and-how-it-talks.md) (D adds a controller file to what 0080 put in `robot.json`),
+  [0041](0041-links-as-plug-ins.md) (the dialects stay plug-ins) and [0114](0114-real-add-ons-from-ideal-ones.md)
+  (its categories and C's types should be one list: answer together).
+- **Safety:** no new hardware. D moves the probe's step limits (how far a walk, nudge, rock or move goes in one
+  command) and E the gait, so both change what moves the robot: each program made after must come out byte for
+  byte the same before it's downloaded, as step 1 of the report did. The dart launcher's rule is already one fact
+  (its add-on's `never_grouped`, done 2026-12-11).
+- Nothing from anyone else.
+
+## How we'd know it works
+
+- For each part, everything the software makes comes out the same before and after: every program byte for byte,
+  every robot's stages and statuses, the move libraries, the physics and mapping tables (the way
+  `split_variants.py` was checked).
+- A test that adds a kind, a stage, an add-on word and a controller **in a test folder's files only** and sees
+  them work: the test that says "no code needed".
+- `check_all.py` checks every kind, stage, word and controller named anywhere exists in its file.
+- The JavaScript tests read what's served, with no copies left to compare.
+
+All PC-tested; nothing here needs the robot, but the programs made after D and E are downloaded only after the
+byte-for-byte check.
+
+## Other ways
+
+- **Leave it until a second kind needs it** ("generalise later"). That's this proposal's order: A to D are the
+  parts the Moveo, Thor and Baja King need first. Doing nothing leaves about 30 places to edit for each.
+- **One big config file.** Easier to find, but a kind, a stage and a controller change for different reasons
+  and at different times; separate files keep each change small.
+- **Python plug-ins for kinds** (as the dialects are). Right where behaviour differs (an engine, a designer),
+  which `kinds.json` names; wrong for the figures and words, which are data.
+
+## Open questions
+
+1. **The joint model:** should arms, cars and quadcopters move into `body.json` too (one model, every page
+   working for every kind), and when? The maintainer's.
+2. **0114 and C:** one list of add-on families and types, or two?
+3. **D's controller files:** one per board (the MR-C3024, an SSC-32, an Arduino), or one per board and firmware
+   (Marlin and GRBL are both Arduinos)?
+4. **How much of B is worth it:** `redo_when` for every stage, or only the stages an add-on changes today?
+5. **E's sections:** in each example's `robot.json`, or a file of their own beside it (`gait.json`) that a robot
+   made from it copies?
+
+## The work
+
+Drafted for discussion: marked and finished when it's Accepted.
+
+- [ ] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
+  `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
+- [ ] **A2: The page reads the kinds.** `serve.py` serves `kinds.json`; `addrobot.js`, `arena3d.js` and
+  `paddrive.js` read it, their tables gone. *Settled once A1 is done:* Touches: those four files and their tests.
+  Done when: `check_all.py` passes, and `test_addrobot_page.mjs` adds a kind from a served file.
+- [ ] **B1: The stage rules in `stages.json`.** `redo_when`, `carries`, `blocked_by` and the big-change rule;
+  `addons.stages_for`, `checks.SHARED`, `readiness.js` `OTHER_STAGES` and the stage-number tests replaced, every
+  variant's redo lists the same before and after. *Needs judgement* (open question 4).
+- [ ] **C1: `types.json` for the add-on words**, with 0114 (open question 2); `addons.py`, `robots.py`
+  (`SENSES`, `NEED_WORDS`, `SIGNS`, `can()`'s grip), `maker.py` and `addaddon.js` reading it. *Needs judgement.*
+- [ ] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and
+  `control.js` `PROBE_BOARDS` reading it; every Get-It-Working program byte for byte the same. *Needs judgement*
+  (open question 3); it changes what moves the robot, so never settled.
+- [ ] **D2: The sensor formulas into `sensors.json`**, `protocol.py`'s table and `sim.py`'s EZ1 branches gone;
+  the mapping tests' results the same. *Needs judgement* (the formula's format).
+- [ ] **E1: The examples' gait and engine limits into their `robot.json`**, every example's move library and
+  physics results the same (scheduled, never run here: Decision 0019). *Needs judgement* (open question 5); it
+  changes moves, so never settled.
+- [ ] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
+  templates; every program byte for byte the same. *Needs judgement.*
+- [ ] **The joint model** (open question 1). *The maintainer's.*
+
+## Discussion
+
+- 2026-12-11, Claude (at the maintainer's request): written from the report's items 2 to 7; its item 1 (the
+  RoboNova's own figures out of code) was done the same day as a fix, with no proposal (Decision 0053), and one
+  of its findings corrected: the servo centre (100) is the move library's unit, not a robot's figure, so it stays.

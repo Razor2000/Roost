@@ -234,5 +234,6 @@ would block the second real robot.
 7. **One joint model** (`body.json` for arms and cars too). Do this when the second real robot
    needs it.
 
-Items 2 to 6 are each a few days' work with a new config file, so each needs a proposal
-(Decision 0053). Item 1 is a fix and needs none. Item 7 is your decision.
+Items 2 to 6 are each a few days' work with a new config file: they're proposal
+[0119](Proposals/0119-rules-in-config-not-code.md) (Discussing), with the leftover from item 1, one shared
+roboBASIC maker. Item 1 was a fix and needed none. Item 7 is your decision (0119's open question 1).
