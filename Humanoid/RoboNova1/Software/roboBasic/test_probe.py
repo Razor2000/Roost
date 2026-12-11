@@ -61,6 +61,10 @@ def main():
     import make_probe
     NOW = 7 if make_probe.checks() else 6 if make_probe.zero_test() else 5   # the program as made today: 7 with filmed checks (proposal 0116)
     r.append(check("? identifies itself", lines, [f"I PROBE MR-C3024 {NOW}", "D"]))
+    import addons
+    trigger = addons.channel_named(addons.in_folder(os.path.join(REPO, "Addons"))["dart-launcher"], "trigger")
+    r.append(check("the dart trigger (hazard G1), named in its add-on, is kept out of every move together",
+                   (trigger, make_probe.NEVER), (16, (16,))))
     r.append(check("   ...and moves nothing", moved, {}))
 
     lines, _ = run(b"L")

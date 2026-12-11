@@ -29,6 +29,10 @@
       15,
       16
     ],
+    // what each channel is, so the makers find the trigger by name (Software/addons.py); the trigger is never moved
+    // or rocked with the others, in any variant (hazard G1, Development/Hazard-Log.md)
+    "channel_names": {"aim": 15, "trigger": 16},
+    "never_grouped": [16],
     "at": {
       "link": "R_dart"
     },

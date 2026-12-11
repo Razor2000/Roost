@@ -33,6 +33,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "..", "..", "Software"))   # the shared engines: jsonc.py
 import jsonc   # noqa: E402  (JSON files with // comments)
 import robots  # noqa: E402  (the robot's variants and add-ons: Software/robots.py)
+import addons  # noqa: E402  (its add-ons' files, and their channels by name: Software/addons.py)
 sys.path.insert(0, os.path.join(REPO, "..", "..", "Software", "Simulation", "physics"))
 import weights  # noqa: E402  (what a variant weighs and can do, from its add-ons: proposal 0091)
 from bas_moves import Program, STANDARD_POSE   # noqa: E402
@@ -50,7 +51,8 @@ LOGIC = {"self_test", "check_ad", "test_failed", "failed_wait", "test_passed", "
          "batt_read", "batt_pct", "batt_show", "key_note", "show_sensor", "sonar_step",
          "sonar_walk", "sonar_fault", "sonar_read", "robot_voltage", "fall_check",
          "robot_tilt", "tilt_low", "tilt_high", "cant_get_up", "cant_wait"}
-TRIGGER_CH = 16
+ADDONS = addons.in_folder(os.path.join(REPO, "Addons"))   # its own add-ons, by id: their channels come from there
+TRIGGER_CH = addons.channel_named(ADDONS["dart-launcher"], "trigger")   # the dart launcher's trigger (hazard G1)
 BODY = {0, 1, 2, 3, 4, 6, 7, 8, 12, 13, 14, 18, 19, 20, 21, 22}   # the 16 stock servos
 _SIT = dm.raw(dm.sit().angles())
 SIT_POSE = [100 if v is None else v for v in _SIT[0:6]]   # sit_down_pose's legs (design_moves.py)
@@ -292,11 +294,11 @@ CAL_NOTES = {
 }
 
 
-YAW_CH = (5, 23)          # SwivelHips hip-yaw servos (Addons/SwivelHips): left, right
+YAW_CH = tuple(addons.channel_named(ADDONS["swivelhips"], s) for s in ("left", "right"))   # SwivelHips' hip-yaw servos
 YAW_CENTRE = 100          # feet pointing straight ahead (check with the probe once fitted)
 YAW_STEP = 20             # raw units per turn; about 1 degree each on an HSR-8498HB: a GUESS
-YAW_OUT = {5: +1, 23: +1} # +1 = a higher number turns that foot's toes OUTWARD: ASSUMED, check
-                          # with the probe (Hold ch 5, jog +) and flip here if it's the other way
+YAW_OUT = {YAW_CH[0]: +1, YAW_CH[1]: +1}   # +1 = a higher number turns that foot's toes OUTWARD: ASSUMED, check
+                          # with the probe (Hold the left one, jog +) and flip here if it's the other way
 # Lean onto the right leg, then lift the left foot (design_moves.py, balance-checked there)
 def _legs(pose):
     r = dm.raw(pose.angles())
@@ -345,10 +347,10 @@ def yaw_moves(robot, old):
 
     out = []
     for name, mirror in (("yaw_left", False), ("yaw_right", True)):
-        first, second = (5, 23) if not mirror else (23, 5)     # the foot that turns out first
+        first, second = YAW_CH if not mirror else YAW_CH[::-1]   # the foot that turns out first
         out_v = YAW_CENTRE + YAW_OUT[first] * YAW_STEP
         steps = [
-            ({**legs(STAND, mirror), 5: YAW_CENTRE, 23: YAW_CENTRE}, 5, 0),
+            ({**legs(STAND, mirror), YAW_CH[0]: YAW_CENTRE, YAW_CH[1]: YAW_CENTRE}, 5, 0),
             (legs(LEAN_R, mirror), 5, 0),                       # weight onto the other leg
             (legs(LIFT_L, mirror), 5, 0),                       # lift the turning foot
             ({first: out_v}, 4, 200),                           # toes out
@@ -379,7 +381,7 @@ def yaw_moves(robot, old):
             "robot_tested": prev.get("robot_tested"), "notes": prev.get("notes", ""),
             "time_s": round(sum(f["move_s"] + f["hold_s"] for f in frames), 1),
             "frames": [frame_entry(f) for f in frames],
-            "auto_notes": (f"NEEDS SWIVELHIPS (hip-yaw servos on ch 5 and 23). Turns {side} about "
+            "auto_notes": (f"NEEDS SWIVELHIPS (hip-yaw servos on ch {YAW_CH[0]} and {YAW_CH[1]}). Turns {side} about "
                            f"{YAW_STEP} degrees on the spot (a guess: measure it). The {side} foot "
                            f"turns out (ch {first} to {out_v}) while lifted, then its hip comes back "
                            "to centre with that foot planted, turning the body. The balance check "
@@ -642,7 +644,7 @@ def add_variants(robot, moves, rb):
     robot.set_extra([])
 
 
-DART_CH = 16              # the dart launcher's trigger servo (Addons/Dart-Launcher): 160 cocked, 100 released
+DART_CH = TRIGGER_CH      # the dart launcher's trigger servo (Addons/Dart-Launcher): 160 cocked, 100 released
 DART_NOTES = {
     "dart_load": "DART LAUNCHER ONLY. Cocks the catch (ch 16 to 160) so a dart can be pushed in and held. "
                  "Ch 16 must be switched on first (MOTOR 16), as Owner-Safe-Start's dart_load does. "

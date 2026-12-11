@@ -211,6 +211,7 @@
   "programming": {
     "language": "robobasic",
     "about": "roboBASIC v2.72 on the MR-C3024 (its CDs carry v2.72; roboBASIC shows its firmware's version when it connects)",
+    "dirs": [[1, 0, 0, 1, 1, 0], [1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 0, 0]],
     "programs": "Programs",
     "sources": [
       "Software/roboBasic"

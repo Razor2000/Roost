@@ -190,6 +190,22 @@ def _addon_parts():
     return r
 
 
+def _channel_names():
+    """An add-on's channels by name, and those never moved with the others (the dart trigger, hazard G1)."""
+    r = []
+    dart = {"id": "dart", "name": "x", "type": "grip", "part": "x",
+            "impact": {"channels": [15, 16], "channel_names": {"aim": 15, "trigger": 16}, "never_grouped": [16]}}
+    hips = {"id": "hips", "name": "x", "type": "joints", "part": "x", "impact": {"channels": [5, 23], "never_grouped": [23]}}
+    r.append(check("channel_names: a channel found by its name; never_grouped: every add-on's, sorted, once",
+                   addons.channel_named(dart, "trigger") == 16 and addons.never_grouped({"d": dart, "h": hips, "x": {}}) == (16, 23)
+                   and addons.never_grouped([dart, dart]) == (16,) and addons.problems(dart) == []))
+    odd = dict(dart, impact={"channels": [15], "channel_names": {"trigger": 16}, "never_grouped": [16]})
+    said = addons.problems(odd)
+    r.append(check("...a name or a never-grouped channel that isn't one of its channels is caught",
+                   any("channel_names" in p for p in said) and any("never_grouped" in p for p in said), "; ".join(said)))
+    return r
+
+
 def _mounts():
     """Mounts on every add-on and drawn part (proposal 0087, 0080's step B3)."""
     import body as bodylib
@@ -991,6 +1007,7 @@ def main():
     r += _links()
     r += _mounts()
     r += _addon_parts()
+    r += _channel_names()
     r += _simulate()
     r += _same_in_the_browser()
     print(f"\n{sum(r)} of {len(r)} passed")

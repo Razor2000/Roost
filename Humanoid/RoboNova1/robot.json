@@ -110,6 +110,9 @@
   "programming": {
     "language": "robobasic",
     "about": "roboBASIC v2.72 on the MR-C3024",
+    // Its servo directions: the four DIR lines (G6A to G6D, channels 0-5 to 18-23, 1 = turned round) its own programs
+    // set, so the programs the shared makers write move it the same way (Software/Programming/robobasic/probe.py dirs_of).
+    "dirs": [[1, 0, 0, 1, 0, 0], [1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0], [0, 1, 1, 0, 1, 0]],
     // proposal 0060: what's downloaded is in Programs/<variant>/; what makes it stays in sources
     "programs": "Programs",
     "sources": ["Software/roboBasic"],
