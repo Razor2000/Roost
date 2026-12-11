@@ -231,8 +231,8 @@ would block the second real robot.
 4. **`Software/Addons/types.json`** for types and gives words, in one place.
 5. **Controller files** and the sensor formulas in `sensors.json`.
 6. **Gait and engine limits** into the example robots' `robot.json`.
-7. **One joint model** (`body.json` for arms and cars too). Do this when the second real robot
-   needs it.
+7. **One joint model** (`body.json` for arms and cars too): chosen by the maintainer (Decision 0057), part G
+   of proposal 0119.
 
 Items 2 to 6 are each a few days' work with a new config file: they're proposal
 [0119](Proposals/0119-rules-in-config-not-code.md) (Discussing), with the leftover from item 1, one shared

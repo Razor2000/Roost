@@ -69,9 +69,13 @@ base"). The engines keep defaults only where a robot has none.
 in `Software/Programming/robobasic/`, driven by `robot.json` `"programming"` (its programs, which are
 automatic, which moves only the dart launcher may run), leaves each robot only its templates.
 
-**Not in this proposal:** one joint model (the arms' `"arm"`, the car's `"drive"` and the quadcopter's
-`"thrust"` moved into `body.json`). It's the biggest piece, and it's the maintainer's choice when the second
-real robot needs it (open question 1).
+**G. One joint model** (the maintainer, 2026-12-11: "every kind uses body.json for its joints"; Decision 0057).
+Every robot of every kind has a `body.json`, and its joints, wheels and motors, with their numbers, are parts
+in it: the car's `"drive"` numbers on its wheels, drive motor and steering servo; the quadcopter's `"thrust"` on
+its motors (a motor type's curve said once, each motor naming it, not copied four times); an arm's joint limits on
+its joints. How a controller addresses a joint (an arm's G-code axis letters and units, its gripper command and
+G-code settings) isn't the body's: it goes with the controller file (part D). The kind blocks go once their
+numbers have moved, and the real Moveo, Thor and Baja King each get a drawing made from their kind's example.
 
 ## Why it's worth it
 
@@ -125,8 +129,8 @@ byte-for-byte check.
 
 ## Open questions
 
-1. **The joint model:** should arms, cars and quadcopters move into `body.json` too (one model, every page
-   working for every kind), and when? The maintainer's.
+1. ~~**The joint model:**~~ answered (the maintainer, 2026-12-11): every kind uses `body.json` for its joints
+   (part G, Decision 0057).
 2. **0114 and C:** one list of add-on families and types, or two?
 3. **D's controller files:** one per board (the MR-C3024, an SSC-32, an Arduino), or one per board and firmware
    (Marlin and GRBL are both Arduinos)?
@@ -136,7 +140,7 @@ byte-for-byte check.
 
 ## The work
 
-Part A is built (2026-12-11). B to E wait on their open questions (2 to 5); F after D; the joint model is the maintainer's.
+Part A is built (2026-12-11). B to E wait on their open questions (2 to 5); F after D; G1 and G2 are ready, G3 after D.
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -168,7 +172,18 @@ Part A is built (2026-12-11). B to E wait on their open questions (2 to 5); F af
   changes moves, so never settled.
 - [ ] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
   templates; every program byte for byte the same. *Needs judgement.*
-- [ ] **The joint model** (open question 1). *The maintainer's.*
+- [ ] **G1: The car's and the quadcopter's numbers in `body.json`.** `body.py` takes a wheel's size, a drive
+  motor's speed and torque, a steering servo's speed and gain, a motor's spin and its type's thrust curve (said
+  once in the drawing, each motor naming it); `drive.py` and `flight.py` read them, `"drive"` and `"thrust"` gone
+  from the examples and test robots; the body editor and `serve.py`'s save take the new keys. Done when:
+  `check_all.py` passes and both engines' numbers (`drive.py`'s and `flight.py`'s hover sheet) are the same
+  before and after. *Needs judgement* (the keys).
+- [ ] **G2: The Baja King's drawing**, made from the example car's, its own numbers where its files have them.
+  *Needs judgement.*
+- [ ] **G3: The arms' joints in `body.json`**: limits on the joints, the G-code addressing in the controller
+  file; `arm_moves.py` and `arm_physics.py` read them; the Moveo's and Thor's drawings, from the example arm's,
+  their limits from their `"arm"`; their G-code the same byte for byte. *After D1's controller files* (open
+  question 3).
 
 ## Discussion
 

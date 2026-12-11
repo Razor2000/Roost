@@ -68,6 +68,7 @@ one "Superseded by NNNN". Don't edit history.
 | [0054](0054-get-it-working-over-the-link.md) | A robot that talks back gets working over its link (stage 2 the probe, stage 3 a ramp lying down, stage 4 the zero pose held), and those stages mark themselves once every row is recorded on the robot | 2026-12-02 | Accepted (2026-12-02) |
 | [0055](0055-no-macos-in-ci.md) | No macOS in CI: Windows and Linux only, Linux standing in for macOS (GitHub's macOS machines stalled until the time limit) | 2026-12-07 | Accepted (2026-12-07) |
 | [0056](0056-statuses-from-information-and-a-folder-for-every-variant.md) | A stage's status is worked out from the information it collects, never signed off or inherited; every variant a folder that says which robot it is, inheriting information (another robot's as documented) | 2026-12-11 | Accepted (2026-12-11) |
+| [0057](0057-every-kind-draws-its-joints-in-body-json.md) | Every kind keeps its joints, wheels and motors in `body.json`; how a controller addresses them goes with the controller | 2026-12-11 | Accepted (2026-12-11) |
 
 ## Template
 
