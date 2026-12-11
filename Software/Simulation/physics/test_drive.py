@@ -8,10 +8,12 @@ level ground it turns in the circle the bicycle-model sum gives.
 Needs MuJoCo (`uv sync --group sim`); without it, says so and passes.
 """
 
+import json
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 3, "Software", "Mapping"))
 import testbots   # noqa: E402  (the test robots: never a robot the app can change, proposal 0099)
+import jsonc      # noqa: E402  (Software/jsonc.py, on the path through testbots)
 testbots.register()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,6 +66,15 @@ def main():
     ok = drive.Car(variant="ok")
     r.append(check("a variant weighs its add-ons (OK: a scanner and a compass on the roof and inside)", ok.mass > c.mass + 0.05,
                    f"{ok.mass * 1000:.0f} g"))
+    b = json.loads(json.dumps(jsonc.load(c.rb.path("body"))))
+    del b["parts"]["drive motor"]["torque_nm"]
+    try:
+        drive.drive_numbers(c.rb, b)
+        said = ""
+    except ValueError as e:
+        said = str(e)
+    r.append(check("its drive's numbers are its drawing's (Decision 0057): 32 mm wheels, 0.8 m/s, 0.1 N m; one missing is an error",
+                   c.radius == 0.032 and c.top == 0.8 and c.torque == 0.1 and "torque_nm" in said, said))
     r += drive_tests() + move_check_tests()
     print(f"\n{sum(r)} / {len(r)} passed")
     sys.exit(0 if all(r) else 1)
@@ -111,10 +122,10 @@ def move_check_tests():
     import freshness
     rb = drive.robots.robot(drive.DEFAULT)
     made = cells.made_from(rb)
-    r = [check("its drives are its moves, fingerprinted by drive.py, its model, drawing and profile, and robot.json's drive and physics",
+    r = [check("its drives are its moves, fingerprinted by drive.py, its model, drawing (its drive's numbers, Decision 0057) and profile, and robot.json's physics",
                cells.driving(rb) and [d["name"] for d in cells.moves(rb)][0] == "forward_back"
                and {"Software/Simulation/physics/drive.py", drive.DEFAULT + "/body.json", drive.DEFAULT + "/car-example.json"} <= set(made)
-               and any(k.endswith("#drive") for k in made) and not any(k.endswith("#servo") for k in made), str(sorted(made)))]
+               and any(k.endswith("#physics") for k in made) and not any(k.endswith(("#drive", "#servo")) for k in made), str(sorted(made)))]
     opts = next((x for x in batch.move_options()["robots"] if x["robot"] == drive.DEFAULT), None)
     r.append(check("the Experiments tab's + Move check offers it: its four drives, its three variants",
                    bool(opts) and len(opts["moves"]) == 4 and [v["key"] for v in opts["variants"]] == ["stock", "ok", "good"], str(opts)))

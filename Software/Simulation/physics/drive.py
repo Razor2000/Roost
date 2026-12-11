@@ -2,7 +2,8 @@
 """A wheeled robot in the physics (MuJoCo): its wheels, its steering and its drive motor (proposal 0084).
 The shared engine for anything that drives on wheels; the robot (default Car/Example-Car, or --robot) brings
 its block model (robot.json paths.urdf, from its body drawing: each wheel a cylinder on its own joint), its
-drive (robot.json "drive") and the floor it's on (physics.friction).
+drive (its drawing's numbers: the wheels' radius_mm, the drive motor's top_speed_m_s and torque_nm, the steering
+servo's speed_deg_s and steer_kp; proposal 0119 part G) and the floor it's on (physics.friction).
 
     .venv/Scripts/python.exe -I Software/Simulation/physics/drive.py                  # its numbers, a full-lock circle
     .venv/Scripts/python.exe -I Software/Simulation/physics/drive.py --variant ok
@@ -15,9 +16,9 @@ drive (robot.json "drive") and the floor it's on (physics.friction).
 **The model:** the chassis free to move (a free joint), on its wheels on the floor. From the drawing: a wheel
 hung from a "motor" part is driven, one hung from a servo is steered by it (the servo turning the axle it's on).
 **The drive motor** turns its wheels through an open differential (a tendon: the average of their speeds, its
-torque shared between them), a speed actuator: it turns them as fast as it's asked, up to drive.top_speed_m_s,
-with at most drive.torque_nm at the axle. **The steering servo** a position actuator (drive.steer_kp), its
-target moving at drive.steer_deg_s, within its drawn range_deg (the lock). The other wheels roll freely.
+torque shared between them), a speed actuator: it turns them as fast as it's asked, up to the motor's
+top_speed_m_s, with at most its torque_nm at the axle. **The steering servo** a position actuator (its steer_kp),
+its target moving at its speed_deg_s, within its drawn range_deg (the lock). The other wheels roll freely.
 A plain friction contact: no tyre slip curve, no suspension, no slopes (proposal 0070 adds them).
 
 **Drives** (robot.json paths.drives, a drives.json): each a list of steps, each a speed (speed_cm_s, + forward;
@@ -77,6 +78,25 @@ def parts(rb, b=None):
     return wheels, steers, block_urdf._name(root)
 
 
+def drive_numbers(rb, b=None):
+    """Its drive's numbers from the drawing (Decision 0057): {"radius_m", "top", "torque", "steer_kp", "steer_rate"}:
+    the driven wheels' radius, the motor that drives them, the servo that steers (its speed and gain, else 300
+    degrees a second and 2.0). ValueError if the drawing has no driven wheel or its numbers are missing."""
+    b = b if b is not None else jsonc.load(rb.path("body"))
+    ps = b.get("parts", {})
+    driven = [p for p in ps.values() if p.get("type") == "wheel" and ps.get(p.get("parent"), {}).get("type") == "motor"]
+    if not driven:
+        raise ValueError(f"{rb.name}: its drawing has no wheel on a motor (nothing drives it)")
+    motor, wheel = ps[driven[0]["parent"]], driven[0]
+    steer = next((ps[p["parent"]] for p in ps.values() if p.get("type") == "wheel"
+                  and ps.get(p.get("parent"), {}).get("type") == "servo"), {})
+    missing = [k for k, d in (("radius_mm", wheel), ("top_speed_m_s", motor), ("torque_nm", motor)) if k not in d]
+    if missing:
+        raise ValueError(f"{rb.name}: its drawing's drive needs {', '.join(missing)} (on its driven wheel and its motor)")
+    return {"radius_m": float(wheel["radius_mm"]) / 1000, "top": float(motor["top_speed_m_s"]), "torque": float(motor["torque_nm"]),
+            "steer_kp": float(steer.get("steer_kp", 2.0)), "steer_rate": float(steer.get("speed_deg_s", 300))}
+
+
 class Car:
     """A wheeled robot (a robots.Robot's folder), one variant of it, in MuJoCo."""
 
@@ -86,11 +106,10 @@ class Car:
         self.vary = dict({"mass": 1.0, "friction": 1.0, "power": 1.0}, **(vary or {}))
         self.rb = name if isinstance(name, robots.Robot) else robots.robot(name)   # a what if's robot too
         self.variant = variant
-        dr = self.rb.data["drive"]
-        self.radius = float(dr["wheel_radius_mm"]) / 1000
-        self.top = float(dr["top_speed_m_s"])
-        self.torque = float(dr["torque_nm"]) * self.vary["power"]
-        self.steer_kp, self.steer_rate = float(dr.get("steer_kp", 2.0)), float(dr.get("steer_deg_s", 300))
+        dr = drive_numbers(self.rb)
+        self.radius, self.top = dr["radius_m"], dr["top"]
+        self.torque = dr["torque"] * self.vary["power"]
+        self.steer_kp, self.steer_rate = dr["steer_kp"], dr["steer_rate"]
         self.wheels, self.steers, self.root = parts(self.rb)
         self.extra = weights.weights(self.rb, variant) if variant else []
         self.model = self._build()

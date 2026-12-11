@@ -295,6 +295,10 @@ def main():
     big = addrobot.scale_body(drawn, 2)["parts"]
     r.append(check("scaled twice: an offset_mm doubled to a tenth of a mm, its length_mm its own; other lengths doubled",
                    big["hip"]["offset_mm"] == [-54.4, 0, 79.4] and big["hip"]["length_mm"] == 96 and big["knee"]["length_mm"] == 112, str(big)))
+    car = addrobot.scale_body({"parts": {"chassis": {"type": "body"}, "motor": {"type": "motor", "parent": "chassis", "torque_nm": 0.1},
+                                         "wheel": {"type": "wheel", "parent": "motor", "radius_mm": 32, "width_mm": 22}}}, 1.5)["parts"]
+    r.append(check("a wheel's size scales with the car (Decision 0057), its motor's torque doesn't",
+                   car["wheel"]["radius_mm"] == 48 and car["wheel"]["width_mm"] == 33 and car["motor"]["torque_nm"] == 0.1, str(car)))
     print(f"\n{sum(r)} of {len(r)} passed")
     return 0 if all(r) else 1
 

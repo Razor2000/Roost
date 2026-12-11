@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); part A built |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, G1 and G2 built |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -140,7 +140,7 @@ byte-for-byte check.
 
 ## The work
 
-Part A is built (2026-12-11). B to E wait on their open questions (2 to 5); F after D; G1 and G2 are ready, G3 after D.
+Parts A, G1 and G2 are built (2026-12-11). B to E wait on their open questions (2 to 5); F after D; G3 after D.
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -172,14 +172,25 @@ Part A is built (2026-12-11). B to E wait on their open questions (2 to 5); F af
   changes moves, so never settled.
 - [ ] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
   templates; every program byte for byte the same. *Needs judgement.*
-- [ ] **G1: The car's and the quadcopter's numbers in `body.json`.** `body.py` takes a wheel's size, a drive
+- [x] **G1: The car's and the quadcopter's numbers in `body.json`.** `body.py` takes a wheel's size, a drive
   motor's speed and torque, a steering servo's speed and gain, a motor's spin and its type's thrust curve (said
   once in the drawing, each motor naming it); `drive.py` and `flight.py` read them, `"drive"` and `"thrust"` gone
   from the examples and test robots; the body editor and `serve.py`'s save take the new keys. Done when:
   `check_all.py` passes and both engines' numbers (`drive.py`'s and `flight.py`'s hover sheet) are the same
   before and after. *Needs judgement* (the keys).
-- [ ] **G2: The Baja King's drawing**, made from the example car's, its own numbers where its files have them.
-  *Needs judgement.*
+  *Built:* a wheel's `radius_mm` and `width_mm`, a motor's `top_speed_m_s` and `torque_nm`, a servo's or
+  stepper's `speed_deg_s`, a steering servo's `steer_kp`, a motor's `spin` and `motor_type` (the drawing's
+  `"motor_types"`: its curve, `yaw_mm`, `lag_s`), checked by `body.py`. `drive.py` (`drive_numbers()`), `flight.py`
+  (`motor_type()`) and `block_urdf.py` (each wheel its own size) read them; the example car's and quadcopter's
+  blocks moved into their drawings (the test robots' too), and the results fingerprint names the drawing, not the
+  blocks. Both engines' numbers, the hover sheets and both block URDFs are the same before and after. Add a robot
+  scales a wheel's size with the car (a new car had no `"drive"` before, so its physics couldn't run). The body
+  editor keeps the new keys when it saves (it doesn't show them as fields yet).
+- [x] **G2: The Baja King's drawing**, made from the example car's, its own numbers where its files have them.
+  *Needs judgement.* *Built:* `Car/Tamiya-Baja-King/body.json`, the example car's scaled to its size (2.18 times,
+  by its profile's radius), steering channel 0 and the drive motor channel 1 as `Computer-Control.md` has them;
+  its motor's speed and torque and its steering speed left out until Calibrate measures them; its sensors not
+  drawn (not fitted).
 - [ ] **G3: The arms' joints in `body.json`**: limits on the joints, the G-code addressing in the controller
   file; `arm_moves.py` and `arm_physics.py` read them; the Moveo's and Thor's drawings, from the example arm's,
   their limits from their `"arm"`; their G-code the same byte for byte. *After D1's controller files* (open

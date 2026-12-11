@@ -35,8 +35,8 @@ The rules (each a guess the stages replace with the robot's own numbers):
   reads it). On a drawing seen from above, where a leg lies level, **pitch lifts the part**: a turn
   about the level axis across its own direction (from its parent's joint), + lifting its far end, so
   a spider's angled legs lift as they should (the maintainer, 2026-11-29).
-- **Wheels** (proposal 0084): a "wheel" part is its own link, a cylinder (robot.json "drive": wheel_radius_mm,
-  wheel_width_mm; else WHEEL_MM) on a continuous joint (round and round, no limits) about its axle: the line
+- **Wheels** (proposal 0084): a "wheel" part is its own link, a cylinder (its radius_mm and width_mm on the
+  drawing, Decision 0057; else WHEEL_MM) on a continuous joint (round and round, no limits) about its axle: the line
   from its parent's joint out to it, pointing to the robot's left, so + rolls the robot forward.
 - **An arm, drawn from the side** (proposal 0085): every part stands straight up from its parent, the arm
   upright at zero (as its moves count from: robot.json "arm"); + pitch leans a part forward (about -x), a
@@ -84,7 +84,7 @@ DEFAULT_G = {"servo": 55, "stepper": 280, "motor": 40, "wheel": 30, "sensor": 10
 BODY_MIN_SHARE = 0.1            # the body keeps at least this share of the weight
 AXIS = {"pitch": (1, 0, 0), "roll": (0, 1, 0), "yaw": (0, 0, 1), "grips": (0, 1, 0), "drives": (1, 0, 0)}
 TURNS = ("servo", "stepper", "wheel")      # each its own link (a wheel turning round and round)
-WHEEL_MM = (30.0, 20.0)                    # a wheel's radius and width, where robot.json "drive" doesn't say
+WHEEL_MM = (30.0, 20.0)                    # a wheel's radius and width, where its part on the drawing doesn't say
 
 
 def _name(part):
@@ -218,8 +218,8 @@ def total_mass_g(rb, b):
 
 
 def model(b, total_g=None, wheel=None):
-    """The block model: {"links": {name: {...}}, "joints": [...]} (metres, kg), from a drawing. wheel: its wheels'
-    (radius, width) in metres (robot.json "drive", else WHEEL_MM)."""
+    """The block model: {"links": {name: {...}}, "joints": [...]} (metres, kg), from a drawing. wheel: the
+    (radius, width) in metres of a wheel whose part doesn't say (its radius_mm, width_mm), else WHEEL_MM."""
     wheel = wheel or (WHEEL_MM[0] / 1000, WHEEL_MM[1] / 1000)
     ps, root = body.parts(b), body.root(b)
     if root is None:
@@ -262,7 +262,7 @@ def model(b, total_g=None, wheel=None):
             centre = [(hi[i] + lo[i]) / 2 - o[i] for i in range(3)]
             shape[n] = (size, centre, [0.0, 0.0, 0.0])
         elif ps[n].get("type") == "wheel":       # a wheel: a cylinder round its axle, at its hub
-            r, w = wheel
+            r, w = (float(ps[n].get("radius_mm", wheel[0] * 1000)) / 1000, float(ps[n].get("width_mm", wheel[1] * 1000)) / 1000)
             shape[n] = ([r, w], [0.0, 0.0, 0.0], _rpy_z_to(_axle(n, pos, ps)))
             L["wheel"] = True
         elif L["foot"] is not None:
@@ -355,9 +355,7 @@ def make(rb, b=None, total_g=None, meshes=None, out_dir=None):
     whose channel it has shown as the model's meshes, their paths relative to out_dir (the folder the
     URDF goes in: else its robot.json "urdf"'s)."""
     b = b if b is not None else body.load(rb)
-    dr = (rb.data.get("drive") or {}) if rb is not None else {}
-    wheel = (float(dr.get("wheel_radius_mm", WHEEL_MM[0])) / 1000, float(dr.get("wheel_width_mm", WHEEL_MM[1])) / 1000)
-    m = model(b, total_g if total_g is not None else total_mass_g(rb, b), wheel)
+    m = model(b, total_g if total_g is not None else total_mass_g(rb, b))
     keys = _link_keys(b)
     if meshes and out_dir is None:
         out_dir = os.path.dirname(rb.path("urdf"))

@@ -194,7 +194,8 @@ def scale_profile(prof, s):
 
 def scale_body(b, s):
     """The drawing with each part's length_mm times s, in whole mm, and its offset_mm (a part on the
-    body, proposal 0049) times s to a tenth of a mm, its length_mm then the offset's own (so the two agree)."""
+    body, proposal 0049) times s to a tenth of a mm, its length_mm then the offset's own (so the two agree); a
+    wheel's radius_mm and width_mm times s to a tenth of a mm (its speeds, torques and thrust are left as they are)."""
     b = copy.deepcopy(b)
     for p in b["parts"].values():
         if isinstance(p.get("offset_mm"), list):
@@ -203,6 +204,9 @@ def scale_body(b, s):
                 p["length_mm"] = round(sum(x * x for x in p["offset_mm"]) ** 0.5)
         elif isinstance(p.get("length_mm"), (int, float)):
             p["length_mm"] = round(p["length_mm"] * s)
+        for k in ("radius_mm", "width_mm"):
+            if isinstance(p.get(k), (int, float)):
+                p[k] = round(p[k] * s, 1)
     return b
 
 

@@ -17,7 +17,7 @@
       "i2c": {"count": 4, "way": "both"}
     }
   },
-  "paths": {"variants": "Variants", "profile": "baja-king.json", "firmware": "firmware.json", "programs": "Programs"},
+  "paths": {"variants": "Variants", "profile": "baja-king.json", "firmware": "firmware.json", "programs": "Programs", "body": "body.json"},
   // Its own code's tests, run as its checks in the Control Room (Software/checks.py, proposal 0099).
   "tests": ["test_car_driver.py"],
   "variants": {
