@@ -264,7 +264,10 @@ def arm_moves_sound(rb, variant=None):
     robot-tested before it's run, zero setting every joint and the gripper."""
     sys.path.insert(0, os.path.join(HERE, "Arm"))
     import arm_moves as am
-    arm, lib = am.load(rb.name)
+    try:
+        arm, lib = am.load(rb.name)
+    except ValueError as e:                              # a joint with no limits drawn, or no G-code addressing
+        return [str(e)] + am.drawing_problems(rb)
     bad = am.problems(arm, lib)
     names = {m["name"] for m in lib["moves"]}
     bad += [f"no {n} move (one of the basic moves)" for n in sorted(ARM_BASIC - names)]

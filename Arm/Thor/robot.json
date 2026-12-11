@@ -7,6 +7,24 @@
   "about": "An open-source 3D-printed 6-axis robot arm by AngelLM. Stepper motors, a GRBL fork (G-code). Plan: ../../Mission/Arms.md.",
   // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
   "controller": {
+    // How it addresses its joints in G-code (Decision 0057: the firmware's, so the robot's own, beside its board):
+    // each joint's axis letters and units per degree, its gripper's command, and the G-code settings.
+    "gcode": {"about": "For the shared arm engine (../../Software/Arm/arm_moves.py). Joint names, G-code letters and ranges are from AngelLM's Asgard GUI (Third-Party/Thor-developer/_Latest-Downloads/Asgard-master: asgard.py, gui.py): art2's two motors take the same value on B and C, and the firmware's units are degrees. The limits are Asgard's slider ranges, NOT measured on this arm; which way + turns each joint is unchecked until it's built. margin_deg: every move stays this far inside the limits.",
+      "ready": true,
+      "feed_deg_min": 600,
+      "start": ["G90"],
+      "home": "$H",
+      "note": "G90: absolute positions. feed_deg_min is an ESTIMATE kept slow (10 deg/s) for the first runs. Home ($H) before any move: the steppers don't know where they are at power-up",
+      "joints": {
+        "art1": {"about": "base turn", "axes": ["A"], "units_per_deg": 1},
+        "art2": {"about": "shoulder", "axes": ["B", "C"], "units_per_deg": 1},
+        "art3": {"about": "elbow", "axes": ["D"], "units_per_deg": 1},
+        "art4": {"about": "forearm roll", "axes": ["X"], "units_per_deg": 1},
+        "art5": {"about": "wrist pitch", "axes": ["Y"], "units_per_deg": 1},
+        "art6": {"about": "wrist roll", "axes": ["Z"], "units_per_deg": 1}
+      },
+      "gripper": {"command": "M3 S{}", "closed": 0, "open": 255, "note": "Asgard's: M3 S0-255 (spindle PWM). Which end is open depends on how the gripper servo is fitted: check before gripping anything"}
+    },
     "name": "Arduino Mega + Thor's ControlPCB",
     "about": "running AngelLM's GRBL fork (7 axes, G-code)",
     "channels": [0, 6],
@@ -19,26 +37,11 @@
     }
   },
   "upstream": "https://github.com/AngelLM/Thor",
-  "paths": {"variants": "Variants", "profile": "thor.json", "firmware": "firmware.json", "arm_moves": "moves.json"},
+  "paths": {"variants": "Variants", "body": "body.json", "profile": "thor.json", "firmware": "firmware.json", "arm_moves": "moves.json"},
   // Its own code's tests, run as its checks in the Control Room (Software/checks.py, proposal 0099).
   "tests": ["test_thor_gcode.py"],
 
-  "arm": {
-    "note": "For the shared arm engine (../../Software/Arm/arm_moves.py). Joint names, G-code letters and ranges are from AngelLM's Asgard GUI (Third-Party/Thor-developer/_Latest-Downloads/Asgard-master: asgard.py, gui.py): art2's two motors take the same value on B and C, and the firmware's units are degrees. The limits are Asgard's slider ranges, NOT measured on this arm; which way + turns each joint is unchecked until it's built. margin_deg: every move stays this far inside the limits.",
-    "margin_deg": 5,
-    "joints": [
-      {"name": "art1", "about": "base turn",   "axes": ["A"],      "units_per_deg": 1, "min_deg": -180, "max_deg": 180},
-      {"name": "art2", "about": "shoulder",    "axes": ["B", "C"], "units_per_deg": 1, "min_deg": -90,  "max_deg": 90},
-      {"name": "art3", "about": "elbow",       "axes": ["D"],      "units_per_deg": 1, "min_deg": -90,  "max_deg": 90},
-      {"name": "art4", "about": "forearm roll", "axes": ["X"],     "units_per_deg": 1, "min_deg": -180, "max_deg": 180},
-      {"name": "art5", "about": "wrist pitch", "axes": ["Y"],      "units_per_deg": 1, "min_deg": -90,  "max_deg": 90},
-      {"name": "art6", "about": "wrist roll",  "axes": ["Z"],      "units_per_deg": 1, "min_deg": -180, "max_deg": 180}
-    ],
-    "gripper": {"command": "M3 S{}", "closed": 0, "open": 255,
-                "note": "Asgard's: M3 S0-255 (spindle PWM). Which end is open depends on how the gripper servo is fitted: check before gripping anything"},
-    "gcode": {"ready": true, "feed_deg_min": 600, "start": ["G90"], "home": "$H",
-              "note": "G90: absolute positions. feed_deg_min is an ESTIMATE kept slow (10 deg/s) for the first runs. Home ($H) before any move: the steppers don't know where they are at power-up"}
-  },
+  "arm": {"note": "margin_deg: every move stays this far inside its joints' limits (each joint's limit_deg in its drawing; how its controller addresses them, its \"controller\" \"gcode\": Decision 0057).", "margin_deg": 5},
   "variants": {
     "about": "The Thor arm's variants: the sensors an arm can take, as real parts.",
     "mass_g": 3000,

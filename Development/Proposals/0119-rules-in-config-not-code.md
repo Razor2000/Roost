@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, D1, D2, G1 and G2 built |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, D1, D2, F1, G1, G2 and G3 built |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -141,8 +141,7 @@ byte-for-byte check.
 
 ## The work
 
-Parts A, D1, D2, G1 and G2 are built (2026-12-11). F and G3 are ready; B, C and E wait on their open questions
-(4, 2, 5).
+Parts A, D1, D2, F1, G1, G2 and G3 are built (2026-12-11). B, C and E wait on their open questions (4, 2, 5).
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -186,8 +185,12 @@ Parts A, D1, D2, G1 and G2 are built (2026-12-11). F and G3 are ready; B, C and 
 - [ ] **E1: The examples' gait and engine limits into their `robot.json`**, every example's move library and
   physics results the same (scheduled, never run here: Decision 0019). *Needs judgement* (open question 5); it
   changes moves, so never settled.
-- [ ] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
-  templates; every program byte for byte the same. *Needs judgement.*
+- [x] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
+  templates; every program byte for byte the same. *Needs judgement.* *Built:* `Software/Programming/robobasic/
+  regenerate.py` holds what both did (which programs each variant holds, the plain Get-It-Working.bas from a robot's
+  servo directions and add-ons, writing CRLF latin-1 in place or into a folder, the command line); the RoboZak's
+  keeps only its one program, the RoboNova's its templates, listings, dart rule and filming sessions. All 28 of the
+  RoboNova's files and the RoboZak's one byte for byte the same.
 - [x] **G1: The car's and the quadcopter's numbers in `body.json`.** `body.py` takes a wheel's size, a drive
   motor's speed and torque, a steering servo's speed and gain, a motor's spin and its type's thrust curve (said
   once in the drawing, each motor naming it); `drive.py` and `flight.py` read them, `"drive"` and `"thrust"` gone
@@ -207,10 +210,17 @@ Parts A, D1, D2, G1 and G2 are built (2026-12-11). F and G3 are ready; B, C and 
   by its profile's radius), steering channel 0 and the drive motor channel 1 as `Computer-Control.md` has them;
   its motor's speed and torque and its steering speed left out until Calibrate measures them; its sensors not
   drawn (not fitted).
-- [ ] **G3: The arms' joints in `body.json`**: limits on the joints, the G-code addressing in each arm's
+- [x] **G3: The arms' joints in `body.json`**: limits on the joints, the G-code addressing in each arm's
   `"controller"`; `arm_moves.py` and `arm_physics.py` read them; the Moveo's and Thor's drawings, from the example arm's,
   their limits from their `"arm"`; their G-code the same byte for byte. *After D1* (the Arduino Mega's board
-  file; Marlin's and GRBL's letters and units in each arm's `"controller"`, open question 3's answer).
+  file; Marlin's and GRBL's letters and units in each arm's `"controller"`, open question 3's answer). *Built:* a
+  joint's part takes `"limit_deg"` (its `range_deg` within it: `body.py`); `robot.json` `"controller"` `"gcode"` holds
+  each joint's axis letters, units and name in order, the gripper's command and the G-code settings (`robots.py`
+  checks its shape); `"arm"` keeps only `margin_deg`. `arm_moves.arm_of` puts them together for the engine, the
+  physics and the arm checks. The Moveo and the Thor are drawn (the example arm's drawing scaled 1.3, lengths
+  guessed; one channel a joint, the gripper last: the Moveo's controller now [0, 5]). Every move's G-code for every
+  arm and variant, the checks and the arm physics' 54 verdicts the same; the Moveo and Thor now have joint channels.
+  No board file for the Arduino Mega: nothing in code was the Mega's (its letters are the firmware's).
 
 ## Discussion
 

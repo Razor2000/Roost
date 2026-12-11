@@ -117,7 +117,8 @@ VIEWS = ("main", "second", "third")
 FROM = ("front", "side", "above")
 PART_KEYS = ("type", "channel", "port", "parent", "axis", "range_deg", "centre", "length_mm", "offset_mm",
              "mass_g", "model", "points", "at", "measured", "documented", "joint_map", "zero", "addon", "mount",
-             *("radius_mm", "width_mm", "top_speed_m_s", "torque_nm", "speed_deg_s", "steer_kp", "spin", "motor_type"))
+             *("radius_mm", "width_mm", "top_speed_m_s", "torque_nm", "speed_deg_s", "steer_kp", "spin", "motor_type"),
+             "limit_deg")   # a joint's limits (Decision 0057): the most it can turn, its range_deg within them
 # A part's own numbers for the physics (proposal 0119 part G, Decision 0057): which part types may carry each, and
 # what it is. A motor's thrust is its type's (the file's "motor_types"), said once and named by each motor.
 PART_NUMBERS = {"radius_mm": (("wheel",), "a wheel's radius"), "width_mm": (("wheel",), "a wheel's width"),
@@ -410,6 +411,15 @@ def problems(b, name="body.json", kind=None, servo_values=None, mounts=None):
                   or not r[0] <= 0 <= r[1] or r[0] == r[1]):
                 bad.append(f"{where}: range_deg should be [min, max] holding its zero (min <= 0 <= max), "
                            "narrow until its limits are found")
+        lim = p.get("limit_deg")
+        if lim is not None:
+            if t not in JOINTS:
+                bad.append(f"{where}: only a servo or a stepper has limits")
+            elif (not isinstance(lim, list) or len(lim) != 2 or not all(_num(x) for x in lim) or not lim[0] <= 0 <= lim[1]
+                  or lim[0] == lim[1]):
+                bad.append(f"{where}: limit_deg should be [min, max] holding its zero: the most the joint can turn")
+            elif isinstance(r, list) and len(r) == 2 and all(_num(x) for x in r) and not lim[0] <= r[0] <= r[1] <= lim[1]:
+                bad.append(f"{where}: its range_deg {r} should be within its limit_deg {lim}")
         if t == "sensor" and p.get("points") not in POINTS:
             bad.append(f"{where}: a sensor needs the way it points: {', '.join(POINTS)}")
         elif t != "sensor" and "points" in p:

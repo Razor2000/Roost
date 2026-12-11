@@ -45,6 +45,8 @@ The hard-coding sits one level up, in rules about **kinds**, **add-on types**, *
 
 ### 1. Kinds: there's no single list of them
 
+*Done 2026-12-11: `Software/kinds.json`, proposal 0119 part A.*
+
 A new kind means editing all of these:
 
 | Where | What's fixed |
@@ -102,6 +104,9 @@ wording, whether it's big, and how it's read. Serve it to the page rather than c
 
 ### 4. Controller and language details are constants
 
+*Done 2026-12-11: the MR-C3024's file (`Software/Controllers/mr-c3024.json`) and the sensor curves in
+`sensors.json`, proposal 0119 D1 and D2.*
+
 - `Programming/robobasic/probe.py:16-38`:
   - board facts: `N = 32`, `SERVOS = 24`, `ZERO_RANGE`, `ARM = (165, 90)`
   - command letters, step limits, and `DIRS` "the RoboNova's"
@@ -141,7 +146,7 @@ can override it (as in "Examples are the base").
 
 ### 6. The RoboNova's figures in shared UI and in its own scripts
 
-*Mostly done 2026-12-11 (step 1, below): only the near-twin makers are left.*
+*Done 2026-12-11 (step 1, below; the makers in proposal 0119 F1).*
 
 - **The shared UI uses the RoboNova's channels.** `js/library.js:250-251` `JOINT_GROUPS` is
   its channels (left leg 0-4, right leg 18-22, …), and is wrong for any other humanoid. It
@@ -159,6 +164,9 @@ can override it (as in "Examples are the base").
   `"programming"` and each joint's direction in `body.json` would remove both.
 
 ### 7. Two joint models
+
+*Done 2026-12-11: every kind draws its joints in `body.json` (Decision 0057, proposal 0119 part G); an arm's
+G-code addressing is its `"controller"` `"gcode"`.*
 
 - Arms keep their joints in `robot.json` `"arm"`, cars in `"drive"` and quadcopters in
   `"thrust"`. Humanoids and hexapods use `body.json`.
@@ -224,15 +232,15 @@ would block the second real robot.
    - The Move library groups channels by limb from the body drawing.
    - The servo centre stays in code: it's the library's unit (item 4).
 
-   Left: one shared roboBASIC maker for the two near-twin `regenerate_all.py` files.
-2. **`Software/kinds.json`**, replacing the 12 kind tables, served to the page.
+   The shared roboBASIC maker followed in proposal 0119 F1.
+2. **`Software/kinds.json`**, replacing the 12 kind tables, served to the page. *Done (0119 A).*
 3. **`redo_when` and stage flags in stages.json**, replacing `stages_for`, `SHARED`,
    `OTHER_STAGES` and the stage-number test.
 4. **`Software/Addons/types.json`** for types and gives words, in one place.
-5. **Controller files** and the sensor formulas in `sensors.json`.
+5. **Controller files** and the sensor formulas in `sensors.json`. *Done (0119 D).*
 6. **Gait and engine limits** into the example robots' `robot.json`.
 7. **One joint model** (`body.json` for arms and cars too): chosen by the maintainer (Decision 0057), part G
-   of proposal 0119.
+   of proposal 0119. *Done.*
 
 Items 2 to 6 are each a few days' work with a new config file: they're proposal
 [0119](Proposals/0119-rules-in-config-not-code.md) (Discussing), with the leftover from item 1, one shared

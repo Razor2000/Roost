@@ -10,6 +10,23 @@
   "talks_back": true,
   // The controller: its name, channels and ports (Software/ports.py, proposal 0080).
   "controller": {
+    // How it addresses its joints in G-code (Decision 0057: the firmware's, so the robot's own, beside its board):
+    // each joint's axis letters and units per degree, its gripper's command, and the G-code settings.
+    "gcode": {"about": "For the shared arm engine (../../Software/Arm/arm_moves.py). EXAMPLE values: typical ranges for a hobby-servo desktop arm, guesses, not measured. The controller is imagined as one that takes G-code with each joint as an axis in degrees (units_per_deg 1), so the engine can show its G-code; a real arm sets its own letters and units. margin_deg: every move stays this far inside the limits.",
+      "ready": true,
+      "feed_deg_min": 1800,
+      "start": ["G90"],
+      "home": null,
+      "note": "EXAMPLE: G90 absolute moves, no homing (it starts from its zero pose). feed_deg_min is a guess for small servos (30 deg/s). A demo robot is never Real, so this G-code is only ever shown, never sent.",
+      "joints": {
+        "base_yaw": {"about": "base turn", "axes": ["X"], "units_per_deg": 1},
+        "shoulder": {"about": "shoulder", "axes": ["Y"], "units_per_deg": 1},
+        "elbow": {"about": "elbow", "axes": ["Z"], "units_per_deg": 1},
+        "wrist_pitch": {"about": "wrist pitch", "axes": ["A"], "units_per_deg": 1},
+        "wrist_roll": {"about": "wrist roll", "axes": ["B"], "units_per_deg": 1}
+      },
+      "gripper": {"command": "M280 P0 S{}", "closed": 10, "open": 80, "note": "a hobby servo on the gripper; 10-80 deg is a typical safe range for a small claw"}
+    },
     "name": "a 3D-printer board running G-code firmware",
     "about": "typical: change it to your board's",
     "channels": [0, 5],
@@ -51,21 +68,7 @@
     "arm_moves": "moves.json"
   },
 
-  "arm": {
-    "note": "For the shared arm engine (../../Software/Arm/arm_moves.py). EXAMPLE values: typical ranges for a hobby-servo desktop arm, guesses, not measured. The controller is imagined as one that takes G-code with each joint as an axis in degrees (units_per_deg 1), so the engine can show its G-code; a real arm sets its own letters and units. margin_deg: every move stays this far inside the limits.",
-    "margin_deg": 5,
-    "joints": [
-      {"name": "base_yaw",    "about": "base turn",   "axes": ["X"], "units_per_deg": 1, "min_deg": -90, "max_deg": 90},
-      {"name": "shoulder",    "about": "shoulder",    "axes": ["Y"], "units_per_deg": 1, "min_deg": -60, "max_deg": 90},
-      {"name": "elbow",       "about": "elbow",       "axes": ["Z"], "units_per_deg": 1, "min_deg": -30, "max_deg": 120},
-      {"name": "wrist_pitch", "about": "wrist pitch", "axes": ["A"], "units_per_deg": 1, "min_deg": -90, "max_deg": 90},
-      {"name": "wrist_roll",  "about": "wrist roll",  "axes": ["B"], "units_per_deg": 1, "min_deg": -90, "max_deg": 90}
-    ],
-    "gripper": {"command": "M280 P0 S{}", "closed": 10, "open": 80,
-                "note": "a hobby servo on the gripper; 10-80 deg is a typical safe range for a small claw"},
-    "gcode": {"ready": true, "feed_deg_min": 1800, "start": ["G90"], "home": null,
-              "note": "EXAMPLE: G90 absolute moves, no homing (it starts from its zero pose). feed_deg_min is a guess for small servos (30 deg/s). A demo robot is never Real, so this G-code is only ever shown, never sent."}
-  },
+  "arm": {"note": "margin_deg: every move stays this far inside its joints' limits (each joint's limit_deg in its drawing; how its controller addresses them, its \"controller\" \"gcode\": Decision 0057).", "margin_deg": 5},
   "variants": {
     "about": "The example arm: a demo robot, its variants made from the generic add-ons (Software/Addons/).",
     "mass_g": 700,

@@ -18,7 +18,7 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 Once the shared G-code driver ([0025](../../../Development/Proposals/0025-arms-g-code-driver.md)) is built,
 for this arm (the GRBL fork, `Firmware/grbl-thor/`):
 
-- [ ] **Its real joint limits and directions,** when it's built, into `robot.json` `"arm"`.
+- [ ] **Its real joint limits and directions,** when it's built, into its drawing (`body.json` `"limit_deg"`).
 - [ ] **"Touch this point"** as its first test.
 
 ## Discussion

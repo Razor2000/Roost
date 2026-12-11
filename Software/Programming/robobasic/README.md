@@ -13,8 +13,9 @@ made programs go).
 | `switch.py` | Switches an old program onto its library (told which robot by `use()`) |
 | `keywords.py` | roboBASIC v2.72's keywords (a name that is one doesn't compile) |
 | `probe.py` | Makes `Get-It-Working.bas` (stages 2 to 4 over the Bluetooth link, proposal 0107) for any MR-C3024 robot, told its servo directions (`dirs_of`: its `robot.json` `"programming"` `"dirs"`) and the channels never moved together (its add-ons' `never_grouped`); from the RoboNova's `make_probe.py`, moved here 2026-12-03 when the RoboZak needed it |
+| `regenerate.py` | The shared part of every roboBASIC robot's program maker (proposal 0119 F1): which programs each variant's folder holds (`for_variants`), the plain `Get-It-Working.bas` from a robot's own files (`probe_program`), writing them (CRLF, latin-1) in place or into a folder for the checks (`regenerate`), the command line (`main`). A robot's `regenerate_all.py` keeps only its own templates and rules |
 | `test_robobasic.py` | Their test, on a made-up robot: none of them reads a robot's folder |
-| `maker.py` | Makes a template into a variant's program: `plan()` (what the variant answers by, hears and reads), `make()`, `missing()` (what a program needs that a variant hasn't), the commands list's check. Called by a robot's regenerate script (the RoboNova's `regenerate_all.py`) and by the Program tab (`../programs.py`) |
+| `maker.py` | Makes a template into a variant's program: `plan()` (what the variant answers by, hears and reads), `make()`, `missing()` (what a program needs that a variant hasn't), the commands list's check. Called by a robot's regenerate script (the RoboNova's `regenerate_all.py`, with `regenerate.py`) and by the Program tab (`../programs.py`) |
 | `routines/say-uart.bas` | Answering over a live link: `N <step>`, `<letter> <reading>` (the letters dialect), its baud from the port |
 | `routines/say-buzzer.bas` | Answering by beeps: a step counted only where the template marks it; readings left out. Its pitches are **provisional** until they're picked at the robot (step F1) |
 | `routines/say-display.bas` | Answering on the LCD |

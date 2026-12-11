@@ -1,0 +1,13 @@
+{
+  "about": "The body diagram of the BCN3D Moveo (Software/body.py, proposal 0119 G3): five stepper joints and a servo gripper. Its lengths are the example arm's scaled 1.3 times (about 60 cm upright), guesses until it's measured; no masses yet. Its joints' limits (limit_deg) are the ones its moves were checked against (Decision 0057: they were robot.json's \"arm\"); each range_deg is half of them until it's run. How its controller addresses each joint is robot.json \"controller\": \"gcode\". Typed; the Control Room will save it.",
+  "views": {"main": {"outline": "arm", "from": "side"}, "second": {"outline": "arm-above", "from": "above"}},
+  "parts": {
+    "base": {"type": "body", "at": {"main": [200, 390], "second": [200, 210]}},
+    "joint1": {"type": "stepper", "channel": 0, "parent": "base", "axis": "yaw", "range_deg": [-45, 45], "limit_deg": [-90, 90], "length_mm": 52, "at": {"main": [200, 375], "second": [200, 210]}},
+    "joint2": {"type": "stepper", "channel": 1, "parent": "joint1", "axis": "pitch", "range_deg": [-45, 45], "limit_deg": [-90, 90], "length_mm": 78, "at": {"main": [200, 345], "second": [200, 210]}},
+    "joint3": {"type": "stepper", "channel": 2, "parent": "joint2", "axis": "pitch", "range_deg": [-45, 45], "limit_deg": [-90, 90], "length_mm": 195, "at": {"main": [170, 230], "second": [170, 210]}},
+    "joint4": {"type": "stepper", "channel": 3, "parent": "joint3", "axis": "roll", "range_deg": [-45, 45], "limit_deg": [-90, 90], "length_mm": 39, "at": {"main": [315, 180], "second": [315, 210]}},
+    "joint5": {"type": "stepper", "channel": 4, "parent": "joint4", "axis": "pitch", "range_deg": [-45, 45], "limit_deg": [-90, 90], "length_mm": 169, "at": {"main": [290, 170], "second": [290, 210]}},
+    "gripper": {"type": "servo", "channel": 5, "parent": "joint5", "axis": "grips", "range_deg": [-45, 45], "length_mm": 65, "at": {"main": [345, 192], "second": [345, 210]}, "documented": {"channel": "its gripper servo on the RAMPS servo header (M280 P0): robot.json \"controller\": \"gcode\": \"gripper\""}}
+  }
+}

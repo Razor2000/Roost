@@ -47,7 +47,7 @@ DRIVE_SECTIONS = ("physics",)                    # its drive's numbers are its d
 # engine's, read through ../../Arm/arm_moves.py for where each starts); arm_physics.py reads these sections.
 ARM = os.path.join(HERE, "arm_physics.py")
 ARM_ENGINE = os.path.normpath(os.path.join(HERE, "..", "..", "Arm", "arm_moves.py"))
-ARM_SECTIONS = ("arm", "physics")
+ARM_SECTIONS = ("arm", "controller", "physics")   # its margin, its G-code (feed), its servos
 # The mapper's moves, measured (measure.py, proposal 0089): every robot with a profile also depends on it (each
 # move's "physics" field) and on measure.py.
 MEASURE = os.path.join(HERE, "measure.py")
@@ -71,7 +71,8 @@ def driving(rb):
 
 def arming(rb):
     """Is this an arm with a model (its kind's engine is arm_physics.py, and it has arm moves and a model)?"""
-    return engine(rb) == "arm_physics" and rb.has("arm_moves") and "arm" in rb.data and rb.has("urdf")
+    return (engine(rb) == "arm_physics" and rb.has("arm_moves") and "arm" in rb.data
+            and "gcode" in (rb.data.get("controller") or {}) and rb.has("urdf"))
 
 
 def checks_hash(rb, field):

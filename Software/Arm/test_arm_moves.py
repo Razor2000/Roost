@@ -98,6 +98,37 @@ def main():
     nodraw.data = {**nodraw.data, "paths": {k: v for k, v in nodraw.data["paths"].items() if k != "body"}}
     r.append(check("an arm with no drawing yet has no joint channels: nothing filtered", am.joint_channels(nodraw) == {}))
 
+    # Decision 0057: each joint's limits from its drawing, how it's addressed from its controller's "gcode"
+    import body                                                          # Software/body.py
+    trb = am.robots.robot(ARM)
+    parts = body.parts(body.load(trb))
+    r.append(check("its limits are its drawing's limit_deg, its letters its controller's",
+                   all([j["min_deg"], j["max_deg"]] == parts[j["name"].replace("_", " ")]["limit_deg"]
+                       and j["axes"] == trb.data["controller"]["gcode"]["joints"][j["name"]]["axes"] for j in arm["joints"])))
+    real_load = body.load
+    try:
+        def no_limit(rb, *a, **k):
+            b = copy.deepcopy(real_load(rb, *a, **k))
+            b["parts"]["elbow"].pop("limit_deg")
+            return b
+        body.load = no_limit
+        try:
+            am.arm_of(trb)
+            refused = False
+        except ValueError as e:
+            refused = "elbow" in str(e) and "limit_deg" in str(e)
+    finally:
+        body.load = real_load
+    r.append(check("a joint with no limits drawn: refused, naming it", refused))
+    r.append(check("a limit_deg must hold its range_deg",
+                   any("within its limit_deg" in x for x in body.problems(
+                       {**body.load(trb), "parts": {**parts, "elbow": {**parts["elbow"], "limit_deg": [-10, 10]}}}))))
+    g = trb.data["controller"]["gcode"]
+    r.append(check("the controller's gcode checked: a joint with no axes, a gripper with no {} in its command",
+                   am.robots.gcode_problems(g, "t") == []
+                   and am.robots.gcode_problems({**g, "joints": {**g["joints"], "elbow": {"units_per_deg": 1}}}, "t")
+                   and am.robots.gcode_problems({**g, "gripper": {"command": "M280 P0", "closed": 0, "open": 1}}, "t")))
+
     print(f"{sum(r)}/{len(r)} passed")
     return 0 if all(r) else 1
 

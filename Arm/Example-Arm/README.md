@@ -11,11 +11,11 @@ until one has a folder of its own. The Moveo and Thor are real arms with their o
 Every kind of robot has an example folder like this one (proposal
 0001). To add a real arm, copy this
 folder to `Arm/<Name>/`, take out `"example": true`, set its joints, G-code letters and units in
-`robot.json` (`"arm"`), and measure the guesses.
+its drawing (`body.json` `"limit_deg"`) and `robot.json` (`"controller"` `"gcode"`), and measure the guesses.
 
 | File | Its job | Written by |
 |---|---|---|
-| [`robot.json`](robot.json) | The front door: what it is, where its files are (`"paths"`; [`../../Software/robots.py`](../../Software/robots.py)), and its joints, limits, gripper and G-code (`"arm"`) | typed |
+| [`robot.json`](robot.json) | The front door: what it is, where its files are (`"paths"`; [`../../Software/robots.py`](../../Software/robots.py)), its controller's G-code letters, units, gripper command and feed (`"controller"` `"gcode"`) and its moves' margin (`"arm"`); each joint's limits are in its drawing, [`body.json`](body.json) (`"limit_deg"`, Decision 0057) | typed |
 | [`moves.json`](moves.json) | Its basic moves (and `pick_place`, which carries a block: proposal 0085) (the same as the Moveo's and Thor's), for the arm engine | typed |
 | [`arm-example.json`](arm-example.json) | Its profile for the Control Room (`"maps": false`: an arm is never mapped) | typed, or saved (✎ Robot) |
 | [`wiring.json`](wiring.json) | Which channel each joint is on, for the probe and its demo robot | made from its drawing by Software/body.py --wiring (✎ Robot and the probe save into the drawing) |
