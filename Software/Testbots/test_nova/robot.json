@@ -7,7 +7,7 @@
   "talks_back": false,
   "about": "A TEST ROBOT, not a robot (proposal 0089): a frozen copy (2026-12-01, proposal 0099) of the RoboNova's robot.json, profile, variants, add-ons, model, body drawing and wiring, with physics results of its own in which every mapper move passes, so the tests that run small arena experiments (test_batch.py, test_freshness.py, test_replay.py) go through the real physics check while the RoboNova itself is refused (its get-ups fail in the physics). Listed with the robots only while a test registers it (robots.TEST_ROBOTS); its results are written by testbots.py into out/, stamped as made from what it's made from then, from measured.json.",
   "controller": {
-    "name": "Hitec MR-C3024",
+    "name": "Hitec MR-C3024", "board": "mr-c3024",
     "about": "programmed in roboBASIC v2.72 (never reflash its firmware)",
     "channels": [
       0,

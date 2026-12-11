@@ -19,7 +19,7 @@ import sys
 _MAPPING = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Mapping"))
 if os.path.isdir(_MAPPING) and _MAPPING not in sys.path:   # in the page, rnmap is already beside run_robot.py
     sys.path.insert(0, _MAPPING)
-from rnmap.protocol import raw_from_cm, SENSORS as PROTOCOL_SENSORS    # noqa: E402
+from rnmap.protocol import raw_from_cm, no_reading, SENSORS as PROTOCOL_SENSORS    # noqa: E402
 from rnmap.sim import SimRobot, MODELS, kits_of_fit    # noqa: E402
 
 NAME = "sim"
@@ -80,10 +80,10 @@ class Transport:
             p = line.split()
             if p[0] == "Q" and self.low_model:        # the low sensor: K <angle> <raw>
                 cm = float(p[2])
-                self.out.append(f"K {p[1]} {raw_from_cm(self.low_model, cm) if cm >= 0 else (0 if self.low_model != 'EZ1' else 255)}")
+                self.out.append(f"K {p[1]} {raw_from_cm(self.low_model, cm) if cm >= 0 else no_reading(self.low_model)}")
             elif p[0] == "R":
                 cm = float(p[2])
-                raw = raw_from_cm(self.model, cm) if cm >= 0 else (0 if self.model != "EZ1" else 255)
+                raw = raw_from_cm(self.model, cm) if cm >= 0 else no_reading(self.model)   # nothing in range: its own count (sensors.json)
                 self.out.append(f"A {p[1]} {raw}")
             elif p[0] in ("H", "B", "L"):
                 self.out.append(line)

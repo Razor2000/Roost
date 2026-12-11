@@ -1,0 +1,37 @@
+// The Hitec MR-C3024 (proposal 0119 part D: one file per board): what the board is, and what the probe program
+// on it (Get-It-Working.bas: Software/Programming/robobasic/probe.py writes it, Software/Links/dialects/probe.py
+// talks to it) may do. Read by Software/controllers.py. A robot on this board names it in its robot.json
+// "controller": "board": "mr-c3024"; what's the robot's own (its channels, ports, servo directions) stays there.
+// Hand-edited: may carry // comments (Decision 0029).
+{
+  "name": "Hitec MR-C3024",
+  "about": "The RoboNova's and the RoboZak's control board, programmed in roboBASIC (ROBONOVA-Manual-ENG, roboBASIC's command manual).",
+  "servos": 24,
+  "reads": 32,
+  "values": [10, 190],
+  "centre": 100,
+  "unit": "roboBASIC units (about 1 degree)",
+  "zero_range": [80, 120],
+  "erx_baud": 4800,
+  // The probe program's commands and how far each may move a servo in one go. These are safety limits: a walk,
+  // nudge, rock or move never goes further in one command, so a lost link can't run a servo far (proposal 0107).
+  // Its letters are none of those a Bluetooth module sends by itself (CONNECT, DISCONNECT, OK, ERROR, a hex address:
+  // RoboNova proposal 0097), and the arming bytes aren't text.
+  "probe": {
+    "letters": {"who": "?", "list": "L", "ad": "G", "hold": "H", "jog": "J", "off": "O", "all_off": "Z",
+                "pace": "V", "walk": "W", "arm": "Y", "rock": "U", "target": "Q", "go": "M", "nudge": "P",
+                "run": "#", "zerotest": "!", "check": "&", "next": "N"},
+    "arm": [165, 90],
+    "pace_ms": 40,
+    "pace_range": [0, 100],
+    "walk_max": 20,
+    "nudge_max": 10,
+    "rock_max": 5,
+    "move_units": 3,
+    "move_max": 21,
+    "run_range": [1, 32],
+    "check_range": [1, 9],
+    "step_range": [1, 60],
+    "zerotest": {"write": 1, "measure": 2, "back": 3}
+  }
+}

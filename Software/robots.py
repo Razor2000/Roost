@@ -1348,7 +1348,8 @@ VARIANT_KEYS = ("name", "about", "from", "unit", "addons", "notes", "sign")
 SIGNS = (("beeps", "microphone"), ("lcd", "camera"))   # a sign a variant can give, and the port's "pc" that shows it (talks())
 SIGN_WORDS = {"beeps": "it beeps its steps", "lcd": "it shows its steps on the LCD"}
 FILE_KEYS = ("about", "mass_g", "move_channels", "main", "variants")   # file()'s, as variants.json had them
-CONTROLLER_KEYS = ("name", "about", "channels", "ports", "documented")   # robot.json's "controller" section (proposal 0080)
+CONTROLLER_KEYS = ("name", "about", "board", "channels", "ports", "documented")   # robot.json's "controller" section (proposal 0080;
+# "board": its board's file in Software/Controllers/, proposal 0119 part D)
 POWER_KEYS = ("pack", "supply_ma", "note", "documented")                   # and its "power" section
 ROBOT_KEYS = ("model_includes", "mounts_at")    # robot.json's weights (proposal 0091 step 4, Software/Simulation/physics/weights.py)
 # "documented": {a key of the same section: where it came from} (a manual's page, a README), as in body.json
@@ -1508,6 +1509,10 @@ def controller_problems(rb):
                 bad.append(f"{where} needs a name (text)")
             if "about" in c and not isinstance(c["about"], str):
                 bad.append(f"{where}: 'about' should be text")
+            if "board" in c:
+                import controllers   # Software/controllers.py: the board files
+                if c["board"] not in controllers.names():
+                    bad.append(f"{where}: 'board' should name a file in Software/Controllers/ ({', '.join(controllers.names())})")
             if "channels" in c:
                 ch = c["channels"]
                 if not (isinstance(ch, list) and len(ch) == 2 and all(_whole(x) and x >= 0 for x in ch) and ch[0] <= ch[1]):

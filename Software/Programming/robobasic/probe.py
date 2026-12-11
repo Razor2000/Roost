@@ -10,32 +10,45 @@ pose held (stage 4), in one program. Its dialect is "probe" (Software/Links/dial
 What's a robot's is passed in by its own maker (the RoboNova's Software/roboBasic/make_probe.py, the RoboZak's
 Software/roboBasic/regenerate_all.py): the channels never moved with the others (its add-ons' "never_grouped",
 Software/addons.py), its servo directions (DIR: its robot.json "programming": "dirs") and the file that made it. The protocol, and why each command is the way it is, is in the RoboNova's make_probe.py, which
-this came from (2026-12-03: moved here when the RoboZak, the second robot, needed it). Standard library only.
+this came from (2026-12-03: moved here when the RoboZak, the second robot, needed it). The board's numbers, its
+baud, the probe's letters and how far each command may move a servo are the MR-C3024's file
+(Software/Controllers/mr-c3024.json, proposal 0119 part D), read here; the answers' letters are the protocol's.
+Standard library only.
 """
 
+import os
+import sys
+
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))   # Software/
+import controllers   # noqa: E402  (Software/controllers.py: the board files)
+
+BOARD = controllers.load("mr-c3024")
+PROBE = BOARD["probe"]
+LETTERS = PROBE["letters"]
+BAUD = BOARD["erx_baud"]   # ERX and ETX's speed
 NAME = "Get-It-Working"   # the program's name: Get-It-Working.bas (robot.json "programming": "for_variants")
-N = 32          # MOTORIN reads 0-31
-SERVOS = 24     # the MR-C3024's servo ports: only these are ever held
+N = BOARD["reads"]        # MOTORIN reads 0 to this less 1
+SERVOS = BOARD["servos"]  # the MR-C3024's servo ports: only these are ever held
 VERSION = 4
 VERSION_MOVES = 5   # with stored moves in it (the "#" command): what a program given moves says it is
-RUN = "#"       # runs a stored move: not a letter in the lines a Bluetooth module sends by itself (as V W Y U Q M P)
+RUN = LETTERS["run"]       # runs a stored move: not a letter in the lines a Bluetooth module sends by itself (as V W Y U Q M P)
 VERSION_ZERO = 6    # with the zero write test in it (the "!" command): a quick test, to be replaced by the full write
-ZTEST = "!"     # the zero write test's steps (as "#": not a letter a Bluetooth module sends by itself)
+ZTEST = LETTERS["zerotest"]     # the zero write test's steps (as "#": not a letter a Bluetooth module sends by itself)
 VERSION_CHECKS = 7  # with filmed checks in it (the "&" command, RoboNova proposal 0116)
-CHECK = "&"     # runs a filmed check (as "#": not a letter a Bluetooth module sends by itself)
-NEXT = "N"      # at a check's pause, "N <k>": go on to step k. N alone is in "CONNECT", so the step's number must follow
+CHECK = LETTERS["check"]     # runs a filmed check (as "#": not a letter a Bluetooth module sends by itself)
+NEXT = LETTERS["next"]      # at a check's pause, "N <k>": go on to step k. N alone is in "CONNECT", so the step's number must follow
 CHECK_WAIT, CHECK_STOP, CHECK_END = "ck_wait", "ck_stop", "ck_end"   # what a check's text calls: its pause (then
 CHECK_FLAG = "CkStop"                                                 # IF CkStop = 1 THEN GOTO ck_stop), and its end
 CHECK_STEP = "StepNo"   # the step a check is on: its pause says the next one
-ZERO_RANGE = (80, 120)   # what a ZERO line's values may be (roboBASIC's command manual, ZERO, for the MR-C3024)
+ZERO_RANGE = tuple(BOARD["zero_range"])   # what a ZERO line's values may be (roboBASIC's command manual, ZERO, for the MR-C3024)
 LIBRARY_MARK = "'@LIBRARY_MOVES@"   # where the robot's maker puts the stored moves' subroutines (writer.py make)
-WALK_MAX = 20   # units a walk goes in one command
-NUDGE_MAX = 10  # units a nudge goes, out and back
-ROCK_MAX = 5    # units a rock goes each way
-MOVE_UNITS = 3  # units a move (M) takes each servo in one step (the maintainer, 2026-12-10: 1 was painfully slow)
-MOVE_MAX = 21   # units a move (M) goes in one command: 7 steps, then the PC sends M again (let go: it stops within one)
-ARM = (165, 90)  # the two bytes after Y that arm U, Q and M
-PACE_MS = 40     # ms a unit at first: 5 units in 0.2 s
+WALK_MAX = PROBE["walk_max"]   # units a walk goes in one command
+NUDGE_MAX = PROBE["nudge_max"]  # units a nudge goes, out and back
+ROCK_MAX = PROBE["rock_max"]    # units a rock goes each way
+MOVE_UNITS = PROBE["move_units"]  # units a move (M) takes each servo in one step (the maintainer, 2026-12-10: 1 was painfully slow)
+MOVE_MAX = PROBE["move_max"]   # units a move (M) goes in one command: 7 steps, then the PC sends M again (let go: it stops within one)
+ARM = tuple(PROBE["arm"])  # the two bytes after Y that arm U, Q and M
+PACE_MS = PROBE["pace_ms"]     # ms a unit at first: 5 units in 0.2 s
 
 
 def dirs_of(robot_json):
@@ -94,7 +107,7 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a(f"' {NAME}.bas: the stages done over the link, lying down (made by {made_by}).")
     a(f"' GENERATED by {made_by.rsplit('/', 1)[-1]}: edit that, not this. Not yet compiled or run on the robot.")
     a("' Speaks: probe (Software/Links/dialects/probe.py: the probe page's bytes)")
-    a("' Answers the PC over Bluetooth (ERX/ETX, 4800 baud): which channels have a servo, where each")
+    a(f"' Answers the PC over Bluetooth (ERX/ETX, {BAUD} baud): which channels have a servo, where each")
     a("' one is, the AD inputs, moving or freeing one servo at a time (at once, or slowly), and, only")
     a("' once armed, rocking or moving every HELD servo together (the power ramp, the zero pose).")
     if moves:
@@ -147,10 +160,11 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("main_loop:")
     a("\tA = REMOCON(1)")
     a("\tIF A = 16 THEN GOTO all_off")
-    a("\tERX 4800, Cmd, main_loop")
-    for letter, label in (("?", "c_who"), ("L", "c_list"), ("G", "c_ad"), ("H", "c_hold"),
-                          ("J", "c_jog"), ("O", "c_off"), ("Z", "all_off"),
-                          ("V", "c_pace"), ("W", "c_walk"), ("P", "c_nudge"), ("Y", "c_arm"), ("U", "c_rock"), ("Q", "c_target"), ("M", "c_move")) \
+    a(f"\tERX {BAUD}, Cmd, main_loop")
+    for letter, label in tuple((LETTERS[k], label) for k, label in (
+            ("who", "c_who"), ("list", "c_list"), ("ad", "c_ad"), ("hold", "c_hold"), ("jog", "c_jog"), ("off", "c_off"),
+            ("all_off", "all_off"), ("pace", "c_pace"), ("walk", "c_walk"), ("nudge", "c_nudge"), ("arm", "c_arm"),
+            ("rock", "c_rock"), ("target", "c_target"), ("go", "c_move"))) \
             + (((RUN, "c_run"),) if moves else ()) + (((ZTEST, "c_zt"),) if zero_test else ()) \
             + (((CHECK, "c_chk"),) if checks else ()):
         a(f"\tIF Cmd = {ord(letter)} THEN GOTO {label}\t\t' {letter}")
@@ -159,12 +173,12 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
 
     def send_text(text):
         for ch in text:
-            a(f"\tETX 4800, {ord(ch)}")
+            a(f"\tETX {BAUD}, {ord(ch)}")
 
     def reply(letter, *vars_):       # "<letter> <v1> <v2>..." and the end of line
-        a(f"\tETX 4800, {ord(letter)}\t\t\t' {letter}")
+        a(f"\tETX {BAUD}, {ord(letter)}\t\t\t' {letter}")
         for v in vars_:
-            a("\tETX 4800, 32")
+            a(f"\tETX {BAUD}, 32")
             a(f"\tV = {v}")
             a("\tGOSUB send_num")
         a("\tGOSUB send_eol")
@@ -189,7 +203,7 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tGOTO done")
     a("")
     a("c_hold:\t\t\t\t' H <ch>: switch on where it is")
-    a("\tERX 4800, Ch, c_hold")
+    a(f"\tERX {BAUD}, Ch, c_hold")
     a("\tIF Ch > 31 THEN GOTO done")
     a("\tGOSUB read_pos")
     a("\tIF PosNow < 10 THEN GOTO c_hold_none\t' nothing to read: don't switch it on blind")
@@ -198,14 +212,14 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tGOSUB motor_on")
     a("\tGOSUB keep_base")
     a("c_hold_none:")
-    a("\tETX 4800, 72\t\t\t' H")
+    a(f"\tETX {BAUD}, 72\t\t\t' H")
     a("\tGOSUB send_ch_pos")
     a("\tGOTO done")
     a("")
     a("c_jog:\t\t\t\t' J <ch> <val>: move one servo, at once")
-    a("\tERX 4800, Ch, c_jog")
+    a(f"\tERX {BAUD}, Ch, c_jog")
     a("c_jog_val:")
-    a("\tERX 4800, Val, c_jog_val")
+    a(f"\tERX {BAUD}, Val, c_jog_val")
     a("\tIF Ch > 31 THEN GOTO done")
     a("\tIF Val < 10 THEN Val = 10")
     a("\tIF Val > 190 THEN Val = 190")
@@ -218,7 +232,7 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tGOTO done")
     a("")
     a("c_off:\t\t\t\t' O <ch>")
-    a("\tERX 4800, Ch, c_off")
+    a(f"\tERX {BAUD}, Ch, c_off")
     a("\tIF Ch > 31 THEN GOTO done")
     for ch in range(N):
         a(f"\tIF Ch = {ch} THEN MOTOROFF {ch}")
@@ -230,15 +244,15 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tGOTO done")
     a("")
     a("c_pace:\t\t\t\t' V <ms>: how long each unit of a slow move takes")
-    a("\tERX 4800, StepMs, c_pace")
+    a(f"\tERX {BAUD}, StepMs, c_pace")
     a("\tIF StepMs > 100 THEN StepMs = 100")
     reply("V", "StepMs")
     a("\tGOTO done")
     a("")
     a("c_walk:\t\t\t\t' W <ch> <val>: one servo, slowly")
-    a("\tERX 4800, Ch, c_walk")
+    a(f"\tERX {BAUD}, Ch, c_walk")
     a("c_walk_val:")
-    a("\tERX 4800, Tgt, c_walk_val")
+    a(f"\tERX {BAUD}, Tgt, c_walk_val")
     a("\tIF Ch > 23 THEN GOTO done")
     a("\tIF Tgt < 10 THEN Tgt = 10")
     a("\tIF Tgt > 190 THEN Tgt = 190")
@@ -284,9 +298,9 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     # read (the main loop's ERX takes that long to find nothing, and the next command arrives just after it starts
     # looking), and a nudge was four of them: hold, out, back, off.
     a("c_nudge:\t\t\t' P <ch> <100+by>: one servo on where it reads, by units out, back, and off")
-    a("\tERX 4800, Ch, c_nudge")
+    a(f"\tERX {BAUD}, Ch, c_nudge")
     a("c_nudge_val:")
-    a("\tERX 4800, Amt, c_nudge_val")
+    a(f"\tERX {BAUD}, Amt, c_nudge_val")
     a("\tIF Ch > 23 THEN GOTO done")
     a("\tN0 = 0")
     a("\tN1 = 0")
@@ -342,9 +356,9 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tGOTO done")
     a("")
     a(f"c_arm:\t\t\t\t' Y <{ARM[0]}> <{ARM[1]}>: arm the moves of every held servo (anything else disarms)")
-    a("\tERX 4800, Key1, c_arm")
+    a(f"\tERX {BAUD}, Key1, c_arm")
     a("c_arm_2:")
-    a("\tERX 4800, Key2, c_arm_2")
+    a(f"\tERX {BAUD}, Key2, c_arm_2")
     a("\tArmed = 0")
     a(f"\tIF Key1 = {ARM[0]} THEN Armed = 1")
     a(f"\tIF Key2 = {ARM[1]} THEN GOTO c_arm_said")
@@ -354,7 +368,7 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tGOTO done")
     a("")
     a("c_rock:\t\t\t\t' U <amount>: every held servo together: up, back, down, back")
-    a("\tERX 4800, Amt, c_rock")
+    a(f"\tERX {BAUD}, Amt, c_rock")
     a("\tIF Armed = 0 THEN GOTO refused")
     a("\tIF Amt < 1 THEN Amt = 1")
     a(f"\tIF Amt > {ROCK_MAX} THEN Amt = {ROCK_MAX}")
@@ -376,9 +390,9 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tGOTO done")
     a("")
     a("c_target:\t\t\t' Q <ch> <val>: where a held servo is to go (nothing moves)")
-    a("\tERX 4800, Ch, c_target")
+    a(f"\tERX {BAUD}, Ch, c_target")
     a("c_target_val:")
-    a("\tERX 4800, Val, c_target_val")
+    a(f"\tERX {BAUD}, Val, c_target_val")
     a("\tIF Armed = 0 THEN GOTO refused")
     a("\tIF Val < 10 THEN Val = 10")
     a("\tIF Val > 190 THEN Val = 190")
@@ -425,7 +439,7 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
         # move with a jump, is a fall. Afterwards each held servo's place is read back, so the next slow move
         # starts from where the stored move left it.
         a(f"c_run:\t\t\t\t' {RUN} <n>: run stored move n, from its standing pose, to its end")
-        a("\tERX 4800, Val, c_run")
+        a(f"\tERX {BAUD}, Val, c_run")
         a("\tIF Armed = 0 THEN GOTO refused")
         a("\tIF Val < 1 THEN GOTO refused")
         a(f"\tIF Val > {len(moves)} THEN GOTO refused")
@@ -446,7 +460,7 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
         # off. The values are constants (whether ZERO takes a variable isn't known, and a line the compiler refuses
         # would stop the whole program compiling), so the group's other five are written too, as "now" has them.
         a(f"c_zt:\t\t\t\t' {ZTEST} <step>: the zero write test on ch {zc} (1 write, 2 measure, 3 write back)")
-        a("\tERX 4800, Val, c_zt")
+        a(f"\tERX {BAUD}, Val, c_zt")
         a("\tIF Armed = 0 THEN GOTO refused")
         a("\tIF Val = 1 THEN GOTO zt_write")
         a("\tIF Val = 2 THEN GOTO zt_measure")
@@ -496,7 +510,7 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
         # "N <k>" (k the step about to start, so the Bluetooth module's CONNECT, with its N, isn't taken for it) or
         # a remote key; Z or the Power key there ends it. Nothing reads the link during a step, as in its program.
         a(f"c_chk:\t\t\t\t' {CHECK} <n>: run filmed check n from its start")
-        a("\tERX 4800, Val, c_chk")
+        a(f"\tERX {BAUD}, Val, c_chk")
         a("\tIF Armed = 0 THEN GOTO refused")
         a("\tIF Val < 1 THEN GOTO refused")
         a(f"\tIF Val > {len(checks)} THEN GOTO refused")
@@ -510,8 +524,8 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
         a(f"{CHECK_WAIT}:\t\t\t\t' a check's pause: P <k>, then N <k> or a remote key goes on; Z or Power stops")
         a(f"\tV = {CHECK_STEP}")
         a("\tV = V + 1")
-        a("\tETX 4800, 80\t\t\t' P")
-        a("\tETX 4800, 32")
+        a(f"\tETX {BAUD}, 80\t\t\t' P")
+        a(f"\tETX {BAUD}, 32")
         a("\tGOSUB send_num")
         a("\tGOSUB send_eol")
         a("\tPRINT &HFE,&HC0")
@@ -520,12 +534,12 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
         a("\tA = REMOCON(1)")
         a(f"\tIF A = 16 THEN GOTO {CHECK_WAIT}_stop\t' the Power key")
         a("\tIF A > 0 THEN RETURN")
-        a(f"\tERX 4800, Cmd, {CHECK_WAIT}_loop")
+        a(f"\tERX {BAUD}, Cmd, {CHECK_WAIT}_loop")
         a(f"\tIF Cmd = 90 THEN GOTO {CHECK_WAIT}_stop\t' Z")
         a(f"\tIF Cmd = {ord(NEXT)} THEN GOTO {CHECK_WAIT}_next\t' {NEXT}")
         a(f"\tGOTO {CHECK_WAIT}_loop")
         a(f"{CHECK_WAIT}_next:")
-        a(f"\tERX 4800, Cmd, {CHECK_WAIT}_loop")
+        a(f"\tERX {BAUD}, Cmd, {CHECK_WAIT}_loop")
         a(f"\tV = {CHECK_STEP}")
         a("\tV = V + 1")
         a("\tIF Cmd = V THEN RETURN")
@@ -546,17 +560,17 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
             L.extend(c["lines"])
             a("")
     a("refused:\t\t\t\t' not armed, or not held")
-    a("\tETX 4800, 88\t\t\t' X")
+    a(f"\tETX {BAUD}, 88\t\t\t' X")
     a("\tGOSUB send_eol")
     a("\tGOTO done")
     a("")
     a("all_off:")
     a("\tMOTOROFF G24")
     a("\tGOSUB clear_all")
-    a("\tETX 4800, 90\t\t\t' Z")
+    a(f"\tETX {BAUD}, 90\t\t\t' Z")
     a("\tGOSUB send_eol")
     a("done:")
-    a("\tETX 4800, 68\t\t\t' D")
+    a(f"\tETX {BAUD}, 68\t\t\t' D")
     a("\tGOSUB send_eol")
     a("\tGOTO main_loop")
     a("")
@@ -600,27 +614,27 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
         a("\tRETURN")
         a("")
     a("send_c:\t\t\t\t\t' C <ch> <pos>")
-    a("\tETX 4800, 67")
+    a(f"\tETX {BAUD}, 67")
     a("\tGOSUB send_ch_pos")
     a("\tRETURN")
     a("")
     a("send_g:\t\t\t\t\t' G <port> <raw>")
-    a("\tETX 4800, 71")
-    a("\tETX 4800, 32")
+    a(f"\tETX {BAUD}, 71")
+    a(f"\tETX {BAUD}, 32")
     a("\tK = V")
     a("\tV = Ch")
     a("\tGOSUB send_num")
-    a("\tETX 4800, 32")
+    a(f"\tETX {BAUD}, 32")
     a("\tV = K")
     a("\tGOSUB send_num")
     a("\tGOSUB send_eol")
     a("\tRETURN")
     a("")
     a("send_ch_pos:\t\t\t\t' \" <ch> <pos>\" and end of line")
-    a("\tETX 4800, 32")
+    a(f"\tETX {BAUD}, 32")
     a("\tV = Ch")
     a("\tGOSUB send_num")
-    a("\tETX 4800, 32")
+    a(f"\tETX {BAUD}, 32")
     a("\tV = PosNow")
     a("\tGOSUB send_num")
     a("\tGOSUB send_eol")
@@ -630,22 +644,22 @@ def text(never=(), dirs=None, made_by="Software/Programming/robobasic/probe.py",
     a("\tIF V > 99 THEN")
     a("\t\tD = V / 100")
     a("\t\tD = D + 48")
-    a("\t\tETX 4800, D")
+    a(f"\t\tETX {BAUD}, D")
     a("\tENDIF")
     a("\tIF V > 9 THEN")
     a("\t\tD = V / 10")
     a("\t\tD = D MOD 10")
     a("\t\tD = D + 48")
-    a("\t\tETX 4800, D")
+    a(f"\t\tETX {BAUD}, D")
     a("\tENDIF")
     a("\tD = V MOD 10")
     a("\tD = D + 48")
-    a("\tETX 4800, D")
+    a(f"\tETX {BAUD}, D")
     a("\tRETURN")
     a("")
     a("send_eol:")
-    a("\tETX 4800, 13")
-    a("\tETX 4800, 10")
+    a(f"\tETX {BAUD}, 13")
+    a(f"\tETX {BAUD}, 10")
     a("\tRETURN")
     if moves or checks:
         a("")

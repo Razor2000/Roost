@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, G1 and G2 built |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, D1, D2, G1 and G2 built |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -141,8 +141,8 @@ byte-for-byte check.
 
 ## The work
 
-Parts A, G1 and G2 are built (2026-12-11). D1 waits on the maintainer's go-ahead (it moves the probe's step
-limits); B, C and E on their open questions (4, 2, 5); D2 is ready; F and G3 after D1.
+Parts A, D1, D2, G1 and G2 are built (2026-12-11). F and G3 are ready; B, C and E wait on their open questions
+(4, 2, 5).
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -164,12 +164,25 @@ limits); B, C and E on their open questions (4, 2, 5); D2 is ready; F and G3 aft
   variant's redo lists the same before and after. *Needs judgement* (open question 4).
 - [ ] **C1: `types.json` for the add-on words**, with 0114 (open question 2); `addons.py`, `robots.py`
   (`SENSES`, `NEED_WORDS`, `SIGNS`, `can()`'s grip), `maker.py` and `addaddon.js` reading it. *Needs judgement.*
-- [ ] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and
+- [x] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and
   `control.js` `PROBE_BOARDS` reading it; every Get-It-Working program byte for byte the same. *Needs judgement*
   (the format); it moves the probe's step limits (how far a walk, nudge, rock or move goes in one command) into a
-  file, so it waits for the maintainer's go-ahead and is never settled.
-- [ ] **D2: The sensor formulas into `sensors.json`**, `protocol.py`'s table and `sim.py`'s EZ1 branches gone;
-  the mapping tests' results the same. *Needs judgement* (the formula's format).
+  file, so it waits for the maintainer's go-ahead and is never settled. *Built* (the maintainer's go-ahead,
+  2026-12-11): `Software/Controllers/mr-c3024.json` (the board: servos, reads, values, centre, unit, zero range, its
+  ERX baud; the probe's letters, arming bytes, pace and every step limit) and `Software/controllers.py` (`load`,
+  `of(rb)`, `problems()`); `robot.json` `"controller"` names its board (`"board": "mr-c3024"`: the RoboNova, the
+  RoboZak, the test RoboNova; `robots.py` checks it). `probe.py` (the maker, its 41 baud lines too) and the probe
+  dialect read it; the answers' letters stay the protocol's, in both. Every Get-It-Working program byte for byte the
+  same. `maker_files.py` now unloads each robot's imports, so a file read at import is listed for every robot (the
+  RoboZak's list is 41 files, not 46: it had carried modules only the RoboNova's maker uses). Not moved: `told.js`'s
+  `ROBOBASIC` (the move library's unit, not the board's: the report's correction), `probecheck.js`'s `NUDGE_BY` (how
+  far stage 2 chooses to nudge, inside the board's limit) and `control.js`'s `PROBE_BOARDS` (the page's own probe
+  drivers, by name).
+- [x] **D2: The sensor formulas into `sensors.json`**, `protocol.py`'s table and `sim.py`'s EZ1 branches gone;
+  the mapping tests' results the same. *Needs judgement* (the formula's format). *Built:* each reporting sensor's
+  `"raw_cm"` (`{times}`, or `{over, scale, plus, then}`, and `no_reading`); `protocol.py` builds its table and the
+  inverse from it, `sim.py` sends each sensor's own no-reading count. The same numbers for every raw count 0 to 255
+  and every distance tried.
 - [ ] **E1: The examples' gait and engine limits into their `robot.json`**, every example's move library and
   physics results the same (scheduled, never run here: Decision 0019). *Needs judgement* (open question 5); it
   changes moves, so never settled.

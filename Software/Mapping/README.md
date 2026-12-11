@@ -13,7 +13,7 @@ run against the real robot unchanged. Pure Python, standard library only. Backgr
 | `run_robot.py` | **Drive the real robot** over Bluetooth and map live (or `--sim VARIANT` of `--robot`: a simulated one speaking its protocol); its links are `../Links/transports/serial.py` and `sim.py` |
 | `map_log.py` | Build a map from a saved log: the simulator's, or the real robot's |
 | `test_robot_program.py` | Runs the robot's own programs (`Mapping-Robot.bas`, `Calibration.bas`) on the PC with pretend sensors and checks every line they send (17 checks) |
-| `rnmap/protocol.py` | The distance sensors' calibration curves (a raw reading to cm); the letters and report lines themselves are the letters dialect, [`../Links/dialects/letters.md`](../Links/dialects/letters.md) |
+| `rnmap/protocol.py` | The distance sensors' calibration curves (a raw reading to cm), read from each sensor's `"raw_cm"` in [`../sensors.json`](../sensors.json) (proposal 0119); the letters and report lines themselves are the letters dialect, [`../Links/dialects/letters.md`](../Links/dialects/letters.md) |
 | [`robots/`](robots/) | **Robot profiles**: one JSON per robot, its size, moves (role, command letter, how far each goes) and variants. `robonova1.json` (walk distances from the model; **turn angles are guesses** until the calibration), plus example `hexapod-example.json`, `car-example.json` and `quadcopter-example.json` |
 | `rnmap/profile.py` | Loads and checks a profile (`stop_m`: how far it goes once told to stop from its top speed, kept from an arena's drops) |
 | `test_drops.py` | An arena's drops: the table top's, no sensor seeing one, a robot falling over one, the explorer keeping the car its stopping distance away (part of `Development/check_all.py`) |

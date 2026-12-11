@@ -1,14 +1,24 @@
 """The probe's dialect: Get-It-Working.bas (Probe.bas until 2026-12-02) on a RoboNova's MR-C3024
 (Software/Programming/robobasic/probe.py writes the program, for each robot; the RoboNova's make_probe.py says each letter in full). One letter, then its numbers as bytes; each answer ends with a "D"
 line. A controller dialect (Software/Links/README.md): commands.py checks a command against the
-variant's channels and this controller's range before asking for its bytes. Standard library only.
+variant's channels and this controller's range before asking for its bytes. Its numbers and letters are the MR-C3024's
+file (Software/Controllers/mr-c3024.json, proposal 0119 part D), the same the program's maker reads. Standard library only.
 """
+
+import os
+import sys
+
+sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))   # Software/
+import controllers   # noqa: E402  (Software/controllers.py: the board files)
+
+_BOARD = controllers.load("mr-c3024")
+_PROBE = _BOARD["probe"]
 
 NAME = "probe"
 LABEL = "Get-It-Working.bas on a RoboNova MR-C3024"
-CHANNELS = 32
-MIN, MAX, CENTRE = 10, 190, 100
-UNIT = "roboBASIC units (about 1 degree)"
+CHANNELS = _BOARD["reads"]
+MIN, MAX, CENTRE = *_BOARD["values"], _BOARD["centre"]
+UNIT = _BOARD["unit"]
 MOVES = True                 # library moves are in its units, so it plays them
 VERSION = 7                  # 7 (RoboNova proposal 0116): a program with filmed checks runs one by number, pausing for Next.
                              # 6: a program with the zero write test (a quick test, proposal 0110) does its steps.
@@ -16,25 +26,18 @@ VERSION = 7                  # 7 (RoboNova proposal 0116): a program with filmed
                              # 4: the whole nudge in one command. Since 2 (proposal 0107): pace, walk, and, once armed, rock, target and go; 3: every
                              # command short (a walk 20 units, a rock 5 each way, a go 21 units and asked again)
 
-# its letters: who, list the channels, read the ports, hold, jog, off, all off
-LETTERS = {"who": ord("?"), "list": ord("L"), "ad": ord("G"), "hold": ord("H"), "jog": ord("J"), "off": ord("O"),
-           "all_off": ord("Z"),
-           # version 2: none of these letters is in the lines a Bluetooth module sends by itself (CONNECT, DISCONNECT,
-           # OK, ERROR, a hex address: RoboNova proposal 0097), and the arming bytes aren't text
-           "pace": ord("V"), "walk": ord("W"), "arm": ord("Y"), "rock": ord("U"), "target": ord("Q"), "go": ord("M"),
-           "nudge": ord("P"),      # version 4
-           "run": ord("#"),        # version 5: a stored move, by number
-           "zerotest": ord("!"),   # version 6: the zero write test's steps
-           "check": ord("&"),      # version 7: a filmed check, by number
-           "next": ord("N")}       # version 7, at a check's pause only: N and the step's number (N alone is in CONNECT)
-ARM = (165, 90)              # after "arm": the two bytes that arm rock, target and go (anything else disarms)
-PACE = (0, 100)              # ms a unit of a slow move
-ROCK = (1, 5)                # units each way
-NUDGE = 10                   # units a nudge goes at most, either way
-RUN = (1, 32)                # a stored move's number
-ZEROTEST = {"write": 1, "measure": 2, "back": 3}   # the zero write test's steps
-CHECK = (1, 9)               # a filmed check's number
-STEP = (1, 60)               # a check's step number
+# its letters: who, list the channels, read the ports, hold, jog, off, all off; since version 2 pace, walk, arm, rock,
+# target, go; 4 nudge; 5 run (a stored move); 6 zerotest; 7 check and next (the board file says why none is a letter
+# a Bluetooth module sends by itself)
+LETTERS = {k: ord(v) for k, v in _PROBE["letters"].items()}
+ARM = tuple(_PROBE["arm"])   # after "arm": the two bytes that arm rock, target and go (anything else disarms)
+PACE = tuple(_PROBE["pace_range"])   # ms a unit of a slow move
+ROCK = (1, _PROBE["rock_max"])   # units each way
+NUDGE = _PROBE["nudge_max"]  # units a nudge goes at most, either way
+RUN = tuple(_PROBE["run_range"])   # a stored move's number
+ZEROTEST = dict(_PROBE["zerotest"])   # the zero write test's steps
+CHECK = tuple(_PROBE["check_range"])   # a filmed check's number
+STEP = tuple(_PROBE["step_range"])   # a check's step number
 ASKS = ("who", "list", "ad", "hold")      # "hold" takes a channel
 
 
