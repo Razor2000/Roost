@@ -261,7 +261,7 @@ In order: the stages and records (A), then each dialect's line and Control's (B)
 move player with the first robot that needs it. Every step *needs judgement* (each changes what a stage asks of a
 real robot); none is Settled.
 
-- [ ] **A1: One list a stage, the link proved at stage 2.** `Software/stages.json`: stage 2's list gains *the link
+- [x] **A1: One list a stage, the link proved at stage 2.** `Software/stages.json`: stage 2's list gains *the link
   test* straight after *Try ALL OFF*, before anything moves (the five-minute round trip and dropouts, its `link`
   record moving from stage 8's notes to stage 2's); `actions_without` gone from stages 2, 3, 4, 15 and 16;
   `"needs": "talks_back"` gone from stage 8, Map, Find and Runs in ROS 2; stage 2's `"redo_when"` gains `"drives"`
@@ -269,10 +269,19 @@ real robot); none is Settled.
   (not greyed), saying *needs a link* and what would give it one (`talks()`, `links()`); `fill_actions` with one
   list. Each robot's variants' notes: stage 8's `link` records moved to stage 2's (`split`-style, every robot's
   statuses compared before and after). The Control Room: `js/stagetodo.js`, `js/project.js`. *Needs judgement.*
-- [ ] **A2: The no-link work parked** (question 3): the RoboNova's 0076 (the show-me probe) and 0077 (the native
+  Done 2026-12-11, PC-tested: `stages.json` (stage 2's `"held_without": "talks_back"`; the `link` item collected at
+  stage 2); `robots.py` (`needs_link()`, a held stage's `"held"`; one list in `fill_actions`, `stage_records` and
+  `stage_status`; `stage_rule_problems` rejects a leftover `actions_without`); the project page (`js/project.js`,
+  `js/stages.js`: one list, a held stage says so, *Turn off for now* gone). No variant had a `link` record in its
+  notes, so none moved. Every variant compared before and after (176 entries): the one status that changed is the
+  RoboNova Current's stage 2, robot-tested 2026-12-03 to not started until its link test is run on the robot (the
+  maintainer, 2026-12-11: stage 2 needs it); the four variants with no link (the RoboNova's and the test robot's
+  Stock, the Baja King's, the spider's) held at stage 2 rather than greyed at 8, Map, Find and ROS 2.
+- [x] **A2: The no-link work parked** (question 3): the RoboNova's 0076 (the show-me probe) and 0077 (the native
   power ramp) Parked, with what would bring them back; 0080's group F (signs only, the microphone and LCD reading)
   parked in 0080; the Stock programs left as the maker makes them. *Done with the acceptance, 2026-12-11*, but for
-  0080's group F, which goes with A1 (it changes what the project page offers).
+  0080's group F, which goes with A1 (it changes what the project page offers). Group F parked in 0080 with A1,
+  2026-12-11.
 - [ ] **B1: How each dialect drives** (section B): each dialect in `Software/Links/dialects/` says `"drives"`
   (`"stored"`, `"targets"` or `"streamed"`) and `"stop"` (`"between moves"`, `"between steps"`, `"at once"`);
   `make_links.py` and `links.json` (generated); Control shows it beside the link, and Drive offers what that way

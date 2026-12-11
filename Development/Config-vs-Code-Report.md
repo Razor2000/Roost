@@ -24,7 +24,7 @@ The hard-coding sits one level up, in rules about **kinds**, **add-on types**, *
 
 ## What's already set in config
 
-- **stages.json:** every stage's `applies`, `needs`, `leaves`, `actions` and `actions_without`;
+- **stages.json:** every stage's `applies`, `needs`, `leaves` and `actions` (one list a stage since proposal 0109);
   `fixed_kinds`; the per-kind start layouts, power ramps, zero poses, zero checks and standing
   tests; the information each stage collects.
 - **Add-ons:** the whole impact format (mass, power, ports, channels, `per`, `once`,

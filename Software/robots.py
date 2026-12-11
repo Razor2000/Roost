@@ -490,7 +490,10 @@ class Robot:
         proposal 0117), never read from a note: from the information it "leaves" (judged on the variant's body
         drawing, a drawing from another unit counting only as documented), the records its actions leave, and its run
         record. One not for its kind is "not for this robot". A stage the variant can't do (its "needs": can()) says why
-        in "cant" ("needs a grip"): greyed, left out of its count and never where it is now (proposal 0093)."""
+        in "cant" ("needs a grip"): greyed, left out of its count and never where it is now (proposal 0093). A stage
+        that holds a variant without something ("held_without": "talks_back", stage 2: proposal 0109, Decision 0058)
+        says in "held" what it needs and what would give it ("needs a link: ..."): counted, never greyed, so the
+        variant stays there until it's given one."""
         variant = variant or self.main()
         notes, kind, out = self.notes(variant), self.data.get("kind", ""), []
         known, ctx = {}, {}
@@ -505,7 +508,6 @@ class Robot:
                     ctx["body"] = None
                 ctx["same_unit"] = True if f is None else f["same_unit"]
                 ctx["own"] = body.own_drawing(self, variant)
-                ctx["talks"] = self.talks_back(variant)[0]
                 how, keys, _ = self.redo(variant)
                 ctx["redo"] = set() if not self.variants()[variant].get("from") else \
                     {st["key"] for st in stages()} if how == "all" else set(keys)
@@ -524,9 +526,14 @@ class Robot:
                 c = context()
                 # a stage its add-ons make it do again, not done again yet: what it was made from measured doesn't count
                 fresh = st["key"] in c["redo"] and st["key"] not in own_notes and not c["own"]
-                row["status"], date = stage_status(st, note, c["body"], c["same_unit"] and not fresh, c["talks"])
+                row["status"], date = stage_status(st, note, c["body"], c["same_unit"] and not fresh)
                 if date:
                     row["date"] = date
+            if st.get("held_without") == "talks_back" and row["status"] != "not for this robot":
+                if "talks_back" not in known:
+                    known["talks_back"] = self.can("talks_back", variant)
+                if not known["talks_back"]:
+                    row["held"] = self.needs_link(variant)
             need = st.get("needs")
             if need and row["status"] != "not for this robot":
                 if need not in known:
@@ -535,6 +542,15 @@ class Robot:
                     row["cant"] = need_words(need)
             out.append(row)
         return out
+
+    def needs_link(self, variant=None):
+        """What a variant with no link is held at stage 2 by (proposal 0109, Decision 0058): "needs a link: why it has
+        none; the add-ons that would give it one (any of them, by name)", from talks_back() and the add-ons it can use
+        whose impact talks back."""
+        why = self.talks_back(variant)[1]
+        give = [a.get("name", i) for i, a in self.addons().items() if addons.impact(a, addons.settings(a))["talks_back"]]
+        return f"needs a link: {why}" + (f"; an add-on would give it one: {', '.join(give)}" if give else
+                                          "; none of its add-ons gives one yet")
 
     def information(self, variant=None):
         """The information list (stages.json "information", proposal 0117) for a variant (its main one if not named),
@@ -595,18 +611,10 @@ class Robot:
 
     def steps(self, variant=None):
         """stages(variant), each with its actions filled from the variant's note (fill_actions):
-        what its project page shows (proposal 0047). Both of a stage's lists, filled: "actions" for a
-        robot that talks back, and "actions_without" (where the stage has one) for one that doesn't
-        (proposal 0061); the page picks, as it may turn Talks back off for a session."""
+        what its project page shows (proposal 0047). One list a stage (proposal 0109): every stage from 2 on assumes
+        the link stage 2 proves."""
         notes = self.notes(variant)
-        out = []
-        for st in self.stages(variant):
-            note = notes.get(st["key"], {})
-            row = {**st, "actions": fill_actions(st, note, True)}
-            if st.get("actions_without"):
-                row["actions_without"] = fill_actions(st, note, False)
-            out.append(row)
-        return out
+        return [{**st, "actions": fill_actions(st, notes.get(st["key"], {}))} for st in self.stages(variant)]
 
     def drawn_mounts(self, variant=None):
         """The mounts its drawing's parts already fill, one name per part: the "mount" of every part of the
@@ -1238,19 +1246,17 @@ def gate(b, leaves, same_unit=True):
     return rows
 
 
-def stage_records(stage, talks=True):
-    """The records a stage's actions leave (RECORD_OF), for a robot that talks back or (its "actions_without") one
-    that doesn't, in order."""
-    acts = stage.get("actions", []) if talks or not stage.get("actions_without") else stage["actions_without"]
+def stage_records(stage):
+    """The records a stage's actions leave (RECORD_OF), in order."""
     out = []
-    for a in acts:
+    for a in stage.get("actions", []):
         k = RECORD_OF.get(a.get("do"))
         if k and k not in out:
             out.append(k)
     return out
 
 
-def stage_status(stage, note, b=None, same_unit=True, talks=True, example=False):
+def stage_status(stage, note, b=None, same_unit=True, example=False):
     """A stage's status on a variant, worked out (proposal 0117, Decision 0056; js/stages.js stageStatus says the
     same): (status, date or ""). Robot-tested once every item it "leaves" is met by its body drawing's values (b;
     measured on this robot: same_unit) and every record its actions leave is good, its date the latest of those
@@ -1263,7 +1269,7 @@ def stage_status(stage, note, b=None, same_unit=True, talks=True, example=False)
     ran = run.get("status") if run.get("status") in RUN_STATUSES else "not started"
     if example:
         return ran, str(run.get("date", ""))[:10] if ran != "not started" else ""
-    leaves, recs = stage.get("leaves") or {}, stage_records(stage, talks)
+    leaves, recs = stage.get("leaves") or {}, stage_records(stage)
     if leaves or recs:
         rows = gate(b, leaves, same_unit)
         if all(r["met"] for r in rows) and all(record_good(k, note.get(k)) for k in recs):
@@ -1282,8 +1288,8 @@ def stage_status(stage, note, b=None, same_unit=True, talks=True, example=False)
 
 # A stage's actions (Software/stages.json "actions", proposal 0047): what each kind opens in the
 # Control Room ("page", a tab under the robot; "control:probe" is Control on its Probe part, proposal 0055), and the fields it may take. "{program}", "{move}" and
-# "{script}" in an action are filled from the variant's note on that stage. "actions_without" is the
-# list for a robot that doesn't talk back (proposal 0061), with the same kinds and fields.
+# "{script}" in an action are filled from the variant's note on that stage. One list a stage (proposal 0109: the
+# second, for a robot that doesn't talk back, went with Decision 0058).
 ACTIONS = {
     "connect":  {"page": "control", "about": "Connect: the demo robot (Sim) or the robot's link (Real)"},
     "probe":    {"page": "control:probe", "about": "Every motor and sensor answers, in the probe"},
@@ -1319,13 +1325,11 @@ def need_words(need):
     return NEED_WORDS.get(need, f"needs an add-on that gives {need}")
 
 
-def fill_actions(stage, note, talks_back=True):
+def fill_actions(stage, note):
     """A stage's actions for one variant: each {"do", "page", "say", ...} with its {placeholders}
-    filled from the note, and "missing" naming any the note doesn't fill yet. A robot that doesn't
-    talk back gets the stage's "actions_without" where it has one (proposal 0061)."""
+    filled from the note, and "missing" naming any the note doesn't fill yet."""
     out = []
-    acts = stage.get("actions", []) if talks_back or not stage.get("actions_without") else stage["actions_without"]
-    for a in acts:
+    for a in stage.get("actions", []):
         b = dict(a)
         b.setdefault("page", ACTIONS.get(a["do"], {}).get("page", ""))
         for k, v in a.items():
@@ -1348,9 +1352,11 @@ def action_problems():
         at = f"stage {st['n']} ({st['name']})"
         if not st.get("actions"):
             bad.append(f"{at}: no actions")
-        if "actions_without" in st and not st["actions_without"]:
-            bad.append(f"{at}: actions_without is empty (leave it out where the list is the same)")
-        for a in st.get("actions", []) + st.get("actions_without", []):
+        if "actions_without" in st:
+            bad.append(f"{at}: actions_without is gone: one list a stage (proposal 0109, Decision 0058)")
+        if st.get("held_without") not in (None, "talks_back"):
+            bad.append(f"{at}: held_without should be talks_back (a variant with no link held here)")
+        for a in st.get("actions", []):
             if a.get("do") not in ACTIONS:
                 bad.append(f"{at}: action {a.get('do')!r} isn't one of {', '.join(ACTIONS)}")
             if a.get("do") == "measure" and not a.get("step"):

@@ -66,7 +66,7 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 
 ### The link from stage 2 (proposal 0109, accepted 2026-12-11)
 
-1. [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) A1, one list a stage and the link test in stage 2: before the RoboNova's stage 2 on the robot if its first run is to have the link test in it (needed by that step, so it comes first); then B1, how each dialect drives; then C1, stage 8 the driving test (its Hazard Log line, the stop's reach in mid-move, is the maintainer's first)
+1. [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) B1, how each dialect drives; then C1, stage 8 the driving test (its Hazard Log line, the stop's reach in mid-move, is the maintainer's first)
 
 Done only when a step on a robot needs it, or while waiting on the robot. The phase numbers are
 the order agreed 2026-11-28, which older notes cite.
@@ -88,11 +88,8 @@ the order agreed 2026-11-28, which older notes cite.
 
 1. The RoboNova's programs on the shared routines: its templates rewritten
    ([0081](Humanoid/RoboNova1/Proposals/0081-the-robonovas-ports.md), 0080's E3), made for each variant's channels only
-   ([0092](Humanoid/RoboNova1/Proposals/0092-only-the-channels-it-has.md), 0078's RoboNova part), its show-me probe
-   ([0076](Humanoid/RoboNova1/Proposals/0076-show-me-probe.md)) and its power ramp
-   ([0077](Humanoid/RoboNova1/Proposals/0077-power-ramp.md))
-2. [0080](Development/Proposals/0080-the-controller-and-how-it-talks.md)'s group F: the tones recorded at the robot,
-   listening for the beeps, reading the LCD (a text-reading library: a download, asked first)
+   ([0092](Humanoid/RoboNova1/Proposals/0092-only-the-channels-it-has.md), 0078's RoboNova part). Its show-me probe
+   (0076), its power ramp without a link (0077) and 0080's group F (the beeps and the LCD) are parked by proposal 0109
 
 ### What builds on them (phase 7)
 

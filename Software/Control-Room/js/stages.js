@@ -32,17 +32,17 @@ export function applies(stage, kind, fixed) {
 /** What a run record may say (Software/robots.py RUN_STATUSES). */
 export const RUN_STATUSES = ["PC-tested", "simulated", "robot-tested"];
 
-/** The records a stage's actions leave (robots.py stage_records): for a robot that talks back, or its
- *  "actions_without" for one that doesn't. @param {any} st @param {boolean} [talks] @returns {string[]} */
-export function stageRecords(st, talks = true) {
-  const acts = talks || !st.actions_without ? st.actions || [] : st.actions_without, out = /** @type {string[]} */ ([]);
-  for (const a of acts) { const k = RECORD_OF[a.do]; if (k && !out.includes(k)) out.push(k); }
+/** The records a stage's actions leave (robots.py stage_records), in order: one list a stage (proposal 0109).
+ *  @param {any} st @returns {string[]} */
+export function stageRecords(st) {
+  const out = /** @type {string[]} */ ([]);
+  for (const a of st.actions || []) { const k = RECORD_OF[a.do]; if (k && !out.includes(k)) out.push(k); }
   return out;
 }
 
 /** @typedef {{body?: any, sameUnit?: boolean, talks?: boolean, example?: boolean, own?: boolean}} Ctx
  *  What a stage's status is judged on: the variant's body drawing (undefined: not read, so nothing it leaves is met),
- *  whether the drawing is this physical robot's, whether it talks back (which list's records count), whether it's a
+ *  whether the drawing is this physical robot's, whether it talks back (kept for the page; one list a stage now), whether it's a
  *  demo robot (its run records stand, Decision 0035), and whether the drawing is the variant's own file. */
 
 /** A stage's status on a variant, worked out (proposal 0117, Decision 0056; Software/robots.py stage_status says the
@@ -56,7 +56,7 @@ export function stageStatus(st, note, ctx = {}) {
   const ran = RUN_STATUSES.includes(run.status) ? run.status : "not started";
   const d10 = (/** @type {any} */ x) => String(x || "").slice(0, 10);
   if (ctx.example) return { status: ran, date: ran !== "not started" ? d10(run.date) : "" };
-  const leaves = st.leaves || {}, recs = stageRecords(st, ctx.talks !== false);
+  const leaves = st.leaves || {}, recs = stageRecords(st);
   if (Object.keys(leaves).length || recs.length) {
     const rows = gate(ctx.body === undefined ? null : ctx.body, leaves, ctx.sameUnit !== false);
     if (rows.every(r => r.met) && recs.every(k => recordGood(k, n[k]))) {

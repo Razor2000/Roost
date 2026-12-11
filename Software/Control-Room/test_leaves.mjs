@@ -61,7 +61,7 @@ check("...a bad record (not every servo went limp): not robot-tested", s.status 
 s = stageStatus(power, { stop, ramp }, { body: guessed });
 check("...an unmet row (its power not measured): not robot-tested", s.status === "not started", JSON.stringify(s));
 s = stageStatus(power, {}, { body: pbody, talks: false });
-check("...a robot that doesn't talk back: its list leaves no record, so its power measured is enough", s.status === "robot-tested", JSON.stringify(s));
+check("...one list a stage (proposal 0109): a robot that doesn't talk back needs the same records, so its power measured isn't enough", s.status === "not started", JSON.stringify(s));
 s = stageStatus(dance, { run: { date: "2026-12-05", status: "robot-tested", how: "the Control Room" } });
 check("Dance (leaves nothing): its run record says robot-tested, so it is, with its date", s.status === "robot-tested" && s.date === "2026-12-05", JSON.stringify(s));
 check("...no run record: not started", stageStatus(dance, {}).status === "not started" && stageStatus(dance, { run: { status: "simulated" } }).status === "simulated");

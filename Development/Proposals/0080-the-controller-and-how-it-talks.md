@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | In progress (accepted by the maintainer 2026-11-28; built with 0041 and 0087 as one piece of work: **The work** below; left: D6, E3, group F and G1) |
+| **Status** | In progress (accepted by the maintainer 2026-11-28; built with 0041 and 0087 as one piece of work: **The work** below; left: D6, E3 and G1; group F parked by proposal 0109) |
 | **Opened** | 2026-11-27 |
 | **Robots** | Any (the RoboNova first: [0081](../../Humanoid/RoboNova1/Proposals/0081-the-robonovas-ports.md) is its part) |
 | **Where** | On the PC |
@@ -857,7 +857,7 @@ settled-step agent one at a time once the steps before them are done.
   `serve.py`'s `can_do` (in the robot summary; `test_serve.py`); the hosted copy shows the answer and the ports only.
   Seen in the browser pane on the RoboNova's Current.
 
-**F. At the robot, and by ear and eye**
+**F. At the robot, and by ear and eye** (parked 2026-12-11 by proposal 0109, Decision 0058: *signs only* is no longer a way to do a stage, since every robot has a link from stage 2. It comes back if a robot that can't be given a link is to be taken past stage 2.)
 
 - [ ] **F1. The tones recorded at the robot:** a test program of candidate pitches, with the
   servos moving, recorded; the count and fault pitches picked from it (0080). *The maintainer's.*
@@ -905,4 +905,4 @@ settled-step agent one at a time once the steps before them are done.
   fetched (step F3).
 - 2026-11-28, the maintainer: 0041's open questions answered (there); 0080, 0041 and 0087 Accepted, built together as
   phase 3 (`NEXT-STEPS.md`), starting with the formats (A1 to A5).
-- 2026-12-03: proposal [0109](0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) (Discussing) would change this: *signs only* no longer a way to do a stage (group F and the beeps and LCD builds parked); each dialect says how its robot is driven (stored moves, targets, streamed). The ports and *how it talks* stay. Nothing here changes until it's accepted.
+- 2026-12-03: proposal [0109](0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) (accepted 2026-12-11; its A1 built the same day) changes this: *signs only* no longer a way to do a stage (group F and the beeps and LCD builds parked); each dialect says how its robot is driven (stored moves, targets, streamed). The ports and *how it talks* stay. Group F is parked.

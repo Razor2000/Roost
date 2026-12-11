@@ -9,9 +9,10 @@
 // Each stage's "actions" (proposal 0047) are what its step on a robot's project page offers, in order,
 // each opening one page set up for it (Software/robots.py ACTIONS says each kind); "{program}",
 // "{move}" and "{script}" are filled from the variant's note on that stage. "needs" greys a stage for a variant that can't do
-// it: "talks_back" for one that doesn't talk back (proposal 0061), or a word an add-on gives ("grip", "launches": proposal
-// 0093) for one without such an add-on. A greyed stage is left out of the variant's count and never holds up the next one.
-// Stages 1 to 7 are done by native programs (the robot shows what it does, filmed): the link is stage 8's (proposal 0095).
+// it: a word an add-on gives ("grip", "launches": proposal 0093) for one without such an add-on. A greyed stage is left out
+// of the variant's count and never holds up the next one. Every robot has a link from stage 2 (proposal 0109, Decision
+// 0058): stage 2 proves it, and every later stage assumes it, with one list a stage. "held_without": "talks_back" (stage
+// 2's) holds a variant with no link there, counted and not greyed, saying what would give it one (Software/robots.py).
 {
   "about": "The stages every robot goes through, in order: a stage's number is its place in this list. Each is grouped in one of four phases. \"applies\" is the kinds of robot a stage is for: \"all\" (every stage today), \"moving\" (every kind that moves about: not an arm) or a list of kinds. Use it's stages are its types of use: Dance (moves only), Route, Map and Find (the mapper's modes, Decision 0013); what a robot maps or finds by is its variant's add-ons. check_all.py checks every robot's notes name real stages, none that isn't for its kind, with the project's status words.",
   // what "moving" means: every kind but these
@@ -134,7 +135,7 @@
     "calibration": {"name": "Its calibration", "whose": "robot", "stage": "calibrate", "where": "calibration.json: each move's step length, turn and veer"},
     "sensors": {"name": "Its sensors placed", "whose": "design", "stage": "calibrate", "where": "body.json each sensor's points"},
     "moves": {"name": "Its moves", "whose": "design", "stage": "moves", "where": "the move library (Moves/), each move's needs"},
-    "link": {"name": "Its link", "whose": "robot", "stage": "talks", "where": "the link test's record (round trip, dropouts)"},
+    "link": {"name": "Its link", "whose": "robot", "stage": "language", "where": "the link test's record (round trip, dropouts)"},
     "compiled": {"name": "What's on its controller", "whose": "robot", "stage": "language", "where": "compiled.json, at each download"}
   },
   "phases": [
@@ -144,8 +145,7 @@
       // 0056, Software/robots.py stage_status): robot-tested once every item it leaves is met by values measured on this
       // robot and every record its actions leave is good; a stage that leaves nothing gets its status from its run
       // record. Up to stage 7 each is done by a native program (proposal 0095): the robot shows what it does, it's
-      // filmed, and the person ticks what they saw. "actions_without", where a later stage has one, is its to-do list for a robot
-      // that doesn't talk back (Software/robots.py talks_back()).
+      // filmed, and the person ticks what they saw.
       {"key": "bringup", "name": "Switch on", "applies": "all", "redo_when": ["ports", "channels"], "carries": true, "blocked_by": ["firmware", "variants"],
        "test": "It switches on; its overall size and its weight entered, measured",
        "actions": [{"do": "none", "say": "Power in (a charged pack or a bench supply: your choice), then switch it on: lights, servos holding or limp as its controller starts, nothing hot"},
@@ -153,38 +153,32 @@
                    {"do": "measure", "step": "weight", "say": "Its weight, on a scale"},
                    {"do": "film"}],
        "leaves": {"overall": "ready", "weight": "ready"}},
-      // the probe: a program in its own language, run lying down so a wrong move can't make it fall. A robot that
-      // talks back does it over its link, from Control (proposal 0107, Decision 0054): the stop first, then its own
-      // answers are the evidence, each row recorded as it's done (Software/robots.py RECORDS), nothing nudged until it lies
-      // in its kind's start layout ("layouts", above: Find servos' readings say so); it's robot-tested
-      // once they're all good and its "leaves" are met. One that doesn't talk back shows itself on film, ticked
-      // by the person ("actions_without": the show-me probe).
-      {"key": "language", "name": "Native program control", "applies": "all", "redo_when": ["new_program"], "carries": true, "blocked_by": ["firmware", "programs"],
-       "test": "A probe program in its own language (roboBASIC, G-code, an Arduino sketch, its flight controller's set-up) downloaded and run; with the robot in its safe position (lying down), every motor and sensor shows itself: over its link (each joint answers, moves a little and reads back, and is the one the drawing shows; each sensor returns a value), or on film where it can't talk back; the body drawing signed off; the Program tab records what's on it",
+      // the probe: a program in its own language, run lying down so a wrong move can't make it fall, over its link,
+      // from Control (proposal 0107, Decision 0054): the stop first, then the link test (proposal 0109: five minutes of
+      // round trips with every servo off, before anything moves), then its own answers are the evidence, each row
+      // recorded as it's done (Software/robots.py RECORDS), nothing nudged until it lies in its kind's start layout
+      // ("layouts", above: Find servos' readings say so); it's robot-tested once they're all good and its "leaves" are
+      // met. A variant with no link is held here until it's given one (Decision 0058).
+      {"key": "language", "name": "Native program control", "applies": "all", "redo_when": ["new_program", "drives", "talks_back"], "carries": true, "blocked_by": ["firmware", "programs"], "held_without": "talks_back",
+       "test": "A probe program in its own language (roboBASIC, G-code, an Arduino sketch, its flight controller's set-up) downloaded and run; with the robot in its safe position (lying down), every motor and sensor shows itself: over its link (each joint answers, moves a little and reads back, and is the one the drawing shows; each sensor returns a value), its link's round trip and any dropouts over five minutes recorded first; the body drawing signed off; the Program tab records what's on it",
        "actions": [{"do": "upload", "program": "{program}", "say": "The probe program onto it, made for its link"},
                    {"do": "stop", "say": "Lay it in its start layout, by hand with its servos off, its switch in reach and a hand near it; try ALL OFF before anything moves"},
+                   {"do": "readings", "say": "The link test: five minutes of round trips with every servo off, and any dropouts, before anything moves"},
                    {"do": "servos", "say": "Find servos: every joint in the drawing answers on its channel"},
                    {"do": "layout", "say": "In its start layout: every joint reads near where the layout puts it"},
                    {"do": "nudge", "say": "Nudge each joint a little and back, and say it's the one the drawing shows"},
                    {"do": "sensors", "say": "Read the sensors: every one its add-ons give returns a value"},
                    {"do": "film", "say": "Film it, for the series: the probe's answers are the record"}],
-       "actions_without": [{"do": "upload", "program": "{program}", "say": "The show-me probe onto it: each channel beeps its number (or shows it), then moves a little, slowly, and back"},
-                   {"do": "none", "say": "Lay it down: its safe position for the probe (a humanoid lying on a mat with its switch in reach, a car on a stand, propellers off)"},
-                   {"do": "film", "say": "Film it with sound, then tick each joint: it moved, it's the joint the drawing says, it went the way the drawing says"}],
        "leaves": {"body": "ready", "servos": "ready"}},
       {"key": "power", "name": "Power", "applies": "all", "redo_when": ["power"],
        "test": "The most it can draw found, going up slowly to its maximum a step at a time (what it's powered from is the person's choice): what it draws holding and at most, at which step and the voltage then, recorded; it warns before it's low",
        // A robot that talks back does it lying in its start layout, over its link (proposal 0107, B2): the ramp
        // ("ramps", above) holds more of it a step at a time and rocks what's held, the meter typed in at each
-       // step; its record gives the drawing its power figures. One that doesn't keeps
-       // the native power program on film ("actions_without").
+       // step; its record gives the drawing its power figures.
        "actions": [{"do": "none", "say": "Its stage 2 program is still on it (nothing to download); lay it in its start layout, a watt meter or the bench supply's display where you can read it, and a bench supply's current limit above the most it may draw (3 A or more for a humanoid: a limit it reaches sags the volts just as a tired pack does)"},
                    {"do": "stop", "say": "Try ALL OFF before anything moves: the ramp switches on every servo"},
                    {"do": "ramp", "say": "The power ramp: more of it held at each step, rocked a little, the volts and amps typed in"},
                    {"do": "film", "say": "Film it, the meter in shot, for the series: the ramp's record is the evidence"}],
-       "actions_without": [{"do": "upload", "program": "{program}", "say": "The power ramp, on a timer, beeping each step's number"},
-                   {"do": "film", "say": "Film the watt meter close up, filling the frame"},
-                   {"do": "measure", "step": "power", "say": "The most it drew, at which step, and the voltage then, read off the film"}],
        "leaves": {"power": "ready"}},
       {"key": "zero", "name": "Zero", "applies": "all", "blocked_by": ["body"],
        "test": "Every joint at its zero, or homed; left matches right; each joint's zero recorded; then its joints' lengths measured (they can't be measured truly before its joints are at their zeros: the maintainer, 2026-12-03)",
@@ -194,19 +188,13 @@
        // servos off, every joint is read; they're switched on where they read; lifted so every
        // limb hangs free, it goes to its zero pose ("zero_poses", above) only while the Move button is held, and each
        // joint is nudged by eye; then the position checks ("zero_checks"), still held. Each joint's zero is saved
-       // from its value in the pose. Nothing stands by itself. One that can't talk back keeps its
-       // native zero-check program and the zeros typed in ("actions_without").
+       // from its value in the pose. Nothing stands by itself.
        "actions": [{"do": "none", "say": "Its stage 2 program is still on it (nothing to download); somewhere to hang it by its body, or a hand to hold it up"},
                    {"do": "stop", "say": "Try ALL OFF before anything moves: the zero pose switches on every servo"},
                    {"do": "range", "say": "The range check (in the Probe): lying on its front, servos off, each joint moved by hand to one end and the other, read at each"},
                    {"do": "zeropose", "say": "The zero pose (in the Probe): read lying down with its servos off, switched on where it lies, lifted, moved to its T pose while you hold Move, each joint nudged by eye; then its position checks, and save its zeros"},
                    {"do": "stand", "say": "The standing test (in the Probe's Zero pose, after Save: Go to the standing test, still held): its standing pose from the new zeros, your hands close around it; say whether it stands true"},
                    {"do": "measure", "step": "size", "say": "Its joints' lengths, measured now its joints are at their zeros: the ones still guessed"},
-                   {"do": "film"}],
-       "actions_without": [{"do": "upload", "program": "{program}"},
-                   {"do": "none", "say": "Check its stance by eye: every joint at its zero, left matching right"},
-                   {"do": "measure", "step": "zeros", "say": "Each joint's zero, typed in"},
-                   {"do": "measure", "step": "size", "say": "Its joints' lengths, measured now it stands at its zeros: the ones still guessed"},
                    {"do": "film"}],
        // the ranges from the range check (proposal 0117): its record is the measurement, the drawing's at least documented
        "leaves": {"zeros": "ready", "size": "documented", "ranges": "documented"}},
@@ -241,13 +229,12 @@
                      "quadcopter": {"end_max_m": 0.30, "heading_deg": 15, "time": 0.15}}},
        "actions": [{"do": "run", "script": "{script}", "on": "sim", "say": "The script in its simulation"}, {"do": "upload", "program": "{program}", "say": "The same script on the robot, as a native program"},
                    {"do": "check", "check": "compare", "say": "Measured from its film against the 30 runs"}, {"do": "film"}]},
-      // the link, tested properly (proposal 0095). The stop and the probe were this stage's until proposal 0107: they
-      // are stage 2's now, where the Control Room first moves the robot. Its speed and dropouts are only recorded for now (a Sim readiness step for them waits for proposal 0073).
-      // A variant that can't talk back has it greyed, and its Get it working is complete at stage 7.
-      {"key": "talks", "name": "Talks to the Control Room", "applies": "all", "redo_when": ["drives", "talks_back"], "blocked_by": ["commands"], "needs": "talks_back",
-       "test": "The Control Room connects over its link (its stop, joints and sensors proved at stage 2); its joints read back where they can be (within its kind's joint_deg, Matches its simulation's script run again); the link's round trip and any dropouts over five minutes recorded; Drive works for a minute on the mat",
+      // driven from the Control Room over the link stage 2 proved (proposal 0095). The stop, the probe and the link test
+      // were this stage's until proposals 0107 and 0109: they are stage 2's now. Proposal 0109's C1 makes it the driving
+      // test (how it's driven, the stop timed in mid-move).
+      {"key": "talks", "name": "Talks to the Control Room", "applies": "all", "redo_when": ["drives", "talks_back"], "blocked_by": ["commands"],
+       "test": "The Control Room connects over its link (its stop, link, joints and sensors proved at stage 2); its joints read back where they can be (within its kind's joint_deg, Matches its simulation's script run again); Drive works for a minute on the mat",
        "actions": [{"do": "upload", "program": "{program}", "say": "The live probe, made for its link, onto it"},
-                   {"do": "readings", "say": "Its readings live; the round trip and any dropouts over five minutes"},
                    {"do": "run", "script": "{script}", "on": "real", "say": "Matches its simulation's script again, its joints read back"},
                    {"do": "move", "say": "Drive for a minute on the mat", "page": "control:drive"},
                    {"do": "film"}]}
@@ -259,10 +246,10 @@
       {"key": "route", "name": "Route", "applies": "all", "redo_when": ["sensing"], "blocked_by": ["physics", "results"],
        "test": "It follows a set route through an arena, point by point, and gets back (route mode); with nothing added, by its moves alone",
        "actions": [{"do": "connect"}, {"do": "run", "mode": "route"}, {"do": "film"}]},
-      {"key": "map", "name": "Map", "applies": "all", "redo_when": ["sensing"], "blocked_by": ["physics", "results"], "needs": "talks_back",
+      {"key": "map", "name": "Map", "applies": "all", "redo_when": ["sensing"], "blocked_by": ["physics", "results"],
        "test": "It explores an unknown arena, maps it and gets home (map mode), by touch or by what its variant's add-ons sense",
        "actions": [{"do": "connect"}, {"do": "run", "mode": "map"}, {"do": "film"}]},
-      {"key": "find", "name": "Find", "applies": "all", "redo_when": ["sensing"], "blocked_by": ["physics", "results"], "needs": "talks_back",
+      {"key": "find", "name": "Find", "applies": "all", "redo_when": ["sensing"], "blocked_by": ["physics", "results"],
        "test": "Only the finish is known: it finds its way there and back (find mode)",
        "actions": [{"do": "connect"}, {"do": "run", "mode": "find"}, {"do": "film"}]}
     ]},
@@ -274,24 +261,20 @@
        "test": "Moves beyond its library's basics, faster, longer or more dynamic (running, kicks, flips, flying manoeuvres), within the limits it found, each checked like Its moves and run on the robot without a fall or a hit",
        "actions": [{"do": "connect"}, {"do": "move", "move": "{move}"}, {"do": "check", "check": "balance"}, {"do": "film"}]},
       // proposal 0093: two stages, each only for a variant with the add-on it needs (greyed otherwise, and not counted).
-      // Each has a list with a link (the Control Room sends the move) and one without (a native program, from its remote).
       {"key": "handles", "name": "Handles things", "applies": "all", "redo_when": ["gives:grip"], "needs": "grip",
        "test": "It grips, carries and places something light, without a fall or a drop",
-       "actions": [{"do": "connect"}, {"do": "move", "move": "{move}", "say": "Grip, carry and place"}, {"do": "film"}],
-       "actions_without": [{"do": "upload", "program": "{program}", "say": "Grip, carry and place, started from its remote"}, {"do": "film"}]},
+       "actions": [{"do": "connect"}, {"do": "move", "move": "{move}", "say": "Grip, carry and place"}, {"do": "film"}]},
       // hazard G1 (Development/Hazard-Log.md): the launch moves by hand only, never in an automatic program
       {"key": "launches", "name": "Launches things", "applies": "all", "redo_when": ["gives:launches"], "needs": "launches",
        "test": "It aims and launches something light at a target and hits it (a dart, a ball; a quadcopter's drop, a car's catapult), set up as its hazard entry says (by hand only, never from an automatic program; no one in front), filmed",
        "actions": [{"do": "none", "say": "Set up as its hazard entry says: the target clear, no one in front, eye protection"},
-                   {"do": "connect"}, {"do": "move", "move": "{move}", "say": "Aim, then load and launch, each by hand"}, {"do": "film"}],
-       "actions_without": [{"do": "none", "say": "Set up as its hazard entry says: the target clear, no one in front, eye protection"},
-                   {"do": "upload", "program": "{program}", "say": "Aim, then load and launch, each a key on its remote pressed by hand"}, {"do": "film"}]}
+                   {"do": "connect"}, {"do": "move", "move": "{move}", "say": "Aim, then load and launch, each by hand"}, {"do": "film"}]}
     ]},
     {"key": "handover", "name": "Hand over", "stages": [
       {"key": "ros2model", "name": "Described in ROS 2", "applies": "all", "sim_readiness": true, "blocked_by": ["body"],
        "test": "Its model loads in RViz with every frame, its joints move from /joint_states played back from a recorded run, and the launch test passes; all generated from what the earlier stages recorded, without the robot",
        "actions": [{"do": "none", "say": "No page yet: proposals 0032 and 0050"}, {"do": "film"}]},
-      {"key": "ros2", "name": "Runs in ROS 2", "applies": "all", "sim_readiness": true, "needs": "talks_back",
+      {"key": "ros2", "name": "Runs in ROS 2", "applies": "all", "sim_readiness": true,
        "test": "It's driven through ROS 2: a move played as an action, stopped by the e-stop, and a map made with slam_toolbox (or a pick with MoveIt, for an arm), with a rosbag",
        "actions": [{"do": "none", "say": "No page yet: proposals 0032 and 0050"}, {"do": "film"}]}
     ]}
