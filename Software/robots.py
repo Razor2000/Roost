@@ -446,7 +446,7 @@ class Robot:
         (another physical robot, unit()), a note is the design's only (carried()): how it's done, its program, a run
         record of PC-tested or simulated; never a robot-tested run or a record, what the other robot had is in
         "other_unit". A robot made from another (Decision 0045) is another unit: its first variant keeps that robot's
-        notes on stages 1 and 2 (Switch on, Native program control) where it has none of its own, so carried, marked
+        notes on the stages that carry over (stages.json "carries": Switch on, Native program control) where it has none of its own, so carried, marked
         "from": that variant and "from_robot": that robot; every later stage starts again. No note holds a status: a
         stage's status is worked out (stage_status, Decision 0056)."""
         variant = variant or self.main()
@@ -458,7 +458,7 @@ class Robot:
                 theirs, unit = origin[0].notes(origin[1]), origin[0].unit(origin[1])
                 had = {st["key"]: st for st in origin[0].stages(origin[1])}
                 for st in stages():
-                    if st["n"] in ("1", "2") and st["key"] not in own and st["key"] in theirs:
+                    if st.get("carries") and st["key"] not in own and st["key"] in theirs:   # stages.json "carries"
                         own[st["key"]] = {**carried(theirs[st["key"]], unit, had.get(st["key"])), "from": origin[1], "from_robot": origin[0].name}
             return own
         parent = self.notes(v["from"])
@@ -957,6 +957,33 @@ def ramp_problems():
             for k in ("rock", "times"):
                 if isinstance(s, dict) and k in s and (not isinstance(s[k], int) or isinstance(s[k], bool) or not 1 <= s[k] <= 5):
                     bad.append(f"{at}: step {s.get('name')!r}'s {k} should be 1 to 5")
+    return bad
+
+
+def stage_rule_problems():
+    """What's wrong with the stage rules in Software/stages.json (proposal 0119 part B; check_all.py): each stage's
+    "redo_when" words ones an add-on's impact has (addons.REDO_WHEN, or "gives:<a gives word>"), "carries" and
+    "sim_readiness" true or false, "blocked_by" naming shared checks (checks.SHARED); "big_change" its types (add-on
+    types) and its share (above 0, below 1)."""
+    import addons                                         # Software/addons.py: the impact's words
+    import checks                                         # Software/checks.py: the shared checks' keys
+    keys, bad = {c.key for c in checks.SHARED}, []
+    for st in stages():
+        at = f"stage {st['n']} ({st['key']})"
+        when = st.get("redo_when", [])
+        if not isinstance(when, list) or not all(addons.redo_word_ok(w) for w in when):
+            bad.append(f"{at}: redo_when should list words of an add-on's impact ({', '.join(addons.REDO_WHEN)}, "
+                       f"or gives:<word>), not {when!r}")
+        for k in ("carries", "sim_readiness"):
+            if k in st and not isinstance(st[k], bool):
+                bad.append(f"{at}: {k} should be true or false")
+        blocked = st.get("blocked_by", [])
+        if not isinstance(blocked, list) or any(b not in keys for b in blocked):
+            bad.append(f"{at}: blocked_by should name shared checks ({', '.join(sorted(keys))}), not {blocked!r}")
+    big = jsonc.load(STAGES).get("big_change")
+    if (not isinstance(big, dict) or not isinstance(big.get("types"), list) or any(t not in addons.TYPES for t in big["types"])
+            or not isinstance(big.get("share"), (int, float)) or not 0 < big["share"] < 1):
+        bad.append(f"big_change should be {{types: add-on types ({', '.join(addons.TYPES)}), share: above 0 and below 1}}")
     return bad
 
 

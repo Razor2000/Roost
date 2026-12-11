@@ -71,6 +71,9 @@ about (`fixed_kinds` would move here). Python and JS would both read it.
 
 ### 2. Which add-on change redoes which stage is a rule in code
 
+*Done 2026-12-11: each stage's `"redo_when"`, `"carries"`, `"blocked_by"` and `"sim_readiness"`, and the big-change
+rule, in `stages.json` (proposal 0119 part B).*
+
 `addons.py:474-493` `stages_for()` names the stages to redo by key: ports or channels redo
 bringup; mass redoes moves, simcheck, dance, limits and advmoves; sensing redoes route, map and
 find; and so on. The rule for a "big" add-on is also in code: `BIG_TYPES` (`:122`) and
@@ -235,7 +238,7 @@ would block the second real robot.
    The shared roboBASIC maker followed in proposal 0119 F1.
 2. **`Software/kinds.json`**, replacing the 12 kind tables, served to the page. *Done (0119 A).*
 3. **`redo_when` and stage flags in stages.json**, replacing `stages_for`, `SHARED`,
-   `OTHER_STAGES` and the stage-number test.
+   `OTHER_STAGES` and the stage-number test. *Done (0119 B).*
 4. **`Software/Addons/types.json`** for types and gives words, in one place.
 5. **Controller files** and the sensor formulas in `sensors.json`. *Done (0119 D).*
 6. **Gait and engine limits** into the example robots' `robot.json`.

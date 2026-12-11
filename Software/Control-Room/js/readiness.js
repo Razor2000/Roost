@@ -25,14 +25,13 @@ const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** The states, best first, with their marks. */
 export const STATES = { ready: "✔", documented: "◐", guessed: "~", optional: "○", missing: "✗", later: "░" };
 
-/** The steps that aren't information items, and the stage each comes from. */
-const OTHER_STAGES = ["simcheck", "calibrate", "ros2model", "ros2"];
-
 /** The stages Sim readiness depends on: the stage that collects each information item, the stages that check one
- *  again, and those of the steps that aren't information (Matches its simulation, the meshes, ROS 2). The project
- *  page links these to Model. @param {Record<string, any> | null | undefined} info stages.json "information" */
-export function readinessStages(info) {
-  const out = new Set(OTHER_STAGES);
+ *  again, and those of the steps that aren't information (stages.json "sim_readiness": Matches its simulation, the
+ *  meshes, ROS 2; proposal 0119 part B). The project page links these to Model.
+ *  @param {Record<string, any> | null | undefined} info stages.json "information"
+ *  @param {{key: string, sim_readiness?: boolean}[]} stages the stages (or a robot's steps, which carry their fields) */
+export function readinessStages(info, stages) {
+  const out = new Set((stages || []).filter(st => st.sim_readiness).map(st => st.key));
   for (const it of Object.values(info || {})) {
     out.add(it.stage);
     for (const k of it.checked_again || []) out.add(k);

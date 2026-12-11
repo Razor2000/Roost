@@ -880,6 +880,22 @@ def main():
         r.append(check("a launcher redoes Launches things only, a grip Handles things only, a link Talks to the Control Room alone (proposals 0093, 0095)",
                        addons.stages_for({**im0, "gives": ["launches"]}) == {"launches"} and addons.stages_for({**im0, "gives": ["grip"]}) == {"handles"}
                        and addons.stages_for({**im0, "drives": True, "talks_back": True}) == {"talks"}))
+        import checks                                            # Software/checks.py: the shared checks
+        held = {c.key: c.stops.get("stages") for c in checks.SHARED}
+        r.append(check("the stage rules are stages.json's (proposal 0119 part B): sound, the checks' stops from blocked_by, "
+                       "the carried stages Switch on and Native program control",
+                       robots.stage_rule_problems() == [] and held["body"] == ["zero", "calibrate", "simcheck", "ros2model"]
+                       and held["firmware"] == ["bringup", "language"]
+                       and [st["key"] for st in robots.stages() if st.get("carries")] == ["bringup", "language"]))
+        real = robots.stages
+        try:
+            robots.stages = lambda: [{**st, **({"redo_when": ["gives:wings"], "blocked_by": ["nothing"], "carries": "yes"}
+                                               if st["key"] == "dance" else {})} for st in real()]
+            wrong = robots.stage_rule_problems()
+        finally:
+            robots.stages = real
+        r.append(check("...and a word no add-on gives, a check that doesn't exist or a carries that isn't true or false is caught",
+                       len(wrong) == 3 and all("dance" in w for w in wrong), "; ".join(wrong)))
         r.append(check("a power add-on is a big change: every stage", rb.redo("battery")[0] == "all"
                        and all(x["status"] == "not started" for x in rb.stages("battery"))))
         r.append(check("over 5% of the robot's weight is a big change (a 190 g LiDAR on 1.5 kg)", rb.redo("lidar")[0] == "all", rb.redo("lidar")[2]))

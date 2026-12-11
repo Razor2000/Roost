@@ -116,7 +116,7 @@ check("the whole robot weighed (the drawing's mass_g): Its weight documented, sa
   state(s, "weight") === "documented" && /the whole robot 1480 g, from kitchen scale/.test(s.find(x => x.key === "weight").why), s.find(x => x.key === "weight").why);
 
 // the stages Sim readiness depends on, which the project page links to Model: read from the information list
-const RS = readinessStages(INFO);
+const RS = readinessStages(INFO, shared.phases.flatMap((/** @type {any} */ p) => p.stages));
 check("readinessStages: each item's collecting stage and those that check it again, and those of the other steps",
   [...RS].sort().join() === "bringup,calibrate,language,moves,power,ros2,ros2model,simcheck,talks,zero", RS.join());
 check("every step's stage, and every stage that measures it, is in it",
