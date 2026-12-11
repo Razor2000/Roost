@@ -56,7 +56,6 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 - Discussing: [0101](Development/Proposals/0101-exploring-past-safety-zones-and-a-heading-to-map.md) exploring past safety zones,
   [0102](Development/Proposals/0102-a-robots-own-standing-pose.md) a robot's own standing pose,
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
-  [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first),
   [0114](Development/Proposals/0114-real-add-ons-from-ideal-ones.md) real add-ons made from ideal ones (it changes 0112's add-on page)
 - [0117](Development/Proposals/0117-what-each-stage-collects.md) step 3, the new checks that collect what nothing collects yet (servo setup, which moves a variant can run, battery at rest, the link's figures): until the moves are, stage 6 can't be robot-tested on a real robot
 - The second RoboNova through stage 1 as Stock ([0115](Development/Proposals/0115-a-folder-for-every-variant.md), the maintainer's)
@@ -64,6 +63,10 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
 - [0078](Development/Proposals/0078-a-robot-is-its-moves.md)'s Hazard Log line (G1, ch 16) and 0080's F4 (the stop's reach)
 
 ## Shared work, in order
+
+### The link from stage 2 (proposal 0109, accepted 2026-12-11)
+
+1. [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) A1, one list a stage and the link test in stage 2: before the RoboNova's stage 2 on the robot if its first run is to have the link test in it (needed by that step, so it comes first); then B1, how each dialect drives; then C1, stage 8 the driving test (its Hazard Log line, the stop's reach in mid-move, is the maintainer's first)
 
 Done only when a step on a robot needs it, or while waiting on the robot. The phase numbers are
 the order agreed 2026-11-28, which older notes cite.

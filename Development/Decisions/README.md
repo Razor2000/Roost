@@ -69,6 +69,7 @@ one "Superseded by NNNN". Don't edit history.
 | [0055](0055-no-macos-in-ci.md) | No macOS in CI: Windows and Linux only, Linux standing in for macOS (GitHub's macOS machines stalled until the time limit) | 2026-12-07 | Accepted (2026-12-07) |
 | [0056](0056-statuses-from-information-and-a-folder-for-every-variant.md) | A stage's status is worked out from the information it collects, never signed off or inherited; every variant a folder that says which robot it is, inheriting information (another robot's as documented) | 2026-12-11 | Accepted (2026-12-11) |
 | [0057](0057-every-kind-draws-its-joints-in-body-json.md) | Every kind keeps its joints, wheels and motors in `body.json`; how a controller addresses them goes with the controller | 2026-12-11 | Accepted (2026-12-11) |
+| [0058](0058-a-link-from-stage-2.md) | Every robot has a link from stage 2: one list a stage, a variant with no link held at stage 2, the no-link work parked, stage 8 the driving test | 2026-12-11 | Accepted |
 
 ## Template
 
