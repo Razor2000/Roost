@@ -47,6 +47,8 @@ def main():
     got = h.foot("front right", q)
     r.append(check("a foot asked for somewhere comes back there (its leg solved against the model, within 0.1 mm)",
                    max(abs(a - b) for a, b in zip(got, target)) < 1e-4, str([round(x * 1000, 2) for x in got])))
+    r.append(check("its gait is its robot.json's (proposal 0119 part E), every key the designer has",
+                   h.g == rb.data["gait"] and set(rb.data["gait"]) == set(H.GAIT) and set(H.GAIT) <= set(H.robots.GAIT_KEYS)))
     downs = [len(d) for _, d, _ in H.plans(h)["forward_walk"]]
     r.append(check("the tripod gait keeps three feet down, six between swings", downs == [3, 6, 3, 6, 3, 6], str(downs)))
     print(f"\n{sum(r)} of {len(r)} passed")

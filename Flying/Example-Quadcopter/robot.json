@@ -33,6 +33,10 @@
                 "front": {"link": "frame", "point": [0, 0.025, 0]}, "rear": {"link": "frame", "point": [0, -0.025, 0]},
                 "side_l": {"link": "frame", "point": [-0.025, 0, 0]}, "side_r": {"link": "frame", "point": [0.025, 0, 0]},
                 "stack": {"link": "frame", "point": [0, 0, 0.005]}, "battery": {"link": "frame", "point": [0, 0, -0.01]}},
+  // Its flight limits (Software/Simulation/physics/flight.py, proposal 0119 part E; a desktop micro quad's): the most
+  // tilt its controller asks for, the share of its pack flown, and the verdict's: the box it stays in round where it took
+  // off (cm across, front to back, high), the most tilt, how close it lands, its thrust over its weight.
+  "flight_limits": {"max_tilt_deg": 25.0, "usable": 0.8, "box_cm": [120, 60, 60], "max_safe_tilt_deg": 30.0, "land_within_cm": 3.0, "headroom": 2.0},
   "paths": {
     "urdf": "Simulation/example-quadcopter.urdf",
     "flights": "Simulation/flights.json",

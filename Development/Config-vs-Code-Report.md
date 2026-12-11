@@ -133,6 +133,9 @@ and no-reading values into `sensors.json`, which already has a `"robobasic"` fie
 
 ### 5. Gait, get-up and physical numbers in the move designers and engines
 
+*Done 2026-12-11: the examples' `"gait"`, `"get_up"` and `"flight_limits"` in their `robot.json`, the car's in its
+`"physics"`, the sole and the gripper tip on their drawings (proposal 0119 part E). The engines keep defaults.*
+
 | Where | What's fixed |
 |---|---|
 | `Simulation/moves/basic_moves.py:50-63` | `CHANNELS = 24`, and the gait: bend, lift, step, side, scuff, yaw, `SPEED`, `HOLD_MS` |
@@ -241,7 +244,7 @@ would block the second real robot.
    `OTHER_STAGES` and the stage-number test. *Done (0119 B).*
 4. **`Software/Addons/types.json`** for types and gives words, in one place.
 5. **Controller files** and the sensor formulas in `sensors.json`. *Done (0119 D).*
-6. **Gait and engine limits** into the example robots' `robot.json`.
+6. **Gait and engine limits** into the example robots' `robot.json`. *Done (0119 E).*
 7. **One joint model** (`body.json` for arms and cars too): chosen by the maintainer (Decision 0057), part G
    of proposal 0119. *Done.*
 

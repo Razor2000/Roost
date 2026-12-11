@@ -17,7 +17,8 @@ RoboNova's library and its tools are its own (`../../../Humanoid/RoboNova1/Simul
 **How the moves are made:** each leg is placed by its foot (how far ahead of its hip, how far to the
 side, how high), and the joints worked out from the thigh and shin lengths; every step is static,
 the hips moved over one foot (to its middle) before the other lifts. The two get-ups are frames of
-joint angles (`GETUP_FRONT`, `ROLL_OVER`) found by a search in the physics and refined on both
+joint angles (a robot's `robot.json` `"get_up"`, with its `"gait"`: proposal 0119 part E; the designer's
+`GETUP_FRONT` and `ROLL_OVER` where it says none) found by a search in the physics and refined on both
 example humanoids, all their variants, on three floors: the front one a push-up, the knees tucked under
 and a fast swing of the arms back that rocks the weight over the feet; the back one a roll backwards
 onto its front, then the front one. They stand on the stock and OK variants; the Good variant's LiDAR,

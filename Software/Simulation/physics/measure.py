@@ -128,7 +128,7 @@ def _quad(rb, variant, field, d, role, hover_m):
         most = max(most, q.pose()[1])
     (x, y, z), _, h = q.pose()
     ends = target(seconds)[2] - rest
-    ok = most <= flight.MAX_SAFE_TILT_DEG and abs((z - rest) - ends) < 0.05
+    ok = most <= q.lim["max_safe_tilt_deg"] and abs((z - rest) - ends) < 0.05
     return ok, y - y0, -(x - x0), (h - h0 + 180) % 360 - 180, seconds
 
 

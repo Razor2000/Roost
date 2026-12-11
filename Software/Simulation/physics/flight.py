@@ -73,6 +73,15 @@ BOX_CM = (120, 60, 60)      # the box it must stay in: across (x), front to back
 MAX_SAFE_TILT_DEG = 30.0    # never tilted past this
 LAND_WITHIN_CM = 3.0        # landed upright this close to where its last target sent it
 HEADROOM = 2.0              # its thrust at least this many times its weight
+# A robot's robot.json "flight_limits" says these (proposal 0119 part E: an example's, inherited by a robot made from
+# it); the defaults above where it says none.
+LIMITS = {"max_tilt_deg": MAX_TILT_DEG, "usable": USABLE, "box_cm": list(BOX_CM), "max_safe_tilt_deg": MAX_SAFE_TILT_DEG,
+          "land_within_cm": LAND_WITHIN_CM, "headroom": HEADROOM}
+
+
+def limits(rb):
+    """Its flight limits: robot.json "flight_limits" over these defaults (LIMITS)."""
+    return {**LIMITS, **(rb.data.get("flight_limits") or {})}
 
 
 def motor_type(rb, b=None):
@@ -110,6 +119,7 @@ class Quad:
         self.vary = dict({"mass": 1.0, "friction": 1.0, "power": 1.0}, **(vary or {}))
         self.rb = name if isinstance(name, robots.Robot) else robots.robot(name)   # a what if's robot too
         self.variant = variant
+        self.lim = limits(self.rb)
         th = motor_type(self.rb)
         b = jsonc.load(self.rb.path("body"))
         self.throttles, self.newtons, self.amps = _curve(self.rb)
@@ -206,7 +216,7 @@ class Quad:
             amps = n * self.amps_at(thr) + float(e.get("electronics_a", 0.0))
             out["amps"] = round(amps, 2)
             if batt.get("mah"):
-                out["minutes"] = round(batt["mah"] / 1000 * USABLE / amps * 60, 1)
+                out["minutes"] = round(batt["mah"] / 1000 * self.lim["usable"] / amps * 60, 1)
         return out
 
     # --- the state ---
@@ -283,7 +293,7 @@ class Quad:
         az = -wn * wn * e[2] - 2 * zeta * wn * v[2] - HEIGHT_KI * self._integral
         wn, zeta = BANDWIDTH["place"]
         axy = -wn * wn * e[:2] - 2 * zeta * wn * v[:2]
-        most = (G + az) * math.tan(math.radians(MAX_TILT_DEG))
+        most = (G + az) * math.tan(math.radians(self.lim["max_tilt_deg"]))
         n = float(np.linalg.norm(axy))
         if n > most > 0:
             axy *= most / n
@@ -395,33 +405,34 @@ def plan(targets, rest=0.0, height=0.0):
     return target, t
 
 
-def verdict(hover, track=None):
+def verdict(hover, track=None, lim=None):
     """The check's word for a flight (step 4): "can't lift off" (its hover sheet: no throttle holds its weight),
     else "flies" or what went wrong, each with why: LEAVES THE BOX (outside BOX_CM round where it took off),
     TIPS (past MAX_SAFE_TILT_DEG), LANDS OFF (not upright on the desk within LAND_WITHIN_CM of where it was
     sent, or its motors never stopped), NO HEADROOM (its thrust under HEADROOM times its weight).
-    Returns {"word", "why": [...]}."""
+    lim: its flight limits (limits(rb)), else the defaults. Returns {"word", "why": [...]}."""
+    lim = lim or LIMITS
     if hover["throttle"] is None:
         return {"word": "can't lift off", "why": [f"{hover['thrust_g']} g of thrust for {hover['weight_g']} g"]}
     why, words = [], []
-    w, d, h = BOX_CM
+    w, d, h = lim["box_cm"]
     lo, hi = track["low"], track["high"]
     if lo[0] < -w / 200 or hi[0] > w / 200 or lo[1] < -d / 200 or hi[1] > d / 200 or hi[2] > h / 100:
         words.append("LEAVES THE BOX")
         why.append(f"x {lo[0] * 100:.1f} to {hi[0] * 100:.1f} cm, y {lo[1] * 100:.1f} to {hi[1] * 100:.1f} cm, "
                    f"up to {hi[2] * 100:.1f} cm (the box: {w} x {d} x {h} cm)")
-    if track["most_tilt"] > MAX_SAFE_TILT_DEG:
+    if track["most_tilt"] > lim["max_safe_tilt_deg"]:
         words.append("TIPS")
         why.append(f"tilted {track['most_tilt']:.0f} degrees")
     e, m = track["end"], track["sent"]
     off = math.hypot(e["x"] - m["x"], e["y"] - m["y"])
-    if off > LAND_WITHIN_CM / 100 or e["tilt"] > 10 or e["height"] > ON_DESK_M or not track["stopped"]:
+    if off > lim["land_within_cm"] / 100 or e["tilt"] > 10 or e["height"] > ON_DESK_M or not track["stopped"]:
         words.append("LANDS OFF")
         why.append(f"{off * 100:.1f} cm from where it was sent, tilted {e['tilt']:.0f} degrees, "
                    f"{e['height'] * 1000:.0f} mm up, motors {'stopped' if track['stopped'] else 'still running'}")
-    if hover["ratio"] < HEADROOM:
+    if hover["ratio"] < lim["headroom"]:
         words.append("NO HEADROOM")
-        why.append(f"thrust {hover['ratio']} times its weight (wanted {HEADROOM}), "
+        why.append(f"thrust {hover['ratio']} times its weight (wanted {lim['headroom']}), "
                    f"hovering at {hover['throttle'] * 100:.0f} %")
     return {"word": ", ".join(words) if words else "flies", "why": why}
 
@@ -437,10 +448,10 @@ def check(name=None, variant=None, flight=None):
     q = Quad(name, variant)
     h = q.hover()
     if h["throttle"] is None:
-        return {"hover": h, "verdict": verdict(h), "track": None}
+        return {"hover": h, "verdict": verdict(h, lim=q.lim), "track": None}
     fl = flight if isinstance(flight, dict) else flights(q.rb)[flight]
     run = q.fly_flight(fl)
-    return {"hover": h, "verdict": verdict(h, run["track"]), "track": run["track"]}
+    return {"hover": h, "verdict": verdict(h, run["track"], q.lim), "track": run["track"]}
 
 
 def main():

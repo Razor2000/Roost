@@ -189,8 +189,24 @@ def drawing_tests():
                   abs(q.max_n - 0.032 * flight.G) < 1e-9 and q.spins == [1.0, -1.0, -1.0, 1.0] and "one motor_type" in said, said)]
 
 
+def limit_tests():
+    """Its flight limits are its robot.json's (proposal 0119 part E)."""
+    rb = flight.robots.robot(flight.DEFAULT)
+    q = flight.Quad(rb)
+    tight = flight.robots.robot(flight.DEFAULT)
+    tight.data = {**tight.data, "flight_limits": {**tight.data["flight_limits"], "headroom": 99}}
+    h = q.hover()
+    return [check("its limits are its robot.json's flight_limits, every key the engine has",
+                  q.lim == rb.data["flight_limits"] and set(flight.LIMITS) == set(rb.data["flight_limits"])
+                  and flight.robots.motion_problems(rb) == []),
+            check("...so a robot asking for more headroom gets NO HEADROOM", "NO HEADROOM" in flight.verdict(
+                h, None if h["throttle"] is None else {"low": [0, 0, 0], "high": [0, 0, 0], "most_tilt": 0, "stopped": True,
+                                                       "end": {"x": 0, "y": 0, "tilt": 0, "height": 0}, "sent": {"x": 0, "y": 0}},
+                flight.Quad(tight).lim)["word"])]
+
+
 def main():
-    r = drawing_tests() + thrust_tests() + controller_tests() + flight_tests() + move_check_tests()
+    r = limit_tests() + drawing_tests() + thrust_tests() + controller_tests() + flight_tests() + move_check_tests()
     print(f"\n{sum(r)} / {len(r)} passed")
     sys.exit(0 if all(r) else 1)
 

@@ -31,6 +31,26 @@
     "battery": {"link": "torso"},
     "hand_r": {"link": "right_hand"}
   },
+  // Its gait and get-ups (Software/Simulation/moves/basic_moves.py, proposal 0119 part E): an example's, so a robot made
+  // from it inherits them and can change them. bend_deg the standing knee bend; lift_mm, step_mm (the default step: the
+  // library's own, found by --find-step, comes first), side_mm, shift_mm (null: to the middle of the foot), scuff_mm,
+  // yaw_deg; speed (roboBASIC SPEED) and hold_ms after each weight shift. Each get-up row: [{joint: degrees}, speed,
+  // hold ms], found in the physics on both example humanoids (2026-11-28).
+  "gait": {"bend_deg": 20.0, "lift_mm": 20.0, "step_mm": 20.0, "side_mm": 20.0, "shift_mm": null, "scuff_mm": 25.0, "yaw_deg": 15.0, "speed": 5, "hold_ms": 150},
+  "get_up": {"front": [
+    [{"hip pitch": 0, "knee": 0, "ankle pitch": 0, "shoulder pitch": 90, "elbow": -80, "arms out": 40}, 8, 300],
+    [{"hip pitch": 0, "knee": 0, "ankle pitch": 0, "shoulder pitch": 90, "elbow": 0, "arms out": 40}, 5, 500],
+    [{"hip pitch": 112, "knee": -168, "ankle pitch": 118, "shoulder pitch": 90, "elbow": 0, "arms out": 40}, 5, 500],
+    [{"hip pitch": 84, "knee": -171, "ankle pitch": 111, "shoulder pitch": -75, "elbow": -8, "arms out": 12}, 12, 108],
+    [{"hip pitch": 112, "knee": -115, "ankle pitch": 53, "shoulder pitch": 11, "elbow": -62, "arms out": 4}, 10, 0],
+    [{"hip pitch": 31, "knee": -47, "ankle pitch": 24, "shoulder pitch": 64, "elbow": -66, "arms out": 34}, 3, 555],
+    [{}, 2, 400]],
+    "roll_over": [
+    [{"hip pitch": 0, "knee": 0, "ankle pitch": 0, "shoulder pitch": 0, "elbow": 0, "arms out": 15}, 8, 100],
+    [{"hip pitch": 100, "knee": -140, "ankle pitch": 100, "shoulder pitch": 0, "elbow": 0, "arms out": 15}, 5, 300],
+    [{"hip pitch": 100, "knee": -140, "ankle pitch": 100, "shoulder pitch": -90, "elbow": 0, "arms out": 15}, 5, 300],
+    [{"hip pitch": 0, "knee": 0, "ankle pitch": 0, "shoulder pitch": -90, "elbow": 0, "arms out": 15}, 6, 500],
+    [{"hip pitch": 0, "knee": 0, "ankle pitch": 0, "shoulder pitch": -30, "elbow": 0, "arms out": 45}, 3, 500]]},
   "paths": {
     "gamepad": "gamepad.json",
     "variants": "Variants",

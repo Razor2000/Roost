@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, B1, D1, D2, F1, G1, G2 and G3 built |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, B1, D1, D2, E1, F1, G1, G2 and G3 built |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -140,11 +140,16 @@ byte-for-byte check.
    ones `addons.stages_for` names. A stage with no `"redo_when"` is never redone by an add-on change, which is what
    an empty list on the other four would say. `"carries"` and `"blocked_by"` go on each stage they apply to.
 5. **E's sections:** in each example's `robot.json`, or a file of their own beside it (`gait.json`) that a robot
-   made from it copies?
+   made from it copies? *Answered (the maintainer asked for it to be answered, 2026-12-11):* in each example's
+   `robot.json`, a section each (`"gait"`, `"get_up"`, `"flight_limits"`; the car's slip and damping in its
+   `"physics"`), because Add a robot already copies an example's `robot.json` sections and the results' fingerprints
+   already name a `robot.json` section, so a new file would need both again. A number that belongs to a part goes on
+   that part in its drawing instead (Decision 0057): the foot's length and width on the feet, the arm's tip on its
+   gripper.
 
 ## The work
 
-Parts A, B1, D1, D2, F1, G1, G2 and G3 are built (2026-12-11). C and E wait on their open questions (2, 5).
+Parts A, B1, D1, D2, E1, F1, G1, G2 and G3 are built (2026-12-11). C waits on open question 2.
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -194,9 +199,18 @@ Parts A, B1, D1, D2, F1, G1, G2 and G3 are built (2026-12-11). C and E wait on t
   `"raw_cm"` (`{times}`, or `{over, scale, plus, then}`, and `no_reading`); `protocol.py` builds its table and the
   inverse from it, `sim.py` sends each sensor's own no-reading count. The same numbers for every raw count 0 to 255
   and every distance tried.
-- [ ] **E1: The examples' gait and engine limits into their `robot.json`**, every example's move library and
-  physics results the same (scheduled, never run here: Decision 0019). *Needs judgement* (open question 5); it
-  changes moves, so never settled.
+- [x] **E1: The examples' gait and engine limits into their `robot.json`**, every example's move library and
+  physics results the same (scheduled, never run here: Decision 0019). *Needs judgement* (question 5 answered:
+  sections of `robot.json`, a part's numbers on its part); it changes moves, so never settled. *Built* (the
+  maintainer's go-ahead, 2026-12-11): the example and test humanoids' `"gait"` and `"get_up"` (`basic_moves.py`), the
+  spiders' `"gait"` (`hexapod_moves.py`), the quadcopters' `"flight_limits"` (`flight.py`, and the move check's and
+  measure runs' limits), the cars' `"roll_damping"` and `"drive_slip"` in `"physics"` (`drive.py`); on the drawings, a
+  humanoid's sole (`"sole_long"`, `"sole_wide"` on each leg's lowest joint: `block_urdf.py`) and an arm's gripper tip
+  (`"tip_mm"`: `arm_physics.py`). Each engine keeps its numbers as defaults for a robot that says none (the RoboZak
+  and the RoboNova among them); Add a robot copies `"gait"` and `"get_up"` with the simulation sections.
+  `robots.motion_problems()` checks their shape. Every example's and test robot's block model, move library and
+  standing pose, and all 84 arm, car and flight physics checks the same before and after (106 compared); their saved
+  physics results are scheduled again, as their fingerprints name the new sections.
 - [x] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
   templates; every program byte for byte the same. *Needs judgement.* *Built:* `Software/Programming/robobasic/
   regenerate.py` holds what both did (which programs each variant holds, the plain Get-It-Working.bas from a robot's
