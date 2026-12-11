@@ -58,7 +58,6 @@ PC-tested only; each one's last step is the maintainer's, with the RoboNova:
   [0103](Development/Proposals/0103-importing-a-robots-makers-moves.md) importing a maker's moves,
   [0109](Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md) the link from stage 2, and how a robot is driven (it changes stage 2's list: answer before A5 if it's wanted first),
   [0114](Development/Proposals/0114-real-add-ons-from-ideal-ones.md) real add-ons made from ideal ones (it changes 0112's add-on page)
-- [0119](Development/Proposals/0119-rules-in-config-not-code.md) rules in config, not code: A, B, D, E, F and G built; open question 2 before part C (answer it with 0114's)
 - [0117](Development/Proposals/0117-what-each-stage-collects.md) step 3, the new checks that collect what nothing collects yet (servo setup, which moves a variant can run, battery at rest, the link's figures): until the moves are, stage 6 can't be robot-tested on a real robot
 - The second RoboNova through stage 1 as Stock ([0115](Development/Proposals/0115-a-folder-for-every-variant.md), the maintainer's)
 - [0053](Development/Proposals/0053-steps-a-cheaper-model-can-do.md) Steps a cheaper model can do: keep it or drop it

@@ -4,7 +4,8 @@ An **add-on** is a piece of hardware a robot can be fitted with, in one format
 ([`../addons.py`](../addons.py) says it all): what it is, the part, what it fits, its **settings**
 (one add-on set up many ways: a distance sensor's list of sensors, each pointing its own way), and
 its **impact**: weight and where it sits, power, the ports and channels it takes, the contacts it
-rules out, what it gives (touch, distance, scan, heading, position, grip, ...), and how the simulator
+rules out, what it gives (touch, distance, scan, heading, position, grip, ...: every type and gives word, and the
+signs a variant shows its steps by, are in [`types.json`](types.json), proposal 0119), and how the simulator
 models it. A robot's **variant** is the robot with some add-ons (a folder each in its `Variants/`); what a new
 variant has to do again is worked out from their impact, and a big change (a controller, joints, stronger
 or power add-on, a channel its moves use, or over 5% of its weight) starts every stage again

@@ -45,6 +45,10 @@ def files_for(robot, make=None):
             if r and os.path.isfile(os.path.join(REPO, r)):
                 seen.add(r)
     sys.addaudithook(hook)
+    for name, m in list(sys.modules.items()):   # the repository's modules imported before (everything()'s robots) unloaded
+        f = getattr(m, "__file__", None)           # too, so a file one reads as it's imported (Addons/types.json) is seen
+        if f and _rel(f) and name not in ("__main__", __name__):
+            del sys.modules[name]
     before = set(sys.modules)
     if make is None:
         import programs

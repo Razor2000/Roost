@@ -103,7 +103,8 @@ To add a new type or gives word (a camera, say), edit all of these:
 - `Programming/robobasic/maker.py:53` `READS`, and its `("heading","scan")` list at `:160`
 
 **Fix:** one `Software/Addons/types.json`, giving for each word whether it senses, its "needs"
-wording, whether it's big, and how it's read. Serve it to the page rather than copying it.
+wording, whether it's big, and how it's read. Serve it to the page rather than copying it. *Done (0119 C): which
+types are big stayed in `stages.json`'s big-change rule (part B).*
 
 ### 4. Controller and language details are constants
 
@@ -242,7 +243,7 @@ would block the second real robot.
 2. **`Software/kinds.json`**, replacing the 12 kind tables, served to the page. *Done (0119 A).*
 3. **`redo_when` and stage flags in stages.json**, replacing `stages_for`, `SHARED`,
    `OTHER_STAGES` and the stage-number test. *Done (0119 B).*
-4. **`Software/Addons/types.json`** for types and gives words, in one place.
+4. **`Software/Addons/types.json`** for types and gives words, in one place. *Done (0119 C).*
 5. **Controller files** and the sensor formulas in `sensors.json`. *Done (0119 D).*
 6. **Gait and engine limits** into the example robots' `robot.json`. *Done (0119 E).*
 7. **One joint model** (`body.json` for arms and cars too): chosen by the maintainer (Decision 0057), part G

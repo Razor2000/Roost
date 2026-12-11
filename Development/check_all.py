@@ -520,6 +520,7 @@ def check_stages():
         bad += addons.problems(a)
     bad += robots.action_problems()                       # each stage's actions (proposal 0047)
     bad += robots.stage_rule_problems()                   # what redoes each stage, what holds it up (proposal 0119 B)
+    bad += addons.words_problems()                        # the add-on words, Software/Addons/types.json (0119 C)
     bad += robots.layout_problems()                       # each kind's start layout (proposal 0107)
     bad += robots.ramp_problems()                         # and its power ramp
     bad += robots.zero_pose_problems()                    # and the poses its zeros are found in

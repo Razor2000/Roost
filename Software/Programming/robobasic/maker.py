@@ -50,7 +50,10 @@ SAY_FILES = {"live": "say-uart.bas", "beeps": "say-buzzer.bas", "lcd": "say-disp
 TONES = {"tens": "C", "units": "G"}
 # The variables the maker declares: a template uses them, never DIMs them itself
 DECLARED = ("SayStep", "SayCount", "SayTag", "SayVal", "Cmd", "RdA", "RdB", "Dist", "Blocked", "TiltRaw", "Tilted", "Light")
-READS = ("distance", "tilt", "light")             # what a read_ routine is made for, by what an add-on gives
+# What a read_ routine is made for, by what an add-on gives, and what a program would read but has no routine for yet
+# (Software/Addons/types.json "program": "reads" or "not yet", proposal 0119 part C)
+READS = tuple(g for g, d in addons.WORDS["gives"].items() if d.get("program") == "reads")
+NOT_YET = tuple(g for g, d in addons.WORDS["gives"].items() if d.get("program") == "not yet")
 NEEDS_RE = re.compile(r"^'\s*Needs:\s*(.+)$", re.M)
 DIM_RE = re.compile(r"^\s*DIM\s+([A-Za-z_]\w*)", re.M | re.I)
 LABEL_RE = re.compile(r"^([A-Za-z_]\w*):", re.M)
@@ -157,7 +160,7 @@ def plan(rb, variant=None):
                 "fallen": how.get("fallen"), "absent_above": how.get("absent_above")})
     for a, s in fitted:                            # what's given and never read: heading, scan, ...
         for g in addons.impact(a, s)["gives"]:
-            if g in ("heading", "scan") and not any(g in x for x in left):
+            if g in NOT_YET and not any(g in x for x in left):
                 left.append(f"{g} from {a.get('name', a['id'])}: no way to read it written yet")
     for srcs in reads.values():                  # one with a threshold first: its reading is Dist (TiltRaw)
         srcs.sort(key=lambda s: not (s["blocked"] or s["fallen"]))
