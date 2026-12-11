@@ -1,13 +1,14 @@
 {
   "about": "The body diagram of this quadcopter (Software/body.py, proposal 0049): each part on the quadcopter outline (Software/Control-Room/Robot-Probe/outlines.js), what it hangs from, how it turns and how far. An EXAMPLE, the template a new quadcopter starts from: a desktop micro quad, 75 mm across its motors in ducts (proposal 0083), every value a guess (none measured), ranges narrow (half a servo's travel) until its limits are found. Its channels and ports are its wiring.json's. Typed; the Control Room will save it. Its motors are ESCs: never jogged with the propellers on (Development/Hazard-Log.md, Q1).",
   "views": {"main": {"outline": "quadcopter", "from": "above"}},
+  "motor_types": {"0802 on a 40 mm propeller": {"about": "GUESSES for a 0802 brushless motor on a 40 mm propeller in a duct, on 1S (proposal 0083): about 32 g each flat out, 4.4 A, until Power measures them", "curve": [[0, 0, 0], [0.25, 3, 0.3], [0.5, 9, 1.1], [0.75, 19, 2.5], [1, 32, 4.4]], "yaw_mm": 6, "lag_s": 0.03}},
   "parts": {
     "frame": {"type": "body", "at": {"main": [200, 210]}},
     "flight controller": {"mount": "stack", "type": "controller", "parent": "frame", "mass_g": 4, "at": {"main": [200, 200]}},
-    "front left motor": {"type": "motor", "channel": 0, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 100]}},
-    "front right motor": {"type": "motor", "channel": 1, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 100]}},
-    "back left motor": {"type": "motor", "channel": 2, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 320]}},
-    "back right motor": {"type": "motor", "channel": 3, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 320]}},
+    "front left motor": {"type": "motor", "channel": 0, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 100]}, "motor_type": "0802 on a 40 mm propeller", "spin": "cw"},
+    "front right motor": {"type": "motor", "channel": 1, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 100]}, "motor_type": "0802 on a 40 mm propeller", "spin": "ccw"},
+    "back left motor": {"type": "motor", "channel": 2, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [90, 320]}, "motor_type": "0802 on a 40 mm propeller", "spin": "ccw"},
+    "back right motor": {"type": "motor", "channel": 3, "parent": "frame", "axis": "drives", "length_mm": 38, "mass_g": 2, "at": {"main": [310, 320]}, "motor_type": "0802 on a 40 mm propeller", "spin": "cw"},
     "front distance sensor": {"mount": "front", "type": "sensor", "port": 0, "parent": "frame", "length_mm": 20, "mass_g": 1, "points": "forward", "at": {"main": [200, 150]}},
     "back distance sensor": {"mount": "rear", "type": "sensor", "port": 1, "parent": "frame", "length_mm": 20, "mass_g": 1, "points": "back", "at": {"main": [200, 272]}},
     "left distance sensor": {"mount": "side_l", "type": "sensor", "port": 2, "parent": "frame", "length_mm": 20, "mass_g": 1, "points": "left", "at": {"main": [150, 248]}},

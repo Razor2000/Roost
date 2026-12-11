@@ -80,12 +80,13 @@ import basic_moves  # noqa: E402  (Software/Simulation/moves/basic_moves.py: a h
 import block_urdf   # noqa: E402  (Software/Simulation/urdf/block_urdf.py: the model from the drawing)
 import body       # noqa: E402  (Software/body.py: the drawing)
 import jsonc      # noqa: E402  (Software/jsonc.py)
+import kinds      # noqa: E402  (Software/kinds.py: each kind's folder, size and simulation, proposal 0119)
 import ports as portlib  # noqa: E402  (Software/ports.py: the port format)
 import profiles   # noqa: E402  (Software/Mapping/profiles.py: robots/index.json)
 import robots     # noqa: E402  (Software/robots.py: variants, their checks, dumps)
 
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
-FOLDERS = {"humanoid": "Humanoid", "arm": "Arm", "car": "Car", "hexapod": "Hexapod", "quadcopter": "Flying"}
+FOLDERS = kinds.folders()          # each kind's top-level folder (Software/kinds.json)
 ANSWER_KEYS = ("kind", "name", "from", "variant", "folder", "summary", "channels", "body", "controller", "size_m", "mass_g",
                "made_from", "photo")
 PHOTO_MAX = 3_000_000               # a photo's bytes at most (the page makes it smaller first)
@@ -110,7 +111,6 @@ def _photo(answer):
     return name, data
 CONTROLLER_KEYS = ("name", "channels", "link")
 SCALE = (0.2, 5)                    # s, the scale from the demo's size: outside it is a slip of the units
-ARM_REACH_M = 0.35                  # an arm's size: its reach (Arm/Example-Arm/robot.json "about")
 NOTE_KEEPS = ("how", "program", "move", "script")
 GUESSES = "every number in it a guess until measured (the stages measure them)"
 
@@ -159,12 +159,9 @@ def _rb(root, name, data):
 
 
 def _demo_size(kind, prof):
-    """The demo's size in metres: a humanoid's height, an arm's reach, else twice its radius."""
-    if kind == "humanoid":
-        return prof["height_m"]
-    if kind == "arm":
-        return ARM_REACH_M
-    return 2 * prof["radius_m"]
+    """The demo's size in metres, as its kind measures it (Software/kinds.json "size": a humanoid's height, an
+    arm's reach, a car's length, else its span)."""
+    return kinds.size_m(kind, prof)
 
 
 def default_folder(name):
@@ -197,7 +194,8 @@ def scale_profile(prof, s):
 
 def scale_body(b, s):
     """The drawing with each part's length_mm times s, in whole mm, and its offset_mm (a part on the
-    body, proposal 0049) times s to a tenth of a mm, its length_mm then the offset's own (so the two agree)."""
+    body, proposal 0049) times s to a tenth of a mm, its length_mm then the offset's own (so the two agree); a
+    wheel's radius_mm and width_mm times s to a tenth of a mm (its speeds, torques and thrust are left as they are)."""
     b = copy.deepcopy(b)
     for p in b["parts"].values():
         if isinstance(p.get("offset_mm"), list):
@@ -206,6 +204,9 @@ def scale_body(b, s):
                 p["length_mm"] = round(sum(x * x for x in p["offset_mm"]) ** 0.5)
         elif isinstance(p.get("length_mm"), (int, float)):
             p["length_mm"] = round(p["length_mm"] * s)
+        for k in ("radius_mm", "width_mm"):
+            if isinstance(p.get(k), (int, float)):
+                p[k] = round(p[k] * s, 1)
     return b
 
 
@@ -400,7 +401,7 @@ def _plan(answers, root, info=None):
     # --- its simulation (proposal 0086): a demo humanoid with a block model gives its own the same, made
     # again from the new robot's (scaled) drawing: the block URDF, joint map, mounts and basic moves
     sim = {}
-    if kind == "humanoid" and block_urdf.is_block(drb):
+    if kinds.get(kind)["block_sim"] and block_urdf.is_block(drb):
         for k in SIM_PATHS:
             if k in dpaths:
                 paths[k] = dpaths[k]

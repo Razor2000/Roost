@@ -57,7 +57,7 @@ class Arm:
     def __init__(self, name=None, variant=None):
         self.rb = robots.robot(name or DEFAULT)   # looked up when called, so a test can point it at its test robot (proposal 0099)
         self.variant = variant
-        self.arm = self.rb.data["arm"]
+        self.arm = arm_moves.arm_of(self.rb)   # limits from its drawing, G-code from its controller (Decision 0057)
         self.ph = self.rb.data["physics"]
         self.lib = jsonc.load(self.rb.path("arm_moves"))
         self.extra = weights.weights(self.rb, variant) if variant else []

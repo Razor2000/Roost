@@ -65,7 +65,8 @@ def files_for(robot, make=None):
         r = _rel(f) if f else None
         if r and r.endswith(".py"):
             seen.add(r)
-    _ = before
+    for name in set(sys.modules) - before:   # this robot's imports unloaded, so the next robot's maker imports them
+        del sys.modules[name]                # again and every file read at import (a board file) is seen for it too
     return sorted(x for x in seen if "/__pycache__/" not in x and not x.startswith("out/"))
 
 

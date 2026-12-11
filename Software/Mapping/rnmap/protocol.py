@@ -3,50 +3,51 @@
 The letters the PC sends and the report lines the robot answers with are the letters dialect,
 written down once in Software/Links/dialects/letters.md (version 1; proposals 0041 and 0080). Each
 robot's own letters are in its profile (rnmap/profile.py).
+
+Each model's beam and range, and its curve (its "raw_cm": a raw count to centimetres, and what it sends when
+nothing is in range), are its entry in Software/sensors.json (proposal 0119 part D), by the name it reports
+("reports": EZ1, GP2D12, ...): only those with a curve are here.
 """
 
+import json
+import os
+from collections.abc import Callable
+from typing import Any
 
-def ez1_cm(raw):
-    """MaxBotix LV-MaxSonar-EZ1 on a 5 V, 8-bit AD port: about 2 inches (5.08 cm) per count."""
-    return raw * 5.08
+AD_MAX = 255     # an 8-bit AD count: what a raw reading can be
+NO_CM = 999.0    # a curve's answer where it has none (past its far end)
+
+# found beside this package in the repository (Software/), or one folder up in the page's Python (/app/), as sim.py
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_AT = next(p for p in (os.path.join(_HERE, "..", "..", "sensors.json"), os.path.join(_HERE, "..", "sensors.json"))
+           if os.path.isfile(p))
+with open(_AT, encoding="utf-8") as _f:
+    CURVES: dict[str, dict[str, Any]] = {m["reports"]: m for m in json.load(_f)["sensors"].values()
+                                         if m.get("reports") and m.get("raw_cm")}
 
 
-def gp2d12_cm(raw):
-    """Sharp GP2D12 (10-80 cm): the usual fit d = 2914 / (adc10 + 5) - 1, with adc10 = 4 x raw.
-    Typical part: calibrate yours against a tape measure (the calibration routine does)."""
-    return 2914.0 / (4 * raw + 5) - 1
+def _to_cm(c: dict[str, Any]) -> Callable[[float], float]:
+    """A curve's raw -> cm: raw x times, or over / (scale x raw + plus) + then (NO_CM where that's 0 or less)."""
+    if "times" in c:
+        return lambda raw: raw * c["times"]
 
-
-def gp2y0a02_cm(raw):
-    """Sharp GP2Y0A02YK0F (20-150 cm): the usual fit d = 9462 / (adc10 - 16.92). Typical part."""
-    a = 4 * raw - 16.92
-    return 9462.0 / a if a > 0 else 999.0
-
-
-def gp2y0a41_cm(raw):
-    """Sharp GP2Y0A41SK0F (4-30 cm): the usual fit d = 2076 / (adc10 - 11). Typical part:
-    calibrate yours against a tape measure."""
-    a = 4 * raw - 11
-    return 2076.0 / a if a > 0 else 999.0
+    def cm(raw: float) -> float:
+        a = c["scale"] * raw + c["plus"]
+        return c["over"] / a + c["then"] if a > 0 else NO_CM
+    return cm
 
 
 # model: (beam type, half-angle deg, min m, max m, raw -> cm)
-SENSORS = {
-    "EZ1": ("cone", 15, 0.15, 6.45, ez1_cm),
-    "GP2D12": ("ray", 0, 0.10, 0.80, gp2d12_cm),
-    "GP2Y0A02": ("ray", 0, 0.20, 1.50, gp2y0a02_cm),
-    "GP2Y0A41": ("ray", 0, 0.04, 0.30, gp2y0a41_cm),
-}
+SENSORS = {name: (m["type"], m["half"], m["min"], m["max"], _to_cm(m["raw_cm"])) for name, m in CURVES.items()}
 
 
-def raw_from_cm(model, cm):
-    """The inverse, for the simulator speaking robot language."""
-    if model == "EZ1":
-        return max(0, min(255, round(cm / 5.08)))
-    if model == "GP2D12":
-        return max(0, min(255, round((2914.0 / (cm + 1) - 5) / 4)))
-    if model == "GP2Y0A02":
-        return max(0, min(255, round((9462.0 / cm + 16.92) / 4)))
-    if model == "GP2Y0A41":
-        return max(0, min(255, round((2076.0 / cm + 11) / 4)))
-    raise KeyError(model)
+def raw_from_cm(model: str, cm: float) -> int:
+    """The inverse, for the simulator speaking robot language: the raw count nearest cm (0 to AD_MAX)."""
+    c = CURVES[model]["raw_cm"]
+    raw = cm / c["times"] if "times" in c else (c["over"] / (cm - c["then"]) - c["plus"]) / c["scale"]
+    return max(0, min(AD_MAX, round(raw)))
+
+
+def no_reading(model: str) -> int:
+    """The raw count the robot sends when nothing is in range (an EZ1 its top count, a Sharp 0)."""
+    return CURVES[model]["raw_cm"]["no_reading"]

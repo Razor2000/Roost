@@ -20,14 +20,15 @@ What's downloaded goes in Programs/<variant>/ (proposal 0060): the programs robo
 {"for_variants"} gives each variant ("every"; "talks_back" only one that talks back). Every program is made by
 a function call, never a separate process, so the Control Room makes one for a variant on the PC, and the
 hosted copy makes it in the page with the same Python (Pyodide: proposal 0096, Decision 0052). Only the
-filming sessions' timelines are still made by running make_sessions.py.
+filming sessions' timelines are still made by running make_sessions.py. Which programs each variant holds and
+writing them are the shared part, Software/Programming/robobasic/regenerate.py (proposal 0119 part F); this keeps
+the RoboNova's own: its templates, listings and the dart rule.
 """
 
 import glob
 import os
 import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))          # the robot's folder (Humanoid/RoboNova1)
@@ -45,6 +46,7 @@ import maker           # noqa: E402  (the shared roboBASIC maker: a template's s
 import gen_bas         # noqa: E402  (the library's moves into a program)
 import make_routines   # noqa: E402  (the course routines' template)
 import make_probe      # noqa: E402  (Get-It-Working.bas)
+import regenerate as shared   # noqa: E402  (the shared part of every roboBASIC robot's maker)
 
 
 def _robot():
@@ -62,12 +64,7 @@ def programs():
     return out
 
 
-def for_variants(rb):
-    """{variant: [program names]}: what each variant's folder holds (robot.json "programming": "for_variants": "every"
-    variant's, then "talks_back" for one that talks back, or "no_link" for one that doesn't)."""
-    rule = rb.data["programming"]["for_variants"]
-    return {v: list(rule.get("every", [])) + list(rule.get("talks_back" if rb.talks_back(v)[0] else "no_link", []))
-            for v in rb.variants()}
+for_variants = shared.for_variants
 
 
 def _read(path):
@@ -125,47 +122,18 @@ def listings():
     return {"MoveLibrary.bas": gen_bas.make()[0], "Routines.template.bas": routines_tpl}
 
 
-def _crlf(text):
-    return text.replace("\n", "\r\n").encode("latin-1")         # CRLF, like every .bas file
+def _once(name):
+    """A program the same for every variant: one whose template doesn't ask for its routines (made once)."""
+    tpl = os.path.join(HERE, name + ".template.bas")
+    return not (os.path.isfile(tpl) and maker.ROUTINES_MARK in _read(tpl))
 
 
 def regenerate(out_dir=None):
     """Write every made program, into out_dir (default: where each lives). Returns [(written path, where the
     kept copy lives)]."""
     rb = _robot()
-    programs_dir = os.path.join(REPO, rb.data["programming"]["programs"])
-    files = [(name, os.path.join(HERE, name), text) for name, text in listings().items()]
-    same = {}                                                   # a program that doesn't ask for its routines: made once
-    for v, names in for_variants(rb).items():
-        for name in names:
-            tpl = os.path.join(HERE, name + ".template.bas")
-            per_variant = os.path.isfile(tpl) and maker.ROUTINES_MARK in _read(tpl)
-            try:
-                if per_variant:
-                    text = make_program(name, v, rb)[0]
-                else:
-                    if name not in same:
-                        same[name] = make_program(name, v, rb)[0]
-                    text = same[name]
-            except ValueError as e:
-                sys.exit(f"FAILED: {e}")
-            files.append((os.path.join(v, name + ".bas"), os.path.join(programs_dir, v, name + ".bas"), text))
-    made = []
-    for rel, home, text in files:
-        data = _crlf(text)
-        if out_dir:
-            out = os.path.join(out_dir, rel)
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            with open(out, "wb") as f:
-                f.write(data)
-            made.append((out, home))
-        else:
-            if not os.path.isfile(home) or open(home, "rb").read() != data:
-                os.makedirs(os.path.dirname(home), exist_ok=True)
-                with open(home, "wb") as f:
-                    f.write(data)
-                CHANGED.append(home)
-            made.append((home, home))
+    made = shared.regenerate(rb, make_program, out_dir, CHANGED, once=_once,
+                             listings=[(name, os.path.join(HERE, name), text) for name, text in listings().items()])
     sessions_home = os.path.join(REPO, "Mission", "sessions-built.json")   # filming sessions' timelines
     sessions_out = os.path.join(out_dir, "sessions-built.json") if out_dir else sessions_home
     r = subprocess.run([PY, "-I", os.path.join(TOP, "Software", "Filming", "make_sessions.py"), "--robot",
@@ -177,10 +145,6 @@ def regenerate(out_dir=None):
 
 
 if __name__ == "__main__":
-    out_dir = sys.argv[sys.argv.index("--out-dir") + 1] if "--out-dir" in sys.argv else None
-    with tempfile.TemporaryDirectory():
-        made = regenerate(out_dir)
-    for path in ([p for p, _ in made] if out_dir else CHANGED + [made[-1][1]]):
-        print("wrote", path if out_dir else os.path.relpath(path, REPO))
-    if not out_dir:
-        print(f"{len(made) - 1} programs and listings, {len(CHANGED)} changed")
+    shared.main(regenerate, CHANGED, REPO)                     # the sessions' timeline: written each time, its own line
+    if "--out-dir" not in sys.argv:
+        print("wrote", os.path.relpath(os.path.join(REPO, "Mission", "sessions-built.json"), REPO))

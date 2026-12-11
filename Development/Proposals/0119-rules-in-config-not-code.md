@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, D1, D2, F1, G1, G2 and G3 built |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -69,9 +69,13 @@ base"). The engines keep defaults only where a robot has none.
 in `Software/Programming/robobasic/`, driven by `robot.json` `"programming"` (its programs, which are
 automatic, which moves only the dart launcher may run), leaves each robot only its templates.
 
-**Not in this proposal:** one joint model (the arms' `"arm"`, the car's `"drive"` and the quadcopter's
-`"thrust"` moved into `body.json`). It's the biggest piece, and it's the maintainer's choice when the second
-real robot needs it (open question 1).
+**G. One joint model** (the maintainer, 2026-12-11: "every kind uses body.json for its joints"; Decision 0057).
+Every robot of every kind has a `body.json`, and its joints, wheels and motors, with their numbers, are parts
+in it: the car's `"drive"` numbers on its wheels, drive motor and steering servo; the quadcopter's `"thrust"` on
+its motors (a motor type's curve said once, each motor naming it, not copied four times); an arm's joint limits on
+its joints. How a controller addresses a joint (an arm's G-code axis letters and units, its gripper command and
+G-code settings) isn't the body's: it goes with the controller file (part D). The kind blocks go once their
+numbers have moved, and the real Moveo, Thor and Baja King each get a drawing made from their kind's example.
 
 ## Why it's worth it
 
@@ -125,40 +129,98 @@ byte-for-byte check.
 
 ## Open questions
 
-1. **The joint model:** should arms, cars and quadcopters move into `body.json` too (one model, every page
-   working for every kind), and when? The maintainer's.
+1. ~~**The joint model:**~~ answered (the maintainer, 2026-12-11): every kind uses `body.json` for its joints
+   (part G, Decision 0057).
 2. **0114 and C:** one list of add-on families and types, or two?
-3. **D's controller files:** one per board (the MR-C3024, an SSC-32, an Arduino), or one per board and firmware
-   (Marlin and GRBL are both Arduinos)?
+3. ~~**D's controller files:**~~ answered (the maintainer, 2026-12-11): **one per board** (the MR-C3024, an
+   SSC-32, an Arduino Mega). What depends on the firmware a board runs (Marlin's or GRBL's G-code axis letters and
+   units, a gripper command) is that robot's own: its `robot.json` `"controller"` section, beside the board it names.
 4. **How much of B is worth it:** `redo_when` for every stage, or only the stages an add-on changes today?
 5. **E's sections:** in each example's `robot.json`, or a file of their own beside it (`gait.json`) that a robot
    made from it copies?
 
 ## The work
 
-Drafted for discussion: marked and finished when it's Accepted.
+Parts A, D1, D2, F1, G1, G2 and G3 are built (2026-12-11). B, C and E wait on their open questions (4, 2, 5).
 
-- [ ] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
+- [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
-- [ ] **A2: The page reads the kinds.** `serve.py` serves `kinds.json`; `addrobot.js`, `arena3d.js` and
+- [x] **A2: The page reads the kinds.** `serve.py` serves `kinds.json`; `addrobot.js`, `arena3d.js` and
   `paddrive.js` read it, their tables gone. *Settled once A1 is done:* Touches: those four files and their tests.
   Done when: `check_all.py` passes, and `test_addrobot_page.mjs` adds a kind from a served file.
+  *Built:* `Software/kinds.json` (folder, size, how the physics measures its moves and what it can't map without,
+  engine, block model, test robot, gamepad, 3D figure) and `Software/kinds.py` (an unknown kind is a ValueError, never
+  quietly a walker; `problems()` checks the file, `test_kinds.py`). Read by `addrobot.py` (folders, a demo's size, the
+  block model), `roost.py` (`kinds()` also lists a kind's folder that's there with no robot yet), `measure.py`
+  `kind_of`, `physics_ready.py` (`must()`), `testbots.py` (each kind's test robot, the engines' defaults) and
+  `cells.py` (which engine checks a robot's moves). The page fetches the same file (`js/kinds.js`, as it fetches
+  `stages.json`: plain files, so the hosted copy has it too; nothing for `serve.py` to add): `addrobot.js`
+  (`kindFolders()`, the size words), `paddrive.js` (`padWhy` from the kind's `"gamepad"`) and `arena3d.js`
+  (`figureOf`: its figure, key line, eye height, whether it flies), their tables gone. `fixed_kinds` stays in
+  `stages.json`: it's a stage rule (part B).
 - [ ] **B1: The stage rules in `stages.json`.** `redo_when`, `carries`, `blocked_by` and the big-change rule;
   `addons.stages_for`, `checks.SHARED`, `readiness.js` `OTHER_STAGES` and the stage-number tests replaced, every
   variant's redo lists the same before and after. *Needs judgement* (open question 4).
 - [ ] **C1: `types.json` for the add-on words**, with 0114 (open question 2); `addons.py`, `robots.py`
   (`SENSES`, `NEED_WORDS`, `SIGNS`, `can()`'s grip), `maker.py` and `addaddon.js` reading it. *Needs judgement.*
-- [ ] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and
+- [x] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and
   `control.js` `PROBE_BOARDS` reading it; every Get-It-Working program byte for byte the same. *Needs judgement*
-  (open question 3); it changes what moves the robot, so never settled.
-- [ ] **D2: The sensor formulas into `sensors.json`**, `protocol.py`'s table and `sim.py`'s EZ1 branches gone;
-  the mapping tests' results the same. *Needs judgement* (the formula's format).
+  (the format); it moves the probe's step limits (how far a walk, nudge, rock or move goes in one command) into a
+  file, so it waits for the maintainer's go-ahead and is never settled. *Built* (the maintainer's go-ahead,
+  2026-12-11): `Software/Controllers/mr-c3024.json` (the board: servos, reads, values, centre, unit, zero range, its
+  ERX baud; the probe's letters, arming bytes, pace and every step limit) and `Software/controllers.py` (`load`,
+  `of(rb)`, `problems()`); `robot.json` `"controller"` names its board (`"board": "mr-c3024"`: the RoboNova, the
+  RoboZak, the test RoboNova; `robots.py` checks it). `probe.py` (the maker, its 41 baud lines too) and the probe
+  dialect read it; the answers' letters stay the protocol's, in both. Every Get-It-Working program byte for byte the
+  same. `maker_files.py` now unloads each robot's imports, so a file read at import is listed for every robot (the
+  RoboZak's list is 41 files, not 46: it had carried modules only the RoboNova's maker uses). Not moved: `told.js`'s
+  `ROBOBASIC` (the move library's unit, not the board's: the report's correction), `probecheck.js`'s `NUDGE_BY` (how
+  far stage 2 chooses to nudge, inside the board's limit) and `control.js`'s `PROBE_BOARDS` (the page's own probe
+  drivers, by name).
+- [x] **D2: The sensor formulas into `sensors.json`**, `protocol.py`'s table and `sim.py`'s EZ1 branches gone;
+  the mapping tests' results the same. *Needs judgement* (the formula's format). *Built:* each reporting sensor's
+  `"raw_cm"` (`{times}`, or `{over, scale, plus, then}`, and `no_reading`); `protocol.py` builds its table and the
+  inverse from it, `sim.py` sends each sensor's own no-reading count. The same numbers for every raw count 0 to 255
+  and every distance tried.
 - [ ] **E1: The examples' gait and engine limits into their `robot.json`**, every example's move library and
   physics results the same (scheduled, never run here: Decision 0019). *Needs judgement* (open question 5); it
   changes moves, so never settled.
-- [ ] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
-  templates; every program byte for byte the same. *Needs judgement.*
-- [ ] **The joint model** (open question 1). *The maintainer's.*
+- [x] **F1: One shared roboBASIC maker**, the RoboNova's and RoboZak's `regenerate_all.py` reduced to their
+  templates; every program byte for byte the same. *Needs judgement.* *Built:* `Software/Programming/robobasic/
+  regenerate.py` holds what both did (which programs each variant holds, the plain Get-It-Working.bas from a robot's
+  servo directions and add-ons, writing CRLF latin-1 in place or into a folder, the command line); the RoboZak's
+  keeps only its one program, the RoboNova's its templates, listings, dart rule and filming sessions. All 28 of the
+  RoboNova's files and the RoboZak's one byte for byte the same.
+- [x] **G1: The car's and the quadcopter's numbers in `body.json`.** `body.py` takes a wheel's size, a drive
+  motor's speed and torque, a steering servo's speed and gain, a motor's spin and its type's thrust curve (said
+  once in the drawing, each motor naming it); `drive.py` and `flight.py` read them, `"drive"` and `"thrust"` gone
+  from the examples and test robots; the body editor and `serve.py`'s save take the new keys. Done when:
+  `check_all.py` passes and both engines' numbers (`drive.py`'s and `flight.py`'s hover sheet) are the same
+  before and after. *Needs judgement* (the keys).
+  *Built:* a wheel's `radius_mm` and `width_mm`, a motor's `top_speed_m_s` and `torque_nm`, a servo's or
+  stepper's `speed_deg_s`, a steering servo's `steer_kp`, a motor's `spin` and `motor_type` (the drawing's
+  `"motor_types"`: its curve, `yaw_mm`, `lag_s`), checked by `body.py`. `drive.py` (`drive_numbers()`), `flight.py`
+  (`motor_type()`) and `block_urdf.py` (each wheel its own size) read them; the example car's and quadcopter's
+  blocks moved into their drawings (the test robots' too), and the results fingerprint names the drawing, not the
+  blocks. Both engines' numbers, the hover sheets and both block URDFs are the same before and after. Add a robot
+  scales a wheel's size with the car (a new car had no `"drive"` before, so its physics couldn't run). The body
+  editor keeps the new keys when it saves (it doesn't show them as fields yet).
+- [x] **G2: The Baja King's drawing**, made from the example car's, its own numbers where its files have them.
+  *Needs judgement.* *Built:* `Car/Tamiya-Baja-King/body.json`, the example car's scaled to its size (2.18 times,
+  by its profile's radius), steering channel 0 and the drive motor channel 1 as `Computer-Control.md` has them;
+  its motor's speed and torque and its steering speed left out until Calibrate measures them; its sensors not
+  drawn (not fitted).
+- [x] **G3: The arms' joints in `body.json`**: limits on the joints, the G-code addressing in each arm's
+  `"controller"`; `arm_moves.py` and `arm_physics.py` read them; the Moveo's and Thor's drawings, from the example arm's,
+  their limits from their `"arm"`; their G-code the same byte for byte. *After D1* (the Arduino Mega's board
+  file; Marlin's and GRBL's letters and units in each arm's `"controller"`, open question 3's answer). *Built:* a
+  joint's part takes `"limit_deg"` (its `range_deg` within it: `body.py`); `robot.json` `"controller"` `"gcode"` holds
+  each joint's axis letters, units and name in order, the gripper's command and the G-code settings (`robots.py`
+  checks its shape); `"arm"` keeps only `margin_deg`. `arm_moves.arm_of` puts them together for the engine, the
+  physics and the arm checks. The Moveo and the Thor are drawn (the example arm's drawing scaled 1.3, lengths
+  guessed; one channel a joint, the gripper last: the Moveo's controller now [0, 5]). Every move's G-code for every
+  arm and variant, the checks and the arm physics' 54 verdicts the same; the Moveo and Thor now have joint channels.
+  No board file for the Arduino Mega: nothing in code was the Mega's (its letters are the firmware's).
 
 ## Discussion
 

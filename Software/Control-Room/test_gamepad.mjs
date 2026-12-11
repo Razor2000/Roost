@@ -82,7 +82,8 @@ for (const [axes, want] of [[[0, -1], "Up"], [[1, 1], "Down-Right"], [[-1, 0], "
     Object.values(b.buttons).includes("P") && Object.values(b.buttons).includes("U") && !("11" in b.buttons));
   check("a diagonal: up and down win", dirLetter(b, { x: -1, y: -1 }) === "W" && dirLetter(b, { x: 1, y: 0 }) === "D" && dirLetter(b, { x: 0, y: 0 }) === "");
   check("who it drives: a humanoid and the demo robots; a car not yet; a flying robot never by default",
-    padWhy("humanoid", false) === "" && padWhy("car", true) === "" && /isn't driven/.test(padWhy("car", false)) && /never/.test(padWhy("quadcopter", true)));
+    padWhy("humanoid", false, "yes") === "" && padWhy("car", true, "later") === "" && /isn't driven/.test(padWhy("car", false, "later"))
+    && /never/.test(padWhy("quadcopter", true, "never")) && /doesn't know|isn't a kind/.test(padWhy("boat", true)));
   check("armed only once the four directions and the ALL OFF button were seen",
     !armed(new Set(["Up", "Down", "Left"]), true) && !armed(new Set(["Up", "Down", "Left", "Right"]), false) && armed(new Set(["Up", "Down", "Left", "Right"]), true));
 

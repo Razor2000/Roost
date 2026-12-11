@@ -20,7 +20,9 @@ Each arm keeps its own, reached through its `robot.json`:
 
 | What | Where | Example |
 |---|---|---|
-| Joints: name, G-code letters, units per degree, limits; the gripper's command; feed rate | `robot.json` `"arm"` | [`../../Arm/Thor/robot.json`](../../Arm/Thor/robot.json) |
+| Joints' limits | its drawing, `body.json` `"limit_deg"` on each joint's part (named as the joint, with spaces; Decision 0057) | [`../../Arm/Thor/body.json`](../../Arm/Thor/body.json) |
+| Joints' G-code letters and units per degree, in order; the gripper's command; feed rate and the G-code settings | `robot.json` `"controller"` `"gcode"` (its firmware's: Marlin's and GRBL's differ on one board) | [`../../Arm/Thor/robot.json`](../../Arm/Thor/robot.json) |
+| How far inside its limits every move stays | `robot.json` `"arm"` `"margin_deg"` | |
 | The moves | the file `"paths.arm_moves"` names | [`../../Arm/Thor/moves.json`](../../Arm/Thor/moves.json), [`../../Arm/Moveo/moves.json`](../../Arm/Moveo/moves.json) |
 
 A new arm starts as a copy of the demo arm, [`../../Arm/Example-Arm/`](../../Arm/Example-Arm/README.md):

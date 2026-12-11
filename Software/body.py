@@ -116,10 +116,21 @@ POINTS = ("forward", "back", "left", "right", "up", "down")
 VIEWS = ("main", "second", "third")
 FROM = ("front", "side", "above")
 PART_KEYS = ("type", "channel", "port", "parent", "axis", "range_deg", "centre", "length_mm", "offset_mm",
-             "mass_g", "model", "points", "at", "measured", "documented", "joint_map", "zero", "addon", "mount")
+             "mass_g", "model", "points", "at", "measured", "documented", "joint_map", "zero", "addon", "mount",
+             *("radius_mm", "width_mm", "top_speed_m_s", "torque_nm", "speed_deg_s", "steer_kp", "spin", "motor_type"),
+             "limit_deg")   # a joint's limits (Decision 0057): the most it can turn, its range_deg within them
+# A part's own numbers for the physics (proposal 0119 part G, Decision 0057): which part types may carry each, and
+# what it is. A motor's thrust is its type's (the file's "motor_types"), said once and named by each motor.
+PART_NUMBERS = {"radius_mm": (("wheel",), "a wheel's radius"), "width_mm": (("wheel",), "a wheel's width"),
+                "top_speed_m_s": (("motor",), "the speed it drives its wheels to, flat out (m/s)"),
+                "torque_nm": (("motor",), "the torque it drives its wheels with (N m)"),
+                "speed_deg_s": (("servo", "stepper"), "how fast it turns (degrees a second)"),
+                "steer_kp": (("servo",), "a steering servo's gain in the physics (how hard it chases its angle)")}
+SPINS = ("cw", "ccw")                      # a propeller's turn, seen from above
+MOTOR_TYPE_KEYS = ("about", "curve", "yaw_mm", "lag_s")   # a motor type's: its curve [[throttle 0-1, grams, amps], ...]
 MOUNTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Addons", "mounts.json")   # the kinds' mount lists (proposal 0087)
 JOINT_MAP_KEYS = ("joint", "model_deg_at_100", "direction", "confidence", "source")   # joint_map.csv's columns after the channel
-FILE_KEYS = ("about", "views", "mass_g", "size_mm", "power", "measured", "documented", "parts")
+FILE_KEYS = ("about", "views", "mass_g", "size_mm", "power", "measured", "documented", "motor_types", "parts")
 POWER_KEYS = ("hold_a", "max_a", "max_step", "volts_at_max")   # power's numbers (proposal 0061)
 WHOLE = ("mass_g", "size_mm", "power")     # the whole-robot values a top-level "measured"/"documented" can name
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")   # the sign-off names a date
@@ -291,6 +302,18 @@ def problems(b, name="body.json", kind=None, servo_values=None, mounts=None):
                 bad.append(f"{name}: its power's max_step should be a whole number, 1 or more")
             if "steps" in pw and not isinstance(pw["steps"], list):
                 bad.append(f"{name}: its power's steps should be a list")
+    if "motor_types" in b and not isinstance(b["motor_types"], dict):
+        bad.append(f"{name}: its motor_types should be {{name: {{{', '.join(MOTOR_TYPE_KEYS)}}}}}")
+    for tn, mt in (b.get("motor_types") if isinstance(b.get("motor_types"), dict) else {}).items():
+        at = f"{name}: motor type {tn!r}"
+        c = mt.get("curve") if isinstance(mt, dict) else None
+        if not isinstance(mt, dict) or not set(mt) <= set(MOTOR_TYPE_KEYS):
+            bad.append(f"{at} should be {{{', '.join(MOTOR_TYPE_KEYS)}}}")
+        elif not (isinstance(c, list) and len(c) >= 2 and all(isinstance(r, list) and len(r) == 3 and all(_num(x) for x in r) for r in c)
+                  and c[0][0] == 0 and c[-1][0] == 1 and all(c[i][0] < c[i + 1][0] for i in range(len(c) - 1))):
+            bad.append(f"{at}: its curve should be [[throttle, grams, amps], ...], throttle 0 to 1 in order")
+        else:
+            bad += [f"{at}: its {k} should be a number above 0" for k in ("yaw_mm", "lag_s") if k in mt and not _pos(mt[k])]
     for k in SOURCED:
         if k not in b:
             continue
@@ -388,6 +411,15 @@ def problems(b, name="body.json", kind=None, servo_values=None, mounts=None):
                   or not r[0] <= 0 <= r[1] or r[0] == r[1]):
                 bad.append(f"{where}: range_deg should be [min, max] holding its zero (min <= 0 <= max), "
                            "narrow until its limits are found")
+        lim = p.get("limit_deg")
+        if lim is not None:
+            if t not in JOINTS:
+                bad.append(f"{where}: only a servo or a stepper has limits")
+            elif (not isinstance(lim, list) or len(lim) != 2 or not all(_num(x) for x in lim) or not lim[0] <= 0 <= lim[1]
+                  or lim[0] == lim[1]):
+                bad.append(f"{where}: limit_deg should be [min, max] holding its zero: the most the joint can turn")
+            elif isinstance(r, list) and len(r) == 2 and all(_num(x) for x in r) and not lim[0] <= r[0] <= r[1] <= lim[1]:
+                bad.append(f"{where}: its range_deg {r} should be within its limit_deg {lim}")
         if t == "sensor" and p.get("points") not in POINTS:
             bad.append(f"{where}: a sensor needs the way it points: {', '.join(POINTS)}")
         elif t != "sensor" and "points" in p:
@@ -403,6 +435,18 @@ def problems(b, name="body.json", kind=None, servo_values=None, mounts=None):
         for k in ("length_mm", "mass_g", "centre"):
             if k in p and (not isinstance(p[k], (int, float)) or isinstance(p[k], bool) or p[k] < 0):
                 bad.append(f"{where}: its {k} should be a number, 0 or more")
+        for k, (types, what) in PART_NUMBERS.items():
+            if k in p and t not in types:
+                bad.append(f"{where}: only {' or '.join(_a(x) for x in types)} has a {k} ({what})")
+            elif k in p and not _pos(p[k]):
+                bad.append(f"{where}: its {k} ({what}) should be a number above 0")
+        for k in ("spin", "motor_type"):
+            if k in p and t != "motor":
+                bad.append(f"{where}: only a motor has a {k}")
+        if t == "motor" and "spin" in p and p["spin"] not in SPINS:
+            bad.append(f"{where}: its spin should be cw or ccw (its propeller's turn, seen from above)")
+        if t == "motor" and "motor_type" in p and p["motor_type"] not in (b.get("motor_types") or {}):
+            bad.append(f"{where}: its motor_type {p['motor_type']!r} isn't one of the drawing's motor_types")
         for k in SOURCED:
             if k in p and not (isinstance(p[k], dict) and all(f in PART_KEYS and f in p and isinstance(s, str) and s
                                                                for f, s in p[k].items())):

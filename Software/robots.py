@@ -582,7 +582,7 @@ class Robot:
         if any(need in addons.impact(a, s)["gives"] for a, s in self.fitted(variant)):
             return True
         if need == "grip":
-            if (self.data.get("arm") or {}).get("gripper"):
+            if ((self.data.get("controller") or {}).get("gcode") or {}).get("gripper"):
                 return True
             b = body.drawing(self, variant or self.main())
             return any(str(p.get("axis", "")).lstrip("-") == "grips" for p in body.parts(b or {}).values())
@@ -1348,7 +1348,37 @@ VARIANT_KEYS = ("name", "about", "from", "unit", "addons", "notes", "sign")
 SIGNS = (("beeps", "microphone"), ("lcd", "camera"))   # a sign a variant can give, and the port's "pc" that shows it (talks())
 SIGN_WORDS = {"beeps": "it beeps its steps", "lcd": "it shows its steps on the LCD"}
 FILE_KEYS = ("about", "mass_g", "move_channels", "main", "variants")   # file()'s, as variants.json had them
-CONTROLLER_KEYS = ("name", "about", "channels", "ports", "documented")   # robot.json's "controller" section (proposal 0080)
+CONTROLLER_KEYS = ("name", "about", "board", "channels", "ports", "documented", "gcode")   # robot.json's "controller" section (proposal 0080;
+# "board": its board's file in Software/Controllers/, proposal 0119 part D; "gcode": how an arm's firmware addresses its
+# joints, Decision 0057)
+GCODE_KEYS = ("about", "ready", "feed_deg_min", "start", "home", "not_ready", "note", "joints", "gripper")
+
+
+def gcode_problems(g, where):
+    """An arm's controller "gcode": {joints: {name: {about?, axes: [letters], units_per_deg: number or null}}, gripper?:
+    {command with {}, closed, open, note?}, ready, feed_deg_min, start: [lines], home, ...}."""
+    if not isinstance(g, dict):
+        return [f"{where}: 'gcode' should be a section"]
+    bad = [f"{where}: 'gcode' has an unknown key {k!r} (one of {', '.join(GCODE_KEYS)})" for k in g if k not in GCODE_KEYS]
+    js = g.get("joints")
+    if not isinstance(js, dict) or not js:
+        bad.append(f"{where}: 'gcode' needs its joints: {{name: {{axes, units_per_deg}}}}, in order")
+    else:
+        for n, j in js.items():
+            if (not isinstance(j, dict) or not isinstance(j.get("axes"), list) or not j["axes"]
+                    or not all(isinstance(a, str) and a for a in j["axes"])
+                    or not (j.get("units_per_deg") is None or (isinstance(j.get("units_per_deg"), (int, float)) and j["units_per_deg"] > 0))
+                    or not set(j) <= {"about", "axes", "units_per_deg"}):
+                bad.append(f"{where}: 'gcode' joint {n!r} should be {{about?, axes: [letters], units_per_deg: a number or null}}")
+    if not isinstance(g.get("ready"), bool):
+        bad.append(f"{where}: 'gcode' needs 'ready': true or false")
+    if not (isinstance(g.get("feed_deg_min"), (int, float)) and g["feed_deg_min"] > 0):
+        bad.append(f"{where}: 'gcode' needs 'feed_deg_min', a number above 0")
+    gr = g.get("gripper")
+    if gr is not None and not (isinstance(gr, dict) and isinstance(gr.get("command"), str) and "{}" in gr["command"]
+                               and all(isinstance(gr.get(k), (int, float)) for k in ("closed", "open"))):
+        bad.append(f"{where}: 'gcode' 'gripper' should be {{command with {{}} for its value, closed, open}}")
+    return bad
 POWER_KEYS = ("pack", "supply_ma", "note", "documented")                   # and its "power" section
 ROBOT_KEYS = ("model_includes", "mounts_at")    # robot.json's weights (proposal 0091 step 4, Software/Simulation/physics/weights.py)
 # "documented": {a key of the same section: where it came from} (a manual's page, a README), as in body.json
@@ -1508,6 +1538,12 @@ def controller_problems(rb):
                 bad.append(f"{where} needs a name (text)")
             if "about" in c and not isinstance(c["about"], str):
                 bad.append(f"{where}: 'about' should be text")
+            if "gcode" in c:
+                bad += gcode_problems(c["gcode"], where)
+            if "board" in c:
+                import controllers   # Software/controllers.py: the board files
+                if c["board"] not in controllers.names():
+                    bad.append(f"{where}: 'board' should name a file in Software/Controllers/ ({', '.join(controllers.names())})")
             if "channels" in c:
                 ch = c["channels"]
                 if not (isinstance(ch, list) and len(ch) == 2 and all(_whole(x) and x >= 0 for x in ch) and ch[0] <= ch[1]):

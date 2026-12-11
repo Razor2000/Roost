@@ -11,7 +11,7 @@
   // The controller: its name, channels and ports (Software/ports.py, proposal 0080; the ports from 0081).
   // A port "empty_until" an add-on carries nothing until it's fitted; the IR receiver takes AD7 (its "pins").
   "controller": {
-    "name": "Hitec MR-C3024",
+    "name": "Hitec MR-C3024", "board": "mr-c3024",
     "about": "programmed in roboBASIC v2.72 (never reflash its firmware)",
     "channels": [0, 23],
     "documented": {"channels": "ROBONOVA-Manual-ENG, printed page 2: the control board runs up to 24 servos"},

@@ -18,9 +18,9 @@ step as it's done; when they all are, mark it **Done** (the rules are the shared
 Once the shared G-code driver ([0025](../../../Development/Proposals/0025-arms-g-code-driver.md)) is built,
 for this arm (Marlin):
 
-- [ ] **Its axis letters and units per degree,** once it's wired (`robot.json` `"arm"`): its
+- [ ] **Its axis letters and units per degree,** once it's wired (`robot.json` `"controller"` `"gcode"`): its
   moves have no G-code until then.
-- [ ] **Its real joint limits and directions,** when it's built, into `robot.json` `"arm"`.
+- [ ] **Its real joint limits and directions,** when it's built, into its drawing (`body.json` `"limit_deg"`).
 - [ ] **"Touch this point"** as its first test.
 
 ## Discussion

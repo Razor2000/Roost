@@ -2,7 +2,13 @@
 // the script belongs to, and the answers sent (only what's been chosen). The page itself was checked in
 // the browser; its route, and creating a robot, in test_serve.py (a temporary copy).
 // Run: node Software/Control-Room/test_addrobot_page.mjs (check_all.py does).
-import { stepOf, answersOf, KINDS, STEPS } from "./js/addrobot.js";
+import fs from "node:fs";
+import { stepOf, answersOf, kindFolders, STEPS } from "./js/addrobot.js";
+import { setKinds } from "./js/kinds.js";
+import { parseJsonc } from "./js/jsonc.js";
+
+// the kinds as the page reads them (Software/kinds.json, proposal 0119)
+setKinds(parseJsonc(fs.readFileSync(new URL("../kinds.json", import.meta.url), "utf8")).kinds);
 
 let passed = 0, failed = 0;
 function check(name, ok, detail) {
@@ -24,7 +30,9 @@ const cases = {
 for (const [p, want] of Object.entries(cases)) check(`"${p.slice(0, 50)}" is step ${want + 1}'s`, stepOf(p) === want, String(stepOf(p)));
 check("the answers sent leave out what wasn't chosen", JSON.stringify(answersOf({ kind: "car", name: "Rover", folder: "", summary: null, size_m: 0.4 }))
   === JSON.stringify({ kind: "car", name: "Rover", size_m: 0.4 }));
-check("five kinds (addrobot.py's folders) and five steps", Object.keys(KINDS).length === 5 && STEPS.length === 5);
+const folders = kindFolders();
+check("the kinds' folders from kinds.json (addrobot.py reads the same), and five steps",
+  Object.keys(folders).length === 5 && folders.quadcopter === "Flying" && folders.humanoid === "Humanoid" && STEPS.length === 5, JSON.stringify(folders));
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

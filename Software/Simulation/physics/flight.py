@@ -2,7 +2,8 @@
 """A flying robot in the physics (MuJoCo): its thrusts and a simple flight controller (proposal 0083).
 The shared engine for anything that flies on propellers; the robot (default Flying/Example-Quadcopter, or
 --robot) brings its block model (robot.json paths.urdf, from its body drawing), its motors (the drawing's
-"motor" parts, by channel), their thrust (robot.json "thrust") and its battery ("electrics").
+"motor" parts, by channel, each with its spin and its motor type's thrust: the drawing's "motor_types", proposal
+0119 part G) and its battery (robot.json "electrics").
 
     .venv/Scripts/python.exe -I Software/Simulation/physics/flight.py                       # its hover sheet
     .venv/Scripts/python.exe -I Software/Simulation/physics/flight.py --variant good --hold 0.3
@@ -16,8 +17,8 @@ The shared engine for anything that flies on propellers; the robot (default Flyi
 **The model:** the frame is one body free to move (a free joint): what the motors don't hold up falls, and it
 lands on the desk (robot.json physics.friction). Each motor is a site at its place in the drawing, pushing
 along the frame's up axis (MuJoCo's motor actuator on a site), with a twist about that axis the other way to
-its propeller's turn (robot.json thrust.spin, thrust.yaw_mm: what turns a quadcopter), reaching a new thrust
-over thrust.lag_s. A motor's thrust and current against throttle are its curve (thrust.curve), straight lines
+its propeller's turn (each motor's spin, its type's yaw_mm: what turns a quadcopter), reaching a new thrust
+over its type's lag_s. A motor's thrust and current against throttle are its type's curve, straight lines
 between the points. A variant's add-ons weigh what weights.py says, where it says.
 
 **The flight controller** (the job a real one's firmware does, simply): it holds a place (x, y, height) and a
@@ -74,14 +75,25 @@ LAND_WITHIN_CM = 3.0        # landed upright this close to where its last target
 HEADROOM = 2.0              # its thrust at least this many times its weight
 
 
+def motor_type(rb, b=None):
+    """Its motors' type from the drawing ("motor_types", Decision 0057): {"curve", "yaw_mm"?, "lag_s"?}. Every motor
+    names the same one (the flight controller treats them alike); ValueError if they don't, or one names none."""
+    b = b if b is not None else jsonc.load(rb.path("body"))
+    names = {p.get("motor_type") for p in b.get("parts", {}).values() if p.get("type") == "motor" and p.get("channel") is not None}
+    if len(names) != 1 or None in names:
+        raise ValueError(f"{rb.name}: its motors should all name one motor_type in its drawing, not {sorted(map(str, names))}")
+    return b["motor_types"][names.pop()]
+
+
 def _curve(rb):
-    """A motor's curve: (throttles, newtons, amps) arrays, from robot.json thrust.curve."""
-    c = np.array(rb.data["thrust"]["curve"], dtype=float)
+    """A motor's curve: (throttles, newtons, amps) arrays, from its motor type's curve."""
+    c = np.array(motor_type(rb)["curve"], dtype=float)
     return c[:, 0], c[:, 1] / 1000 * G, c[:, 2]
 
 
 def motors(rb, b=None):
-    """The drawing's motors: [(channel, part, (x, y, z) metres in the frame's own axes)], by channel."""
+    """The drawing's motors: [(channel, part, (x, y, z) metres in the frame's own axes)], by channel (spins():
+    which way each turns)."""
     b = b if b is not None else jsonc.load(rb.path("body"))
     pos = block_urdf.layout(b)
     out = [(p["channel"], n, tuple(pos[n])) for n, p in b.get("parts", {}).items()
@@ -98,14 +110,15 @@ class Quad:
         self.vary = dict({"mass": 1.0, "friction": 1.0, "power": 1.0}, **(vary or {}))
         self.rb = name if isinstance(name, robots.Robot) else robots.robot(name)   # a what if's robot too
         self.variant = variant
-        th = self.rb.data["thrust"]
+        th = motor_type(self.rb)
+        b = jsonc.load(self.rb.path("body"))
         self.throttles, self.newtons, self.amps = _curve(self.rb)
         self.newtons = self.newtons * self.vary["power"]
         self.max_n = float(self.newtons[-1])
         self.yaw_m = float(th.get("yaw_mm", 6)) / 1000
         self.lag = float(th.get("lag_s", 0.03))
         self.motors = motors(self.rb)
-        self.spins = [1.0 if th["spin"][str(ch)] == "cw" else -1.0 for ch, _, _ in self.motors]  # +: twists the frame anticlockwise
+        self.spins = [1.0 if b["parts"][part]["spin"] == "cw" else -1.0 for _, part, _ in self.motors]  # +: twists the frame anticlockwise
         self.extra = weights.weights(self.rb, variant) if variant else []
         self.model = self._build()
         self.data = mujoco.MjData(self.model)

@@ -4,14 +4,15 @@ G-code for the arm's controller (Mission/Arms.md, layer 3).
 
 A move is a list of frames; each frame sets some joints (degrees from the arm's zero pose) and
 maybe the gripper (0 = closed, 100 = open). A joint a frame leaves out holds where it is. The arm's
-joints, limits and G-code letters are in its robot.json ("arm"); its moves in the file its
+joints' limits are in its drawing (body.json "limit_deg"), its G-code letters and units in robot.json "controller":
+"gcode" (Decision 0057); its moves in the file its
 "paths.arm_moves" names (Arm/Thor/moves.json). Standard library only.
 
     python Software/Arm/arm_moves.py Arm/Thor                 # check every move: limits, margins, time
     python Software/Arm/arm_moves.py Arm/Thor --gcode wave    # the G-code for one move (sends nothing)
 
 Exits non-zero if any move breaks a rule. G-code is only made for an arm whose axis letters and
-units are known (robot.json "arm.gcode.ready": true); until then it says why not.
+units are known (robot.json "controller": "gcode": "ready": true); until then it says why not.
 """
 
 import argparse
@@ -26,17 +27,51 @@ import jsonc    # noqa: E402  (JSON files with // comments)
 GRIPPER = "gripper"
 
 
+def is_arm(rb):
+    """True for a robot with arm moves: robot.json "arm", its controller's "gcode" and paths.arm_moves."""
+    return "arm" in rb.data and "gcode" in (rb.data.get("controller") or {}) and rb.has("arm_moves")
+
+
+def arm_of(rb):
+    """The arm's settings, put together from where each lives (Decision 0057): every joint's limits from its drawing
+    (its part named as the joint with spaces, "limit_deg"), how the controller addresses it from robot.json
+    "controller": "gcode" (each joint's axis letters and units per degree, in order; the gripper's command; the
+    G-code settings), and the moves' margin from "arm". {margin_deg, joints: [{name, axes, units_per_deg, min_deg,
+    max_deg}], gripper?, gcode}. ValueError if a joint has no limits drawn."""
+    import body                                          # Software/body.py
+    g = rb.data["controller"]["gcode"]
+    parts = body.parts(body.load(rb) or {}) if rb.has("body") else {}
+    joints = []
+    for name, addr in g["joints"].items():
+        lim = (parts.get(name.replace("_", " ")) or {}).get("limit_deg")
+        if lim is None:
+            raise ValueError(f"{rb.name}: its drawing has no part {name.replace('_', ' ')!r} with limit_deg, for its joint {name}")
+        joints.append({"name": name, "axes": addr["axes"], "units_per_deg": addr["units_per_deg"],
+                       "min_deg": lim[0], "max_deg": lim[1]})
+    arm = {"margin_deg": rb.data["arm"].get("margin_deg", 5), "joints": joints,
+           "gcode": {k: v for k, v in g.items() if k not in ("joints", "gripper", "about")}}
+    if g.get("gripper"):
+        arm["gripper"] = g["gripper"]
+    return arm
+
+
 def load(name):
-    """(arm settings, move library) for a robot with an "arm" section and paths.arm_moves."""
+    """(arm settings, move library) for a robot with arm moves (is_arm)."""
     rb = robots.robot(name)
-    if "arm" not in rb.data or not rb.has("arm_moves"):
-        raise ValueError(f"{name} has no arm moves (robot.json needs \"arm\" and paths.arm_moves)")
-    return rb.data["arm"], jsonc.load(rb.path("arm_moves"))
+    if not is_arm(rb):
+        raise ValueError(f"{name} has no arm moves (robot.json needs \"arm\", \"controller\": \"gcode\" and paths.arm_moves)")
+    return arm_of(rb), jsonc.load(rb.path("arm_moves"))
 
 
 def arms():
     """Every robot that has an arm move library."""
-    return [n for n in robots.names() if "arm" in robots.robot(n).data and robots.robot(n).has("arm_moves")]
+    return [n for n in robots.names() if is_arm(robots.robot(n))]
+
+
+def _names(rb):
+    """Its joints' names (and "gripper" if it has one), from its controller's "gcode"."""
+    g = rb.data["controller"]["gcode"]
+    return list(g["joints"]) + ([GRIPPER] if g.get("gripper") else [])
 
 
 def joints_of(arm):
@@ -51,18 +86,26 @@ def joint_channels(rb):
     if not b:
         return {}
     parts = body.parts(b)
-    names = [j["name"] for j in rb.data["arm"]["joints"]] + ([GRIPPER] if rb.data["arm"].get("gripper") else [])
+    names = _names(rb)
     return {n: parts[n.replace("_", " ")]["channel"] for n in names
             if n.replace("_", " ") in parts and parts[n.replace("_", " ")].get("channel") is not None}
 
 
 def drawing_problems(rb):
-    """An arm with a drawing: every joint (and the gripper) drawn, with a channel, under the joint's name."""
+    """An arm's drawing: every joint (and the gripper) drawn, with a channel, under the joint's name, and every joint
+    with its limits (limit_deg: Decision 0057)."""
     if not rb.has("body"):
-        return []
+        return [f"{rb.name}: it has no drawing (body.json), so its joints have no limits (Decision 0057)"]
     got = joint_channels(rb)
-    names = [j["name"] for j in rb.data["arm"]["joints"]] + ([GRIPPER] if rb.data["arm"].get("gripper") else [])
-    return [f"{rb.name}: its drawing has no part {n.replace('_', ' ')!r} with a channel, for its joint {n}" for n in names if n not in got]
+    parts = body_parts(rb)
+    return ([f"{rb.name}: its drawing has no part {n.replace('_', ' ')!r} with a channel, for its joint {n}" for n in _names(rb) if n not in got]
+            + [f"{rb.name}: its drawing's {n.replace('_', ' ')!r} has no limit_deg (the most the joint can turn)"
+               for n in rb.data["controller"]["gcode"]["joints"] if n in got and parts[n.replace("_", " ")].get("limit_deg") is None])
+
+
+def body_parts(rb):
+    import body                                          # Software/body.py
+    return body.parts(body.load(rb) or {}) if rb.has("body") else {}
 
 
 def zero_pose(arm):

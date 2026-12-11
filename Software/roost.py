@@ -28,6 +28,7 @@ import os
 
 import jsonc   # JSON with // comments (Software/jsonc.py, beside this file)
 import robots  # every robot folder (Software/robots.py names)
+import kinds as kindsfile   # each kind's folder (Software/kinds.json, proposal 0119)
 
 ROOT = robots.ROOT
 NAME = "roost.json"
@@ -157,7 +158,7 @@ def set_variant(robot, vid, removed, root=ROOT, date=None):
 def kinds(root=ROOT):
     """The kinds of robot: each top-level folder with a logo.svg or a robot folder in it (Humanoid,
     Arm, Car, Flying, Hexapod)."""
-    out = {n.split("/")[0] for n in robots.names(root)}
+    out = {n.split("/")[0] for n in robots.names(root)} | {f for f in kindsfile.folders().values() if os.path.isdir(os.path.join(root, f))}
     for k in os.listdir(root):
         if not k.startswith((".", "_")) and os.path.isfile(os.path.join(root, k, "logo.svg")):
             out.add(k)

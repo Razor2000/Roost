@@ -12,6 +12,7 @@ until it can take commands and its moves are measured (its profile says `"maps":
 | What | Where | In the repository? |
 |---|---|---|
 | This README, `robot.json` (the front door: where each of its files is, `"paths"`; each one's job and writer: [`../../Software/robots.py`](../../Software/robots.py)), its profile `baja-king.json` | here | Yes |
+| Its body drawing: its steering servo (channel 0), drive motor (channel 1) and wheels, made from the example car's and scaled to its size, every length a guess until measured (Decision 0057) | [`body.json`](body.json) | Yes |
 | How a computer could drive it through its RC transmitter (or around it) | [`Control.md`](Control.md) | Yes |
 | The on-car ESP32: parts, wiring, first power-up, calibration | [`Computer-Control.md`](Computer-Control.md), its wiring diagram [`wiring.svg`](wiring.svg) | Yes |
 | What to buy: every part in the wiring diagram, with rough prices | [`Parts.md`](Parts.md) | Yes |

@@ -10,11 +10,13 @@ Needs MuJoCo (`uv sync --group sim`); without it, says so and passes.
 """
 
 import math
+import json
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * 3, "Software", "Mapping"))
 import testbots   # noqa: E402  (the test robots: never a robot the app can change, proposal 0099)
+import jsonc      # noqa: E402  (Software/jsonc.py, on the path through testbots)
 testbots.register()
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -155,10 +157,10 @@ def move_check_tests():
     r = []
     names = [f["name"] for f in cells.moves(rb)]
     made = cells.made_from(rb)
-    r.append(check("its flights are its moves, fingerprinted by flight.py, its model, its drawing and the robot.json sections "
-                   "flight.py reads", cells.flying(rb) and names == ["desk_hop"]
+    r.append(check("its flights are its moves, fingerprinted by flight.py, its model, its drawing (its thrust, Decision 0057) and the "
+                   "robot.json sections flight.py reads", cells.flying(rb) and names == ["desk_hop"]
                    and {"Software/Simulation/physics/flight.py", flight.DEFAULT + "/body.json"} <= set(made)
-                   and any(k.endswith("#thrust") for k in made) and not any(k.endswith("#servo") for k in made), str(sorted(made))))
+                   and any(k.endswith("#electrics") for k in made) and not any(k.endswith(("#thrust", "#servo")) for k in made), str(sorted(made))))
     common, hop = cells.common_hash(rb), cells.moves(rb)[0]
     a = cells.cell(common, hop, "stock", cells.stands(rb, "stock"), cells.valid(rb, hop, "stock"))
     b = cells.cell(common, dict(hop, targets=hop["targets"][:-1]), "stock", cells.stands(rb, "stock"), True)
@@ -172,8 +174,23 @@ def move_check_tests():
     return r
 
 
+def drawing_tests():
+    """Its thrust is its drawing's (Decision 0057): each motor's spin, their one motor type's curve."""
+    q = flight.Quad()
+    b = json.loads(json.dumps(jsonc.load(q.rb.path("body"))))
+    b["motor_types"]["other"] = b["motor_types"]["0802 on a 40 mm propeller"]
+    b["parts"]["front left motor"]["motor_type"] = "other"
+    try:
+        flight.motor_type(q.rb, b)
+        said = ""
+    except ValueError as e:
+        said = str(e)
+    return [check("its thrust from the drawing: 32 g flat out, spins cw ccw ccw cw by channel; two motor types an error",
+                  abs(q.max_n - 0.032 * flight.G) < 1e-9 and q.spins == [1.0, -1.0, -1.0, 1.0] and "one motor_type" in said, said)]
+
+
 def main():
-    r = thrust_tests() + controller_tests() + flight_tests() + move_check_tests()
+    r = drawing_tests() + thrust_tests() + controller_tests() + flight_tests() + move_check_tests()
     print(f"\n{sum(r)} / {len(r)} passed")
     sys.exit(0 if all(r) else 1)
 

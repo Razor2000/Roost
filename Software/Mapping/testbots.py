@@ -24,8 +24,8 @@ import cells      # noqa: E402  (Simulation/physics/cells.py, through physics_re
 
 FOLDER = "Software/Testbots/test_nova"   # the test robots (proposal 0099)
 # One frozen test robot per kind (proposal 0099): what a test opens in place of a real or demo robot
-KINDS = {"humanoid": "Software/Testbots/humanoid", "arm": "Software/Testbots/arm", "car": "Software/Testbots/car",
-         "quadcopter": "Software/Testbots/quadcopter", "hexapod": "Software/Testbots/hexapod"}
+import kinds      # noqa: E402  (Software/kinds.py: each kind's test robot and physics engine, proposal 0119)
+KINDS = {k: kinds.get(k)["testbot"] for k in kinds.names()}
 ROBOT = "Software/Testbots/test_robot"
 NOMODEL = "Software/Mapping/out/test_nomodel"   # made by nomodel() when a test needs it (never in git)
 
@@ -37,8 +37,9 @@ def register(*folders):
     have = [f for f in os.environ.get(robots.TEST_ROBOTS, "").split(os.pathsep) if f]
     os.environ[robots.TEST_ROBOTS] = os.pathsep.join(have + [f for f in want if f not in have])
     os.environ["ROBOT"] = FOLDER                 # the default robot (robots.robot()): the test RoboNova
-    for mod, kind in (("flight", "quadcopter"), ("drive", "car"), ("arm_physics", "arm")):   # the engines' own defaults
-        if mod in sys.modules:
+    for kind in kinds.names():                   # the engines' own defaults (each kind's "engine" but the walker's)
+        mod = kinds.get(kind)["engine"]
+        if mod != "physics" and mod in sys.modules:
             sys.modules[mod].DEFAULT = KINDS[kind]
     return want
 NAME = "testnova"

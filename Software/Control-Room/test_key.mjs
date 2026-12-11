@@ -6,9 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "./key.js";
 import { Arena3D } from "./js/arena3d.js";
+import { setKinds } from "./js/kinds.js";
+import { parseJsonc } from "./js/jsonc.js";
 
 const D = /** @type {any} */ (globalThis).DiagramKey;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+setKinds(parseJsonc(fs.readFileSync(path.join(HERE, "..", "kinds.json"), "utf8")).kinds);   // each kind's figure (Software/kinds.json)
 let passed = 0, failed = 0;
 function check(name, ok, detail) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${ok || !detail ? "" : "\n   " + detail}`);

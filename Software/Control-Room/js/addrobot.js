@@ -11,6 +11,7 @@
 // What's chosen is kept in this browser (an unsent draft) until Create or Start again.
 import { robotEntries } from "./robotlist.js";
 import { fetchJsonc } from "./jsonc.js";
+import { kinds, loadKinds } from "./kinds.js";
 import { fetchVariants, fetchOwnDrawing } from "./variantsfile.js";
 import { variantDrawing } from "./util.js";
 import "../Robot-Probe/outlines.js";
@@ -18,12 +19,11 @@ import { whoseParts, setField, rename, removePart, addPart, moveTo, scaledFor, b
   mirror, otherSide } from "./bodyedit.js";
 
 const TOP = "../../", MAPPING = "../Mapping/", DRAFT = "rcr.addRobotDraft";
-/** The kinds and their folders (Software/addrobot.py FOLDERS), in the Roost's order. */
-export const KINDS = { humanoid: "Humanoid", arm: "Arm", car: "Car", hexapod: "Hexapod", quadcopter: "Flying" };
+/** The kinds and their folders (Software/kinds.json, as addrobot.py has them), in the Roost's order.
+ *  @returns {Record<string, string>} */
+export const kindFolders = () => Object.fromEntries(Object.entries(kinds()).map(([k, v]) => [k, v.folder]));
 export const STEPS = ["Kind", "Body", "Controller", "Size and weight", "Check and create"];
 const UNKNOWN = "unknown yet";
-/** What each kind's size is (addrobot.py's scale). @type {Record<string, string>} */
-const SIZE_IS = { humanoid: "its height", arm: "its reach", car: "its length", hexapod: "its span", quadcopter: "its span" };
 
 /** Which step a problem from the script belongs to (0 to 4), by what it names. @param {string} p */
 export function stepOf(p) {
@@ -163,8 +163,9 @@ function localProblems() {
 }
 function localFolder() {
   const a = S.answers, kind = a.kind || (S.origin && S.origin.kind);
-  if (!a.name || !KINDS[kind]) return "";
-  return `${KINDS[kind]}/${a.folder || String(a.name).trim().replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
+  const folder = kindFolders()[kind];
+  if (!a.name || !folder) return "";
+  return `${folder}/${a.folder || String(a.name).trim().replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
 }
 
 /** Set an answer (or clear it: the example's again), keep the draft, redraw this step and check. @param {string} k @param {any} v */
@@ -215,7 +216,7 @@ async function drawKind() {
       <p class="muted">A new robot made from <b>${esc(S.origin.robot)}</b>'s <b>${esc(S.origin.variant)}</b> variant (Decision 0045): its drawing,
       size, weight and add-ons are that robot's; its profile and moves come from its kind's example. It's a ${esc(kind)}.</p>`;
   } else {
-    html += `<h2>What kind of robot?</h2><div class="tiles">${Object.entries(KINDS).map(([k, dir]) =>
+    html += `<h2>What kind of robot?</h2><div class="tiles">${Object.entries(kindFolders()).map(([k, dir]) =>
       `<button data-kind="${k}" class="${kind === k ? "on" : ""}"><img src="${TOP}${dir}/logo.svg" alt="">${esc(k)}</button>`).join("")}
       <button disabled title="A new kind starts from Other, later (proposal 0002)"><span style="font-size:32px">?</span>other (later)</button></div>`;
     if (kind) {
@@ -528,7 +529,7 @@ function drawSize() {
   el("step").innerHTML = `<h2>Its size and weight</h2>
     <p class="muted">Its numbers are scaled from the ${S.origin ? "robot it's made from" : "example"} by its size; each stays a guess until measured.</p>
     <div class="fields">
-      <label>${esc(SIZE_IS[kind] || "its size")}, in metres ${whose("size_m")}<input id="fSize" type="number" min="0.01" step="0.01" value="${esc(a.size_m ?? "")}" placeholder="${esc(ck.size_m ?? "")}"></label>
+      <label>${esc((kinds()[kind] && kinds()[kind].size.is) || "its size")}, in metres ${whose("size_m")}<input id="fSize" type="number" min="0.01" step="0.01" value="${esc(a.size_m ?? "")}" placeholder="${esc(ck.size_m ?? "")}"></label>
       <label>Its weight, in grams ${whose("mass_g")}<input id="fMass" type="number" min="1" step="10" value="${esc(a.mass_g ?? "")}" placeholder="weigh it later"></label>
     </div>
     <p class="muted">${ck.size_m ? `The ${S.origin ? "robot it's made from" : "example"} is ${esc(ck.size_m)} m; this is ×${esc(Math.round((ck.scale || 1) * 100) / 100)}.` : ""}
@@ -601,9 +602,10 @@ function draw() {
 
 async function main() {
   const q = new URLSearchParams(location.search);
+  await loadKinds();                                 // each kind's folder and size (Software/kinds.json)
   if (q.get("edit")) return mainEditing(q.get("edit") || "", q.get("variant") || "");
   restore();
-  if (q.get("kind") && q.get("kind") in KINDS && !S.answers.made_from) {
+  if (q.get("kind") && q.get("kind") in kindFolders() && !S.answers.made_from) {
     if (S.answers.kind !== q.get("kind")) { S.answers = { kind: q.get("kind") }; S.step = 0; S.seen = [0]; }
   }
   const entries = await robotEntries(MAPPING).catch(() => []);

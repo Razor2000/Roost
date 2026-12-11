@@ -4,7 +4,7 @@
   "summary": "Hitec RoboZak (the RoboNova-1's successor, MR-C3024): 20 servos, swivel hips, a pincer on each arm",
   "about": "RoboZak: Hitec's humanoid on the MR-C3024 with the RoboNova's HSR-8498HB servos, 20 of them: 6 in each leg (swivel hips) and 4 in each arm (shoulder pitch, shoulder roll, elbow and a pincer), made by Software/addrobot.py from the humanoid demo robot (Humanoid/Example-Humanoid-18), scaled to its size where given: every number in it a guess until measured (the stages measure them).",
   "controller": {
-    "name": "Hitec MR-C3024",
+    "name": "Hitec MR-C3024", "board": "mr-c3024",
     "about": "Hitec's MR-C3024, as on the RoboNova-1 (the maintainer, 2026-12-01): programmed in roboBASIC; never reflash its firmware (Decision 0004)",
     "channels": [
       0,

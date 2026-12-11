@@ -106,7 +106,7 @@ def fit(rb, variant=None):
                 height = None                    # it sees at every height
             reach = (item or {}).get("max_m", s.get("max_m"))      # an add-on's range setting, where it's set (a low ToF sees the floor beyond it)
             sensors.append({"addon": a["id"], "part": part,
-                            **{k: v for k, v in m.items() if k not in ("name", "reports", "note", "zones", "above_mount_m", "read_s", "robobasic")},
+                            **{k: v for k, v in m.items() if k not in ("name", "reports", "raw_cm", "note", "zones", "above_mount_m", "read_s", "robobasic")},
                             **({"max": min(float(reach), m["max"])} if reach is not None else {}),
                             "pans_deg": [direction + p for p in pans], "height_m": height, "mount": mount,
                             "scan_s": round(models["pan_stop_s"] * len(servo) if servo else m.get("read_s", 0.0), 4)})

@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))   # Software/
 import fingerprint   # noqa: E402  (a file's content without its comments)
 import robots        # noqa: E402  (robots.ROOT: names are saved relative to the repository)
+import kinds         # noqa: E402  (Software/kinds.py: each kind's physics engine, proposal 0119)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -37,34 +38,41 @@ MOVE_KEYS = ("name", "frames", "floor", "start", "end", "targets", "steps", "car
 ROBOT_SECTIONS = ("standard_pose", "servo", "physics", "electrics")
 # A flying robot's (robot.json paths.flights: flight.py, proposal 0083): its flights are its moves, and flight.py
 # reads these sections (with its drawing, for where its motors are).
-FLIGHT_SECTIONS = ("thrust", "physics", "electrics")
+FLIGHT_SECTIONS = ("physics", "electrics")      # its thrust is its drawing's (body.json, Decision 0057)
 # A wheeled robot's (robot.json paths.drives: drive.py, proposal 0084): its drives are its moves; drive.py reads
 # these sections, its drawing (where its wheels are) and its mapper's profile (the verdict's circle and stop).
 DRIVE = os.path.join(HERE, "drive.py")
-DRIVE_SECTIONS = ("drive", "physics")
+DRIVE_SECTIONS = ("physics",)                    # its drive's numbers are its drawing's (body.json, Decision 0057)
 # An arm's (robot.json paths.arm_moves with a model: arm_physics.py, proposal 0085): its moves as they are (the arm
 # engine's, read through ../../Arm/arm_moves.py for where each starts); arm_physics.py reads these sections.
 ARM = os.path.join(HERE, "arm_physics.py")
 ARM_ENGINE = os.path.normpath(os.path.join(HERE, "..", "..", "Arm", "arm_moves.py"))
-ARM_SECTIONS = ("arm", "physics")
+ARM_SECTIONS = ("arm", "controller", "physics")   # its margin, its G-code (feed), its servos
 # The mapper's moves, measured (measure.py, proposal 0089): every robot with a profile also depends on it (each
 # move's "physics" field) and on measure.py.
 MEASURE = os.path.join(HERE, "measure.py")
 
 
+def engine(rb):
+    """The physics module its kind's moves are checked by (Software/kinds.json "engine"): physics, flight, drive or
+    arm_physics. A kind not in the file is a ValueError."""
+    return kinds.get(rb.data.get("kind", ""))["engine"]
+
+
 def flying(rb):
-    """Is this a flying robot (its move check flies its flights, flight.py)?"""
-    return rb.has("flights")
+    """Is this a flying robot (its kind's engine is flight.py, and it has flights to fly)?"""
+    return engine(rb) == "flight" and rb.has("flights")
 
 
 def driving(rb):
-    """Is this a wheeled robot (its move check drives its drives, drive.py)?"""
-    return rb.has("drives") and not flying(rb)
+    """Is this a wheeled robot (its kind's engine is drive.py, and it has drives to drive)?"""
+    return engine(rb) == "drive" and rb.has("drives")
 
 
 def arming(rb):
-    """Is this an arm with a model (its move check plays its arm moves, arm_physics.py)?"""
-    return rb.has("arm_moves") and "arm" in rb.data and rb.has("urdf") and not flying(rb) and not driving(rb)
+    """Is this an arm with a model (its kind's engine is arm_physics.py, and it has arm moves and a model)?"""
+    return (engine(rb) == "arm_physics" and rb.has("arm_moves") and "arm" in rb.data
+            and "gcode" in (rb.data.get("controller") or {}) and rb.has("urdf"))
 
 
 def checks_hash(rb, field):

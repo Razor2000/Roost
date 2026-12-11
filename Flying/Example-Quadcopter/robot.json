@@ -25,9 +25,6 @@
   // grams of thrust, amps], straight lines between; which way each channel's propeller turns seen from above (the
   // frame twists the other way: its yaw); yaw_mm the twist for each newton of thrust (N.m per N, in mm); lag_s how
   // long a motor takes to reach a new speed.
-  "thrust": {"curve": [[0, 0, 0], [0.25, 3, 0.3], [0.5, 9, 1.1], [0.75, 19, 2.5], [1, 32, 4.4]],
-             "spin": {"0": "cw", "1": "ccw", "2": "ccw", "3": "cw"}, "yaw_mm": 6, "lag_s": 0.03,
-             "note": "GUESSES for a 0802 brushless motor on a 40 mm propeller in a duct, on 1S (proposal 0083): about 32 g each flat out, 4.4 A, until Power measures them"},
   "physics": {"friction": 0.5, "note": "A desk top (wood or laminate), what it takes off from and lands on (proposal 0083)."},
   "electrics": {"electronics_a": 0.15, "batteries": {"lipo1s": {"name": "LiPo, 1 cell, 300 mAh", "volts": 3.8, "ohms": 0.06, "mah": 300, "warn_v": 3.5, "stop_v": 3.3}}, "default_battery": "lipo1s", "note": "A 1S pack and the flight controller's own draw: GUESSES until Power measures them (proposal 0083)."},
   // Where each mount is on its model (Software/Simulation/physics/weights.py: an add-on's weight sits there), metres

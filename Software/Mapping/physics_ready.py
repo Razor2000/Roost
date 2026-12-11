@@ -33,19 +33,16 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..")))
 import jsonc    # noqa: E402  (Software/jsonc.py)
+import kinds    # noqa: E402  (Software/kinds.py: what each kind must keep, proposal 0119)
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "Simulation", "physics")))
 import cells    # noqa: E402  (what a robot's physics results are made from)
 
 CHECKS = ("library", "flights", "drives")
-MUST = {"walker": ("forward", "turn left", "turn right"),
-        "car": ("forward", "backward", "turn left", "turn right"),
-        "quadcopter": ("takeoff", "land", "forward", "turn left", "turn right")}
 
 
-def kind_of(rb):
-    """walker, car or quadcopter: what its kind must keep."""
-    k = rb.data.get("kind", "")
-    return k if k in ("car", "quadcopter") else "walker"
+def must(rb):
+    """The moves (by role) its kind can't map without (Software/kinds.json "must")."""
+    return kinds.get(rb.data.get("kind", ""))["must"] or []
 
 
 def whatif_key(whatif):
@@ -115,7 +112,7 @@ def check(rb, variant, moves=None, whatif=None):
             out["moves"].append(n)
             out["numbers"][n] = {k: got[k] for k in ("dx", "dy", "dth", "time_s", "sx", "sth")}
     have = {_role(n, prof["moves"][n], out["numbers"][n]) for n in out["moves"]}
-    missing = [r for r in MUST[kind_of(rb)] if r not in have]
+    missing = [r for r in must(rb) if r not in have]
     if missing:
         out["refused"] = "what's left can't drive it: no " + ", no ".join(missing) + " move"
         return out

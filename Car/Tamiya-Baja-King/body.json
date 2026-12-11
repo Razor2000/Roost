@@ -1,0 +1,14 @@
+{
+  "about": "The body diagram of the Baja King (Software/body.py, Decision 0057): made from the example car's, its lengths and wheels times 2.18182 (this car's size, its profile's radius_m 0.24, against the example's 0.11), so every length is a GUESS until measured (stage 1 measures it). The steering servo is channel 0 and the drive motor (the TBLE-02S ESC on the RS-540) channel 1, as Computer-Control.md has them. Its drive motor's speed and torque and its steering servo's speed aren't known yet: left out until Calibrate measures them (the example car's would be a toy's). Its sensors (Parts.md) aren't fitted, so they aren't drawn. Typed; the Control Room will save it.",
+  "views": {"main": {"outline": "car", "from": "above"}, "second": {"outline": "car-side", "from": "side"}},
+  "parts": {
+    "chassis": {"type": "body", "at": {"main": [200, 220], "second": [200, 255]}},
+    "controller": {"mount": "inside", "type": "controller", "parent": "chassis", "at": {"main": [200, 220], "second": [200, 235]}},
+    "steering": {"type": "servo", "channel": 0, "parent": "chassis", "axis": "yaw", "range_deg": [-30, 30], "length_mm": 153, "at": {"main": [200, 150], "second": [270, 285]}, "documented": {"channel": "Computer-Control.md: steering on GPIO25, the mux's M1"}},
+    "front left wheel": {"type": "wheel", "parent": "steering", "axis": "drives", "length_mm": 142, "at": {"main": [85, 150], "second": [270, 300]}, "radius_mm": 69.8, "width_mm": 48.0},
+    "front right wheel": {"type": "wheel", "parent": "steering", "axis": "drives", "length_mm": 142, "at": {"main": [315, 150], "second": [270, 300]}, "radius_mm": 69.8, "width_mm": 48.0},
+    "drive motor": {"type": "motor", "channel": 1, "parent": "chassis", "axis": "drives", "length_mm": 153, "at": {"main": [200, 290], "second": [130, 285]}, "documented": {"channel": "Computer-Control.md: throttle (the TBLE-02S ESC driving the RS-540) on GPIO26, the mux's M2"}},
+    "back left wheel": {"type": "wheel", "parent": "drive motor", "axis": "drives", "length_mm": 142, "at": {"main": [85, 290], "second": [130, 300]}, "radius_mm": 69.8, "width_mm": 48.0},
+    "back right wheel": {"type": "wheel", "parent": "drive motor", "axis": "drives", "length_mm": 142, "at": {"main": [315, 290], "second": [130, 300]}, "radius_mm": 69.8, "width_mm": 48.0}
+  }
+}
