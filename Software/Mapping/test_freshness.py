@@ -94,6 +94,24 @@ def check(name, ok, detail=""):
 
 def main():
     r = []
+    # the no-model robot's copy is made again when what it was copied from changed (another branch's, in another
+    # format: 2026-12-11); tried on a copy of its own, so the registered one isn't pulled from under another test
+    stale_rel = "Software/Mapping/out/test_nomodel_stale"
+    stale = os.path.join(testbots.robots.ROOT, *stale_rel.split("/"))
+    testbots.nomodel(stale_rel, register_it=False)
+    with open(os.path.join(stale, "variants.json"), "w") as f:        # a file left by another format
+        f.write("{}")
+    man = os.path.join(stale, "robot.json")
+    data = json.load(open(man, encoding="utf-8"))
+    good = data["test_made_from"]
+    with open(man, "w", encoding="utf-8") as f:
+        json.dump({**data, "test_made_from": "another branch"}, f)
+    testbots.nomodel(stale_rel, register_it=False)
+    again = json.load(open(man, encoding="utf-8"))
+    r.append(check("the no-model robot's copy is made again, whole, once what it was copied from has changed; kept while it hasn't",
+                   again["test_made_from"] == good and not os.path.exists(os.path.join(stale, "variants.json"))
+                   and "urdf" not in again["paths"] and testbots.nomodel(stale_rel, register_it=False) == stale_rel, again.get("test_made_from")))
+    shutil.rmtree(stale)                                              # its own copy, never in git
     real_experiments, real_code = batch.EXPERIMENTS, list(batch.CODE)
     testbots.use()                           # the RoboNova is refused in the arena (its get-ups fail): its test twin runs
     with tempfile.TemporaryDirectory() as tmp:

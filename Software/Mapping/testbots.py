@@ -74,21 +74,49 @@ def use(whatifs=(), variants=None):
     return rb
 
 
-def nomodel():
+def _tree_hash(folder):
+    """A hash of every file under a folder, by its path there and its bytes (__pycache__ left out)."""
+    import hashlib
+    paths = []
+    for base, dirs, files in os.walk(folder):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        paths += [os.path.join(base, f) for f in files]
+    h = hashlib.sha256()
+    for p in sorted(paths, key=lambda p: os.path.relpath(p, folder).replace(os.sep, "/")):
+        h.update(os.path.relpath(p, folder).replace(os.sep, "/").encode() + b"\0")
+        with open(p, "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:16]
+
+
+def nomodel(at=NOMODEL, register_it=True):
     """A robot with no physics model, for the tests of what's refused without one (proposal 0089): the test hexapod
-    with its URDF taken away, made in out/ (never in git) and registered. Its profile is "test-nomodel"."""
+    with its URDF taken away, made in out/ (never in git) and registered. Its profile is "test-nomodel". It's made
+    again from scratch whenever the test hexapod's files differ from those it was copied from ("test_made_from", a
+    hash of them; "at" another folder for a test of this, not registered): a copy left by another branch, in another format, would otherwise be read as this one's (on
+    2026-12-11 the variant folders made one that the branch before them couldn't read, and back again)."""
     import shutil
     import jsonc
-    src, dst = (os.path.join(robots.ROOT, *f.split("/")) for f in (KINDS["hexapod"], NOMODEL))
+    src, dst = (os.path.join(robots.ROOT, *f.split("/")) for f in (KINDS["hexapod"], at))
+    made_from = _tree_hash(src)
     manifest = os.path.join(dst, "robot.json")
-    if os.path.isfile(manifest) and jsonc.load(manifest).get("test_profile") == "test-nomodel":
-        register(NOMODEL)                        # made already (a worker process imports the test again: leave it be)
-        return NOMODEL
-    shutil.copytree(src, dst, dirs_exist_ok=True)
+    if os.path.isfile(manifest):
+        try:
+            had = jsonc.load(manifest)
+        except ValueError:
+            had = {}
+        if had.get("test_profile") == "test-nomodel" and had.get("test_made_from") == made_from:
+            if register_it:                      # made already (a worker process imports the test again: leave it be)
+                register(at)
+            return at
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)                       # a test's own copy, never in git: made again whole, nothing stale left
+    shutil.copytree(src, dst)
     data = jsonc.load(manifest)
     data["paths"].pop("urdf", None)
-    data.update(name="Test robot with no physics model", test_profile="test-nomodel")
+    data.update(name="Test robot with no physics model", test_profile="test-nomodel", test_made_from=made_from)
     with open(manifest, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
-    register(NOMODEL)
-    return NOMODEL
+    if register_it:
+        register(at)
+    return at
