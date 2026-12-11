@@ -46,8 +46,10 @@ STEP_MM = 70.0           # forward_walk: how far one call moves the robot
 LIFT_MM = 14.0           # how high a stepping foot lifts
 SIDE_MM = 18.0           # left_shift / right_shift: how far one call moves it sideways
 TURN_MM = 24.0           # turns: how far the front foot scuffs forward (proposal 0098: was 16, 8-11 degrees)
-TURN_BACK_MM = {"L": 24.0, "R": 18.0}   # and the back one back, by the way it turns: 24/24 the most a left turn's
-                                        # back foot reaches; 24/18 turns right as far (about 14 degrees each)
+TURN_BACK_MM = {"L": 23.0, "R": 18.0}   # and the back one back, by the way it turns: tuned at 24/18 (about 14 degrees
+                                        # each) with the dart launcher on the right hand, whose weight helped the left
+                                        # turn; with the lighter grip (model made again 2026-12-04) 23 is the most a left
+                                        # turn's back foot reaches at TURN_MARGIN_MM. To retune as a pair on the robot
 WALK_SETTLE_MS = 300     # the walk waits this long on each new standing foot before lifting the other: without it
                          # the quick first weight shift jerked it 1.6-2.3 degrees and 14 mm left a call (0098)
 MARGIN_MM = 14.0         # how far inside the standing foot the centre of mass is put (walking)

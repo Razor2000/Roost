@@ -227,8 +227,8 @@ send_eol:
 ' standard_pose: project; simulated; balance check OK +50 mm
 mv_standard_pose:
 	SPEED 8
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
@@ -237,8 +237,8 @@ mv_standard_pose:
 ' bow_pose: project; simulated; balance check OK +48 mm
 mv_bow_pose:
 	SPEED 8
-	MOVE G6A, 101,  57, 112, 175,  98,
-	MOVE G6D,  99,  57, 112, 175, 102,
+	MOVE G6A, 100,  60, 111, 172, 100,
+	MOVE G6D, 100,  60, 111, 172, 100,
 	MOVE G6B, 140,  22,  90,,,
 	MOVE G6C, 140,  22,  90,,,
 	WAIT
@@ -248,25 +248,25 @@ mv_bow_pose:
 ' hans_up: project; simulated; balance check OK +48 mm
 mv_hans_up:
 	SPEED 5
-	MOVE G6A, 101,  69, 155,  89,  99,
-	MOVE G6D,  99,  69, 155,  89, 101,
+	MOVE G6A, 100,  70, 155,  88, 100,
+	MOVE G6D, 100,  70, 155,  88, 100,
 	MOVE G6B, 100, 180, 100,,,
 	MOVE G6C, 100, 180, 100,,,
 	WAIT
 	DELAY 1000
 	RETURN
 '================================================
-' sit_down_pose: project; simulated; balance check OK +46 mm
+' sit_down_pose: project; simulated; balance check OK +47 mm
 mv_sit_down_pose:
 	SPEED 6
-	MOVE G6A, 101,  82,  78, 172,  99,
-	MOVE G6D,  99,  82,  78, 172, 101,
+	MOVE G6A, 100,  85,  77, 170, 100,
+	MOVE G6D, 100,  85,  77, 170, 100,
 	MOVE G6B, 125,  24,  70,,,
 	MOVE G6C, 125,  24,  70,,,
 	WAIT
 	RETURN
 '================================================
-' shoulder_shrug_fwd: project; simulated; balance check OK +38 mm
+' shoulder_shrug_fwd: project; simulated; balance check OK +40 mm
 mv_shoulder_shrug_fwd:
 	SPEED 8
 	MOVE G6B, 130,  35,  80,,,
@@ -305,14 +305,14 @@ mv_shoulder_shrug_fwd:
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' shoulder_shrug_bck: project; simulated; balance check OK +39 mm
+' shoulder_shrug_bck: project; simulated; balance check OK +41 mm
 mv_shoulder_shrug_bck:
 	SPEED 8
 	MOVE G6B,  75,  35,  80,,,
@@ -351,8 +351,8 @@ mv_shoulder_shrug_bck:
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT

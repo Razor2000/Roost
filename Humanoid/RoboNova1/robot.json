@@ -145,8 +145,10 @@
 
   "standard_pose_note": "roboBASIC servo values for the 24 channels (100 = centre): the RoboNova's standing pose, the project's own (Decision 0027): knees bent 45 degrees, feet flat under the hips, the weight between them, arms hanging; solved on the robot model by Simulation/moves/design_moves.py (run it with stance to print these). The move tools (Simulation/moves/bas_moves.py) and the physics read it from here.",
   // One number per servo channel, 0 to 23 (the controller has 24): 100 is the servo's centre.
-  "standard_pose": [101, 77, 140, 97, 99, 100, 100, 22, 80, 100, 100, 100,
-                    100, 22, 80, 100, 100, 100, 99, 77, 140, 97, 101, 100],
+  // Solved again 2026-12-11 on the model with the grip on its right hand: the dart launcher's weight had it lean
+  // one unit to the left (hip and ankle rolls 101/99), and its hips a unit back; now level, left matching right.
+  "standard_pose": [100, 78, 140, 96, 100, 100, 100, 22, 80, 100, 100, 100,
+                    100, 22, 80, 100, 100, 100, 100, 78, 140, 96, 100, 100],
 
   // The servos: the range roboBASIC accepts, and their speed and strength from the manual.
   "servo": {

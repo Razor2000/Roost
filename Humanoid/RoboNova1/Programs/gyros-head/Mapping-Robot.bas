@@ -379,186 +379,186 @@ send_header:					' S2 <low sensor> (if fitted), then S <sensor model>
 ' standard_pose: project; simulated; balance check OK +50 mm
 mv_standard_pose:
 	SPEED 8
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' forward_walk: project; simulated; balance check OK +13 mm
+' forward_walk: project; simulated; balance check OK +15 mm
 mv_forward_walk:
 	SPEED 6
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  92,  86, 124, 104, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	DELAY 300
-	SPEED 8
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  91, 101,  98, 115, 109,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  90,  75,  91, 148, 110,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  92,  54, 142, 118, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	SPEED 6
-	MOVE G6A,  93,  99, 146,  69, 107,
-	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92,  87, 123, 104, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A,  92, 120, 115,  79, 107,
-	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92, 103,  97, 114, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  92,  82,  86, 146, 108,
-	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  91,  77,  89, 148, 109,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  93,  62, 134, 118, 107,
-	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92,  56, 139, 118, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 108,  90, 124, 100,  92,
-	MOVE G6D,  92,  98, 148,  68, 108,
+	MOVE G6A,  92,  98, 150,  67, 108,
+	MOVE G6D, 108,  91, 124,  99,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A, 108,  90, 124, 100,  92,
-	MOVE G6D,  91, 119, 116,  78, 109,
+	MOVE G6A,  92, 120, 118,  77, 108,
+	MOVE G6D, 108,  91, 124,  99,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 108,  90, 124, 100,  92,
-	MOVE G6D,  90, 119,  77, 118, 110,
+	MOVE G6A,  91,  84,  85, 145, 109,
+	MOVE G6D, 108,  91, 124,  99,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 108,  90, 124, 100,  92,
-	MOVE G6D,  92,  90, 124, 100, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A,  92,  63, 133, 117, 108,
+	MOVE G6D, 108,  91, 124,  99,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 108,  91, 124,  99,  92,
+	MOVE G6D,  92,  98, 150,  66, 108,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	DELAY 300
+	SPEED 8
+	MOVE G6A, 108,  91, 124,  99,  92,
+	MOVE G6D,  92, 120, 118,  77, 108,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 108,  91, 124,  99,  92,
+	MOVE G6D,  91, 121,  77, 116, 109,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 108,  91, 124,  99,  92,
+	MOVE G6D,  92,  91, 124,  99, 108,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	SPEED 6
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' backward_walk: project; simulated; balance check OK +13 mm
+' backward_walk: project; simulated; balance check OK +15 mm
 mv_backward_walk:
 	SPEED 6
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  92,  86, 124, 104, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	DELAY 300
-	SPEED 8
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  91, 101,  98, 115, 109,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  90, 133,  85,  95, 110,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  92,  98, 134,  82, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	SPEED 6
-	MOVE G6A,  93,  58, 137, 118, 107,
-	MOVE G6D, 107,  84, 123, 107,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92,  87, 123, 104, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A,  93,  71, 109, 134, 107,
-	MOVE G6D, 107,  84, 123, 107,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92, 103,  97, 114, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  92, 132,  82, 100, 108,
-	MOVE G6D, 107,  84, 123, 107,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  91, 134,  86,  94, 109,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  93,  98, 130,  86, 107,
-	MOVE G6D, 107,  84, 123, 107,  93,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92,  99, 134,  81, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 108,  83, 124, 107,  92,
-	MOVE G6D,  92,  58, 138, 118, 108,
+	MOVE G6A,  92,  60, 136, 118, 108,
+	MOVE G6D, 108,  85, 123, 106,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A, 108,  83, 124, 107,  92,
-	MOVE G6D,  91,  71, 110, 134, 109,
+	MOVE G6A,  92,  72, 108, 133, 108,
+	MOVE G6D, 108,  85, 123, 106,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 108,  83, 124, 107,  92,
-	MOVE G6D,  90, 110,  77, 127, 110,
+	MOVE G6A,  91, 133,  83,  98, 109,
+	MOVE G6D, 108,  85, 123, 106,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 108,  83, 124, 107,  92,
-	MOVE G6D,  92,  83, 124, 107, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A,  92,  98, 131,  85, 108,
+	MOVE G6D, 108,  85, 123, 106,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 108,  85, 123, 106,  92,
+	MOVE G6D,  92,  60, 136, 118, 108,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	DELAY 300
+	SPEED 8
+	MOVE G6A, 108,  85, 123, 106,  92,
+	MOVE G6D,  92,  72, 108, 133, 108,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 108,  85, 123, 106,  92,
+	MOVE G6D,  91, 111,  76, 126, 109,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 108,  85, 123, 106,  92,
+	MOVE G6D,  92,  85, 123, 106, 108,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	SPEED 6
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
@@ -567,282 +567,282 @@ mv_backward_walk:
 ' left_shift: project; simulated; balance check OK +12 mm
 mv_left_shift:
 	SPEED 6
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  93,  87, 123, 105, 107,
-	MOVE G6D, 107,  87, 123, 105,  93,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	DELAY 300
-	SPEED 8
-	MOVE G6A,  93, 102,  97, 116, 107,
-	MOVE G6D, 107,  87, 123, 105,  93,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A,  85, 111,  81, 122, 115,
-	MOVE G6D, 107,  87, 123, 105,  93,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A,  87,  83, 130, 102, 113,
-	MOVE G6D, 107,  87, 123, 105,  93,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	SPEED 6
-	MOVE G6A, 109,  86, 125, 104,  91,
-	MOVE G6D,  85,  80, 134, 100, 115,
+	MOVE G6A,  92,  87, 123, 104, 108,
+	MOVE G6D, 108,  87, 123, 103,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A, 109,  86, 125, 104,  91,
-	MOVE G6D,  83,  97, 106, 112, 117,
+	MOVE G6A,  92, 103,  97, 114, 108,
+	MOVE G6D, 108,  87, 123, 103,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 109,  86, 125, 104,  91,
-	MOVE G6D,  89, 113,  77, 123, 111,
+	MOVE G6A,  84, 112,  82, 120, 116,
+	MOVE G6D, 108,  87, 123, 103,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 109,  86, 125, 104,  91,
-	MOVE G6D,  91,  86, 125, 104, 109,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A,  86,  83, 131, 100, 114,
+	MOVE G6D, 108,  87, 123, 103,  92,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 109,  87, 124, 103,  91,
+	MOVE G6D,  85,  82, 133,  99, 115,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	DELAY 300
+	SPEED 8
+	MOVE G6A, 109,  87, 124, 103,  91,
+	MOVE G6D,  84,  98, 105, 111, 116,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 109,  87, 124, 103,  91,
+	MOVE G6D,  90, 115,  77, 122, 110,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 109,  87, 124, 103,  91,
+	MOVE G6D,  91,  87, 124, 103, 109,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	SPEED 6
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' right_shift: project; simulated; balance check OK +11 mm
+' right_shift: project; simulated; balance check OK +12 mm
 mv_right_shift:
 	SPEED 6
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  92,  86, 124, 104, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	DELAY 300
-	SPEED 8
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  91, 101,  98, 115, 109,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  83, 110,  83, 121, 117,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 108,  86, 124, 104,  92,
-	MOVE G6D,  86,  81, 132, 101, 114,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	SPEED 6
-	MOVE G6A,  86,  82, 131, 101, 114,
-	MOVE G6D, 108,  86, 123, 104,  92,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92,  87, 123, 104, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A,  85,  98, 104, 113, 115,
-	MOVE G6D, 108,  86, 123, 104,  92,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  92, 103,  97, 114, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  91, 114,  76, 124, 109,
-	MOVE G6D, 108,  86, 123, 104,  92,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  84, 112,  82, 120, 116,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  92,  86, 123, 104, 108,
-	MOVE G6D, 108,  86, 123, 104,  92,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A, 108,  87, 123, 103,  92,
+	MOVE G6D,  86,  83, 131, 100, 114,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A,  85,  82, 133,  99, 115,
+	MOVE G6D, 109,  87, 124, 103,  91,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	DELAY 300
+	SPEED 8
+	MOVE G6A,  84,  98, 105, 111, 116,
+	MOVE G6D, 109,  87, 124, 103,  91,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A,  90, 115,  77, 122, 110,
+	MOVE G6D, 109,  87, 124, 103,  91,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A,  91,  87, 124, 103, 109,
+	MOVE G6D, 109,  87, 124, 103,  91,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	SPEED 6
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' left_turn: project; needs review; balance check OK +11 mm
+' left_turn: project; needs review; balance check OK +12 mm
 mv_left_turn:
 	SPEED 6
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 107,  86, 123, 105,  93,
-	MOVE G6D,  93,  86, 123, 105, 107,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	DELAY 300
-	SPEED 8
-	MOVE G6A, 107,  86, 123, 105,  93,
-	MOVE G6D,  92, 101,  97, 116, 108,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 107,  86, 123, 105,  93,
-	MOVE G6D,  91,  88,  83, 143, 109,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A, 107,  86, 123, 105,  93,
-	MOVE G6D,  93,  67, 131, 116, 107,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	SPEED 6
-	MOVE G6A,  94,  99, 132,  83, 106,
-	MOVE G6D, 106,  90, 122, 102,  94,
+	MOVE G6A, 107,  88, 122, 104,  93,
+	MOVE G6D,  93,  88, 122, 104, 107,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A,  93, 118, 104,  92, 107,
-	MOVE G6D, 106,  90, 122, 102,  94,
+	MOVE G6A, 107,  88, 122, 104,  93,
+	MOVE G6D,  93, 103,  97, 115, 107,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  93, 138, 105,  71, 107,
-	MOVE G6D, 106,  90, 122, 102,  94,
+	MOVE G6A, 107,  88, 122, 104,  93,
+	MOVE G6D,  92,  90,  82, 142, 108,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  94,  92, 169,  53, 106,
-	MOVE G6D, 106,  90, 122, 102,  94,
+	MOVE G6A, 107,  88, 122, 104,  93,
+	MOVE G6D,  93,  68, 129, 116, 107,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101, 100, 127,  87,  99,
-	MOVE G6D,  99,  69, 128, 118, 101,
+	MOVE G6A,  93,  99, 134,  81, 107,
+	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	DELAY 300
+	SPEED 8
+	MOVE G6A,  93, 118, 106,  90, 107,
+	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A,  92, 138, 106,  70, 108,
+	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A,  93,  88, 176,  50, 107,
+	MOVE G6D, 107,  90, 123, 101,  93,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	SPEED 6
+	MOVE G6A, 100, 100, 128,  86, 100,
+	MOVE G6D, 100,  71, 126, 117, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 4
-	MOVE G6A, 101, 100, 127,  87,  99,
-	MOVE G6D,  99,  69, 127, 118, 101,
+	MOVE G6A, 100, 100, 128,  86, 100,
+	MOVE G6D, 100,  70, 127, 117, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' right_turn: project; needs review; balance check OK +11 mm
+' right_turn: project; needs review; balance check OK +12 mm
 mv_right_turn:
 	SPEED 6
-	MOVE G6A, 101,  88, 120, 106,  99,
-	MOVE G6D,  99,  88, 120, 106, 101,
+	MOVE G6A, 100,  89, 120, 105, 100,
+	MOVE G6D, 100,  89, 120, 105, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A,  94,  87, 122, 105, 106,
-	MOVE G6D, 106,  87, 122, 105,  94,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	DELAY 300
-	SPEED 8
-	MOVE G6A,  94, 102,  96, 116, 106,
-	MOVE G6D, 106,  87, 122, 105,  94,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A,  93,  88,  82, 144, 107,
-	MOVE G6D, 106,  87, 122, 105,  94,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	MOVE G6A,  94,  67, 130, 117, 106,
-	MOVE G6D, 106,  87, 122, 105,  94,
-	MOVE G6B, 100,  22,  80,,,
-	MOVE G6C, 100,  22,  80,,,
-	WAIT
-	SPEED 6
-	MOVE G6A, 107,  89, 123, 102,  93,
-	MOVE G6D,  93,  99, 133,  82, 107,
+	MOVE G6A,  93,  88, 122, 104, 107,
+	MOVE G6D, 107,  88, 122, 104,  93,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	DELAY 300
 	SPEED 8
-	MOVE G6A, 107,  89, 123, 102,  93,
-	MOVE G6D,  92, 117, 105,  91, 108,
+	MOVE G6A,  93, 103,  97, 115, 107,
+	MOVE G6D, 107,  88, 122, 104,  93,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 107,  89, 123, 102,  93,
-	MOVE G6D,  91, 138,  99,  77, 109,
+	MOVE G6A,  92,  90,  82, 142, 108,
+	MOVE G6D, 107,  88, 122, 104,  93,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
-	MOVE G6A, 107,  89, 123, 102,  93,
-	MOVE G6D,  93,  96, 155,  62, 107,
+	MOVE G6A,  93,  68, 129, 116, 107,
+	MOVE G6D, 107,  88, 122, 104,  93,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101,  71, 126, 117,  99,
-	MOVE G6D,  99,  99, 125,  90, 101,
+	MOVE G6A, 107,  90, 123, 101,  93,
+	MOVE G6D,  93,  99, 134,  81, 107,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	DELAY 300
+	SPEED 8
+	MOVE G6A, 107,  90, 123, 101,  93,
+	MOVE G6D,  93, 118, 106,  90, 107,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 107,  90, 123, 101,  93,
+	MOVE G6D,  92, 138, 101,  75, 108,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	MOVE G6A, 107,  90, 123, 101,  93,
+	MOVE G6D,  93,  96, 158,  60, 107,
+	MOVE G6B, 100,  22,  80,,,
+	MOVE G6C, 100,  22,  80,,,
+	WAIT
+	SPEED 6
+	MOVE G6A, 100,  73, 125, 116, 100,
+	MOVE G6D, 100,  99, 126,  88, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 4
-	MOVE G6A, 101,  71, 126, 117,  99,
-	MOVE G6D,  99,  99, 125,  90, 101,
+	MOVE G6A, 100,  73, 125, 116, 100,
+	MOVE G6D, 100,  99, 126,  89, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	SPEED 6
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' forward_standup: project; needs review; balance check floor -14 mm; goes to the floor
+' forward_standup: project; needs review; balance check floor -10 mm; goes to the floor
 mv_forward_standup:
 	SPEED 8
 	MOVE G6A, 100,  52, 185,  76, 100,
@@ -872,14 +872,14 @@ mv_forward_standup:
 	WAIT
 	DELAY 500
 	SPEED 4
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' backward_standup: project; needs review; balance check floor -14 mm; goes to the floor
+' backward_standup: project; needs review; balance check floor -10 mm; goes to the floor
 mv_backward_standup:
 	SPEED 8
 	MOVE G6A, 100,  52, 185,  76, 100,
@@ -938,107 +938,107 @@ mv_backward_standup:
 	WAIT
 	DELAY 500
 	SPEED 4
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
 	RETURN
 '================================================
-' yaw_left: SwivelHips; simulated; balance check OK +9 mm
+' yaw_left: SwivelHips; simulated; balance check OK +13 mm
 mv_yaw_left:
 	SPEED 5
-	MOVE G6A, 101,  77, 140,  97,  99, 100
-	MOVE G6D,  99,  77, 140,  97, 101, 100
+	MOVE G6A, 100,  78, 140,  96, 100, 100
+	MOVE G6D, 100,  78, 140,  96, 100, 100
 	WAIT
-	MOVE G6A,  94,  76, 144,  95, 106,
-	MOVE G6D, 106,  76, 144,  95,  94,
+	MOVE G6A,  93,  76, 144,  94, 107,
+	MOVE G6D, 107,  76, 144,  94,  93,
 	WAIT
-	MOVE G6A,  93,  94, 111, 109, 107,
-	MOVE G6D, 106,  76, 144,  95,  94,
+	MOVE G6A,  92,  95, 111, 108, 108,
+	MOVE G6D, 107,  76, 144,  94,  93,
 	WAIT
 	SPEED 4
 	MOVE G6A,,,,,, 120
 	WAIT
 	DELAY 200
 	SPEED 5
-	MOVE G6A,  94,  76, 144,  95, 106,
-	MOVE G6D, 106,  76, 144,  95,  94,
+	MOVE G6A,  93,  76, 144,  94, 107,
+	MOVE G6D, 107,  76, 144,  94,  93,
 	WAIT
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	WAIT
-	MOVE G6A, 106,  76, 144,  95,  94,
-	MOVE G6D,  94,  76, 144,  95, 106,
+	MOVE G6A, 107,  76, 144,  94,  93,
+	MOVE G6D,  93,  76, 144,  94, 107,
 	WAIT
-	MOVE G6A, 106,  76, 144,  95,  94,
-	MOVE G6D,  93,  94, 111, 109, 107,
+	MOVE G6A, 107,  76, 144,  94,  93,
+	MOVE G6D,  92,  95, 111, 108, 108,
 	WAIT
 	SPEED 4
 	MOVE G6A,,,,,, 100
 	WAIT
 	DELAY 200
 	SPEED 5
-	MOVE G6A, 106,  76, 144,  95,  94,
-	MOVE G6D,  94,  76, 144,  95, 106,
+	MOVE G6A, 107,  76, 144,  94,  93,
+	MOVE G6D,  93,  76, 144,  94, 107,
 	WAIT
-	MOVE G6A,  99,  77, 140,  97, 101,
-	MOVE G6D, 101,  77, 140,  97,  99,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	WAIT
 	RETURN
 '================================================
-' yaw_right: SwivelHips; simulated; balance check OK +9 mm
+' yaw_right: SwivelHips; simulated; balance check OK +13 mm
 mv_yaw_right:
 	SPEED 5
-	MOVE G6A,  99,  77, 140,  97, 101, 100
-	MOVE G6D, 101,  77, 140,  97,  99, 100
+	MOVE G6A, 100,  78, 140,  96, 100, 100
+	MOVE G6D, 100,  78, 140,  96, 100, 100
 	WAIT
-	MOVE G6A, 106,  76, 144,  95,  94,
-	MOVE G6D,  94,  76, 144,  95, 106,
+	MOVE G6A, 107,  76, 144,  94,  93,
+	MOVE G6D,  93,  76, 144,  94, 107,
 	WAIT
-	MOVE G6A, 106,  76, 144,  95,  94,
-	MOVE G6D,  93,  94, 111, 109, 107,
+	MOVE G6A, 107,  76, 144,  94,  93,
+	MOVE G6D,  92,  95, 111, 108, 108,
 	WAIT
 	SPEED 4
 	MOVE G6D,,,,,, 120
 	WAIT
 	DELAY 200
 	SPEED 5
-	MOVE G6A, 106,  76, 144,  95,  94,
-	MOVE G6D,  94,  76, 144,  95, 106,
+	MOVE G6A, 107,  76, 144,  94,  93,
+	MOVE G6D,  93,  76, 144,  94, 107,
 	WAIT
-	MOVE G6A,  99,  77, 140,  97, 101,
-	MOVE G6D, 101,  77, 140,  97,  99,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	WAIT
-	MOVE G6A,  94,  76, 144,  95, 106,
-	MOVE G6D, 106,  76, 144,  95,  94,
+	MOVE G6A,  93,  76, 144,  94, 107,
+	MOVE G6D, 107,  76, 144,  94,  93,
 	WAIT
-	MOVE G6A,  93,  94, 111, 109, 107,
-	MOVE G6D, 106,  76, 144,  95,  94,
+	MOVE G6A,  92,  95, 111, 108, 108,
+	MOVE G6D, 107,  76, 144,  94,  93,
 	WAIT
 	SPEED 4
 	MOVE G6D,,,,,, 100
 	WAIT
 	DELAY 200
 	SPEED 5
-	MOVE G6A,  94,  76, 144,  95, 106,
-	MOVE G6D, 106,  76, 144,  95,  94,
+	MOVE G6A,  93,  76, 144,  94, 107,
+	MOVE G6D, 107,  76, 144,  94,  93,
 	WAIT
-	MOVE G6A, 101,  77, 140,  97,  99,
-	MOVE G6D,  99,  77, 140,  97, 101,
+	MOVE G6A, 100,  78, 140,  96, 100,
+	MOVE G6D, 100,  78, 140,  96, 100,
 	WAIT
 	RETURN
 '================================================
-' jump_forward: project; needs review; balance check OK +30 mm
+' jump_forward: project; needs review; balance check OK +33 mm
 mv_jump_forward:
 	SPEED 10
-	MOVE G6A,, 110,  80, 124,,
-	MOVE G6D,, 110,  80, 124,,
+	MOVE G6A,, 112,  80, 122,,
+	MOVE G6D,, 112,  80, 122,,
 	WAIT
 	DELAY 500
 	SPEED 6
-	MOVE G6A,, 110,  80, 124,,
-	MOVE G6D,, 110,  80, 124,,
+	MOVE G6A,, 112,  80, 122,,
+	MOVE G6D,, 112,  80, 122,,
 	MOVE G6B, 150,  22,  80,,,
 	MOVE G6C, 150,  22,  80,,,
 	WAIT
@@ -1051,8 +1051,8 @@ mv_jump_forward:
 	DELAY 300
 	SPEED 10
 	HIGHSPEED SETOFF
-	MOVE G6A,,  77, 140,  97,,
-	MOVE G6D,,  77, 140,  97,,
+	MOVE G6A,,  78, 140,  96,,
+	MOVE G6D,,  78, 140,  96,,
 	MOVE G6B, 100,  22,  80,,,
 	MOVE G6C, 100,  22,  80,,,
 	WAIT
