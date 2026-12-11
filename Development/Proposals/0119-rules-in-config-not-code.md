@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); parts A, B1, D1, D2, E1, F1, G1, G2 and G3 built |
+| **Status** | Accepted (the maintainer, 2026-12-11: "start 119"); Done 2026-12-11: every part built, PC-tested |
 | **Opened** | 2026-12-11 (written at the maintainer's request, from [`../Config-vs-Code-Report.md`](../Config-vs-Code-Report.md)) |
 | **Robots** | Any: a new kind, add-on type or controller without editing an engine |
 | **Area** | The project: `Software/` (robots.py, addons.py, addrobot.py, checks.py, the physics and mapping engines, the program makers), the Control Room's JavaScript, `Software/stages.json`, `Software/sensors.json`, `Software/Addons/` |
@@ -132,6 +132,12 @@ byte-for-byte check.
 1. ~~**The joint model:**~~ answered (the maintainer, 2026-12-11): every kind uses `body.json` for its joints
    (part G, Decision 0057).
 2. **0114 and C:** one list of add-on families and types, or two?
+   *Answered (the maintainer asked for it to be answered, 2026-12-11):* two, each said once where it belongs. The
+   **types** (and the gives words) are what an add-on is to the robot: what it redoes, whether it senses, how a
+   greyed stage names it, how a program reads it. They go in `Software/Addons/types.json` (part C). The **families**
+   (0114's sonar, IR, ToF, laser) are how a sensor behaves in the simulator, so they stay with the sensor models in
+   `Software/sensors.json`, each family naming the one type it belongs to (`"type": "distance"`), so it's checked
+   against `types.json` and never listed twice. C doesn't wait for 0114, which is still Discussing.
 3. ~~**D's controller files:**~~ answered (the maintainer, 2026-12-11): **one per board** (the MR-C3024, an
    SSC-32, an Arduino Mega). What depends on the firmware a board runs (Marlin's or GRBL's G-code axis letters and
    units, a gripper command) is that robot's own: its `robot.json` `"controller"` section, beside the board it names.
@@ -149,7 +155,7 @@ byte-for-byte check.
 
 ## The work
 
-Parts A, B1, D1, D2, E1, F1, G1, G2 and G3 are built (2026-12-11). C waits on open question 2.
+Every part is built (2026-12-11): A, B1, C1, D1, D2, E1, F1, G1, G2 and G3.
 
 - [x] **A1: `kinds.json`'s format, and its first readers.** The format, then `addrobot.py`, `roost.py`, the physics' `kind_of` (both), `cells.py`, `matrix.py`,
   `physics_ready.py` and `testbots.py` reading it. *Needs judgement* (the format).
@@ -178,8 +184,17 @@ Parts A, B1, D1, D2, E1, F1, G1, G2 and G3 are built (2026-12-11). C waits on op
   stages 1 and 2 by number), `readiness.js` reads `"sim_readiness"` off the steps. `robots.stage_rule_problems()`
   checks them (check_all). Every variant's redo list, notes and stage statuses, every add-on's redo and every check's
   stops the same before and after (235 compared).
-- [ ] **C1: `types.json` for the add-on words**, with 0114 (open question 2); `addons.py`, `robots.py`
-  (`SENSES`, `NEED_WORDS`, `SIGNS`, `can()`'s grip), `maker.py` and `addaddon.js` reading it. *Needs judgement.*
+- [x] **C1: `types.json` for the add-on words** (question 2 answered: the types and gives words here, 0114's
+  families with the sensor models, each naming its type); `addons.py`, `robots.py` (`SENSES`, `NEED_WORDS`, `SIGNS`,
+  `can()`'s grip), `maker.py` and `addaddon.js` reading it. *Needs judgement.* *Built* (2026-12-11):
+  `Software/Addons/types.json` holds the 13 types, the 14 gives words (each saying whether it senses, whether mapping
+  uses it, how a program reads it, how a greyed stage says it, and the drawn axis that gives it: a hand that grips) and
+  the two signs; `addons.py` (`TYPES`, `GIVES`, `SENSING`, `words_problems()`, run by `check_all.py`), `robots.py`
+  (`SENSES`, `NEED_WORDS`, `SIGNS`, `SIGN_WORDS`, `can()`), the roboBASIC maker (`READS`, `NOT_YET`) and, through
+  `js/addonwords.js`, the Add an add-on page and the project page's signs read it. 293 results the same before and
+  after (every variant's sensors, links, what it can do and summary, every roboBASIC plan, every add-on's check); the
+  one difference is `SENSES`' order, which nothing depends on. `maker_files.py` now unloads the repository's modules
+  before each robot too, so `types.json`, read as `addons.py` is imported, is in the hosted copy's list.
 - [x] **D1: The MR-C3024's controller file**, and `probe.py`, the probe dialect, `told.js`'s probe units and
   `control.js` `PROBE_BOARDS` reading it; every Get-It-Working program byte for byte the same. *Needs judgement*
   (the format); it moves the probe's step limits (how far a walk, nudge, rock or move goes in one command) into a

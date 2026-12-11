@@ -894,6 +894,16 @@ def main():
             wrong = robots.stage_rule_problems()
         finally:
             robots.stages = real
+        w = addons.WORDS                                          # proposal 0119 part C: the add-on words in types.json
+        r.append(check("the add-on words are Software/Addons/types.json's: sound, and read by addons, robots and the maker",
+                       addons.words_problems() == [] and tuple(w["types"]) == addons.TYPES and tuple(w["gives"]) == addons.GIVES
+                       and set(addons.SENSING) <= set(robots.SENSES) and robots.need_words("grip") == w["gives"]["grip"]["needs"]
+                       and dict(robots.SIGNS) == {k: d["pc"] for k, d in w["signs"].items()}
+                       and "types.json" not in {f"{x}.json" for x in addons.generic()}))
+        wrong_words = addons.words_problems({**w, "gives": {**w["gives"], "smell": {"mapping": True, "program": "sniffs", "body_axis": "nose"}},
+                                       "signs": {"smoke": {"pc": "nose", "says": "", "seen_by": ""}}})
+        r.append(check("...and mapping without sensing, an unknown program word or axis, a sign no PC port sees are caught",
+                       len(wrong_words) == 4, "; ".join(wrong_words)))
         r.append(check("...and a word no add-on gives, a check that doesn't exist or a carries that isn't true or false is caught",
                        len(wrong) == 3 and all("dance" in w for w in wrong), "; ".join(wrong)))
         r.append(check("a power add-on is a big change: every stage", rb.redo("battery")[0] == "all"

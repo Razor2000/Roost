@@ -581,11 +581,12 @@ class Robot:
             return self.talks_back(variant)[0]
         if any(need in addons.impact(a, s)["gives"] for a, s in self.fitted(variant)):
             return True
-        if need == "grip":
-            if ((self.data.get("controller") or {}).get("gcode") or {}).get("gripper"):
-                return True
+        if need == "grip" and ((self.data.get("controller") or {}).get("gcode") or {}).get("gripper"):
+            return True                                   # an arm's gripper, on its controller
+        axis = (addons.WORDS["gives"].get(need) or {}).get("body_axis")   # a joint drawn this way gives it too (types.json)
+        if axis:
             b = body.drawing(self, variant or self.main())
-            return any(str(p.get("axis", "")).lstrip("-") == "grips" for p in body.parts(b or {}).values())
+            return any(str(p.get("axis", "")).lstrip("-") == axis for p in body.parts(b or {}).values())
         return False
 
     def counted(self, variant=None):
@@ -1029,7 +1030,7 @@ def applies(stage, kind):
 
 
 # What an add-on gives that it senses by (the What it can do card, proposal 0080; the probe's sensors, proposal 0105)
-SENSES = ("distance", "scan", "heading", "position", "touch", "tilt", "light")
+SENSES = tuple(g for g, d in addons.WORDS["gives"].items() if d.get("senses"))   # Software/Addons/types.json
 NOTE_KEYS = ("how", "was", "note", "program", "move", "script", "run", "stop", "link", "servos", "layout", "nudge", "sensors", "ramp", "range", "zeropose", "stand")
 # A stage's records (proposal 0106), the only note fields that aren't text: what the Control Room measured on the robot.
 # "stop": ALL OFF tried with the link open, and whether every servo went limp; "link": the five-minute link test.
@@ -1309,7 +1310,8 @@ ACTION_FIELDS = ("do", "say", "program", "move", "script", "mode", "on", "check"
 LEAVE_STATES = ("ready", "documented")
 # "needs": talks_back, or a word an add-on gives (proposal 0093), and how a greyed stage says it
 NEEDS = ("talks_back",) + addons.GIVES
-NEED_WORDS = {"talks_back": "needs Talks back", "grip": "needs a grip", "launches": "needs a launcher"}
+NEED_WORDS = {"talks_back": "needs Talks back",
+              **{g: d["needs"] for g, d in addons.WORDS["gives"].items() if d.get("needs")}}   # and types.json's
 
 
 def need_words(need):
@@ -1372,8 +1374,8 @@ def action_problems():
             bad.append(f"{at}: match joints_need {jn!r} isn't one of {', '.join(NEEDS)}")
     return bad
 VARIANT_KEYS = ("name", "about", "from", "unit", "addons", "notes", "sign")
-SIGNS = (("beeps", "microphone"), ("lcd", "camera"))   # a sign a variant can give, and the port's "pc" that shows it (talks())
-SIGN_WORDS = {"beeps": "it beeps its steps", "lcd": "it shows its steps on the LCD"}
+SIGNS = tuple((k, d["pc"]) for k, d in addons.WORDS["signs"].items())   # a sign a variant can give, and the port's "pc"
+SIGN_WORDS = {k: d["says"] for k, d in addons.WORDS["signs"].items()}   # that shows it (talks()): Software/Addons/types.json
 FILE_KEYS = ("about", "mass_g", "move_channels", "main", "variants")   # file()'s, as variants.json had them
 CONTROLLER_KEYS = ("name", "about", "board", "channels", "ports", "documented", "gcode")   # robot.json's "controller" section (proposal 0080;
 # "board": its board's file in Software/Controllers/, proposal 0119 part D; "gcode": how an arm's firmware addresses its

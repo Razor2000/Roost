@@ -123,11 +123,10 @@ import ports as portlib       # the port format (proposal 0080); `ports` is a na
 HERE = os.path.dirname(os.path.abspath(__file__))
 GENERIC = os.path.join(HERE, "Addons")             # the generic add-ons, one .json each
 
-TYPES = ("distance", "scan", "heading", "position", "touch", "display", "link", "grip",
-         "controller", "joints", "stronger", "power", "other")
-GIVES = ("touch", "distance", "scan", "heading", "position", "tilt", "grip", "onboard", "wireless", "display", "power",
-         "launches", "hip_yaw", "light")
-SENSING = ("touch", "distance", "scan", "heading", "position")
+WORDS = jsonc.load(os.path.join(GENERIC, "types.json"))   # the add-on words (proposal 0119 part C)
+TYPES = tuple(WORDS["types"])                     # what an add-on may be
+GIVES = tuple(WORDS["gives"])                     # what it may give
+SENSING = tuple(g for g, d in WORDS["gives"].items() if d.get("mapping"))   # what Route, Map and Find use
 STAGES = os.path.join(HERE, "stages.json")         # the stages, each with what redoes it (proposal 0119 part B)
 KEYS = ("id", "name", "type", "part", "about", "fits", "settings", "impact", "simulate", "note", "many", "parts", "program")
 PROGRAM_LANGUAGES = ("robobasic",)
@@ -210,7 +209,46 @@ def load(path):
     return a
 
 
-NOT_ADDONS = ("mounts.json",)      # files in Addons/ that aren't add-ons: the places on each kind's body (0087)
+NOT_ADDONS = ("mounts.json", "types.json")   # files in Addons/ that aren't add-ons: the places on each kind's body
+#                                             (0087), the add-on words (0119 part C)
+
+
+GIVES_KEYS = ("senses", "mapping", "program", "needs", "body_axis")   # what types.json says of each gives word
+PROGRAM_WORDS = ("reads", "not yet")
+
+
+def words_problems(w=None):
+    """What's wrong with the add-on words (Software/Addons/types.json, proposal 0119 part C; check_all.py): each type
+    with its words; each gives word's keys known, "senses" and "mapping" true or false (mapping only for one that
+    senses), "program" reads or not yet, "needs" its words, "body_axis" one of a drawing's axes; each sign with the PC
+    port that sees it (one of ports.PCS), its words and what watches it."""
+    import body                                          # Software/body.py: a drawing's axes
+    w = WORDS if w is None else w
+    bad = []
+    for t, d in (w.get("types") or {}).items():
+        if not isinstance(d, dict) or not isinstance(d.get("about"), str) or not d["about"]:
+            bad.append(f"types.json: the type {t!r} needs its words (about)")
+    if not w.get("types") or not w.get("gives"):
+        bad.append("types.json needs its types and its gives words")
+    for g, d in (w.get("gives") or {}).items():
+        at = f"types.json: gives {g!r}"
+        if not isinstance(d, dict):
+            bad.append(f"{at} should be a section")
+            continue
+        bad += [f"{at}: {k!r} isn't one of {', '.join(GIVES_KEYS)}" for k in d if k not in GIVES_KEYS]
+        bad += [f"{at}: {k} should be true or false" for k in ("senses", "mapping") if k in d and not isinstance(d[k], bool)]
+        if d.get("mapping") and not d.get("senses"):
+            bad.append(f"{at}: what mapping uses must sense (senses: true)")
+        if "program" in d and d["program"] not in PROGRAM_WORDS:
+            bad.append(f"{at}: program should be one of {', '.join(PROGRAM_WORDS)}")
+        if "needs" in d and not (isinstance(d["needs"], str) and d["needs"].startswith("needs ")):
+            bad.append(f"{at}: needs should be how a greyed stage says it (\"needs a grip\")")
+        if "body_axis" in d and d["body_axis"] not in body.AXES:
+            bad.append(f"{at}: body_axis should be one of a drawing's axes ({', '.join(body.AXES)})")
+    for k, d in (w.get("signs") or {}).items():
+        if not (isinstance(d, dict) and d.get("pc") in portlib.PCS and all(isinstance(d.get(x), str) and d[x] for x in ("says", "seen_by"))):
+            bad.append(f"types.json: the sign {k!r} should be {{pc: one of {', '.join(portlib.PCS)}, says, seen_by}}")
+    return bad
 
 
 def generic(folder=GENERIC):

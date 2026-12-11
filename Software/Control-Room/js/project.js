@@ -27,6 +27,7 @@ import { robotStages, mainNotes, byPhase, statusClass, RUN_STATUSES, otherUnit, 
 import { state } from "./state.js";
 import { variantDialog as variantDialogNow } from "./variantdialog.js";
 import { drawChecksSummary } from "./checks.js";
+import { signs, loadWords } from "./addonwords.js";
 
 /** What the page shows. @type {any} */
 let S = null;
@@ -157,7 +158,9 @@ function talksHTML() {
 }
 
 /** The words for a sign (Software/robots.py SIGN_WORDS), and what the Control Room will use to follow it. */
-const SIGNS = /** @type {Record<string, [string, string]>} */ ({ beeps: ["it beeps its steps", "the PC's microphone"], lcd: ["it shows its steps on the LCD", "the camera"] });
+/** A sign's words and what watches it, from Software/Addons/types.json (js/addonwords.js). @param {string} s
+ *  @returns {[string, string] | null} */
+const signOf = s => { const d = signs()[s]; return d ? [d.says, d.seen_by] : null; };
 /** What it can do (proposal 0080, step E7; it was How it talks, step D5): how it answers (live over a port, signs only,
  *  the sign picked where it has two, or nothing), what it senses, what it can be told by, which of its programs it runs
  *  (serve.py's "can_do", worked out from its add-ons, ports and commands list: none on the hosted copy), then its
@@ -167,7 +170,7 @@ function canDoHTML() {
   const t = S.talks || {}, rows = /** @type {any[]} */ (S.ports || []);
   if (!t.how && !rows.length) return "";
   const answer = t.how === "live" ? `Live, over ${esc(t.transports.join(", "))}`
-    : t.how === "signs" ? (t.sign ? `Signs only: ${esc(SIGNS[t.sign] ? SIGNS[t.sign][0] : t.sign)}` : "Signs only: two signs, pick one below")
+    : t.how === "signs" ? (t.sign ? `Signs only: ${esc((signOf(t.sign) || [t.sign])[0])}` : "Signs only: two signs, pick one below")
     : t.how === "nothing" ? "Nothing while it runs: fit a link, a buzzer or a display to hear from it" : esc(t.why || "not known yet");
   const marks = new Set();
   const rowHTML = rows.map(r => {
@@ -184,8 +187,9 @@ function canDoHTML() {
   const KEY = { used: "● a socket in use", free: "○ a free socket", pc: "→ how the PC reaches it", from: "◇ a port an add-on brings" };
   const key = [...Object.keys(KEY)].filter(k => marks.has(k)).map(k => KEY[/** @type {keyof typeof KEY} */ (k)]).join(" · ");
   const pick = t.how === "signs" && t.signs.length > 1 && saving && !S.hosted
-    ? `<div class="row">Its sign: ${t.signs.map((/** @type {string} */ s) => `<button data-sign="${esc(s)}" class="${t.sign === s ? "primary" : ""}">${esc(SIGNS[s] ? SIGNS[s][0] : s)}</button>`).join(" ")}</div>` : "";
-  const follow = t.how === "signs" && t.sign && SIGNS[t.sign] ? `<p class="muted">Control will follow it with ${SIGNS[t.sign][1]} (proposal 0080, group F: not built yet); until then, tick what it shows.</p>` : "";
+    ? `<div class="row">Its sign: ${t.signs.map((/** @type {string} */ s) => `<button data-sign="${esc(s)}" class="${t.sign === s ? "primary" : ""}">${esc((signOf(s) || [s])[0])}</button>`).join(" ")}</div>` : "";
+  const seen = t.how === "signs" && t.sign ? signOf(t.sign) : null;
+  const follow = seen ? `<p class="muted">Control will follow it with ${seen[1]} (proposal 0080, group F: not built yet); until then, tick what it shows.</p>` : "";
   const c = S.can_do, progs = c ? /** @type {any[]} */ (c.programs) : [], runs = progs.filter(p => !(p.missing || []).length);
   const senses = c ? /** @type {any[]} */ (c.senses).map(s => `${esc(s.give)} <span class="muted">(${esc(s.by)}${s.pin ? " on " + esc(s.pin) : ""}${
     s.read === false ? ", <span class=\"tag warn\" title=\"Its programs can't read it yet: see Left out\">not read by its programs</span>" : ""})</span>`) : [];
@@ -237,6 +241,7 @@ export async function showProject(variant) {
     return;
   }
   if (!S || S.robot !== state.get().robot.folder) box.innerHTML = loadingHTML("Reading the robot…");
+  await loadWords().catch(() => null);               // the signs' words (Software/Addons/types.json)
   try {
     S = await readRobot(state.get().robot.folder, variant || (S && S.robot === state.get().robot.folder ? S.variant : ""));
   } catch (e) {

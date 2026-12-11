@@ -1,0 +1,52 @@
+// The add-on words (proposal 0119 part C): every type an add-on may be, every word for what it gives, and the signs a
+// variant may show its steps by, each said once here and read by Software/addons.py, Software/robots.py, the roboBASIC
+// maker (Software/Programming/robobasic/maker.py) and the Add an add-on page (js/addonwords.js). The impact format's own
+// keys stay in addons.py (IMPACT_KEYS): they're the format, not data. Which types are a big change (redo every stage) is
+// Software/stages.json's "big_change" (part B); each sensor family (proposal 0114) stays with its models in
+// Software/sensors.json, naming the type it belongs to (question 2's answer).
+{
+  "about": "The add-on words: types (what an add-on is), gives (what it gives the robot) and signs (how a variant shows its steps). In each list the order is the order the Add an add-on page shows them.",
+  // Each type: what it is, in words.
+  "types": {
+    "distance": {"about": "a distance sensor: sonar, IR, ToF or laser"},
+    "scan": {"about": "a scanner: a LiDAR, or a sensor on a pan servo"},
+    "heading": {"about": "a compass or an IMU"},
+    "position": {"about": "a position fix: UWB, beacons, a camera overhead"},
+    "touch": {"about": "a bump switch or a touch sensor"},
+    "display": {"about": "a display: an LCD, LEDs"},
+    "link": {"about": "a link to the PC: Bluetooth, a USB-TTL lead, Wi-Fi"},
+    "grip": {"about": "a gripper or a hand"},
+    "controller": {"about": "another controller, or a board added to it"},
+    "joints": {"about": "more joints, or joints changed"},
+    "stronger": {"about": "stronger servos, or stronger parts"},
+    "power": {"about": "a battery or a supply"},
+    "other": {"about": "anything else"}
+  },
+  // Each gives word: "senses" (the What it can do card and the probe's sensors read it), "mapping" (Route, Map and Find
+  // use it: an add-on giving it redoes them, and it must have a simulator model), "program": "reads" (the roboBASIC
+  // maker writes a read_ routine for it) or "not yet" (a program would read it, no routine written yet), "needs" (how a
+  // greyed stage that needs it says so; else "needs an add-on that gives <word>"), "body_axis" (a joint on the body
+  // drawn with this axis gives it too: a hand that grips).
+  "gives": {
+    "touch": {"senses": true, "mapping": true},
+    "distance": {"senses": true, "mapping": true, "program": "reads"},
+    "scan": {"senses": true, "mapping": true, "program": "not yet"},
+    "heading": {"senses": true, "mapping": true, "program": "not yet"},
+    "position": {"senses": true, "mapping": true},
+    "tilt": {"senses": true, "program": "reads"},
+    "grip": {"needs": "needs a grip", "body_axis": "grips"},
+    "onboard": {},
+    "wireless": {},
+    "display": {},
+    "power": {},
+    "launches": {"needs": "needs a launcher"},
+    "hip_yaw": {},
+    "light": {"senses": true, "program": "reads"}
+  },
+  // How a variant with no live link shows its steps (proposal 0080, group F): the sign, the PC port that sees it
+  // ("pc": a port's "pc", Software/ports.py), what the sign is and what the PC watches it with.
+  "signs": {
+    "beeps": {"pc": "microphone", "says": "it beeps its steps", "seen_by": "the PC's microphone"},
+    "lcd": {"pc": "camera", "says": "it shows its steps on the LCD", "seen_by": "the camera"}
+  }
+}

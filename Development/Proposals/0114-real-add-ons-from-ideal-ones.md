@@ -128,6 +128,9 @@ its entry in `sensors.json`.
 
 ## Open questions
 
+*From proposal 0119's question 2 (answered 2026-12-11):* the families stay a list of their own, with the sensor
+models in `Software/sensors.json`, each naming the add-on type it belongs to in `Software/Addons/types.json`.
+
 1. **How ideal?** A perfect sensor (no noise, a very long range), or the best of its family on the market (sonar
    to 10 m, IR to 1.5 m, ToF to 4 m, laser to 40 m, a little noise)? The second keeps the demos believable.
 2. **Do the demo robots move to the ideal models now** (their results change), or keep the borrowed parts until

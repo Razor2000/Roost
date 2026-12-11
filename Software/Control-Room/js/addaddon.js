@@ -6,11 +6,8 @@
 // Without serve.py (the hosted copy) it says so: proposal 0112's step A5 makes it work there.
 // ?robot=<Kind/Name> picks the robot (the variant dialog's link).
 
-/** The add-on types and what an add-on gives (Software/addons.py TYPES and GIVES; test_addaddon_page.mjs keeps them the same). */
-export const TYPES = ["distance", "scan", "heading", "position", "touch", "display", "link", "grip",
-  "controller", "joints", "stronger", "power", "other"];
-export const GIVES = ["touch", "distance", "scan", "heading", "position", "tilt", "grip", "onboard", "wireless", "display", "power",
-  "launches", "hip_yaw", "light"];
+import { types, gives, loadWords } from "./addonwords.js";
+// The add-on types and what an add-on gives: Software/Addons/types.json (js/addonwords.js, proposal 0119 part C).
 
 /** A folder name from an add-on's name, as Software/addaddon.py default_folder() makes it. @param {string} name */
 export function folderOf(name) {
@@ -110,7 +107,7 @@ function showForm() {
   el("f-type").value = a.type || "other"; el("f-mass").value = im.mass_g ?? ""; el("f-power").value = im.power_ma ?? "";
   el("f-ports").value = countsText(im.ports); el("f-needs").value = countsText((a.fits || {}).needs); el("f-mounts").value = countsText(im.mounts);
   el("f-folder").value = S.folder || folderOf(a.name);
-  for (const g of GIVES) el("g-" + g).checked = (im.gives || []).includes(g);
+  for (const g of gives()) el("g-" + g).checked = (im.gives || []).includes(g);
   if (document.activeElement !== el("f-text")) el("f-text").value = JSON.stringify(a, null, 2);
 }
 
@@ -152,7 +149,7 @@ function draw(robots) {
         <label class="wide">Name<input id="f-name"></label>
         <label>Id<input id="f-id" size="18"></label>
         <label class="wide">The real part<input id="f-part" placeholder="maker and model"></label>
-        <label>Type<select id="f-type">${TYPES.map(t => `<option>${t}</option>`).join("")}</select></label>
+        <label>Type<select id="f-type">${types().map(t => `<option>${t}</option>`).join("")}</select></label>
         <label>Weight (g)<input id="f-mass" type="number" step="0.1" size="6"></label>
         <label>Power (mA)<input id="f-power" type="number" step="1" size="6"></label>
         <label>Ports it takes<input id="f-ports" placeholder="analog_in: 1" size="16"></label>
@@ -161,7 +158,7 @@ function draw(robots) {
         <label>Folder<input id="f-folder" size="22"></label>
       </div>
       <p style="margin:4px 0">It gives:</p>
-      <div class="gives">${GIVES.map(g => `<label><input type="checkbox" id="g-${g}">${g}</label>`).join("")}</div>
+      <div class="gives">${gives().map(g => `<label><input type="checkbox" id="g-${g}">${g}</label>`).join("")}</div>
       <div class="two" style="margin-top:12px">
         <div><p style="margin:4px 0">The whole file (settings, simulate, program, ...: <code>Software/addons.py</code> says the format)</p>
           <textarea id="f-text" rows="22" spellcheck="false"></textarea><p id="textBad" class="problems"></p></div>
@@ -188,7 +185,7 @@ function draw(robots) {
     change(field, Object.keys(c).length ? c : "");
   };
   el("f-folder").onchange = () => { S.folder = el("f-folder").value.trim(); S.folderTyped = !!S.folder; recheck(); };
-  for (const g of GIVES) el("g-" + g).onchange = () => change("gives", GIVES.filter(x => el("g-" + x).checked));
+  for (const g of gives()) el("g-" + g).onchange = () => change("gives", gives().filter(x => el("g-" + x).checked));
   el("f-text").oninput = () => {
     try {
       const a = JSON.parse(el("f-text").value);
@@ -229,6 +226,7 @@ async function load() {
     el("main").innerHTML = "";
     return;
   }
+  await loadWords();                                 // the types and gives words (Software/Addons/types.json)
   const { robotEntries } = await import("./robotlist.js");
   const entries = await robotEntries("../Mapping/");
   const robots = [...new Set(entries.filter(e => e.robot).map(e => e.robot))].sort();

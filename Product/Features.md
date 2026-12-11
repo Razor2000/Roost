@@ -125,6 +125,7 @@ with the same software for every robot ([`../Mission/`](../Mission/README.md)).
 | **One check script** | `check_all.py` runs every automatic check; CI runs it on GitHub ([Development](../Development/README.md)); its tests run on frozen test robots only ([`Software/Testbots/`](../Software/Testbots/README.md)), so a change made in the app never makes it fail (proposal 0099) | PC-tested |
 | **The hosted copy** | The Control Room as a static site on GitHub Pages (https://razor2000.github.io/Roost/), published from `main` with the simulation player's data made by the workflow; everything but saving to the project, running experiments and the robot links (proposal 0030) | PC-tested (under the site's `/Roost/` prefix) |
 | **Three systems** | Windows, macOS and Linux from one set of files ([Platforms](../Development/Platforms.md)) | PC-tested on Windows |
+| **Rules in config, not code** | What a kind of robot is, which add-on change redoes which stage, the add-on words, each controller board, the examples' gait and every robot's joints are in files ([`kinds.json`](../Software/kinds.json), [`stages.json`](../Software/stages.json), [`Addons/types.json`](../Software/Addons/types.json), [`Controllers/`](../Software/Controllers/), each robot's `robot.json` and `body.json`), read by the engines and the pages alike (proposal 0119) | PC-tested |
 | **Code that teaches** | Every file explained; *? How does this work* on every page (Decision 0029) | Under way |
 
 ## Not yet
