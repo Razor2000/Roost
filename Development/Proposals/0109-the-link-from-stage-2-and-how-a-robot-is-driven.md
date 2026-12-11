@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Accepted (the maintainer, 2026-12-11: "Accept 0109 with those answers"); [Decision 0058](../Decisions/0058-a-link-from-stage-2.md) |
 | **Opened** | 2026-12-03 |
 | **Robots** | Any |
 | **Area** | The stages (`Software/stages.json`, `Software/robots.py`); the links (`Software/Links/`); Control Room: Control and its Drive part, the project page; each robot's `variants.json` notes |
@@ -220,26 +220,73 @@ The stop in mid-move is the number that matters most, and it isn't measured anyw
 
 ## Open questions
 
+*Answered 2026-12-11 (Claude's answers, at the maintainer's request), and accepted as they stand by the maintainer
+the same day ("Accept 0109 with those answers"), question 2's included:*
+
 1. **Assume a link from stage 2** (section A): agreed? Claude's view: yes.
+   *Answer:* yes. Every robot here has a link or isn't at stage 2, bar the RoboNova's Stock (question 2).
 2. **The RoboNova's Stock variant:** held at stage 2 until it's given a link, or given the USB-TTL
    lead (or the Bluetooth module) only for *Get it working*? The series goes from stock to
    mapping, so which is filmed matters; it's the maintainer's.
+   *Answer (accepted by the maintainer):* held at stage 2, saying *needs a link* and what would give it one. A
+   lead fitted only for *Get it working* would make it a variant with a link (Decision 0045's rule), so it wouldn't
+   be Stock any more. The series films stage 1 on Stock (the second RoboNova, 0115) and carries on from stage 2 on
+   Current, which has the Bluetooth module.
 3. **The parked no-link work:** leave the files where they are, marked parked (proposed), or take
    the Stock builds out of `Programs/` now?
+   *Answer:* leave them, marked parked: the RoboNova's 0076 and 0077 Parked with what would bring them back, the
+   Stock builds kept as the maker makes them. Nothing is deleted for a robot that may still come.
 4. **What a changed link redoes:** stage 2's stop and link test only (proposed), all of stage 2,
    or stage 8 as well?
+   *Answer:* all of stage 2, and stage 8 as well. Since proposal 0119 part B, what redoes a stage is said per stage
+   (`stages.json` `"redo_when"`), not per row: stage 2 gains the link words stage 8 has now (`"drives"`,
+   `"talks_back"`). Stage 8 keeps them, because its stop in mid-move is timed over the link.
 5. **The names:** *stored moves*, *targets*, *streamed*; stage 8 as *Driven from the Control
    Room*, and its key (`talks` kept, or `driven` with the notes moved).
+   *Answer:* the three names as written, and stage 8 named *Driven from the Control Room*. Its key stays `talks`:
+   a key is never shown, and renaming it would move the notes in every variant for no gain.
 6. **The mid-move stop at stage 8:** which move (proposed: one step forward, on the mat), and is
    it tried once or three times?
+   *Answer:* one step forward, on the mat, a hand near the switch, tried three times and the longest time recorded.
+   With stored moves the time depends on where the program is in its move when ALL OFF arrives, so one try could
+   be the lucky one. Its Hazard Log line is the maintainer's.
 7. **Stages 5 to 7** (Calibrate, Its moves, Matches its simulation) still download a native
    program and are filmed. With a link assumed, should their moves be started from Control too,
    or is that a later proposal? Proposed: later.
+   *Answer:* later, in its own proposal (stage 5's part is already 0110's).
 
 ## The work
 
-Added when it's Accepted. In outline: the stages and records (A), then each dialect's line and
-Control's (B), then stage 8's test (C); the move player with the first robot that needs it.
+In order: the stages and records (A), then each dialect's line and Control's (B), then stage 8's test (C); the
+move player with the first robot that needs it. Every step *needs judgement* (each changes what a stage asks of a
+real robot); none is Settled.
+
+- [ ] **A1: One list a stage, the link proved at stage 2.** `Software/stages.json`: stage 2's list gains *the link
+  test* straight after *Try ALL OFF*, before anything moves (the five-minute round trip and dropouts, its `link`
+  record moving from stage 8's notes to stage 2's); `actions_without` gone from stages 2, 3, 4, 15 and 16;
+  `"needs": "talks_back"` gone from stage 8, Map, Find and Runs in ROS 2; stage 2's `"redo_when"` gains `"drives"`
+  and `"talks_back"` (question 4; stage 8 keeps them). `Software/robots.py`: a variant with no link held at stage 2
+  (not greyed), saying *needs a link* and what would give it one (`talks()`, `links()`); `fill_actions` with one
+  list. Each robot's variants' notes: stage 8's `link` records moved to stage 2's (`split`-style, every robot's
+  statuses compared before and after). The Control Room: `js/stagetodo.js`, `js/project.js`. *Needs judgement.*
+- [ ] **A2: The no-link work parked** (question 3): the RoboNova's 0076 (the show-me probe) and 0077 (the native
+  power ramp) Parked, with what would bring them back; 0080's group F (signs only, the microphone and LCD reading)
+  parked in 0080; the Stock programs left as the maker makes them. *Done with the acceptance, 2026-12-11*, but for
+  0080's group F, which goes with A1 (it changes what the project page offers).
+- [ ] **B1: How each dialect drives** (section B): each dialect in `Software/Links/dialects/` says `"drives"`
+  (`"stored"`, `"targets"` or `"streamed"`) and `"stop"` (`"between moves"`, `"between steps"`, `"at once"`);
+  `make_links.py` and `links.json` (generated); Control shows it beside the link, and Drive offers what that way
+  can do. `Development/Glossary.md`: *how it's driven*, *stored moves*, *targets*, *streamed*, *move player*.
+  *Needs judgement.*
+- [ ] **C1: Stage 8 the driving test** (section C, questions 5 and 6): named *Driven from the Control Room*, key
+  `talks` kept; its test and its `drive` record (how it's driven, command to start and to answer, the stop in
+  mid-move, and for streamed the rate and the quiet-stream stop); `js/link.js` times ALL OFF in mid-move: one step
+  forward on the mat, three tries, the longest kept. *Needs judgement*; it touches the stop, so its Hazard Log
+  line (the stop's reach with stored moves; a hand near the switch) is the maintainer's before it's built.
+- [ ] **The move player**, when the first robot driven by *targets* plays a library move (the arms, proposal 0025):
+  not before (generalise later).
+- [ ] **On the robot:** the RoboNova's Current through stage 2 with the link test in it, then stage 8's driving
+  test. The maintainer's.
 
 ## Discussion
 
@@ -253,3 +300,7 @@ Control's (B), then stage 8's test (C); the move player with the first robot tha
   ways of being driven, named and said by each dialect, with the move as what the engines speak
   (section B); stage 8 kept as the driving test, with the stop timed in mid-move (section C).
 - 2026-12-04: question 7's stage 5 is taken up by proposal [0110](0110-calibrate-after-the-link.md) (Accepted 2026-12-04).
+- 2026-12-11, the maintainer: "Answer question 0109 first". Claude answered the seven questions above; question 2
+  is the maintainer's to confirm, and the proposal stays Discussing until the maintainer accepts it.
+- 2026-12-11, the maintainer: "Accept 0109 with those answers". Accepted, with question 2's answer (Stock held at
+  stage 2); Decision 0058 written; the work above.

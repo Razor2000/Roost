@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Discussing |
+| **Status** | Parked (2026-12-11: proposal [0109](../../../Development/Proposals/0109-the-link-from-stage-2-and-how-a-robot-is-driven.md), accepted, assumes a link from stage 2, and the Stock variant is held there until it has one; it comes back with a real robot that can't be given a link) |
 | **Opened** | 2026-11-26 |
 | **Robots** | Humanoid/RoboNova1 (every variant) |
 | **Area** | Its programs (`Software/roboBasic/`), stage 3 (Power); the shared side is proposal 0061; `Mission/Power-Test.md` |
