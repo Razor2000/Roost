@@ -29,9 +29,9 @@ Built from `design_moves.py, and the owner's moves from Simulation/moves/library
 | `left_turn` | Calibration-Simple.bas, Calibration.bas, Mapping-Robot.bas | project | standard |  |  | OK +12 mm | needs review | 3.0 s |
 | `right_turn` | Calibration-Simple.bas, Calibration.bas, Mapping-Robot.bas | project | standard |  |  | OK +12 mm | needs review | 2.7 s |
 | `forward_standup` | Mapping-Robot.bas | project | standard | yes |  | floor -10 mm | needs review | 8.6 s |
-| `backward_standup` | Mapping-Robot.bas | project | standard | yes |  | floor -10 mm | needs review | 14.7 s |
-| `back_tumbling` | nothing (not called) | project | standard | yes |  | floor -38 mm | needs review | 18.3 s |
-| `forward_tumbling` | Routines.bas | project | standard | yes |  | floor -10 mm | needs review | 18.3 s |
+| `backward_standup` | Mapping-Robot.bas | project | standard | yes |  | floor -10 mm | needs review | 16.5 s |
+| `back_tumbling` | nothing (not called) | project | standard | yes |  | floor -38 mm | needs review | 20.1 s |
+| `forward_tumbling` | Routines.bas | project | standard | yes |  | floor -10 mm | needs review | 20.1 s |
 | `left_tumbling` | Routines.bas | project | standard | yes |  | floor -38 mm | needs review | 16.0 s |
 | `righ_tumbling` | nothing (not called) | project | standard | yes |  | floor -38 mm | needs review | 16.0 s |
 | `handstanding` | Routines.bas | project | standard | yes |  | floor -18 mm | needs review | 14.2 s |
