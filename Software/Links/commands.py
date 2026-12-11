@@ -164,6 +164,29 @@ def run(name, n, stored=None):
         raise Refused(str(e)) from None
 
 
+def check(name, n, count=None):
+    """Run a filmed check, by number from 1 (a controller whose program keeps some: the probe's, RoboNova proposal
+    0116): the bytes. count: how many the robot's program has (its robot.json "programming": "checks"), when known."""
+    if not hasattr(_DIALECT[name], "check"):
+        raise Refused(f"the {_controller(name)['label']} keeps no filmed checks to run")
+    if count is not None and not (isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= count):
+        raise Refused(f"check {n!r} isn't one of this robot's ({count} in its program)" if count else "this robot's program keeps no filmed checks")
+    try:
+        return _DIALECT[name].check(n)
+    except ValueError as e:
+        raise Refused(str(e)) from None
+
+
+def next_step(name, k):
+    """At a filmed check's pause: go on to step k (the probe's, RoboNova proposal 0116): the bytes."""
+    if not hasattr(_DIALECT[name], "next_step"):
+        raise Refused(f"the {_controller(name)['label']} has no filmed checks to pause")
+    try:
+        return _DIALECT[name].next_step(k)
+    except ValueError as e:
+        raise Refused(str(e)) from None
+
+
 def off(name, ch, channels=(), probe=False):
     """Switch one channel off (limp): the bytes."""
     _channel(name, ch, channels, probe)

@@ -542,9 +542,34 @@ class Robot:
                 "standing_pose": self.data.get("standard_pose"),       # its standing pose, a value a channel, or None
                 "zero_test": self.data.get("programming", {}).get("zero_test"),   # the zero write test (a quick test, proposal 0110): {channel, by, now}
                 "stored_moves": list(self.data.get("programming", {}).get("stored_moves", [])),   # kept in its Get-It-Working program, run by number from 1 (proposal 0110)
+                "filmed_checks": self.filmed_checks(),            # kept in its Get-It-Working program, run by number from 1 (RoboNova proposal 0116)
                 "ports": self.port_table(variant),
                 "links": lk, "links_why": lk_why, "controller": self.controller().get("name", ""),
                 "made_from": made_from or None, "made_into": self.made_into()}
+
+    def filmed_checks(self):
+        """The filmed checks kept in its link program, in their number's order (robot.json "programming": "checks",
+        by filming session: RoboNova proposal 0116): [{"n", "id", "title", "film", "steps": {step: what}}], one
+        step each ("4-6" written out). [] if it keeps none."""
+        ids = self.data.get("programming", {}).get("checks", [])
+        if not ids or not self.has("sessions"):
+            return []
+        import jsonc
+        with open(self.path("sessions"), encoding="utf-8") as f:
+            sess = {x["id"]: x for x in jsonc.loads(f.read()).get("sessions", [])}
+        out = []
+        for n, sid in enumerate(ids, 1):
+            x = sess.get(sid)
+            if not x:
+                continue
+            steps = {}
+            for k, what in x.get("steps", {}).items():
+                a, _, b = k.partition("-")
+                for i in range(int(a), int(b or a) + 1):
+                    steps[i] = what
+            out.append({"n": n, "id": sid, "title": x.get("title", sid), "film": x.get("film", ""),
+                        "steps": {str(i): steps[i] for i in sorted(steps)}})
+        return out
 
     def now(self, variant=None):
         """Where a variant is now (its main one if not named): its first stage not yet robot-tested

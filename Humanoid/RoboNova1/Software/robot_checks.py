@@ -17,6 +17,15 @@ import regenerate_all   # noqa: E402  (its program maker: the automatic programs
 
 STRICT_PROGRAMS = [n + ".bas" for n in regenerate_all.AUTOMATIC]
 DART_MOVES = regenerate_all.DART_MOVES
+# Get-It-Working.bas runs the filmed checks by itself once started (proposal 0116): no dart move in it either
+DART_FREE = STRICT_PROGRAMS + ["Get-It-Working.bas"]
+
+
+def _where(rb, variant, p):
+    """A program's file: in the variant's folder, else the first variant's that has it (the filmed checks are programs
+    of their own only for a variant without the link, proposal 0116); None if no variant has it."""
+    return next((f for v in [variant or rb.main(), *rb.variants()] for f in [os.path.join(rb.programs_dir(v), p)]
+                 if os.path.isfile(f)), None)
 
 
 def _py(rb, *args):
@@ -28,7 +37,11 @@ def programs_strict(rb, variant=None):
     """Its automatic programs use only library moves (check_program.py --strict)."""
     out, bad = [], []
     for p in STRICT_PROGRAMS:
-        r = _py(rb, "Simulation/moves/check_program.py", "--bas", os.path.join(rb.programs_dir(variant), p), "--strict")
+        f = _where(rb, variant, p)
+        if not f:
+            out.append(f"{p}: in no variant's folder")
+            continue
+        r = _py(rb, "Simulation/moves/check_program.py", "--bas", f, "--strict")
         summary = next((l for l in r.stdout.splitlines() if l.startswith("Summary")), r.stdout[-200:])
         (out if r.returncode == 0 else bad).append(f"{p}: {'OK' if r.returncode == 0 else 'FAILED'} ({summary[9:110]})")
     if bad:
@@ -39,13 +52,16 @@ def programs_strict(rb, variant=None):
 def no_dart_in_auto(rb, variant=None):
     """Hazard G1: the dart moves only behind a deliberate key, never in an automatic program."""
     bad = []
-    for p in STRICT_PROGRAMS:
-        with open(os.path.join(rb.programs_dir(variant), p), encoding="latin-1") as f:
+    for p in DART_FREE:
+        path = _where(rb, variant, p)
+        if not path:
+            continue
+        with open(path, encoding="latin-1") as f:
             text = f.read().lower()
         bad += [f"{p} includes {m}" for m in DART_MOVES if m in text]
     if bad:
         return {"ok": False, "why": bad, "stops": {"programs": sorted({b.split(" ")[0] for b in bad})}}
-    return True, [f"{', '.join(STRICT_PROGRAMS)}: no dart moves (Hazard-Log.md G1)"]
+    return True, [f"{', '.join(DART_FREE)}: no dart moves (Hazard-Log.md G1)"]
 
 
 def trigger_only_in_dart_moves(rb, variant=None):

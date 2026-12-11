@@ -28,6 +28,20 @@ They all work the same way, so the camera page can follow them:
 - **It ends crouched with every servo off**, showing "Done: switch off".
 - **Dart launcher off** for all of them: it hits the body when the robot sits (hazard G2).
 
+## On a robot with the Bluetooth module: from the Probe
+
+On Current and gyros-head, the zero-point check, the speed test and the simple calibration are kept inside
+`Get-It-Working.bas` (proposal [0116](../Proposals/0116-checks-in-get-it-working.md)), so there is nothing else
+to download. Stock has no link, so it keeps them as programs of their own. The battery check and the full
+calibration are still programs of their own on every variant.
+
+- **Start one** from Control's Probe: **Filmed checks**, then the check's button. It arms the robot and runs the
+  check as its own program does, with the same steps, beeps and lines, so the camera page follows it the same way.
+- **At each pause** the panel says which step comes next. **Next** goes on (so does any key on the IR remote).
+- **To stop:** ALL OFF, or the remote's Power key. It stops at its next pause, with every servo off. During a step,
+  only the robot's switch stops it.
+- **At the end** every servo is off and the Probe can talk to it again.
+
 ## Filming one with the camera page
 
 The Control Room's **Film** tab (or `../../../Software/Control-Room/Robot-Camera/camera.html` from `serve.py`):

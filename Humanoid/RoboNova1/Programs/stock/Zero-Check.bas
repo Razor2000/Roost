@@ -37,6 +37,8 @@ DIR G6B,1,1,1,1,1,1
 DIR G6C,0,0,0,0,0,0
 DIR G6D,0,1,1,0,1,0
 
+'@CHECK_BEGIN: from here to '@CHECK_END is the check itself; make_probe.py copies it into
+' Get-It-Working.bas, its labels prefixed, as the "&" command (RoboNova proposal 0116)
 zero_check_start:
 TEMPO 230
 LCDINIT
@@ -96,8 +98,7 @@ GOSUB hold_read
 PRINT &HFE,&H01
 PRINT "Done: switch off"
 MUSIC "FEDC"
-done_wait:
-	GOTO done_wait
+GOTO check_end
 
 '================================================
 ' the leg servos' own readings, "J <ch> <pos>" for ch 0-4 and 18-22
@@ -177,17 +178,6 @@ batt_send:
 	GOSUB send_eol
 	RETURN
 
-' read and reset the meter, then any IR remote key, or any byte over Bluetooth
-wait_key:
-	PRINT &HFE,&HC0
-	PRINT "Meter, then key "
-	MUSIC "CEG"
-wait_loop:
-	A = REMOCON(1)
-	IF A > 0 THEN RETURN
-	ERX 4800, Cmd, wait_loop
-	RETURN
-
 ' One operation per line (roboBASIC works left to right, no brackets).
 send_num:					' V (0-255) as decimal digits
 	IF V > 99 THEN
@@ -209,6 +199,23 @@ send_num:					' V (0-255) as decimal digits
 send_eol:
 	ETX 4800, 13
 	ETX 4800, 10
+	RETURN
+
+'@CHECK_END
+'================================================
+' Only in this program (Get-It-Working.bas has its own over the link): the end, and the wait for a key
+check_end:					' it waits to be switched off
+	GOTO check_end
+
+' read and reset the meter, then any IR remote key, or any byte over Bluetooth
+wait_key:
+	PRINT &HFE,&HC0
+	PRINT "Meter, then key "
+	MUSIC "CEG"
+wait_loop:
+	A = REMOCON(1)
+	IF A > 0 THEN RETURN
+	ERX 4800, Cmd, wait_loop
 	RETURN
 
 '================================================

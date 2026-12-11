@@ -39,9 +39,10 @@ def _robot():
 
 
 def for_variants(rb):
-    """{variant: [program names]}: what each variant's folder holds (robot.json "programming": "for_variants")."""
+    """{variant: [program names]}: what each variant's folder holds (robot.json "programming": "for_variants": "every"
+    variant's, then "talks_back" for one that talks back, or "no_link" for one that doesn't)."""
     rule = rb.data["programming"]["for_variants"]
-    return {v: list(rule.get("every", [])) + (list(rule.get("talks_back", [])) if rb.talks_back(v)[0] else [])
+    return {v: list(rule.get("every", [])) + list(rule.get("talks_back" if rb.talks_back(v)[0] else "no_link", []))
             for v in rb.variants()}
 
 

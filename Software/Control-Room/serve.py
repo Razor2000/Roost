@@ -1304,11 +1304,13 @@ def command(text):
              else commands.go(ctl) if do == "go"
              else commands.run(ctl, asked.get("value")) if do == "run"
              else commands.zerotest(ctl, asked.get("value")) if do == "zerotest"
+             else commands.check(ctl, asked.get("value")) if do == "check"
+             else commands.next_step(ctl, asked.get("value")) if do == "next"
              else commands.off(ctl, asked.get("channel"), (), True) if do == "off"
              else commands.all_off(ctl) if do == "all_off"
              else commands.ask(ctl, asked.get("what"), asked.get("channel")) if do == "ask" else None)
         if b is None:
-            raise ValueError("do: jog, walk, nudge, arm, rock, target, go, run, off, all_off or ask")
+            raise ValueError("do: jog, walk, nudge, arm, rock, target, go, run, zerotest, check, next, off, all_off or ask")
         return {"robot": "", "variant": "", "controller": ctl, "channels": [], "bytes": list(b)}
     if name not in robots_module.names():
         raise ValueError(f"no robot called {name!r}")
@@ -1336,6 +1338,10 @@ def command(text):
         b = commands.run(ctl, asked.get("value"), len(rb.data.get("programming", {}).get("stored_moves", [])))
     elif do == "zerotest":                                # the zero write test's steps (a quick test, proposal 0110)
         b = commands.zerotest(ctl, asked.get("value"), isinstance((rb.data.get("programming", {}).get("zero_test") or {}).get("now"), list))
+    elif do == "check":                                   # a filmed check, by number (RoboNova proposal 0116)
+        b = commands.check(ctl, asked.get("value"), len(rb.data.get("programming", {}).get("checks", [])))
+    elif do == "next":                                    # at a filmed check's pause: go on to step k
+        b = commands.next_step(ctl, asked.get("value"))
     elif do == "off":
         b = commands.off(ctl, asked.get("channel"), chans, probe)
     elif do == "all_off":
